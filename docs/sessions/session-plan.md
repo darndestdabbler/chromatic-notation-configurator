@@ -2656,6 +2656,69 @@ session 82.)*
 2. The tag deploys the site. Confirm it is up and that the README and the
    `file://` notice link work.
 
+### Session 83: Investigating Oval-4-3579, and 45deg-369 renamed Oval-4-369
+
+**A placeholder**, planned 2026-11-23 at the operator's request; its steps
+are made exact before it starts. Release version proposed: with 1.2.0, a
+minor version, since it adds a reference notation and renames a fixture and
+breaks no config. The trainer (`chromatic-notation-trainer`, its session
+24) copies these fixtures from a Configurator ref and waits for this.
+
+**Why.** The operator drew a third sample notation, **Oval-4-3579**:
+4-semitone ovals, solid and hollow by turns up the chromatic scale, on a
+staff with lines at 3, 5, 7 and 9 semitones. The mockup,
+`C:\Users\denmi\OneDrive\Documents\Music\LilyPond\Oval-4-3579-Notation.svg`
+(a LilyPond engraving), shows one chromatic octave three times, the ovals
+turned 45, 60 and 90 degrees. 45deg-369 is renamed **Oval-4-369**, so that
+the reference notations are named alike, by head, height and staff, as
+Kite 4-369 is; 45 degrees is then documented as a rotation at which its
+ovals look reasonable, not as the notation's name.
+
+What is to be written down, for ovals and for any notehead shape:
+
+- **Proportions are a trade.** A wider head is easier to see when the
+  music is drawn small, and takes more room along the staff.
+- **Rotation changes the proportions of a head held to a fixed height.** A
+  shape that is not a circle, turned, has a different height and width at
+  each angle. The Configurator fixes the height in semitones
+  (`heightSemis`), so the same oval turned steeper is scaled down and
+  comes out narrower: the mockup's heads at 90 degrees are much narrower
+  than at 45. For an ellipse with half-axes *a* and *b* turned by θ, the
+  height is 2√(a²sin²θ + b²cos²θ) and the width 2√(a²cos²θ + b²sin²θ).
+- **A rotation control, perhaps.** For ovals above all, a designer may want
+  to turn a shape in the Configurator and look for the rotation that
+  balances the two, rather than redraw the SVG at each angle. Whether to
+  build it is this session's question, not its work.
+- **Stacking.** There is theory on the proportions and the rotation of an
+  oval notehead that let heads stack well, in chords and on neighbouring
+  pitches. The session finds it and says what it gives for a 4-semitone
+  head on these two staves.
+
+1. Register.
+2. An investigation document in `docs/planning/`, with the operator's
+   mockup checked in beside it and engravings or previews the operator
+   looks at: the oval's proportions and rotation for Oval-4-3579 (45, 60,
+   90 degrees and what the stacking theory suggests), judged for
+   legibility drawn small against room on the staff; the four points
+   above, written for a designer; whether the Configurator and the engine
+   draw the 3-5-7-9 staff, its ledgers and the mockup's clef as they are;
+   whether a rotation control is worth building, and where it would sit
+   (the notehead panel, the export) if so. The operator's decisions are
+   recorded in it, and what is to be built becomes numbered sessions after
+   this one.
+3. The rename: `45deg-369` becomes `Oval-4-369` in the fixtures
+   (`cnb/fixtures/`, the config's name, label, footnote and description,
+   the export baseline, the round-trip score), the tests and the UAT that
+   name them, the README, the LY spec and the `CHANGELOG.md` entry for the
+   next version. Whether the shape's own name, `ellipse-45deg`, and
+   `45deg.svg` change is decided in step 2; a saved config that names the
+   shape still opens. The README and the tutorial say that the ovals look
+   reasonable at 45 degrees, and say why the angle matters.
+4. If step 2 settles the rotation, Oval-4-3579 as a checked-in, test-gated
+   fixture as Kite 4-369 and Oval-4-369 are (the SVG, the config, the
+   export baseline and the engine round trip); otherwise that is the first
+   of the sessions step 2 plans.
+
 ---
 
 ## Toward 1.2.0
