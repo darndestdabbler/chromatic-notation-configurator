@@ -2739,44 +2739,63 @@ settled, so step 4 is done in this session, as Oval-3-3579. `ellipse-45deg`
 and `45deg.svg` keep their names. A rotation control is to be built: session
 84.)*
 
-### Session 84: Turning a notehead in the Configurator
+### Session 84: Ovals at five angles among the built-in noteheads
 
 **Why.** A designer looking for the balance between legibility drawn small
-and room on the staff turns an oval, or any shape that is not a circle, and
-watches its width and its stacking change. Held to its height, a turned
-shape changes its width (session 83's investigation, §2.2, §2.4). Today each
-angle is an Inkscape round trip, with the stems and the reference point
-placed again. The operator chose to build the control as the investigation's
-§5 describes (2026-11-29). Release version proposed: with 1.2.0, a minor
-version, since it adds a feature and breaks no config.
+and room on the staff chooses an oval's angle: held to its height, a turned
+oval changes its width and its stacking (session 83's investigation, §2.2,
+§2.4). The investigation's §5 proposed a *Turn* control, and the operator
+first chose to build it. The operator set it aside the same day
+(2026-11-29): a turned copy has to guess where each stem anchor goes, and a
+stem on the head's side and one through its middle need different answers.
+Instead the notehead panel offers the oval drawn at 20, 25, 30, 45 and 60
+degrees, each with its stems through the middle and with its stems on its
+sides, placed in its SVG. The unturned oval's proportions are fixed, and so
+is the turned oval's height, at the target height in semitones (operator,
+2026-11-29). Release version proposed: with 1.2.0, a minor version, since
+it adds built-in shapes and breaks no config.
 
 1. Register.
-2. In the notehead panel's Shape row, *Turn*, in degrees, beside the
-   reference point's picker:
-   - while it moves, the twelve noteheads redraw at the rule's height, so the
-     width follows, with the width ÷ height and the stacking step (the
-     smallest interval that stacks in one column) shown beside it;
-   - Done writes a turned copy of the shape: its path, hollow and reference
-     point turned about the origin, its box measured again, and each stem
-     anchor keeping its x and moved onto the turned outline at that x;
-   - the rules that named the shape name the copy.
+2. A mock-up sheet in `docs/planning/oval-angles-mockups/`: the ten ovals
+   on the 4-8, 3-6-9 and 3-5-7-9 staffs, solid and hollow, crotchet and
+   minim, stems up and down, at 3 and at 4 semitones tall. The operator
+   confirms them before they are built in.
+3. One oval, axes 1.42 : 1, its hole as `ellipse-45deg`'s, turned 20, 25,
+   30, 45 and 60 degrees and each drawn 4 semitones tall, as SVGs in
+   `cnb/assets/shapes/ovals/`:
+   - `ellipse-20deg`, `ellipse-25deg`, `ellipse-30deg` and `ellipse-60deg`,
+     stems through the middle as `ellipse-45deg`, which is unchanged;
+   - `ellipse-20deg-side`, `ellipse-25deg-side`, `ellipse-30deg-side`,
+     `ellipse-45deg-side` and `ellipse-60deg-side`, the up stem's right edge
+     on the head's right side and the down stem's left edge on its left,
+     where the outline is widest, placed for a staff of 3 semitones per
+     staff space. On another staff or at another height the stem's edge is
+     off the side by at most about 0.07 semitones, as the default
+     notehead's is.
 
-   The export is unchanged, since a turned shape is ordinary path data. The
-   change comes with each module's tests and the UAT.
-3. The tutorial and the README say what turning does to a head's width and
-   stacking, after the investigation's §2.
-4. The operator's two reference drawings, `D:\45DegNoteheads.svg` and
+   All are built in and offered among the noteheads. A rule's height
+   resizes each as it does any shape. Tests hold each shape's angle, its
+   height, its width ÷ height against the investigation's §2.2, and its
+   stems in an engine round trip against the preview, the side stems' edges
+   on the head's sides on the 3-6-9 staff.
+4. The tutorial and the README say what the angle does to a head's width
+   and stacking, after the investigation's §2, and that another angle is
+   drawn in Inkscape and imported.
+5. The operator's two reference drawings, `D:\45DegNoteheads.svg` and
    `D:\60DegNoteheads.svg` (added 2026-11-29), are checked in beside the
    mockup in `docs/planning/oval-4-3579-mockups/`. Each shows "3 - 48, 2/3
    pitch point" and "4 - 369, 1/2 pitch point", at 45 and at 60 degrees. A
    line in the investigation says what they show: a head an odd number of
    semitones tall takes its pitch 2/3 of the way up, and an even one in its
-   middle. The Turn control's tests and UAT can use them as the angles to
-   compare.
+   middle. A note there says its decision 4, to build a rotation control,
+   was reversed in this session, and why.
+
+**Non-goals.** No control that turns a shape in the Configurator. No change
+to the export or the engine.
 
 ### Session 85: Oval-3-48, a fourth reference notation
 
-**Why.** The operator's reference drawings (session 84, step 4) show
+**Why.** The operator's reference drawings (session 84, step 5) show
 3-semitone ovals on the 4-8 staff, the pitch 2/3 of the way up the head, as
 Oval-3-3579 has it. The operator asked for it as another reference notation
 (2026-11-29). Release version proposed: with 1.2.0, a minor version, since
