@@ -291,16 +291,16 @@ export const tests = [
     }},
 
   // Engine round trip (session 34): for the default, Kite 4-369, Oval-4-369
-  // and (session 83) Oval-3-3579 fixtures and every gallery file (Twinline
-  // among them), every card's octave chord engraves exactly the ledgers the
+  // and (sessions 83 and 85) Oval-3-3579 and Oval-3-48 fixtures and every
+  // gallery file (Twinline among them), every card's octave chord engraves exactly the ledgers the
   // card draws, in-gap ledgers included. Skips with the reason logged without
   // LilyPond or the engine.
-  { name: "ledgers (engine): every card engraves the ledgers the preview draws, default, Kite, Oval-4-369, Oval-3-3579 and every gallery file", fn: async () => {
+  { name: "ledgers (engine): every card engraves the ledgers the preview draws, default, Kite, Oval-4-369, Oval-3-3579, Oval-3-48 and every gallery file", fn: async () => {
       const engine = findEngine();
       if (engine.skip) { console.log(`      (skipped: ${engine.skip})`); return; }
       const gallery = path.join(CNB_DIR, "assets", "examples", "gallery");
       const configs = [["default", CNBConfig.createDefault()]];
-      for (const f of ["kite-4-369-config.json", "oval-4-369-config.json", "oval-3-3579-config.json"]) {
+      for (const f of ["kite-4-369-config.json", "oval-4-369-config.json", "oval-3-3579-config.json", "oval-3-48-config.json"]) {
         configs.push([f, CNBConfigIO.loadFromText(readFileSync(path.join(CNB_DIR, "fixtures", f), "utf8")).config]);
       }
       for (const f of readdirSync(gallery).filter(n => n.endsWith(".json"))) {
@@ -599,6 +599,38 @@ export const tests = [
       }
       assert(out.includes("#(set! cnb:staff-line-positions '(-9 -7 -5 -3 3 5 7 9))"), "the 3-5-7-9 staff");
       assert(out.includes("#(set! cnb:clef-style 'dozenal)"), "the dozenal clef");
+    }},
+
+  { name: "baselines: the Oval-3-48 export still exports byte-identically to oval-3-48-export-baseline.ly", fn: () => {
+      // Exported by cnb/fixtures/export-config.mjs in session 85.
+      const normalize = (text) => text.replace(/\r\n/g, "\n").replace(/^%% Date: .*$/m, "%% Date: <NORMALIZED>");
+      const baseline = readFileSync(path.join(CNB_DIR, "fixtures", "oval-3-48-export-baseline.ly"), "utf8");
+      const config = JSON.parse(readFileSync(path.join(CNB_DIR, "fixtures", "oval-3-48-config.json"), "utf8"));
+      eq(normalize(CNBLilypond.generate(config)), normalize(baseline), "Oval-3-48 export");
+    }},
+
+  { name: "baselines: Oval-3-48 exports its pitch point and its ledgers as drawn (session 85)", fn: () => {
+      const config = JSON.parse(readFileSync(path.join(CNB_DIR, "fixtures", "oval-3-48-config.json"), "utf8"));
+      const out = CNBLilypond.generate(config);
+      // The pitch 2/3 of the way up the head: every notehead names the -ref
+      // variant (LY spec §4.1e).
+      assert(/\(shape\s+\. oval-3-48-ref\)/.test(out), "Section C names oval-3-48-ref");
+      assert(!/\(shape\s+\. oval-3-48\)/.test(out), "no notehead names the unmoved shape");
+      // The operator's ledgers, as drawn: B, C, C♯ and D take the C ledger
+      // (semitone 12), D♯ none, and the low D the low C ledger (0), which
+      // the Automatic ledgers would not give D.
+      const range = { minSemi: 0, maxSemi: 24 };
+      for (const [semi, ledgers] of [[2, [0]], [3, []], [10, []], [11, [12]], [12, [12]], [13, [12]], [14, [12]], [15, []]]) {
+        eq(JSON.stringify(CNBLedgerSet.ledgersFor(config, [semi], range)), JSON.stringify(ledgers), `semitone ${semi}'s ledgers`);
+      }
+      for (const [semi, ledgers] of [[2, "(-6)"], [11, "(0)"], [14, "(0)"], [15, "()"]]) {
+        assert(out.includes(`(${semi} . ${ledgers})`), `semitone ${semi} exports ledgers ${ledgers}`);
+      }
+      assert(out.includes("#(set! cnb:staff-line-positions '(-4 -2 2 4))"), "the 4-8 staff");
+      assert(out.includes("#(set! cnb:clef-style 'dozenal)"), "the dozenal clef");
+      // Solid and hollow by turns, as drawn: C hollow, the odd pitch classes solid.
+      assert(/\(memv pc '\(0 2 4 6 8 10\)\)\s*'\(\(shape\s+\. oval-3-48-ref\)[^]*?\(hollow\s+\. oval-3-48-ref-cutout\)/.test(out),
+        "the even pitch classes are hollow");
     }},
 
   { name: "baselines: the Kite 4-369 export carries its toolkit (semitone-unit) paths ÷ sps 3", fn: () => {
@@ -2567,6 +2599,29 @@ export const tests = [
         const { error, output } = await new Promise((resolve) => {
           execFile(engine.lilypond, [...NO_PAGES, "-I", engine.dir, "-I", fixtures, "-o", path.join(dir, "out"),
             path.join(fixtures, "joy-to-the-world-oval-3-3579.ly")],
+            { cwd: dir, timeout: 120000, windowsHide: true },
+            (error, stdout, stderr) => resolve({ error, output: `${stdout}\n${stderr}` }));
+        });
+        assert(!error, `lilypond must exit 0: ${error && error.message}\n${output}`);
+        assert(!/error:/.test(output), `lilypond printed an error:\n${output}`);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    }},
+
+  { name: "round trip (engine): joy-to-the-world-oval-3-48.ly engraves through the engine at 1.9.0 or later (session 85)", fn: async () => {
+      const engine = findEngine();
+      if (engine.skip) { console.log(`      (skipped: ${engine.skip})`); return; }
+      // In repeat mode the export writes cnb:multinote-stem-on-head (engine 1.9.0).
+      const version = JSON.parse(readFileSync(path.join(engine.dir, "version.json"), "utf8")).version;
+      const [major, minor] = version.split(".").map(Number);
+      assert(major > 1 || (major === 1 && minor >= 9), `the engine at ${engine.dir} is ${version}; 1.9.0 or later is needed`);
+      const fixtures = path.join(CNB_DIR, "fixtures");
+      const dir = mkdtempSync(path.join(os.tmpdir(), "cnb-oval-3-48-"));
+      try {
+        const { error, output } = await new Promise((resolve) => {
+          execFile(engine.lilypond, [...NO_PAGES, "-I", engine.dir, "-I", fixtures, "-o", path.join(dir, "out"),
+            path.join(fixtures, "joy-to-the-world-oval-3-48.ly")],
             { cwd: dir, timeout: 120000, windowsHide: true },
             (error, stdout, stderr) => resolve({ error, output: `${stdout}\n${stderr}` }));
         });

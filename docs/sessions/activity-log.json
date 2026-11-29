@@ -1474,6 +1474,24 @@
       "decider": "operator",
       "headline": "The notehead panel offers the ovals under a collapsed More ovals, not as ten more thumbnails in the Shape row",
       "body": "The operator asked that the UI not be crowded with noteheads. The Shape row keeps its four built-in shapes (NAMES) and the notation's own; a More ovals toggle under it, closed until opened, shows two labelled rows of five (Stems in the middle, Stems on the sides), each oval drawn with its up stem and labelled with its angle, since the plain thumbnails draw a middle-stem and a side-stem oval alike. A chosen oval enters the config and so also shows in the Shape row. CNBBuiltinShapes gains OVALS (name, angle, stems) beside NAMES; get and withShape reach the ovals by name."
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 85,
+      "dateTime": "2026-11-29T16:18:27.739000-05:00",
+      "task": "Check in Oval-3-48, a fourth reference notation, from the operator's reference drawings (docs/planning/oval-4-3579-mockups/45DegNoteheads.svg and 60DegNoteheads.svg, the '3 - 48, 2/3 pitch point' system). The operator confirmed from the drawings, during planning on 2026-11-29: the oval is turned 45 degrees (Oval-3-3579's oval, axes 1.42 : 1, 3 semitones tall) with its pitch 2/3 of the way up the head; the ledgers are as drawn, read with that pitch point as an octave from D-sharp to D-sharp, so B, C, C-sharp and D take the C ledger in the staff's middle gap (one override ledger template at C for pitch classes 11, 0, 1 and 2), not the Automatic ledgers, which give D none; solid and hollow by turns as drawn, C hollow (odd pitch classes solid); and the dozenal clef. The decisions are recorded in the investigation document and the decisions log. Then the fixture is checked in as Oval-3-3579 is: its notehead SVG in the Music Glyph Toolkit's format (the same oval, with stem rects 0.13 staff spaces wide for the 4-8 staff's 4 semitones a staff space, centred, their ends on the hole's edge), its config (4-8 staff, the drawn ledgers, the fills, the dozenal clef, repeat mode as Oval-3-3579, the pitch point as the shape's reference point), its export baseline and a Joy to the World round-trip score; tests hold the SVG as imported equal to the config's shape, the export byte-identical to its baseline, its pitch point and drawn ledgers, its stems and ledgers in the engine round trips against the preview, and the score engraving through the engine. The README's worked-example section and the 1.2.0 CHANGELOG entry follow.",
+      "releasable": false
+    },
+    {
+      "kind": "decision",
+      "decisionId": "D4",
+      "ordinal": 4,
+      "sessionNumber": 85,
+      "decidedOn": "2026-11-29",
+      "recordedAt": "2026-11-29T16:18:45.538000-05:00",
+      "decider": "operator",
+      "headline": "Oval-3-48, the fourth reference notation, is drawn as the reference drawings' '3 - 48, 2/3 pitch point' system",
+      "body": "Confirmed from 45DegNoteheads.svg and 60DegNoteheads.svg during session 85's planning (2026-11-29): the oval at 45 degrees (Oval-3-3579's, axes 1.42 : 1, 3 semitones tall) with the pitch 2/3 of the way up the head; the 4-8 staff's ledgers as drawn, B, C, C-sharp and D on the C ledger, through one override template at C for pitch classes 11, 0, 1 and 2, rather than the Automatic ones, which give D none; solid and hollow by turns as drawn, the odd pitch classes solid and C hollow; the dozenal clef. Recorded in docs/planning/oval-4-3579-investigation.md, 'Oval-3-48 (session 85)'."
     }
   ]
 }

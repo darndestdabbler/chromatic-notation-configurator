@@ -96,7 +96,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 82 | Release 1.1.0 (release: 1.1.0) | yes | 2026-11-19 |
 | 83 | Investigating Oval-4-3579, and 45deg-369 renamed Oval-4-369 | no | 2026-11-29 |
 | 84 | Ovals at five angles among the built-in noteheads | no | 2026-11-29 |
-| 85 | Oval-3-48, a fourth reference notation | — | not declared |
+| 85 | Oval-3-48, a fourth reference notation | no | 2026-11-29 |
 
 ### Session 2 — Consumer rethread (P3)
 
@@ -859,3 +859,9 @@ Offer ovals at five angles among the built-in noteheads, in place of a Turn cont
 - 2026-11-29 — step 'mockup': its files: The operator, shown the first sheet, asked for a slimmer one and could not choose between 1.42:1 and ellipse-45deg's 5:3 at 45 degrees; the sheet draws a 1.42:1 45-degree candidate straight from the generator, so build-ovals.mjs exports ovalSvg and loads in a browser (no SVG output changes). (claude-code (anthropic, claude-opus-5-5))
 - 2026-11-29 — step 'mockup': its files: The operator chose (decision D2) to add the 1.42:1 oval at 45 degrees with stems through the middle as a tenth new oval, ellipse-45deg-1p42, beside the unchanged ellipse-45deg; the generator writes it and the sheet reads it as a file (the browser-loadable drawing of the earlier amendment is no longer needed and is reverted). (claude-code (anthropic, claude-opus-5-5))
 - 2026-11-29 — step 'builtin': its files: The operator asked that the notehead panel not be crowded with noteheads and chose a collapsed 'More ovals' disclosure: the ten ovals are offered there in two labelled rows (stems in the middle, stems on the sides), each drawn with its stem, rather than as ten more thumbnails in the Shape row. (claude-code (anthropic, claude-opus-5-5))
+
+### Session 85 — Oval-3-48, a fourth reference notation
+
+**Releasable: no.**
+
+Check in Oval-3-48, a fourth reference notation, from the operator's reference drawings (docs/planning/oval-4-3579-mockups/45DegNoteheads.svg and 60DegNoteheads.svg, the '3 - 48, 2/3 pitch point' system). The operator confirmed from the drawings, during planning on 2026-11-29: the oval is turned 45 degrees (Oval-3-3579's oval, axes 1.42 : 1, 3 semitones tall) with its pitch 2/3 of the way up the head; the ledgers are as drawn, read with that pitch point as an octave from D-sharp to D-sharp, so B, C, C-sharp and D take the C ledger in the staff's middle gap (one override ledger template at C for pitch classes 11, 0, 1 and 2), not the Automatic ledgers, which give D none; solid and hollow by turns as drawn, C hollow (odd pitch classes solid); and the dozenal clef. The decisions are recorded in the investigation document and the decisions log. Then the fixture is checked in as Oval-3-3579 is: its notehead SVG in the Music Glyph Toolkit's format (the same oval, with stem rects 0.13 staff spaces wide for the 4-8 staff's 4 semitones a staff space, centred, their ends on the hole's edge), its config (4-8 staff, the drawn ledgers, the fills, the dozenal clef, repeat mode as Oval-3-3579, the pitch point as the shape's reference point), its export baseline and a Joy to the World round-trip score; tests hold the SVG as imported equal to the config's shape, the export byte-identical to its baseline, its pitch point and drawn ledgers, its stems and ledgers in the engine round trips against the preview, and the score engraving through the engine. The README's worked-example section and the 1.2.0 CHANGELOG entry follow.

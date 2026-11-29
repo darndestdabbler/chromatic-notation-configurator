@@ -891,21 +891,22 @@ export const tests = [
 
   // Engine-backed (session 34): the preview draws the engine's stem. For every
   // card's octave chord, crotchet and minim, on the default, Kite 4-369,
-  // Oval-4-369 and (session 83) Oval-3-3579 fixtures, the engraved stem's
+  // Oval-4-369, (session 83) Oval-3-3579 and (session 85) Oval-3-48
+  // fixtures, the engraved stem's
   // direction, thickness and both ends, in staff spaces from the middle
   // line, match the rendered card's,
   // and (session 40) so does its centre's x from the notehead's centre. The
   // cards cover stems up and down, shortened (far head on the middle line or
   // past it) and full length. Skips with the reason logged without LilyPond
   // or the engine.
-  { name: "stem (engine): every card's stem engraves at the preview's direction, x, thickness and ends, default, Kite, Oval-4-369 and Oval-3-3579, crotchet and minim", fn: async () => {
+  { name: "stem (engine): every card's stem engraves at the preview's direction, x, thickness and ends, default, Kite, Oval-4-369, Oval-3-3579 and Oval-3-48, crotchet and minim", fn: async () => {
       const engine = findEngine();
       if (engine.skip) { console.log(`      (skipped: ${engine.skip})`); return; }
       const load = (f) => CNBConfigIO.loadFromText(readFileSync(path.join(FIXTURES, f), "utf8")).config;
       const failures = [];
       for (const [label, config] of [["default", CNBConfig.createDefault()],
         ["Kite 4-369", load("kite-4-369-config.json")], ["Oval-4-369", load("oval-4-369-config.json")],
-        ["Oval-3-3579", load("oval-3-3579-config.json")]]) {
+        ["Oval-3-3579", load("oval-3-3579-config.json")], ["Oval-3-48", load("oval-3-48-config.json")]]) {
         failures.push(...await stemRoundTrip(engine, label, config));
       }
       if (failures.length > 0) throw new Error(failures.join("\n    "));

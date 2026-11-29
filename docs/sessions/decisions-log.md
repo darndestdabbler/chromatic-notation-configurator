@@ -45,3 +45,9 @@ Shown the first mock-up sheet (every oval on 4-8, 3-6-9 and 3-5-7-9 at 3 and 4 s
 ### D3 · 2026-11-29 · Operator · The notehead panel offers the ovals under a collapsed More ovals, not as ten more thumbnails in the Shape row
 
 The operator asked that the UI not be crowded with noteheads. The Shape row keeps its four built-in shapes (NAMES) and the notation's own; a More ovals toggle under it, closed until opened, shows two labelled rows of five (Stems in the middle, Stems on the sides), each oval drawn with its up stem and labelled with its angle, since the plain thumbnails draw a middle-stem and a side-stem oval alike. A chosen oval enters the config and so also shows in the Shape row. CNBBuiltinShapes gains OVALS (name, angle, stems) beside NAMES; get and withShape reach the ovals by name.
+
+## Session 85 — Oval-3-48, a fourth reference notation
+
+### D4 · 2026-11-29 · Operator · Oval-3-48, the fourth reference notation, is drawn as the reference drawings' '3 - 48, 2/3 pitch point' system
+
+Confirmed from 45DegNoteheads.svg and 60DegNoteheads.svg during session 85's planning (2026-11-29): the oval at 45 degrees (Oval-3-3579's, axes 1.42 : 1, 3 semitones tall) with the pitch 2/3 of the way up the head; the 4-8 staff's ledgers as drawn, B, C, C-sharp and D on the C ledger, through one override template at C for pitch classes 11, 0, 1 and 2, rather than the Automatic ones, which give D none; solid and hollow by turns as drawn, the odd pitch classes solid and C hollow; the dozenal clef. Recorded in docs/planning/oval-4-3579-investigation.md, 'Oval-3-48 (session 85)'.

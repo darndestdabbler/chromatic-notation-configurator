@@ -378,3 +378,36 @@ So the rotation is settled, and **session 83's step 4 checks in Oval-3-3579**
 
 This document and its mock-up folder keep the session's name for it,
 Oval-4-3579.
+
+## Oval-3-48 (session 85)
+
+The operator asked for a fourth reference notation from the reference
+drawings' first system, "3 - 48, 2/3 pitch point" (2026-11-29).
+
+**What it shows, measured.** Both drawings draw the system alike, the ovals
+at 45° in one and 60° in the other. On the page a semitone is 2 mm, and the
+staff is 4-8: lines at 4, 8, 16 and 20 semitones, 4 semitones apart, with an
+8-semitone gap in the middle. The heads are 3 semitones tall. Their centres
+climb a semitone at a time from 2.5 to 14.5. Read with the pitch 2/3 of the
+way up the head, half a semitone above its centre, as the 3-3579 system on
+the same sheets reads (D to D, C solid on B's ledger, as Oval-3-3579 has
+it), the octave runs from D♯ to D♯ (3 to 15). The C ledger, at 12, is drawn
+for B (over it), C, C♯ and D (under it), and D♯ takes none. The solid heads
+are the odd pitch classes (D♯, F, G, A, B, C♯), so C is hollow. No clef is
+drawn.
+
+**The operator's decisions**, 2026-11-29:
+
+1. **45°, with the 2/3 pitch point**: Oval-3-3579's oval, axes 1.42 : 1,
+   3 semitones tall, its pitch half a semitone above its centre (the shape's
+   reference point).
+2. **The ledgers are as drawn**: B, C, C♯ and D take the C ledger. One
+   override template at C for pitch classes 11, 0, 1 and 2, in the Staff
+   step's own ledger rules, draws them, and the low D takes the low C ledger
+   too. The Automatic ledgers of 4-8 would give D none, since it is as near
+   line 16 as the ledger; they are unchanged.
+3. **Solid and hollow by turns, as drawn**: the odd pitch classes solid, C
+   hollow.
+4. **The dozenal clef**, as Oval-3-3579 has.
+
+The fixture is `cnb/fixtures/oval-3-48*`, checked in by session 85.

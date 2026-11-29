@@ -927,6 +927,29 @@ export const tests = [
       approx(shape.lilypondAnchors.crotchetUp.y, 0.8148, "up stem at the hole's top", 1e-4);
       approx(shape.lilypondAnchors.crotchetDown.y, -0.8148, "down stem at the hole's bottom", 1e-4);
     }},
+  { name: "fixtures/oval-3-48.svg imports to exactly the Oval-3-48 config's shape, with the pitch point the notehead panel sets (session 85)", fn: () => {
+      const shapes = JSON.parse(readFileSync(path.join(FIXTURES, "oval-3-48-config.json"), "utf8")).shapes;
+      const doc = parseSvgDocument(readFileSync(path.join(FIXTURES, "oval-3-48.svg"), "utf8"));
+      const { shape, error } = CNBSvgImporter.buildShape(CNBSvgImporter.extract(doc), shapes["oval-3-48"].displayName);
+      assert(error === null, "no error: " + error);
+      // The pitch 2/3 of the way up the head, as Oval-3-3579's.
+      assertSame(shapes["oval-3-48"].reference, { x: 0, y: -50 }, "the pitch point");
+      assert(JSON.stringify({ ...shape, reference: { x: 0, y: -50 } }) === JSON.stringify(shapes["oval-3-48"]),
+        `imported shape ${JSON.stringify(shape)} differs from the config's ${JSON.stringify(shapes["oval-3-48"])}`);
+    }},
+  { name: "fixtures/oval-3-48.svg as imported measures 3 semitones tall and as wide, Oval-3-3579's oval with its stems starting at the hole (session 85)", fn: () => {
+      const { shape } = CNBSvgImporter.parseSvgText(
+        readFileSync(path.join(FIXTURES, "oval-3-48.svg"), "utf8"), "oval-3-48.svg", { parser: { parseFromString: parseSvgDocument } });
+      const pxPerSemi = CNBConfig.createDefault().display.pxPerSemi;
+      const { pixelHeight, pixelWidth } = CNBNotehead.measure(shape, pxPerSemi);
+      approx(pixelHeight, 3 * pxPerSemi, "3 semitones tall", 1e-9);
+      approx(pixelWidth, 3 * pxPerSemi, "as wide as it is tall: an oval turned 45°", 1e-9);
+      const other = JSON.parse(readFileSync(path.join(FIXTURES, "oval-3-3579-config.json"), "utf8")).shapes["oval-3-3579"];
+      assert(shape.svgPath === other.svgPath && shape.svgHollowPath === other.svgHollowPath, "Oval-3-3579's oval and hole");
+      approx(shape.lilypondAnchors.crotchetUp.x, 0, "up stem centred", 1e-9);
+      approx(shape.lilypondAnchors.crotchetUp.y, 0.8148, "up stem at the hole's top", 1e-4);
+      approx(shape.lilypondAnchors.crotchetDown.y, -0.8148, "down stem at the hole's bottom", 1e-4);
+    }},
   { name: "fixtures/45deg.svg anchors are its stem rects' inner edges, and the export writes them relative to the notehead's extent", fn: () => {
       const svg = readFileSync(path.join(FIXTURES, "45deg.svg"), "utf8");
       const rect = id => ["x", "y", "width", "height"].map(a => Number(svgAttr(svg, id, a)));

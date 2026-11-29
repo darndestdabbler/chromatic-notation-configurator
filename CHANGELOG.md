@@ -22,6 +22,21 @@
   unchanged. Nothing in the export or the engine changes: the ovals are
   ordinary path data.
 
+### A fourth reference notation, Oval-3-48
+
+- It is checked in beside Oval-3-3579, from the operator's reference
+  drawings ("3 - 48, 2/3 pitch point", in
+  `docs/planning/oval-4-3579-mockups/`). Its ovals are Oval-3-3579's:
+  3 semitones tall, tilted 45°, with axes 1.42 : 1, the pitch 2/3 of the way
+  up the head. The staff is 4-8. Its heads are solid and hollow by turns, C
+  hollow. B, C, C♯ and D take the C ledger in the staff's middle gap, through
+  the Staff step's own ledger rules. It uses the dozenal clef (session 85;
+  the operator's choices are in `docs/planning/oval-4-3579-investigation.md`).
+- Files: `cnb/fixtures/oval-3-48.svg`, `oval-3-48-config.json`,
+  `oval-3-48-export-baseline.ly` and `joy-to-the-world-oval-3-48.ly`.
+  Tests keep the export byte-identical, and engine round trips hold its
+  stems and ledgers to the preview and engrave the score.
+
 ### A third reference notation, Oval-3-3579
 
 - It is checked in beside Kite 4-369 and Oval-4-369. Its ovals are

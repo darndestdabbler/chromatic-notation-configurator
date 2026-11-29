@@ -444,10 +444,10 @@ engine README for engine installation, options, and its test tooling.
 
 ### A worked example, checked in
 
-Three reference notations are checked in. Kite 4-369 and Oval-4-369 use
+Four reference notations are checked in. Kite 4-369 and Oval-4-369 use
 the 3-6-9 staff with 3 semitones per staff space, 4-semitone noteheads, a
 three-colour cycle and solid and hollow heads in alternation. Oval-3-3579
-uses the 3-5-7-9 staff, below. Any config exports headlessly with
+uses the 3-5-7-9 staff and Oval-3-48 the 4-8 staff, below. Any config exports headlessly with
 `node cnb/fixtures/export-config.mjs <config.json> [out.ly]`.
 
 **Kite 4-369, the golden one.** This is the system reproduction used for
@@ -522,6 +522,27 @@ records how it was designed.
 - `cnb/fixtures/oval-3-3579-export-baseline.ly` — its export; tests keep it
   byte-identical
 - `cnb/fixtures/joy-to-the-world-oval-3-3579.ly` — the same score through
+  this export; a test engraves it with the engine (1.9.0 or later)
+
+**Oval-3-48, the fourth.** Drawn from the operator's reference drawings
+("3 - 48, 2/3 pitch point"), it puts Oval-3-3579's oval, 3 semitones tall and
+tilted 45°, on the 4-8 staff: lines at ±4 and 8 semitones from the middle.
+Its pitch sits 2/3 of the way up the head, as Oval-3-3579's does. Its heads
+are solid and hollow by turns and black, C hollow. In the gap in the middle
+of the staff, B, C, C♯ and D all take the C ledger, set with the Staff step's
+own ledger rules (one ledger at C for those four pitch classes); the
+Automatic ledgers would give D none, since it is as near the line above. It
+uses the dozenal clef. The
+[investigation](docs/planning/oval-4-3579-investigation.md) records the
+operator's choices.
+
+- `cnb/fixtures/oval-3-48.svg` — the notehead, with its hollow and stem
+  rects for the 4-8 staff, in the Music Glyph Toolkit's format
+- `cnb/fixtures/oval-3-48-config.json` — the complete design as a loadable
+  config
+- `cnb/fixtures/oval-3-48-export-baseline.ly` — its export; tests keep it
+  byte-identical
+- `cnb/fixtures/joy-to-the-world-oval-3-48.ly` — the same score through
   this export; a test engraves it with the engine (1.9.0 or later)
 
 ## Designing a Notation System
