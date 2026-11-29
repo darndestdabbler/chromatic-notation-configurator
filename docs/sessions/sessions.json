@@ -1796,9 +1796,9 @@
     {
       "number": 84,
       "title": "Ovals at five angles among the built-in noteheads",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-11-29T14:02:52.359000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-11-29T15:49:25.945000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
