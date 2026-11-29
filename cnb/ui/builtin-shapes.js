@@ -5,7 +5,7 @@
  * (design docs/planning/notehead-first-editor-design.md §2): the default
  * oval (crotchet-minim, as CNBConfig.createDefault has it) and the three
  * shapes of the repository's fixtures, ellipse-45deg
- * (cnb/fixtures/45deg-369-config.json) and kite-up and kite-down
+ * (cnb/fixtures/oval-4-369-config.json) and kite-up and kite-down
  * (cnb/fixtures/kite-4-369-config.json). Each carries its SVG and LilyPond
  * data, as an imported shape does; cnb/tests/cnb-builtin-shapes-tests.js
  * pins each one equal to its source. Since session 64 the key signature has

@@ -684,3 +684,10 @@ Twinline compact fixtures): each changed in two places, and nowhere else.
 - Orchestrator provider (excluded): anthropic
 - Verifier's read surface: agency: none — this round's verifier could not look at the tree
 - Raw round output: `.dabbler/runs/s81/`
+
+## Session 83 adjudication — VERIFIED (every disputed finding OVERRULED)
+
+- Adjudicator: gemini-3.8-flash (google) over api
+- Excluded providers: anthropic, openai
+- Dispute on round 7 finding 0: OVERRULED — The operator, who holds contract-control authority over the notation requirements, formally amended the requirement via framework decision D1 (`dabbler session decision --decider operator`) in `docs/sessions/decisions-log.md` and an explicit plan amendment (`dabbler session plan amend`) recorded in `docs/sessions/session-plan.md`, directly satisfying the finding's first acceptance criterion branch.
+- Raw round output: `.dabbler/runs/s83/`

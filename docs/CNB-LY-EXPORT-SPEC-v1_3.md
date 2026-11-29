@@ -23,6 +23,9 @@ with an engine round-trip as evidence
 substitutions**. Everything in v1.2.1 not mentioned here is unchanged.
 **Companion design:** [`planning/pitch-axis-design.md`](planning/pitch-axis-design.md)
 (schema, unit contract, consumer changes, program plan).
+**Fixture names:** the reference notation Oval-4-369 (its config, export
+baseline and round-trip score in `cnb/fixtures/`) was named 45deg-369 until
+session 83 (2026-11-29). The change log below keeps the old name.
 **Engine dependency:** engine-repo work items **E13-1** (the
 `cnb:get-pitch-staff-position` hook) and **E13-2** (the `x-offset` notehead
 field), per
@@ -83,7 +86,7 @@ coloured signs exports anything new; it needs engine 1.6.0. Every table
 that uses none of them, and the five export baselines, are byte-identical.
 1.3.20, for both: the repeated heads' overlap and the breve's tie, §4.1d.
 Every config in repeat mode writes `cnb:multinote-overlap`, which needs
-engine 1.7.0; the Kite 4-369 and 45deg-369 baselines, in repeat mode, gain
+engine 1.7.0; the Kite 4-369 and Oval-4-369 baselines, in repeat mode, gain
 that line, and the default, sized and Twinline baselines are
 byte-identical. 1.3.21, for both: clefs sized about an anchor, §5.5 and
 §5.5a. A glyph clef with an anchor point registers its top as drawn from
@@ -98,7 +101,7 @@ anything new; the five export baselines are byte-identical, and no engine
 change is needed. 1.3.23, for both: a repeated minim's stem on one of its
 noteheads, §4.4c. Every config in repeat mode writes
 `cnb:multinote-stem-on-head #t`, which needs engine 1.9.0; the Kite 4-369
-and 45deg-369 baselines, in repeat mode, gain that line, Kite's with its
+and Oval-4-369 baselines, in repeat mode, gain that line, Kite's with its
 minim attachments centred as its crotchet's, and the default, sized and
 Twinline baselines are byte-identical. 1.3.24, for both: the breve in shape
 mode, §4.1d. A config in shape mode whose `durations.breveStyle` is
@@ -222,7 +225,7 @@ and x-offset. Two pitch classes that differ only in size get separate
 clauses.
 
 **Compatibility.** Configs that set no size export byte-identically to
-1.3.3. The default, Kite 4-369, 45deg-369 and Twinline compact baselines
+1.3.3. The default, Kite 4-369, Oval-4-369 and Twinline compact baselines
 are unchanged. `cnb/fixtures/sized-export-baseline.ly` pins a sized export.
 An engine render of that fixture measures every pitch class at its resolved
 height and width, within 5% (`cnb/tests/cnb-lilypond-tests.js`).
@@ -286,7 +289,7 @@ In repeat mode Section B writes it among the engine settings:
 
 The engine's default, `#f`, keeps its `cnb:multinote-padding` (−0.5 staff
 spaces, which was 58% of the default notehead's width and 37–38% of the
-Kite and 45deg-369 heads), so the Configurator writes the overlap whenever
+Kite and Oval-4-369 heads), so the Configurator writes the overlap whenever
 it is in repeat mode, and never in shape mode. `engine.multinotePadding` is
 retired (§5.2a): `cnb:multinote-padding` is never written. The preview
 (`CNBCard.repeatLayout`) and the engraving space the copies alike. The
@@ -303,19 +306,19 @@ preview draws now.
 
 **Verified** by an engine round trip (`cnb/tests/cnb-card-tests.js`,
 measured through `cnb/tests/engine-probe.js`): for the Kite 4-369 and
-45deg-369 fixtures, in repeat mode, every pitch class's engraved breve is
+Oval-4-369 fixtures, in repeat mode, every pitch class's engraved breve is
 within 0.001 staff spaces of the preview's, in width and in height. The
 width is compared with the preview's layout of the engraved head, since
 each engraved head is about 0.0002 staff spaces wider than the preview's
 (the export writes path coordinates to 4 places) and a breve has 8 heads:
-Kite 8.6680 engraved against 8.6683, 45deg-369 8.6681 against 8.6682;
+Kite 8.6680 engraved against 8.6683, Oval-4-369 8.6681 against 8.6682;
 the preview's own heads give 8.6667 and 8.6674. Since 1.3.14 the round
 trip also reads each engraved tie from the stencil (`measureTies`) and
 holds it to 0.001 staff spaces, every pitch class, against engine 1.3.1:
 its ends half a head in from each edge of the breve and at the heads'
-bottom (Kite −0.6667, 45deg-369 −0.6668, against the preview's −0.6667),
+bottom (Kite −0.6667, Oval-4-369 −0.6668, against the preview's −0.6667),
 its lowest ink (−1.5530 against −1.5529 for both) and the breve's height
-from the heads' top to it (Kite 2.2198, 45deg-369 2.2197, against
+from the heads' top to it (Kite 2.2198, Oval-4-369 2.2197, against
 2.2196). The engraved span, 7.3345 and 7.3346, is the preview's 7.3333
 and 7.3340 widened by the engraved heads. *(Those figures are engine
 1.3.1's, at the old padding.)* Since 1.3.20 the round trip runs against
@@ -518,7 +521,7 @@ This amends §4.4b (session 40). A shape's stem anchor is where the
 **stem's centre** goes, as the SVG's stem rect draws it: the importer reads
 each anchor at the rect's end-centre, unchanged, so a rect drawn centred on
 the notehead centres the stem. In 1.3.8–1.3.10 the anchor was the stem's
-edge, so a centred rect (Kite 4-369, 45deg-369) previewed and engraved half
+edge, so a centred rect (Kite 4-369, Oval-4-369) previewed and engraved half
 a stem off centre.
 
 LilyPond still puts the stem's edge on the attachment point, so the
@@ -562,13 +565,13 @@ the sides.
 **Exports that change:** every config with stems. Kite 4-369 writes
 `(0.0975 . 0.9)` and the minim's `(-0.2675 . 0.9)`, so its crotchet stems
 are centred and its export no longer matches the engine golden file's x;
-45deg-369 writes `(0.0975 . 0.8246)`. The five export baselines were
+Oval-4-369 writes `(0.0975 . 0.8246)`. The five export baselines were
 regenerated. **1.0.0 exports with stems, and exports made while 1.1.0 was in
 development, should be regenerated.**
 
 **Verified** by an engine round trip (`cnb/tests/cnb-card-tests.js`): for
 every card's octave chord, crotchet and minim, on the default, Kite 4-369
-and 45deg-369 fixtures, the engraved stem's centre lands within 0.001 staff
+and Oval-4-369 fixtures, the engraved stem's centre lands within 0.001 staff
 spaces of the preview's, as do its width and ends.
 
 **A repeated minim's stem on one of its noteheads (1.3.23).** In repeat
@@ -610,7 +613,7 @@ after the overlap (§4.1d):
 
 **Verified** by the engine round trips already in `cnb/tests/cnb-card-tests.js`
 (the default notehead in repeat mode, crotchet and minim, up and down; every
-card's stem on the default, Kite 4-369 and 45deg-369 fixtures), run against
+card's stem on the default, Kite 4-369 and Oval-4-369 fixtures), run against
 engine 1.9.0, each engraved stem within 0.001 staff spaces of the preview's.
 Session 73 adds the round trip of the engine's measured figures (the default
 notehead, Kite 4-369 and the tutorial's diamonds).
@@ -655,7 +658,7 @@ some notehead is black:
 - **Retired settings:** `palette` and `engine.useAccessibleColors`. A
   config that carries them still loads, and neither is read or emitted.
 
-**Baselines.** The five export baselines (default, Kite 4-369, 45deg-369,
+**Baselines.** The five export baselines (default, Kite 4-369, Oval-4-369,
 sized, Twinline compact) were regenerated, and the three fixture configs
 with palettes were converted. The colours are the same. What changes is the
 header (§5.2a), the A5 block above, and Kite's symbol names (its palette
@@ -689,7 +692,7 @@ F♯ on the default 4-8 staff exported `'(-2 2 4 8)` instead of
 of lines relative to its middle for every shift.
 
 Compatibility: at midpoint 12 the range is 0–23, so the default, Kite
-4-369, 45deg-369, the sized fixture and every gallery file except Twinline
+4-369, Oval-4-369, the sized fixture and every gallery file except Twinline
 export byte-identically. Twinline (midpoint 7) exports
 `'(-6 -3 -1 1 4 6)` instead of `'(-3 -1 1 4 6 8)`, three lines either side
 of G instead of two below and four above, and its baseline
@@ -1572,7 +1575,7 @@ written.
 
 **Verified** by an engine round trip (`cnb/tests/cnb-lilypond-tests.js`,
 measured through `cnb/tests/engine-probe.js`): for the default, Kite
-4-369 and 45deg-369 fixtures and every gallery file (Twinline among them),
+4-369 and Oval-4-369 fixtures and every gallery file (Twinline among them),
 the octave chord of every card engraves exactly the ledgers the card draws.
 
 ## 6. SECTION C — ADDITIONS

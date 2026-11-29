@@ -298,7 +298,7 @@ export const tests = [
       const withTriggers = { templates: [{ semiWithinOctave: 10, triggerPCs: [9], triggerMode: "proximity" }], proximityRule: true };
       assert(E.ledgerModeOf([2, 6], withTriggers) === "own", "triggers would be lost on write-back");
       assert(E.ledgerModeOf([0, 4, 8], { templates: [], proximityRule: true }) === "automatic", "no spots, none written");
-      assert(E.ledgerModeOf([3, 6, 9], { templates: [], proximityRule: true }) === "own", "45deg-369: no ledgers is own");
+      assert(E.ledgerModeOf([3, 6, 9], { templates: [], proximityRule: true }) === "own", "Oval-4-369: no ledgers is own");
       assert(defaultState().ledgerMode === "own", "the default config's override templates are own rules");
       const kite = JSON.parse(readFileSync(new URL("../fixtures/kite-4-369-config.json", import.meta.url), "utf8"));
       assert(E.stateFromConfig(kite).ledgerMode === "own", "Kite's override template is an own rule");

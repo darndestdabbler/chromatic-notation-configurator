@@ -52,7 +52,7 @@ function allConfigs() {
   const configs = {
     "default": CNBConfig.createDefault(),
     "kite-4-369": fixture("kite-4-369-config.json"),
-    "45deg-369": fixture("45deg-369-config.json"),
+    "Oval-4-369": fixture("oval-4-369-config.json"),
     "sized": fixture("sized-config.json"),
   };
   for (const file of galleryFixtureFiles()) configs[path.basename(file)] = gallery(path.basename(file));
@@ -156,8 +156,8 @@ export const tests = [
       deepEq(rules.map(r => r.apply.color), ["#50b4e9", undefined, undefined, "#cc79a7", null], "colour on the rules");
     }},
 
-  { name: "inferRules (§5.2): 45deg-369 → hollow every 2, colours every 3", fn: () => {
-      const deg = fixture("45deg-369-config.json");
+  { name: "inferRules (§5.2): Oval-4-369 → hollow every 2, colours every 3", fn: () => {
+      const deg = fixture("oval-4-369-config.json");
       deepEq(ruleSummary(deg), [
         ["Default (ellipse-45deg, solid)", "all"],
         ["Hollow, every 2 semitones from C♯", ODD],
@@ -247,8 +247,8 @@ export const tests = [
       ], "colour values");
     }},
 
-  { name: "ruleLines (§5.2): 45deg-369 → one shape, hollow every 2, colours every 3", fn: () => {
-      const deg = fixture("45deg-369-config.json");
+  { name: "ruleLines (§5.2): Oval-4-369 → one shape, hollow every 2, colours every 3", fn: () => {
+      const deg = fixture("oval-4-369-config.json");
       deepEq(I.ruleLines(deg, I.lookTable(deg)).map(l => l.words), [
         "Shape: ellipse 45deg everywhere",
         "Fill: solid, with hollow every 2 semitones from C♯",
@@ -284,9 +284,9 @@ export const tests = [
       }
     }},
 
-  { name: "writeBack: the default, Kite 4-369 and 45deg-369 exports do not change", fn: () => {
+  { name: "writeBack: the default, Kite 4-369 and Oval-4-369 exports do not change", fn: () => {
       for (const [name, config] of [["default", CNBConfig.createDefault()],
-        ["kite", fixture("kite-4-369-config.json")], ["45deg", fixture("45deg-369-config.json")]]) {
+        ["kite", fixture("kite-4-369-config.json")], ["oval-4-369", fixture("oval-4-369-config.json")]]) {
         eq(normalize(CNBLilypond.generate(written(config))), normalize(CNBLilypond.generate(config)), name);
       }
     }},
@@ -346,11 +346,11 @@ export const tests = [
 
   // ── designOf and withDesign (session 75, notehead-duration design §6.1) ──
 
-  { name: "designOf: the default config and every gallery file are your own noteheads; the Kite and 45deg fixtures repeated heads", fn: () => {
+  { name: "designOf: the default config and every gallery file are your own noteheads; the Kite and Oval-4-369 fixtures repeated heads", fn: () => {
       eq(I.designOf(CNBConfig.createDefault()), null, "default");
       for (const file of galleryFixtureFiles()) eq(I.designOf(gallery(path.basename(file))), null, path.basename(file));
       eq(I.designOf(fixture("kite-4-369-config.json")), "repeated", "kite");
-      eq(I.designOf(fixture("45deg-369-config.json")), "repeated", "45deg");
+      eq(I.designOf(fixture("oval-4-369-config.json")), "repeated", "Oval-4-369");
     }},
 
   { name: "withDesign: every design it writes is the one designOf reads, from every config", fn: () => {

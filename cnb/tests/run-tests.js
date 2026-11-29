@@ -61,6 +61,7 @@ const TEST_FILES = [
   "./cnb-preview-display-tests.js",
   "./cnb-steps-tests.js",
   "./check-gallery-examples.js",
+  "./oval-4-3579-mockup-tests.js",
 ];
 
 // ─── Runner ──────────────────────────────────────────────────────────────────

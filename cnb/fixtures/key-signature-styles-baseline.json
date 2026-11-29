@@ -1,5 +1,5 @@
 {
-  "description": "Session 54 (key-signature design §13.2): every fixture and gallery file, saved with each of session 53's key-signature styles (notehead-chords in the middle; accidentals in the middle and on every line set) in four keys, rendered by CNBCollection.render at crotchet through the stub DOM and exported by CNBLilypond.generate (its date line removed), hashed with session 53's code (commit 5656e8a), before the styles became one model. cnb/tests/cnb-key-signature-tests.js loads the same configs through CNBConfigIO.loadFromText, which converts the style, and holds every render and export to these hashes. The Clairnote SN and DN probes saved with notehead-chords were re-captured in session 55, when the two gallery files took Clairnote's own signatures (dots with tails, the tails imported shapes placed by their reference points), so those probes draw and export the files' new looks; every other probe matched its hash. The export probes of the Kite 4-369 and 45deg-369 fixtures, which are in repeat mode, were re-captured in session 58, when a repeat-mode export began writing cnb:multinote-overlap (the repeated heads' overlap as a share of the head's width); their signatures are unchanged, and every other probe matched its hash. The export probes of the Kite 4-369 and 45deg-369 fixtures were re-captured in session 72, when a repeat-mode export began writing cnb:multinote-stem-on-head and the Kite fixture's minim attachments were centred; their signatures are unchanged, and every other probe matched its hash. The drawn probes of the gallery files with a clef were re-captured in session 79, when the preview came to draw the clef 0.75 staff spaces after the staff's start, where the engine engraves it, with its gutter padding on its right only, and to space the marks from a glyph clef's origin; their exports are unchanged, and every other probe matched its hash.",
+  "description": "Session 54 (key-signature design §13.2): every fixture and gallery file, saved with each of session 53's key-signature styles (notehead-chords in the middle; accidentals in the middle and on every line set) in four keys, rendered by CNBCollection.render at crotchet through the stub DOM and exported by CNBLilypond.generate (its date line removed), hashed with session 53's code (commit 5656e8a), before the styles became one model. cnb/tests/cnb-key-signature-tests.js loads the same configs through CNBConfigIO.loadFromText, which converts the style, and holds every render and export to these hashes. The Clairnote SN and DN probes saved with notehead-chords were re-captured in session 55, when the two gallery files took Clairnote's own signatures (dots with tails, the tails imported shapes placed by their reference points), so those probes draw and export the files' new looks; every other probe matched its hash. The export probes of the Kite 4-369 and Oval-4-369 fixtures, which are in repeat mode, were re-captured in session 58, when a repeat-mode export began writing cnb:multinote-overlap (the repeated heads' overlap as a share of the head's width); their signatures are unchanged, and every other probe matched its hash. The export probes of the Kite 4-369 and Oval-4-369 fixtures were re-captured in session 72, when a repeat-mode export began writing cnb:multinote-stem-on-head and the Kite fixture's minim attachments were centred; their signatures are unchanged, and every other probe matched its hash. The drawn probes of the gallery files with a clef were re-captured in session 79, when the preview came to draw the clef 0.75 staff spaces after the staff's start, where the engine engraves it, with its gutter padding on its right only, and to space the marks from a glyph clef's origin; their exports are unchanged, and every other probe matched its hash.",
   "probes": [
     {
       "id": "default · notehead-chords · middle · C major",
@@ -152,79 +152,79 @@
       "length": 48577
     },
     {
-      "id": "45deg-369-config.json · notehead-chords · middle · C major",
+      "id": "oval-4-369-config.json · notehead-chords · middle · C major",
       "sha256": "8a52e71a23ab5e5b9f97f5159b573b388918113106b4a18154b3813aa0b5f41c",
       "length": 46893
     },
     {
-      "id": "45deg-369-config.json · notehead-chords · middle · A minor",
+      "id": "oval-4-369-config.json · notehead-chords · middle · A minor",
       "sha256": "e817b97afbbf802b9a68ca1e68c8f2bee44e085f370783f4c9e02bcd36db8b9c",
       "length": 47312
     },
     {
-      "id": "45deg-369-config.json · notehead-chords · middle · D major",
+      "id": "oval-4-369-config.json · notehead-chords · middle · D major",
       "sha256": "a7eb987b972dab450f8d6aab45a9cf2f88e1168b54412b4fa6f80a72038b750d",
       "length": 46895
     },
     {
-      "id": "45deg-369-config.json · notehead-chords · middle · E♭ major",
+      "id": "oval-4-369-config.json · notehead-chords · middle · E♭ major",
       "sha256": "f98e73cfe1b0e409282c70d56758d1265bff58a84b22acae030afba91a1bbb4a",
       "length": 46895
     },
     {
-      "id": "45deg-369-config.json · notehead-chords · middle · export",
-      "sha256": "e1bd0727aa7d6e8c64d6b3080e7a79cdfbe94623d73955497f527365f9c1a5a2",
-      "length": 6282
+      "id": "oval-4-369-config.json · notehead-chords · middle · export",
+      "sha256": "e146e81bf1127f9e970d93bdc69f6b6a8babba39a1a1ab9b2ece24922cb95b36",
+      "length": 6284
     },
     {
-      "id": "45deg-369-config.json · accidentals · middle · C major",
+      "id": "oval-4-369-config.json · accidentals · middle · C major",
       "sha256": "1469cbfd807dbf0090535b9956042b8d888ef607e483a0628400d9d39adeedc0",
       "length": 40816
     },
     {
-      "id": "45deg-369-config.json · accidentals · middle · A minor",
+      "id": "oval-4-369-config.json · accidentals · middle · A minor",
       "sha256": "1469cbfd807dbf0090535b9956042b8d888ef607e483a0628400d9d39adeedc0",
       "length": 40816
     },
     {
-      "id": "45deg-369-config.json · accidentals · middle · D major",
+      "id": "oval-4-369-config.json · accidentals · middle · D major",
       "sha256": "dd999808269877c3fa2ddc0b25665a48c73f569dd14322b5af370dd26e41663e",
       "length": 42987
     },
     {
-      "id": "45deg-369-config.json · accidentals · middle · E♭ major",
+      "id": "oval-4-369-config.json · accidentals · middle · E♭ major",
       "sha256": "98c866f33d3788a7f659e0e329c7cca1f7e26fb690cf300c86cfbc3cad6dca06",
       "length": 42818
     },
     {
-      "id": "45deg-369-config.json · accidentals · middle · export",
-      "sha256": "831be593fcb066428d13c2de7e84fa412bfe3620168fb8ed505c0712513ec626",
-      "length": 32976
+      "id": "oval-4-369-config.json · accidentals · middle · export",
+      "sha256": "28f5a38a0b4d589f9d75f76383319dd33904af6caf49fa1f5047dd0a9cab0f91",
+      "length": 32978
     },
     {
-      "id": "45deg-369-config.json · accidentals · every-set · C major",
+      "id": "oval-4-369-config.json · accidentals · every-set · C major",
       "sha256": "1469cbfd807dbf0090535b9956042b8d888ef607e483a0628400d9d39adeedc0",
       "length": 40816
     },
     {
-      "id": "45deg-369-config.json · accidentals · every-set · A minor",
+      "id": "oval-4-369-config.json · accidentals · every-set · A minor",
       "sha256": "1469cbfd807dbf0090535b9956042b8d888ef607e483a0628400d9d39adeedc0",
       "length": 40816
     },
     {
-      "id": "45deg-369-config.json · accidentals · every-set · D major",
+      "id": "oval-4-369-config.json · accidentals · every-set · D major",
       "sha256": "5d784ca003e22b27d47944354c4a22d979d915705cfeb19c6c66f49941043046",
       "length": 44701
     },
     {
-      "id": "45deg-369-config.json · accidentals · every-set · E♭ major",
+      "id": "oval-4-369-config.json · accidentals · every-set · E♭ major",
       "sha256": "c3d7e1e1257de22fbee1596a0e65a0520104fe3cf3f287cd37f9ebab4627f4fa",
       "length": 44361
     },
     {
-      "id": "45deg-369-config.json · accidentals · every-set · export",
-      "sha256": "a627b4cb33240a6aab74e257cebbf3f7773834974e20fbf924fccc7acc9a42c2",
-      "length": 46765
+      "id": "oval-4-369-config.json · accidentals · every-set · export",
+      "sha256": "2e725af9760ade037dc1e715a0098453ac2d99110259a8553c06d60640cc7ff4",
+      "length": 46767
     },
     {
       "id": "sized-config.json · notehead-chords · middle · C major",

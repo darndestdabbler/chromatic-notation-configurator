@@ -444,9 +444,10 @@ engine README for engine installation, options, and its test tooling.
 
 ### A worked example, checked in
 
-Two reference notations are checked in. Both use the 3-6-9 staff with 3
-semitones per staff space, 4-semitone noteheads, a three-colour cycle and
-solid and hollow heads in alternation. Any config exports headlessly with
+Three reference notations are checked in. Kite 4-369 and Oval-4-369 use
+the 3-6-9 staff with 3 semitones per staff space, 4-semitone noteheads, a
+three-colour cycle and solid and hollow heads in alternation. Oval-3-3579
+uses the 3-5-7-9 staff, below. Any config exports headlessly with
 `node cnb/fixtures/export-config.mjs <config.json> [out.ly]`.
 
 **Kite 4-369, the golden one.** This is the system reproduction used for
@@ -466,19 +467,48 @@ Rendered through the engine, this export passes the engine's golden
 assertion suite (74/74) and is pixel-identical to the engine repo's
 `joy-to-the-world` golden baseline.
 
-**45deg-369, the reference alternative.** It is gentler than Kite:
-ellipses tilted 45°, with stems on the head's vertical centre line at the
-edge of the hole, so a stem never crosses the hollow.
+**Oval-4-369, the reference alternative** (named 45deg-369 until 1.2.0). It
+is gentler than Kite. Its heads are ovals tilted 45°, with stems on the
+head's vertical centre line at the edge of the hole, so a stem never crosses
+the hollow.
 
-- `cnb/fixtures/45deg.svg` — the notehead, with its hollow and stem
-  anchors, from the Music Glyph Toolkit
-- `cnb/fixtures/45deg-369-config.json` — the complete design as a
+The ovals look reasonable at 45°, and the angle matters because a notehead
+is held to its height. An oval turned steeper is scaled down to keep that
+height, so it comes out narrower, with less ink and a smaller hole. One
+turned flatter comes out wider. A wider head reads better when the music is
+drawn small, and takes more room along the staff. At 45° an oval is exactly
+as wide as it is tall, and heads in one column of a chord can come closest.
+The [Oval-4-3579 investigation](docs/planning/oval-4-3579-investigation.md)
+works through the trade.
+
+- `cnb/fixtures/45deg.svg` — the notehead (the shape `ellipse-45deg`), with
+  its hollow and stem anchors, from the Music Glyph Toolkit
+- `cnb/fixtures/oval-4-369-config.json` — the complete design as a
   loadable config
-- `cnb/fixtures/45deg-369-export-baseline.ly` — its export; tests keep it
+- `cnb/fixtures/oval-4-369-export-baseline.ly` — its export; tests keep it
   byte-identical
-- `cnb/fixtures/joy-to-the-world-45deg.ly` — the same score through this
-  export; a test engraves it with the engine (1.2.0 or later) when
+- `cnb/fixtures/joy-to-the-world-oval-4-369.ly` — the same score through
+  this export; a test engraves it with the engine (1.2.0 or later) when
   `lilypond` is on `PATH`
+
+**Oval-3-3579, the third.** Its ovals are 3 semitones tall and tilted 45°,
+solid and hollow by turns and black. The staff has lines at ±3, 5, 7 and 9
+semitones from the middle, two semitones apart. At this height a minor third
+stacks in one column, so every triad does. The head is an odd number of
+semitones tall, so its pitch sits 2/3 of the way up it (the shape's
+reference point) rather than in its middle. In the gap in the middle of the
+staff, C takes B's ledger and C♯ its own, set with the Staff step's own
+ledger rules. The [investigation](docs/planning/oval-4-3579-investigation.md)
+records how it was designed.
+
+- `cnb/fixtures/oval-3-3579.svg` — the notehead, with its hollow and stem
+  rects, in the Music Glyph Toolkit's format
+- `cnb/fixtures/oval-3-3579-config.json` — the complete design as a
+  loadable config
+- `cnb/fixtures/oval-3-3579-export-baseline.ly` — its export; tests keep it
+  byte-identical
+- `cnb/fixtures/joy-to-the-world-oval-3-3579.ly` — the same score through
+  this export; a test engraves it with the engine (1.9.0 or later)
 
 ## Designing a Notation System
 

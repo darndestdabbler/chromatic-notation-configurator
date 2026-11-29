@@ -65,7 +65,7 @@ const STYLES_BASELINE = path.join(FIXTURES, "key-signature-styles-baseline.json"
 // the files took Clairnote's own signatures (dots with tails, the tails
 // imported shapes placed by their reference points). The Clairnote probes of
 // key-signature-styles-baseline.json were re-captured in session 55 too.
-// In session 58 the export probes of the Kite 4-369 and 45deg-369 fixtures,
+// In session 58 the export probes of the Kite 4-369 and Oval-4-369 fixtures,
 // which are in repeat mode, were re-captured when a repeat-mode export began
 // writing cnb:multinote-overlap; their signatures are unchanged. They were
 // re-captured again in session 72, when a repeat-mode export began writing
@@ -88,7 +88,7 @@ export function signatureProbes() {
   const load = file => CNBConfigIO.loadFromText(fs.readFileSync(file, "utf8")).config;
   const sources = [
     ["default", CNBConfig.createDefault()],
-    ...["kite-4-369-config.json", "45deg-369-config.json", "sized-config.json"]
+    ...["kite-4-369-config.json", "oval-4-369-config.json", "sized-config.json"]
       .map(f => [f, load(path.join(FIXTURES, f))]),
     ...fs.readdirSync(GALLERY_DIR).filter(f => f.endsWith(".json")).sort()
       .map(f => [`gallery/${f}`, load(path.join(GALLERY_DIR, f))]),
@@ -125,7 +125,7 @@ export function captureStylesBaseline() {
   const load = file => CNBConfigIO.loadFromText(fs.readFileSync(file, "utf8")).config;
   const sources = [
     ["default", CNBConfig.createDefault()],
-    ...["kite-4-369-config.json", "45deg-369-config.json", "sized-config.json"].map(f => [f, load(path.join(FIXTURES, f))]),
+    ...["kite-4-369-config.json", "oval-4-369-config.json", "sized-config.json"].map(f => [f, load(path.join(FIXTURES, f))]),
     ...fs.readdirSync(GALLERY_DIR).filter(f => f.endsWith(".json")).sort().map(f => [`gallery/${f}`, load(path.join(GALLERY_DIR, f))]),
   ];
   const saved = (source, style, position, definitions) => {

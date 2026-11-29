@@ -234,7 +234,7 @@ shapes: {
 - `semitoneHeight` determines the rendered size. Scale factor = `(semitoneHeight × pxPerSemi) / naturalHeight`.
 - `anchors` is `null` for stemless shapes. The stem module handles this (no stem drawn).
 - The 4-point anchor model (crotchet-up/down, minim-up/down) accounts for the fact that stem width (~1/5 semitone) affects where the stem visually attaches to filled vs. hollow noteheads. Inkscape extension output provides these.
-- **An anchor is the stem's centre (session 40).** The preview draws the stem centred on it and the export writes the attachment half a stem outward of it, where LilyPond puts the stem's edge (LY spec §4.4c), so a stem goes where the SVG's stem rect puts it: the Kite 4-369 and 45deg-369 stems are centred. The default notehead's anchors (±146.426) put the up stem's right edge and the down stem's left edge on its sides on its staff of 4 semitones per staff space; each gallery file sets them for its own staff, so its stems sit on the sides too. A config saved earlier keeps its stored anchors, which now place the stem's centre.
+- **An anchor is the stem's centre (session 40).** The preview draws the stem centred on it and the export writes the attachment half a stem outward of it, where LilyPond puts the stem's edge (LY spec §4.4c), so a stem goes where the SVG's stem rect puts it: the Kite 4-369 and Oval-4-369 stems are centred. The default notehead's anchors (±146.426) put the up stem's right edge and the down stem's left edge on its sides on its staff of 4 semitones per staff space; each gallery file sets them for its own staff, so its stems sit on the sides too. A config saved earlier keeps its stored anchors, which now place the stem's centre.
 - `hollowPath` overlay uses white fill. Known limitation: only works on white/solid backgrounds.
 - `lilypondPath` and `lilypondHollowPath` are the pre-baked LilyPond-format paths from `data-lilypond-notehead` / `data-lilypond-hollow` SVG attributes. They are stored in semitone units, Y up. When they are available, the exporter re-emits them from their parsed numbers, divided by the staff's semitones per staff space (or `axisUnitsPerStaffSpace` under a pitch axis). When null, it falls back to converting `svgPath` with the toolkit's normalisation: ÷ SVG units per semitone, Y negated, then the same division (LY spec v1.3 §4.1b; corrected in session 11 for audit 2026-11-02 H2/H3, because earlier exports used them verbatim and were mis-scaled).
 
@@ -618,7 +618,7 @@ durations: {
 **Design note on the overlap (session 58).** The operator picked it from
 mock-ups (`docs/planning/repeat-overlap-mockups/`): the old −0.5 staff
 spaces overlapped 58% of the default notehead but 37–38% of the Kite and
-45deg-369 heads, since those staffs have 3 semitones per staff space. A
+Oval-4-369 heads, since those staffs have 3 semitones per staff space. A
 share of the head's own width reads the same on every staff. The Noteheads
 step sets it under Repeated heads (beside the repeat choice above the
 canvas until session 75), as a percentage, and the preview
@@ -645,7 +645,7 @@ the key-scoped ones. The rules are ordinary rules, so the Advanced rule
 editor shows them, and an edit there that breaks a design leaves the
 notation as the designer's own. Nothing is converted on load:
 `createDefault`, the fixtures and the gallery files read as the designer's
-own (the Kite 4-369 and 45deg-369 fixtures as repeated heads), and New and
+own (the Kite 4-369 and Oval-4-369 fixtures as repeated heads), and New and
 the page's first open start from `withDesign(createDefault(),
 "conventional")`. The three conventional shapes are the operator's SVGs in
 `cnb/assets/shapes/conventional/`, drawn from Emmentaler (SIL OFL 1.1),
@@ -1669,7 +1669,7 @@ edge on the attachment point, so the export writes that point half the
 stem's 0.13 staff spaces outward of the anchor (LY spec §4.4c). The
 engraved and previewed stems then sit at the same place (an engine round
 trip in `cnb/tests/cnb-card-tests.js` measures the centre within 0.001
-staff spaces for the default, Kite and 45deg-369 fixtures). From session 33
+staff spaces for the default, Kite and Oval-4-369 fixtures). From session 33
 to 39 the anchor was the stem's edge, so a stem drawn centred in its SVG
 previewed and engraved half a stem off centre.
 

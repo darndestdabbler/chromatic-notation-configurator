@@ -694,7 +694,7 @@ export const tests = [
       }
     }},
 
-  // Engine-backed (session 18): the Kite and 45deg-369 fixtures are in repeat
+  // Engine-backed (session 18): the Kite and Oval-4-369 fixtures are in repeat
   // mode; each engraved minim, semibreve and breve stencil (the engine's
   // repeated heads, cnb:build-duration-stencil) is as wide, in staff spaces,
   // as the preview's repeated group. Skips with the reason logged without
@@ -715,14 +715,14 @@ export const tests = [
   // (measureTies): its ends at the two groups' centres, each measured from
   // its own edge of the stencil (half a group in), and at the heads' bottom;
   // its lowest ink; and the breve's height from the heads' top to it.
-  { name: "repeatLayout (engine): Kite and 45deg-369 repeated heads, at overlaps 1/3 and 0.25, engrave at the preview's widths, and the breve's tie at its groups' centres (0.001 staff spaces)", fn: async () => {
+  { name: "repeatLayout (engine): Kite and Oval-4-369 repeated heads, at overlaps 1/3 and 0.25, engrave at the preview's widths, and the breve's tie at its groups' centres (0.001 staff spaces)", fn: async () => {
       const engine = findEngine();
       if (engine.skip) { console.log(`      (skipped: ${engine.skip})`); return; }
       const failures = [];
       const check = (what, engraved, preview) => {
         if (!(Math.abs(engraved - preview) <= 0.001)) failures.push(`${what}: engraved ${engraved} staff spaces, preview ${preview}`);
       };
-      for (const file of ["kite-4-369-config.json", "45deg-369-config.json"]) {
+      for (const file of ["kite-4-369-config.json", "oval-4-369-config.json"]) {
         for (const overlap of [undefined, 0.25]) {
           const config = CNBConfigIO.loadFromText(readFileSync(path.join(FIXTURES, file), "utf8")).config;
           if (overlap !== undefined) config.durations.repeatOverlap = overlap;
@@ -890,20 +890,22 @@ export const tests = [
     }},
 
   // Engine-backed (session 34): the preview draws the engine's stem. For every
-  // card's octave chord, crotchet and minim, on the default, Kite 4-369 and
-  // 45deg-369 fixtures, the engraved stem's direction, thickness and both
-  // ends, in staff spaces from the middle line, match the rendered card's,
+  // card's octave chord, crotchet and minim, on the default, Kite 4-369,
+  // Oval-4-369 and (session 83) Oval-3-3579 fixtures, the engraved stem's
+  // direction, thickness and both ends, in staff spaces from the middle
+  // line, match the rendered card's,
   // and (session 40) so does its centre's x from the notehead's centre. The
   // cards cover stems up and down, shortened (far head on the middle line or
   // past it) and full length. Skips with the reason logged without LilyPond
   // or the engine.
-  { name: "stem (engine): every card's stem engraves at the preview's direction, x, thickness and ends, default, Kite and 45deg, crotchet and minim", fn: async () => {
+  { name: "stem (engine): every card's stem engraves at the preview's direction, x, thickness and ends, default, Kite, Oval-4-369 and Oval-3-3579, crotchet and minim", fn: async () => {
       const engine = findEngine();
       if (engine.skip) { console.log(`      (skipped: ${engine.skip})`); return; }
       const load = (f) => CNBConfigIO.loadFromText(readFileSync(path.join(FIXTURES, f), "utf8")).config;
       const failures = [];
       for (const [label, config] of [["default", CNBConfig.createDefault()],
-        ["Kite 4-369", load("kite-4-369-config.json")], ["45deg-369", load("45deg-369-config.json")]]) {
+        ["Kite 4-369", load("kite-4-369-config.json")], ["Oval-4-369", load("oval-4-369-config.json")],
+        ["Oval-3-3579", load("oval-3-3579-config.json")]]) {
         failures.push(...await stemRoundTrip(engine, label, config));
       }
       if (failures.length > 0) throw new Error(failures.join("\n    "));
@@ -1029,10 +1031,10 @@ export const tests = [
       if (failures.length > 0) throw new Error(failures.slice(0, 30).join("\n    ") + (failures.length > 30 ? `\n    … ${failures.length} in all` : ""));
     }},
 
-  // Session 40: the Kite and 45deg-369 SVGs draw their crotchet stem rects
+  // Session 40: the Kite and Oval-4-369 SVGs draw their crotchet stem rects
   // centred on the notehead, and the stem goes where the rect puts it.
-  { name: "stem: the Kite 4-369 and 45deg-369 crotchet stems are centred on the notehead, up and down", fn: () => {
-      for (const f of ["kite-4-369-config.json", "45deg-369-config.json"]) {
+  { name: "stem: the Kite 4-369 and Oval-4-369 crotchet stems are centred on the notehead, up and down", fn: () => {
+      for (const f of ["kite-4-369-config.json", "oval-4-369-config.json"]) {
         const config = CNBConfigIO.loadFromText(readFileSync(path.join(FIXTURES, f), "utf8")).config;
         const grid = CNBGrid.create(config, { minSemi: -4, maxSemi: 28 });
         const directions = new Set();

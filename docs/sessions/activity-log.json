@@ -1395,6 +1395,32 @@
       "dateTime": "2026-11-19T04:54:53.777000-05:00",
       "task": "Release 1.1.0: the framework packs and publishes what is on the trunk.",
       "releasable": true
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 83,
+      "dateTime": "2026-11-29T08:59:10.680000-05:00",
+      "task": "Investigate the operator's third sample notation, Oval-4-3579 (4-semitone ovals, solid and hollow by turns, on a staff with lines at 3, 5, 7 and 9 semitones), in a planning document in docs/planning/ with the operator's LilyPond mockup checked in beside it and previews and an engraving for the operator to look at: the oval's proportions and rotation (45, 60 and 90 degrees and what the published theory on stacking oval noteheads suggests for a 4-semitone head on the 3-5-7-9 and 3-6-9 staves), judged for legibility drawn small against room on the staff; the four points of the session plan (proportions are a trade, rotation changes the proportions of a head held to a fixed height, a rotation control perhaps, stacking) written for a designer; whether the Configurator and the engine draw the 3-5-7-9 staff, its ledgers and the mockup's clef as they are; and whether a rotation control is worth building and where it would sit. The operator's decisions are recorded in it and what is to be built becomes numbered sessions after this one in the session plan. Then rename the 45deg-369 reference notation Oval-4-369 throughout the fixtures, tests, README, architecture plan, LY spec and a new 1.2.0 CHANGELOG entry, with the README and the tutorial saying the ovals look reasonable at 45 degrees and why the angle matters; and, if the investigation settles the rotation, check in Oval-4-3579 as a test-gated fixture as Kite 4-369 and Oval-4-369 are (its SVG, config, export baseline and engine round trip).",
+      "releasable": false
+    },
+    {
+      "kind": "amendment",
+      "sessionNumber": 83,
+      "dateTime": "2026-11-29T12:29:32.182000-05:00",
+      "what": "step 'oval-4-3579-fixture': its files and checks",
+      "reason": "The operator decided (investigation, 2026-11-29) that the mockup's notation is Oval-3-3579, 3 semitones tall, not Oval-4-3579: the fixture's files and its name check are renamed to oval-3-3579; nothing else changes",
+      "by": "claude-code (anthropic, claude-opus-5-5)"
+    },
+    {
+      "kind": "decision",
+      "decisionId": "D1",
+      "ordinal": 1,
+      "sessionNumber": 83,
+      "decidedOn": "2026-11-29",
+      "recordedAt": "2026-11-29T13:23:22.710000-05:00",
+      "decider": "operator",
+      "headline": "Session 83's fixture is Oval-3-3579, not Oval-4-3579: the mockup's heads are 3 semitones tall, as intended",
+      "body": "Session 83's plan named the operator's third sample notation Oval-4-3579 and\nasked step 4 to check it in as a fixture if step 2 settled its rotation.\nStep 2 measured the operator's mockup (`Oval-4-3579-Notation.svg`, checked in\nunder `docs/planning/oval-4-3579-mockups/`): its ovals are 3 semitones tall,\nnot 4. In the decisions step (2026-11-29) the operator answered that this is\nas intended, and that the mockup \"should have been labelled Oval-3-3579\". For\na head an odd number of semitones tall, the pitch sits 2/3 of the way up the\nhead. The operator also chose the rotation, 45 degrees with axes 1.42 : 1,\nand the ledgers as drawn (C takes B's ledger, C\u266f its own).\n\nSo the fixture session 83 checks in under step 4 is **Oval-3-3579**\n(`cnb/fixtures/oval-3-3579.svg`, `oval-3-3579-config.json`,\n`oval-3-3579-export-baseline.ly`, `joy-to-the-world-oval-3-3579.ly`), and no\nOval-4-3579 fixture is to be made. A 4-semitone fixture would contradict the\noperator's drawing and decision. Downstream, the trainer\n(`chromatic-notation-trainer`, its session 24) takes Oval-3-3579 and\nOval-4-369 from this session.\n\nThe operator confirmed this record of the decision on 2026-11-29, when\nverification round 3 asked for a formal amendment. The step's files were\nrenamed on the record with `dabbler session plan amend`. The session plan's\nstep 4 and the investigation's Decisions section\n(`docs/planning/oval-4-3579-investigation.md`) say the same."
     }
   ]
 }

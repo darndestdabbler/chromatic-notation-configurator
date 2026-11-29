@@ -1,10 +1,10 @@
 \version "2.24.2"
 
-%% Session 16 round-trip: the Kite round-trip score
-%% (joy-to-the-world-configurator.ly) engraved in 45deg-369, the reference
-%% alternative to Kite 4-369. The include is the checked-in export of
-%% 45deg-369-config.json.
-\include "45deg-369-export-baseline.ly"
+%% Session 83 round-trip: the Kite round-trip score
+%% (joy-to-the-world-configurator.ly) engraved in Oval-3-3579, the third
+%% reference notation. The include is the checked-in export of
+%% oval-3-3579-config.json.
+\include "oval-3-3579-export-baseline.ly"
 \include "cnb/test-ids.ly"
 
 \book {

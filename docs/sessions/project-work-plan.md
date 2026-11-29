@@ -94,6 +94,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 80 | The UI is stable, a fourth try | no | 2026-11-18 |
 | 81 | The changelog and version 1.1.0 | no | 2026-11-19 |
 | 82 | Release 1.1.0 (release: 1.1.0) | yes | 2026-11-19 |
+| 83 | Investigating Oval-4-3579, and 45deg-369 renamed Oval-4-369 | no | 2026-11-29 |
 
 ### Session 2 — Consumer rethread (P3)
 
@@ -834,3 +835,13 @@ Set the version on the trunk to 1.1.0 for session 82's release. version.json goe
 **Releasable: yes.**
 
 Release 1.1.0: the framework packs and publishes what is on the trunk.
+
+### Session 83 — Investigating Oval-4-3579, and 45deg-369 renamed Oval-4-369
+
+**Releasable: no.**
+
+Investigate the operator's third sample notation, Oval-4-3579 (4-semitone ovals, solid and hollow by turns, on a staff with lines at 3, 5, 7 and 9 semitones), in a planning document in docs/planning/ with the operator's LilyPond mockup checked in beside it and previews and an engraving for the operator to look at: the oval's proportions and rotation (45, 60 and 90 degrees and what the published theory on stacking oval noteheads suggests for a 4-semitone head on the 3-5-7-9 and 3-6-9 staves), judged for legibility drawn small against room on the staff; the four points of the session plan (proportions are a trade, rotation changes the proportions of a head held to a fixed height, a rotation control perhaps, stacking) written for a designer; whether the Configurator and the engine draw the 3-5-7-9 staff, its ledgers and the mockup's clef as they are; and whether a rotation control is worth building and where it would sit. The operator's decisions are recorded in it and what is to be built becomes numbered sessions after this one in the session plan. Then rename the 45deg-369 reference notation Oval-4-369 throughout the fixtures, tests, README, architecture plan, LY spec and a new 1.2.0 CHANGELOG entry, with the README and the tutorial saying the ovals look reasonable at 45 degrees and why the angle matters; and, if the investigation settles the rotation, check in Oval-4-3579 as a test-gated fixture as Kite 4-369 and Oval-4-369 are (its SVG, config, export baseline and engine round trip).
+
+**Amended after acceptance:**
+
+- 2026-11-29 — step 'oval-4-3579-fixture': its files and checks: The operator decided (investigation, 2026-11-29) that the mockup's notation is Oval-3-3579, 3 semitones tall, not Oval-4-3579: the fixture's files and its name check are renamed to oval-3-3579; nothing else changes (claude-code (anthropic, claude-opus-5-5))

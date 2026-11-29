@@ -2672,7 +2672,9 @@ staff with lines at 3, 5, 7 and 9 semitones. The mockup,
 turned 45, 60 and 90 degrees. 45deg-369 is renamed **Oval-4-369**, so that
 the reference notations are named alike, by head, height and staff, as
 Kite 4-369 is; 45 degrees is then documented as a rotation at which its
-ovals look reasonable, not as the notation's name.
+ovals look reasonable, not as the notation's name. *(Step 2 found the
+mockup's heads to be 3 semitones tall. The operator confirmed that this was
+intended, so the notation is Oval-3-3579, and step 4 is amended to match.)*
 
 What is to be written down, for ovals and for any notehead shape:
 
@@ -2714,10 +2716,81 @@ What is to be written down, for ovals and for any notehead shape:
    `45deg.svg` change is decided in step 2; a saved config that names the
    shape still opens. The README and the tutorial say that the ovals look
    reasonable at 45 degrees, and say why the angle matters.
-4. If step 2 settles the rotation, Oval-4-3579 as a checked-in, test-gated
-   fixture as Kite 4-369 and Oval-4-369 are (the SVG, the config, the
-   export baseline and the engine round trip); otherwise that is the first
-   of the sessions step 2 plans.
+4. If step 2 settles the rotation, the sample notation as a checked-in,
+   test-gated fixture as Kite 4-369 and Oval-4-369 are (the SVG, the config,
+   the export baseline and the engine round trip); otherwise that is the
+   first of the sessions step 2 plans. *(Amended 2026-11-29, by the
+   operator's decision in step 2: the fixture is **Oval-3-3579**,
+   `cnb/fixtures/oval-3-3579*`, not Oval-4-3579. The operator confirmed
+   that the mockup's heads are 3 semitones tall, as intended, and that its
+   file "should have been labelled Oval-3-3579". The session keeps its
+   registered title, and the investigation keeps the mockup's name. The
+   operator chose this amendment of the plan's text on 2026-11-29, when the
+   fixture's name was questioned in review.)*
+
+*(Session 83, 2026-11-29: the operator's decisions are recorded in
+`docs/planning/oval-4-3579-investigation.md`. The mockup's heads are 3
+semitones tall, as intended, so the notation is **Oval-3-3579**. Its pitch sits
+2/3 of the way up the head, which the shape's reference point (session 60)
+already does. Its oval is turned 45°, axes 1.42 : 1. Its ledgers are as drawn
+(C takes B's ledger, C♯ its own), which the Staff step's own ledger rules
+already allow, so the Automatic ledgers are unchanged. The rotation is
+settled, so step 4 is done in this session, as Oval-3-3579. `ellipse-45deg`
+and `45deg.svg` keep their names. A rotation control is to be built: session
+84.)*
+
+### Session 84: Turning a notehead in the Configurator
+
+**Why.** A designer looking for the balance between legibility drawn small
+and room on the staff turns an oval, or any shape that is not a circle, and
+watches its width and its stacking change. Held to its height, a turned
+shape changes its width (session 83's investigation, §2.2, §2.4). Today each
+angle is an Inkscape round trip, with the stems and the reference point
+placed again. The operator chose to build the control as the investigation's
+§5 describes (2026-11-29). Release version proposed: with 1.2.0, a minor
+version, since it adds a feature and breaks no config.
+
+1. Register.
+2. In the notehead panel's Shape row, *Turn*, in degrees, beside the
+   reference point's picker:
+   - while it moves, the twelve noteheads redraw at the rule's height, so the
+     width follows, with the width ÷ height and the stacking step (the
+     smallest interval that stacks in one column) shown beside it;
+   - Done writes a turned copy of the shape: its path, hollow and reference
+     point turned about the origin, its box measured again, and each stem
+     anchor keeping its x and moved onto the turned outline at that x;
+   - the rules that named the shape name the copy.
+
+   The export is unchanged, since a turned shape is ordinary path data. The
+   change comes with each module's tests and the UAT.
+3. The tutorial and the README say what turning does to a head's width and
+   stacking, after the investigation's §2.
+4. The operator's two reference drawings, `D:\45DegNoteheads.svg` and
+   `D:\60DegNoteheads.svg` (added 2026-11-29), are checked in beside the
+   mockup in `docs/planning/oval-4-3579-mockups/`. Each shows "3 - 48, 2/3
+   pitch point" and "4 - 369, 1/2 pitch point", at 45 and at 60 degrees. A
+   line in the investigation says what they show: a head an odd number of
+   semitones tall takes its pitch 2/3 of the way up, and an even one in its
+   middle. The Turn control's tests and UAT can use them as the angles to
+   compare.
+
+### Session 85: Oval-3-48, a fourth reference notation
+
+**Why.** The operator's reference drawings (session 84, step 4) show
+3-semitone ovals on the 4-8 staff, the pitch 2/3 of the way up the head, as
+Oval-3-3579 has it. The operator asked for it as another reference notation
+(2026-11-29). Release version proposed: with 1.2.0, a minor version, since
+it adds a reference notation and breaks no config.
+
+1. Register.
+2. The operator confirms from the drawings:
+   - the angle, 45° or 60°;
+   - the ledgers on the 4-8 staff, as drawn or the Automatic ones;
+   - solid and hollow by turns, and the clef.
+3. Oval-3-48 as a checked-in, test-gated fixture as Oval-3-3579 is (the
+   SVG, the config with the pitch point as the shape's reference point, the
+   export baseline and the engine round trip), with the README and the
+   1.2.0 `CHANGELOG.md` entry following.
 
 ---
 

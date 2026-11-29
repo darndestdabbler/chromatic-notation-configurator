@@ -2,7 +2,7 @@
  * cnb-builtin-shapes-tests.js — Unit tests for the built-in notehead shapes
  * (session 27, design docs/planning/notehead-first-editor-design.md §2)
  *
- * Each built-in notehead shape equals its source (createDefault, the 45deg-369 and
+ * Each built-in notehead shape equals its source (createDefault, the Oval-4-369 and
  * Kite 4-369 fixtures); withShape adds a shape once and never overwrites
  * one; and an unused shape added to a config leaves its export unchanged.
  */
@@ -76,7 +76,7 @@ export const tests = [
 
   { name: "get: each built-in shape equals its source", fn: () => {
       deepEq(B.get("crotchet-minim"), CNBConfig.createDefault().shapes["crotchet-minim"], "crotchet-minim");
-      deepEq(B.get("ellipse-45deg"), fixture("45deg-369-config.json").shapes["ellipse-45deg"], "ellipse-45deg");
+      deepEq(B.get("ellipse-45deg"), fixture("oval-4-369-config.json").shapes["ellipse-45deg"], "ellipse-45deg");
       const kite = fixture("kite-4-369-config.json").shapes;
       deepEq(B.get("kite-up"), kite["kite-up"], "kite-up");
       deepEq(B.get("kite-down"), kite["kite-down"], "kite-down");

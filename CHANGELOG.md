@@ -1,5 +1,39 @@
 # Changelog
 
+## 1.2.0 (unreleased)
+
+### A third reference notation, Oval-3-3579
+
+- It is checked in beside Kite 4-369 and Oval-4-369. Its ovals are
+  3 semitones tall, tilted 45°, with axes 1.42 : 1. Its pitch sits 2/3 of the
+  way up the head, through the shape's reference point. Its heads are solid
+  and hollow by turns. The staff has lines at ±3, 5, 7 and 9 semitones. In
+  the staff's middle gap, C takes B's ledger and C♯ its own. It uses the
+  dozenal clef. Session 83's investigation
+  (`docs/planning/oval-4-3579-investigation.md`) records why: the
+  proportions, the rotation and how heads stack.
+- Files: `cnb/fixtures/oval-3-3579.svg`, `oval-3-3579-config.json`,
+  `oval-3-3579-export-baseline.ly` and `joy-to-the-world-oval-3-3579.ly`.
+  Tests keep the export byte-identical, and engine round trips hold its
+  stems and ledgers to the preview and engrave the score.
+
+### 45deg-369 is renamed Oval-4-369
+
+The reference notations are now named alike, by head, height and staff, as
+Kite 4-369 is. 45 degrees is the angle at which its ovals look reasonable,
+not the notation's name (session 83,
+`docs/planning/oval-4-3579-investigation.md`).
+
+- `cnb/fixtures/45deg-369-config.json`, `45deg-369-export-baseline.ly` and
+  `joy-to-the-world-45deg.ly` are now `oval-4-369-config.json`,
+  `oval-4-369-export-baseline.ly` and `joy-to-the-world-oval-4-369.ly`.
+- The config's name and label are Oval-4-369 and its suffix `-Oval-4-369`,
+  and its export's header, `cnb:file-suffix`, `cnb:notation-label` and
+  footnote say so. Nothing else in the export changes.
+- The shape keeps its name, `ellipse-45deg`, and its drawing,
+  `cnb/fixtures/45deg.svg`, so a saved config that names the shape opens as
+  before.
+
 ## 1.1.0
 
 The Configurator is rebuilt around the noteheads as twelve steps, and its
