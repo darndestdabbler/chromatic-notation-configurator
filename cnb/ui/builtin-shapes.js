@@ -13,6 +13,15 @@
  * the noteheads (NAMES), and since session 75 the conventional noteheads
  * are reached so too (CONVENTIONAL_SHAPES).
  *
+ * Since session 84 there are ten ovals (OVALS), which the notehead panel
+ * offers under More ovals rather than among NAMES: one oval (axes
+ * 1.42 : 1) turned 20, 25, 30, 45 and 60 degrees and drawn 4 semitones
+ * tall, each with its stems through the middle and with its stems on its
+ * sides (placed for 3 semitones a staff space), the SVGs of
+ * cnb/assets/shapes/ovals/, written by build-ovals.mjs there. The 45° one
+ * with stems through the middle is ellipse-45deg-1p42, beside ellipse-45deg
+ * (axes 5 : 3), which is unchanged.
+ *
  * A built-in shape enters a config only when it is first chosen
  * (withShape). The exporter emits only the shapes in use, so an unused
  * built-in shape changes nothing.
@@ -164,6 +173,474 @@ const SHAPES = {
 };
 
 /**
+ * The ovals (session 84), by name, offered by the notehead panel under More
+ * ovals rather than among NAMES, so the Shape row stays short: the SVGs of
+ * cnb/assets/shapes/ovals/ as the SVG importer reads them.
+ */
+const OVAL_SHAPES = {
+  "ellipse-20deg": {
+    "displayName": "Oval 20°, stems in the middle",
+    "svgPath": "M 252.243 -91.809 C 287.95 6.297 203.964 126.931 64.654 177.636 C -74.656 228.34 -216.535 189.914 -252.243 91.809 C -287.95 -6.297 -203.964 -126.931 -64.654 -177.636 C 74.656 -228.34 216.535 -189.914 252.243 -91.809 Z",
+    "svgHollowPath": "M 227.018 -82.628 C 244.872 -33.575 157.706 43.184 32.327 88.818 C -93.052 134.452 -209.165 131.681 -227.018 82.628 C -244.872 33.575 -157.706 -43.184 -32.327 -88.818 C 93.052 -134.452 209.165 -131.681 227.018 -82.628 Z",
+    "naturalHeight": 400,
+    "naturalWidth": 520.919,
+    "semitoneHeight": 4,
+    "anchors": {
+      "crotchetUp": {
+        "x": 0,
+        "y": -190.964
+      },
+      "crotchetDown": {
+        "x": 0,
+        "y": 190.964
+      },
+      "minimUp": {
+        "x": 0,
+        "y": -190.964
+      },
+      "minimDown": {
+        "x": 0,
+        "y": 190.964
+      }
+    },
+    "lilypondPath": "'(\n    (moveto 2.5224 0.9181)\n    (curveto 2.8795 -0.063 2.0396 -1.2693 0.6465 -1.7764)\n    (curveto -0.7466 -2.2834 -2.1653 -1.8991 -2.5224 -0.9181)\n    (curveto -2.8795 0.063 -2.0396 1.2693 -0.6465 1.7764)\n    (curveto 0.7466 2.2834 2.1654 1.8991 2.5224 0.9181)\n    (closepath))",
+    "lilypondHollowPath": "'(\n    (moveto 2.2702 0.8263)\n    (curveto 2.4487 0.3358 1.5771 -0.4318 0.3233 -0.8882)\n    (curveto -0.9305 -1.3445 -2.0916 -1.3168 -2.2702 -0.8263)\n    (curveto -2.4487 -0.3358 -1.5771 0.4318 -0.3233 0.8882)\n    (curveto 0.9305 1.3445 2.0917 1.3168 2.2702 0.8263)\n    (closepath))",
+    "lilypondAnchors": {
+      "crotchetUp": {
+        "x": 0,
+        "y": 1.9096
+      },
+      "crotchetDown": {
+        "x": 0,
+        "y": -1.9096
+      },
+      "minimUp": {
+        "x": 0,
+        "y": 1.9096
+      },
+      "minimDown": {
+        "x": 0,
+        "y": -1.9096
+      }
+    }
+  },
+  "ellipse-25deg": {
+    "displayName": "Oval 25°, stems in the middle",
+    "svgPath": "M 236.768 -110.407 C 279.709 -18.32 208.515 105.762 77.751 166.738 C -53.012 227.714 -193.827 202.494 -236.768 110.407 C -279.709 18.32 -208.515 -105.762 -77.751 -166.738 C 53.012 -227.714 193.827 -202.494 236.768 -110.407 Z",
+    "svgHollowPath": "M 213.091 -99.366 C 234.562 -53.323 156.563 28.491 38.876 83.369 C -78.811 138.247 -191.621 145.41 -213.091 99.366 C -234.562 53.323 -156.563 -28.491 -38.876 -83.369 C 78.811 -138.247 191.621 -145.41 213.091 -99.366 Z",
+    "naturalHeight": 400,
+    "naturalWidth": 498.55,
+    "semitoneHeight": 4,
+    "anchors": {
+      "crotchetUp": {
+        "x": 0,
+        "y": -188.133
+      },
+      "crotchetDown": {
+        "x": 0,
+        "y": 188.133
+      },
+      "minimUp": {
+        "x": 0,
+        "y": -188.133
+      },
+      "minimDown": {
+        "x": 0,
+        "y": 188.133
+      }
+    },
+    "lilypondPath": "'(\n    (moveto 2.3677 1.1041)\n    (curveto 2.7971 0.1832 2.0852 -1.0576 0.7775 -1.6674)\n    (curveto -0.5301 -2.2771 -1.9383 -2.0249 -2.3677 -1.1041)\n    (curveto -2.7971 -0.1832 -2.0851 1.0576 -0.7775 1.6674)\n    (curveto 0.5301 2.2771 1.9383 2.0249 2.3677 1.1041)\n    (closepath))",
+    "lilypondHollowPath": "'(\n    (moveto 2.1309 0.9937)\n    (curveto 2.3456 0.5332 1.5656 -0.2849 0.3888 -0.8337)\n    (curveto -0.7881 -1.3825 -1.9162 -1.4541 -2.1309 -0.9937)\n    (curveto -2.3456 -0.5332 -1.5656 0.2849 -0.3888 0.8337)\n    (curveto 0.7881 1.3825 1.9162 1.4541 2.1309 0.9937)\n    (closepath))",
+    "lilypondAnchors": {
+      "crotchetUp": {
+        "x": 0,
+        "y": 1.8813
+      },
+      "crotchetDown": {
+        "x": 0,
+        "y": -1.8813
+      },
+      "minimUp": {
+        "x": 0,
+        "y": 1.8813
+      },
+      "minimDown": {
+        "x": 0,
+        "y": -1.8813
+      }
+    }
+  },
+  "ellipse-30deg": {
+    "displayName": "Oval 30°, stems in the middle",
+    "svgPath": "M 219.619 -126.797 C 268.935 -41.38 210.586 84.633 89.294 154.661 C -31.999 224.69 -170.304 212.214 -219.619 126.797 C -268.935 41.38 -210.586 -84.633 -89.294 -154.661 C 31.999 -224.69 170.304 -212.214 219.619 -126.797 Z",
+    "svgHollowPath": "M 197.657 -114.118 C 222.315 -71.409 153.81 14.305 44.647 77.331 C -64.516 140.356 -173 156.826 -197.657 114.118 C -222.315 71.409 -153.81 -14.305 -44.647 -77.331 C 64.516 -140.356 173 -156.826 197.657 -114.118 Z",
+    "naturalHeight": 400,
+    "naturalWidth": 474.281,
+    "semitoneHeight": 4,
+    "anchors": {
+      "crotchetUp": {
+        "x": 0,
+        "y": -185.512
+      },
+      "crotchetDown": {
+        "x": 0,
+        "y": 185.512
+      },
+      "minimUp": {
+        "x": 0,
+        "y": -185.512
+      },
+      "minimDown": {
+        "x": 0,
+        "y": 185.512
+      }
+    },
+    "lilypondPath": "'(\n    (moveto 2.1962 1.268)\n    (curveto 2.6894 0.4138 2.1059 -0.8463 0.8929 -1.5466)\n    (curveto -0.32 -2.2469 -1.703 -2.1221 -2.1962 -1.268)\n    (curveto -2.6893 -0.4138 -2.1059 0.8463 -0.8929 1.5466)\n    (curveto 0.32 2.2469 1.703 2.1221 2.1962 1.268)\n    (closepath))",
+    "lilypondHollowPath": "'(\n    (moveto 1.9766 1.1412)\n    (curveto 2.2232 0.7141 1.5381 -0.143 0.4465 -0.7733)\n    (curveto -0.6452 -1.4036 -1.73 -1.5683 -1.9766 -1.1412)\n    (curveto -2.2231 -0.7141 -1.5381 0.1431 -0.4465 0.7733)\n    (curveto 0.6452 1.4036 1.73 1.5683 1.9766 1.1412)\n    (closepath))",
+    "lilypondAnchors": {
+      "crotchetUp": {
+        "x": 0,
+        "y": 1.8551
+      },
+      "crotchetDown": {
+        "x": 0,
+        "y": -1.8551
+      },
+      "minimUp": {
+        "x": 0,
+        "y": 1.8551
+      },
+      "minimDown": {
+        "x": 0,
+        "y": -1.8551
+      }
+    }
+  },
+  "ellipse-45deg-1p42": {
+    "displayName": "Oval 45°, stems in the middle",
+    "svgPath": "M 163.507 -163.507 C 227.101 -99.914 205.449 24.843 115.146 115.146 C 24.843 205.449 -99.914 227.101 -163.507 163.507 C -227.101 99.914 -205.449 -24.843 -115.146 -115.146 C -24.843 -205.449 99.914 -227.101 163.507 -163.507 Z",
+    "svgHollowPath": "M 147.157 -147.157 C 178.953 -115.36 138.845 -23.699 57.573 57.573 C -23.699 138.845 -115.36 178.953 -147.157 147.157 C -178.953 115.36 -138.845 23.699 -57.573 -57.573 C 23.699 -138.845 115.36 -178.953 147.157 -147.157 Z",
+    "naturalHeight": 400,
+    "naturalWidth": 400,
+    "semitoneHeight": 4,
+    "anchors": {
+      "crotchetUp": {
+        "x": 0,
+        "y": -180.82
+      },
+      "crotchetDown": {
+        "x": 0,
+        "y": 180.82
+      },
+      "minimUp": {
+        "x": 0,
+        "y": -180.82
+      },
+      "minimDown": {
+        "x": 0,
+        "y": 180.82
+      }
+    },
+    "lilypondPath": "'(\n    (moveto 1.6351 1.6351)\n    (curveto 2.271 0.9991 2.0545 -0.2484 1.1515 -1.1515)\n    (curveto 0.2484 -2.0545 -0.9991 -2.271 -1.6351 -1.6351)\n    (curveto -2.271 -0.9991 -2.0545 0.2484 -1.1515 1.1515)\n    (curveto -0.2484 2.0545 0.9991 2.271 1.6351 1.6351)\n    (closepath))",
+    "lilypondHollowPath": "'(\n    (moveto 1.4716 1.4716)\n    (curveto 1.7895 1.1536 1.3885 0.237 0.5757 -0.5757)\n    (curveto -0.237 -1.3884 -1.1536 -1.7895 -1.4716 -1.4716)\n    (curveto -1.7895 -1.1536 -1.3884 -0.237 -0.5757 0.5757)\n    (curveto 0.237 1.3885 1.1536 1.7895 1.4716 1.4716)\n    (closepath))",
+    "lilypondAnchors": {
+      "crotchetUp": {
+        "x": 0,
+        "y": 1.8082
+      },
+      "crotchetDown": {
+        "x": 0,
+        "y": -1.8082
+      },
+      "minimUp": {
+        "x": 0,
+        "y": 1.8082
+      },
+      "minimDown": {
+        "x": 0,
+        "y": -1.8082
+      }
+    }
+  },
+  "ellipse-60deg": {
+    "displayName": "Oval 60°, stems in the middle",
+    "svgPath": "M 106.938 -185.222 C 178.977 -143.631 189.499 -26.987 130.438 75.309 C 71.378 177.604 -34.899 226.814 -106.938 185.222 C -178.977 143.631 -189.499 26.987 -130.438 -75.309 C -71.378 -177.604 34.899 -226.814 106.938 -185.222 Z",
+    "svgHollowPath": "M 96.244 -166.7 C 132.264 -145.904 118.374 -54.412 65.219 37.654 C 12.065 129.72 -60.225 187.496 -96.244 166.7 C -132.264 145.904 -118.374 54.412 -65.219 -37.654 C -12.065 -129.72 60.225 -187.496 96.244 -166.7 Z",
+    "naturalHeight": 399.999,
+    "naturalWidth": 337.352,
+    "semitoneHeight": 4,
+    "anchors": {
+      "crotchetUp": {
+        "x": 0,
+        "y": -182.86
+      },
+      "crotchetDown": {
+        "x": 0,
+        "y": 182.86
+      },
+      "minimUp": {
+        "x": 0,
+        "y": -182.86
+      },
+      "minimDown": {
+        "x": 0,
+        "y": 182.86
+      }
+    },
+    "lilypondPath": "'(\n    (moveto 1.0694 1.8522)\n    (curveto 1.7898 1.4363 1.895 0.2699 1.3044 -0.7531)\n    (curveto 0.7138 -1.776 -0.349 -2.2681 -1.0694 -1.8522)\n    (curveto -1.7898 -1.4363 -1.895 -0.2699 -1.3044 0.7531)\n    (curveto -0.7138 1.776 0.349 2.2681 1.0694 1.8522)\n    (closepath))",
+    "lilypondHollowPath": "'(\n    (moveto 0.9624 1.667)\n    (curveto 1.3226 1.459 1.1837 0.5441 0.6522 -0.3765)\n    (curveto 0.1207 -1.2972 -0.6023 -1.875 -0.9624 -1.667)\n    (curveto -1.3226 -1.459 -1.1837 -0.5441 -0.6522 0.3765)\n    (curveto -0.1206 1.2972 0.6023 1.875 0.9624 1.667)\n    (closepath))",
+    "lilypondAnchors": {
+      "crotchetUp": {
+        "x": 0,
+        "y": 1.8286
+      },
+      "crotchetDown": {
+        "x": 0,
+        "y": -1.8286
+      },
+      "minimUp": {
+        "x": 0,
+        "y": 1.8286
+      },
+      "minimDown": {
+        "x": 0,
+        "y": -1.8286
+      }
+    }
+  },
+  "ellipse-20deg-side": {
+    "displayName": "Oval 20°, stems on the sides",
+    "svgPath": "M 252.243 -91.809 C 287.95 6.297 203.964 126.931 64.654 177.636 C -74.656 228.34 -216.535 189.914 -252.243 91.809 C -287.95 -6.297 -203.964 -126.931 -64.654 -177.636 C 74.656 -228.34 216.535 -189.914 252.243 -91.809 Z",
+    "svgHollowPath": "M 227.018 -82.628 C 244.872 -33.575 157.706 43.184 32.327 88.818 C -93.052 134.452 -209.165 131.681 -227.018 82.628 C -244.872 33.575 -157.706 -43.184 -32.327 -88.818 C 93.052 -134.452 209.165 -131.681 227.018 -82.628 Z",
+    "naturalHeight": 400,
+    "naturalWidth": 520.919,
+    "semitoneHeight": 4,
+    "anchors": {
+      "crotchetUp": {
+        "x": 240.96,
+        "y": -44.829
+      },
+      "crotchetDown": {
+        "x": -240.96,
+        "y": 44.829
+      },
+      "minimUp": {
+        "x": 240.96,
+        "y": -44.829
+      },
+      "minimDown": {
+        "x": -240.96,
+        "y": 44.829
+      }
+    },
+    "lilypondPath": "'(\n    (moveto 2.5224 0.9181)\n    (curveto 2.8795 -0.063 2.0396 -1.2693 0.6465 -1.7764)\n    (curveto -0.7466 -2.2834 -2.1653 -1.8991 -2.5224 -0.9181)\n    (curveto -2.8795 0.063 -2.0396 1.2693 -0.6465 1.7764)\n    (curveto 0.7466 2.2834 2.1654 1.8991 2.5224 0.9181)\n    (closepath))",
+    "lilypondHollowPath": "'(\n    (moveto 2.2702 0.8263)\n    (curveto 2.4487 0.3358 1.5771 -0.4318 0.3233 -0.8882)\n    (curveto -0.9305 -1.3445 -2.0916 -1.3168 -2.2702 -0.8263)\n    (curveto -2.4487 -0.3358 -1.5771 0.4318 -0.3233 0.8882)\n    (curveto 0.9305 1.3445 2.0917 1.3168 2.2702 0.8263)\n    (closepath))",
+    "lilypondAnchors": {
+      "crotchetUp": {
+        "x": 2.4096,
+        "y": 0.4483
+      },
+      "crotchetDown": {
+        "x": -2.4096,
+        "y": -0.4483
+      },
+      "minimUp": {
+        "x": 2.4096,
+        "y": 0.4483
+      },
+      "minimDown": {
+        "x": -2.4096,
+        "y": -0.4483
+      }
+    }
+  },
+  "ellipse-25deg-side": {
+    "displayName": "Oval 25°, stems on the sides",
+    "svgPath": "M 236.768 -110.407 C 279.709 -18.32 208.515 105.762 77.751 166.738 C -53.012 227.714 -193.827 202.494 -236.768 110.407 C -279.709 18.32 -208.515 -105.762 -77.751 -166.738 C 53.012 -227.714 193.827 -202.494 236.768 -110.407 Z",
+    "svgHollowPath": "M 213.091 -99.366 C 234.562 -53.323 156.563 28.491 38.876 83.369 C -78.811 138.247 -191.621 145.41 -213.091 99.366 C -234.562 53.323 -156.563 -28.491 -38.876 -83.369 C 78.811 -138.247 191.621 -145.41 213.091 -99.366 Z",
+    "naturalHeight": 400,
+    "naturalWidth": 498.55,
+    "semitoneHeight": 4,
+    "anchors": {
+      "crotchetUp": {
+        "x": 229.775,
+        "y": -52.874
+      },
+      "crotchetDown": {
+        "x": -229.775,
+        "y": 52.874
+      },
+      "minimUp": {
+        "x": 229.775,
+        "y": -52.874
+      },
+      "minimDown": {
+        "x": -229.775,
+        "y": 52.874
+      }
+    },
+    "lilypondPath": "'(\n    (moveto 2.3677 1.1041)\n    (curveto 2.7971 0.1832 2.0852 -1.0576 0.7775 -1.6674)\n    (curveto -0.5301 -2.2771 -1.9383 -2.0249 -2.3677 -1.1041)\n    (curveto -2.7971 -0.1832 -2.0851 1.0576 -0.7775 1.6674)\n    (curveto 0.5301 2.2771 1.9383 2.0249 2.3677 1.1041)\n    (closepath))",
+    "lilypondHollowPath": "'(\n    (moveto 2.1309 0.9937)\n    (curveto 2.3456 0.5332 1.5656 -0.2849 0.3888 -0.8337)\n    (curveto -0.7881 -1.3825 -1.9162 -1.4541 -2.1309 -0.9937)\n    (curveto -2.3456 -0.5332 -1.5656 0.2849 -0.3888 0.8337)\n    (curveto 0.7881 1.3825 1.9162 1.4541 2.1309 0.9937)\n    (closepath))",
+    "lilypondAnchors": {
+      "crotchetUp": {
+        "x": 2.2978,
+        "y": 0.5287
+      },
+      "crotchetDown": {
+        "x": -2.2977,
+        "y": -0.5287
+      },
+      "minimUp": {
+        "x": 2.2978,
+        "y": 0.5287
+      },
+      "minimDown": {
+        "x": -2.2977,
+        "y": -0.5287
+      }
+    }
+  },
+  "ellipse-30deg-side": {
+    "displayName": "Oval 30°, stems on the sides",
+    "svgPath": "M 219.619 -126.797 C 268.935 -41.38 210.586 84.633 89.294 154.661 C -31.999 224.69 -170.304 212.214 -219.619 126.797 C -268.935 41.38 -210.586 -84.633 -89.294 -154.661 C 31.999 -224.69 170.304 -212.214 219.619 -126.797 Z",
+    "svgHollowPath": "M 197.657 -114.118 C 222.315 -71.409 153.81 14.305 44.647 77.331 C -64.516 140.356 -173 156.826 -197.657 114.118 C -222.315 71.409 -153.81 -14.305 -44.647 -77.331 C 64.516 -140.356 173 -156.826 197.657 -114.118 Z",
+    "naturalHeight": 400,
+    "naturalWidth": 474.281,
+    "semitoneHeight": 4,
+    "anchors": {
+      "crotchetUp": {
+        "x": 217.641,
+        "y": -59.208
+      },
+      "crotchetDown": {
+        "x": -217.641,
+        "y": 59.208
+      },
+      "minimUp": {
+        "x": 217.641,
+        "y": -59.208
+      },
+      "minimDown": {
+        "x": -217.641,
+        "y": 59.208
+      }
+    },
+    "lilypondPath": "'(\n    (moveto 2.1962 1.268)\n    (curveto 2.6894 0.4138 2.1059 -0.8463 0.8929 -1.5466)\n    (curveto -0.32 -2.2469 -1.703 -2.1221 -2.1962 -1.268)\n    (curveto -2.6893 -0.4138 -2.1059 0.8463 -0.8929 1.5466)\n    (curveto 0.32 2.2469 1.703 2.1221 2.1962 1.268)\n    (closepath))",
+    "lilypondHollowPath": "'(\n    (moveto 1.9766 1.1412)\n    (curveto 2.2232 0.7141 1.5381 -0.143 0.4465 -0.7733)\n    (curveto -0.6452 -1.4036 -1.73 -1.5683 -1.9766 -1.1412)\n    (curveto -2.2231 -0.7141 -1.5381 0.1431 -0.4465 0.7733)\n    (curveto 0.6452 1.4036 1.73 1.5683 1.9766 1.1412)\n    (closepath))",
+    "lilypondAnchors": {
+      "crotchetUp": {
+        "x": 2.1764,
+        "y": 0.5921
+      },
+      "crotchetDown": {
+        "x": -2.1764,
+        "y": -0.5921
+      },
+      "minimUp": {
+        "x": 2.1764,
+        "y": 0.5921
+      },
+      "minimDown": {
+        "x": -2.1764,
+        "y": -0.5921
+      }
+    }
+  },
+  "ellipse-45deg-side": {
+    "displayName": "Oval 45°, stems on the sides",
+    "svgPath": "M 163.507 -163.507 C 227.101 -99.914 205.449 24.843 115.146 115.146 C 24.843 205.449 -99.914 227.101 -163.507 163.507 C -227.101 99.914 -205.449 -24.843 -115.146 -115.146 C -24.843 -205.449 99.914 -227.101 163.507 -163.507 Z",
+    "svgHollowPath": "M 147.157 -147.157 C 178.953 -115.36 138.845 -23.699 57.573 57.573 C -23.699 138.845 -115.36 178.953 -147.157 147.157 C -178.953 115.36 -138.845 23.699 -57.573 -57.573 C 23.699 -138.845 115.36 -178.953 147.157 -147.157 Z",
+    "naturalHeight": 400,
+    "naturalWidth": 400,
+    "semitoneHeight": 4,
+    "anchors": {
+      "crotchetUp": {
+        "x": 180.5,
+        "y": -67.386
+      },
+      "crotchetDown": {
+        "x": -180.5,
+        "y": 67.386
+      },
+      "minimUp": {
+        "x": 180.5,
+        "y": -67.386
+      },
+      "minimDown": {
+        "x": -180.5,
+        "y": 67.386
+      }
+    },
+    "lilypondPath": "'(\n    (moveto 1.6351 1.6351)\n    (curveto 2.271 0.9991 2.0545 -0.2484 1.1515 -1.1515)\n    (curveto 0.2484 -2.0545 -0.9991 -2.271 -1.6351 -1.6351)\n    (curveto -2.271 -0.9991 -2.0545 0.2484 -1.1515 1.1515)\n    (curveto -0.2484 2.0545 0.9991 2.271 1.6351 1.6351)\n    (closepath))",
+    "lilypondHollowPath": "'(\n    (moveto 1.4716 1.4716)\n    (curveto 1.7895 1.1536 1.3885 0.237 0.5757 -0.5757)\n    (curveto -0.237 -1.3884 -1.1536 -1.7895 -1.4716 -1.4716)\n    (curveto -1.7895 -1.1536 -1.3884 -0.237 -0.5757 0.5757)\n    (curveto 0.237 1.3885 1.1536 1.7895 1.4716 1.4716)\n    (closepath))",
+    "lilypondAnchors": {
+      "crotchetUp": {
+        "x": 1.805,
+        "y": 0.6739
+      },
+      "crotchetDown": {
+        "x": -1.805,
+        "y": -0.6739
+      },
+      "minimUp": {
+        "x": 1.805,
+        "y": 0.6739
+      },
+      "minimDown": {
+        "x": -1.805,
+        "y": -0.6739
+      }
+    }
+  },
+  "ellipse-60deg-side": {
+    "displayName": "Oval 60°, stems on the sides",
+    "svgPath": "M 106.938 -185.222 C 178.977 -143.631 189.499 -26.987 130.438 75.309 C 71.378 177.604 -34.899 226.814 -106.938 185.222 C -178.977 143.631 -189.499 26.987 -130.438 -75.309 C -71.378 -177.604 34.899 -226.814 106.938 -185.222 Z",
+    "svgHollowPath": "M 96.244 -166.7 C 132.264 -145.904 118.374 -54.412 65.219 37.654 C 12.065 129.72 -60.225 187.496 -96.244 166.7 C -132.264 145.904 -118.374 54.412 -65.219 -37.654 C -12.065 -129.72 60.225 -187.496 96.244 -166.7 Z",
+    "naturalHeight": 399.999,
+    "naturalWidth": 337.352,
+    "semitoneHeight": 4,
+    "anchors": {
+      "crotchetUp": {
+        "x": 149.176,
+        "y": -59.193
+      },
+      "crotchetDown": {
+        "x": -149.176,
+        "y": 59.193
+      },
+      "minimUp": {
+        "x": 149.176,
+        "y": -59.193
+      },
+      "minimDown": {
+        "x": -149.176,
+        "y": 59.193
+      }
+    },
+    "lilypondPath": "'(\n    (moveto 1.0694 1.8522)\n    (curveto 1.7898 1.4363 1.895 0.2699 1.3044 -0.7531)\n    (curveto 0.7138 -1.776 -0.349 -2.2681 -1.0694 -1.8522)\n    (curveto -1.7898 -1.4363 -1.895 -0.2699 -1.3044 0.7531)\n    (curveto -0.7138 1.776 0.349 2.2681 1.0694 1.8522)\n    (closepath))",
+    "lilypondHollowPath": "'(\n    (moveto 0.9624 1.667)\n    (curveto 1.3226 1.459 1.1837 0.5441 0.6522 -0.3765)\n    (curveto 0.1207 -1.2972 -0.6023 -1.875 -0.9624 -1.667)\n    (curveto -1.3226 -1.459 -1.1837 -0.5441 -0.6522 0.3765)\n    (curveto -0.1206 1.2972 0.6023 1.875 0.9624 1.667)\n    (closepath))",
+    "lilypondAnchors": {
+      "crotchetUp": {
+        "x": 1.4918,
+        "y": 0.5919
+      },
+      "crotchetDown": {
+        "x": -1.4918,
+        "y": -0.5919
+      },
+      "minimUp": {
+        "x": 1.4918,
+        "y": 0.5919
+      },
+      "minimDown": {
+        "x": -1.4918,
+        "y": -0.5919
+      }
+    }
+  },
+};
+
+/**
  * Built-in shapes for key-signature marks only (session 64, step-by-step
  * design §3.5), by name, not among the noteheads' NAMES. The parallelogram,
  * the Custom marks starting point's symbol: 2 semitones high and 4 wide,
@@ -251,13 +728,21 @@ const CONVENTIONAL_SHAPES = {
   },
 };
 
-const ALL = { ...SHAPES, ...SIGNATURE_SHAPES, ...CONVENTIONAL_SHAPES };
+const ALL = { ...SHAPES, ...OVAL_SHAPES, ...SIGNATURE_SHAPES, ...CONVENTIONAL_SHAPES };
 
 export const CNBBuiltinShapes = {
 
   /** The built-in notehead shape names, in display order (the notehead
    *  panel's; the key signature's own shapes are reached by name). */
   NAMES: Object.keys(SHAPES),
+
+  /** The ovals (session 84), in display order, each with its angle in
+   *  degrees and where its stems are: the notehead panel's More ovals. */
+  OVALS: Object.keys(OVAL_SHAPES).map(name => ({
+    name,
+    angle: Number(name.match(/^ellipse-(\d+)deg/)[1]),
+    stems: name.endsWith("-side") ? "sides" : "middle",
+  })),
 
   /**
    * A copy of a built-in shape, or null for a name that is not one.

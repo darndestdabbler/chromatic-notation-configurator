@@ -95,6 +95,8 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 81 | The changelog and version 1.1.0 | no | 2026-11-19 |
 | 82 | Release 1.1.0 (release: 1.1.0) | yes | 2026-11-19 |
 | 83 | Investigating Oval-4-3579, and 45deg-369 renamed Oval-4-369 | no | 2026-11-29 |
+| 84 | Ovals at five angles among the built-in noteheads | no | 2026-11-29 |
+| 85 | Oval-3-48, a fourth reference notation | — | not declared |
 
 ### Session 2 — Consumer rethread (P3)
 
@@ -845,3 +847,15 @@ Investigate the operator's third sample notation, Oval-4-3579 (4-semitone ovals,
 **Amended after acceptance:**
 
 - 2026-11-29 — step 'oval-4-3579-fixture': its files and checks: The operator decided (investigation, 2026-11-29) that the mockup's notation is Oval-3-3579, 3 semitones tall, not Oval-4-3579: the fixture's files and its name check are renamed to oval-3-3579; nothing else changes (claude-code (anthropic, claude-opus-5-5))
+
+### Session 84 — Ovals at five angles among the built-in noteheads
+
+**Releasable: no.**
+
+Offer ovals at five angles among the built-in noteheads, in place of a Turn control. One oval, axes 1.42 : 1 with its hole in ellipse-45deg's proportions, is turned 20, 25, 30, 45 and 60 degrees and drawn 4 semitones tall as toolkit-format SVGs in cnb/assets/shapes/ovals/, written by a small generator: ellipse-20deg, -25deg, -30deg and -60deg with their stems through the middle as ellipse-45deg (unchanged), and ellipse-20deg-side … ellipse-60deg-side with the up stem's right edge on the head's right side and the down stem's left edge on its left, where the outline is widest, placed for a staff of 3 semitones per staff space. Before they are built in, a mock-up sheet in docs/planning/oval-angles-mockups/ draws the ten ovals on the 4-8, 3-6-9 and 3-5-7-9 staffs, solid and hollow, crotchet and minim, stems up and down, at 3 and 4 semitones tall, and the operator confirms it. Then the nine new shapes are built in (cnb/ui/builtin-shapes.js, offered by the notehead panel), with tests holding each one's angle, height, width ÷ height against the investigation's §2.2, its equality with its SVG as imported, and its stems in an engine round trip against the preview, the side stems' edges on the head's sides on the 3-6-9 staff. The tutorial, README, CHANGELOG (1.2.0, a minor version) and architecture plan say what the angle does to a head's width and stacking and that another angle is drawn in Inkscape and imported. Finally the operator's two reference drawings, 45DegNoteheads.svg and 60DegNoteheads.svg, are checked in beside the Oval-4-3579 mockup, and the investigation gains a line on what they show (an odd-height head takes its pitch 2/3 of the way up, an even one in its middle) and a note that its decision 4, a rotation control, was reversed in this session, and why.
+
+**Amended after acceptance:**
+
+- 2026-11-29 — step 'mockup': its files: The operator, shown the first sheet, asked for a slimmer one and could not choose between 1.42:1 and ellipse-45deg's 5:3 at 45 degrees; the sheet draws a 1.42:1 45-degree candidate straight from the generator, so build-ovals.mjs exports ovalSvg and loads in a browser (no SVG output changes). (claude-code (anthropic, claude-opus-5-5))
+- 2026-11-29 — step 'mockup': its files: The operator chose (decision D2) to add the 1.42:1 oval at 45 degrees with stems through the middle as a tenth new oval, ellipse-45deg-1p42, beside the unchanged ellipse-45deg; the generator writes it and the sheet reads it as a file (the browser-loadable drawing of the earlier amendment is no longer needed and is reverted). (claude-code (anthropic, claude-opus-5-5))
+- 2026-11-29 — step 'builtin': its files: The operator asked that the notehead panel not be crowded with noteheads and chose a collapsed 'More ovals' disclosure: the ten ovals are offered there in two labelled rows (stems in the middle, stems on the sides), each drawn with its stem, rather than as ten more thumbnails in the Shape row. (claude-code (anthropic, claude-opus-5-5))

@@ -477,9 +477,23 @@ is held to its height. An oval turned steeper is scaled down to keep that
 height, so it comes out narrower, with less ink and a smaller hole. One
 turned flatter comes out wider. A wider head reads better when the music is
 drawn small, and takes more room along the staff. At 45° an oval is exactly
-as wide as it is tall, and heads in one column of a chord can come closest.
-The [Oval-4-3579 investigation](docs/planning/oval-4-3579-investigation.md)
+as wide as it is tall, and heads in one column of a chord can come closest:
+two heads stack when they are further apart than the head's vertical chord
+through its centre, which is shortest at 45° and grows as the oval turns
+flatter or steeper. The
+[Oval-4-3579 investigation](docs/planning/oval-4-3579-investigation.md)
 works through the trade.
+
+To try the angle without drawing anything, open **More ovals** under the
+notehead panel's Shape row: one oval (axes 1.42 : 1) at 20, 25, 30, 45 and
+60 degrees, 4 semitones tall, each with its stems through the middle or on
+its sides, where its outline is widest. Each is a built-in shape
+(`ellipse-20deg` … `ellipse-60deg`, `ellipse-45deg-1p42` and the `-side`
+five; their SVGs in `cnb/assets/shapes/ovals/`), sized by a rule's height
+as any shape is. The side stems are placed for a staff of 3 semitones a
+staff space at 4 semitones tall; on another staff or at another height a
+stem's edge sits up to about a tenth of a semitone off the side. Another
+angle is drawn in Inkscape (Object › Transform › Rotate) and imported.
 
 - `cnb/fixtures/45deg.svg` — the notehead (the shape `ellipse-45deg`), with
   its hollow and stem anchors, from the Music Glyph Toolkit

@@ -366,6 +366,31 @@ export const tests = [
       });
     }},
 
+  { name: "shape: More ovals is closed until opened, then two labelled rows of five, each drawn with its stem; a chosen oval joins the Shape row (session 84)", fn: () => {
+      withPanel(CNBConfig.createDefault(), [1], (h) => {
+        eq(findAll(h.api.root, "cnb-nhp-oval-option").length, 0, "closed: no ovals drawn");
+        const toggle = findOne(h.api.root, "cnb-nhp-ovals-toggle");
+        eq(toggle.getAttribute("aria-expanded"), "false", "closed");
+        toggle.onclick();
+        eq(h.changes, 0, "opening changes nothing");
+        eq(findOne(h.api.root, "cnb-nhp-ovals-toggle").getAttribute("aria-expanded"), "true", "open");
+        const rows = findAll(h.api.root, "cnb-nhp-ovals-row");
+        deepEq(rows.map(r => findOne(r, "cnb-nhp-ovals-label").textContent), ["Stems in the middle", "Stems on the sides"], "labels");
+        deepEq(rows.map(r => findAll(r, "cnb-nhp-oval-angle").map(a => a.textContent)),
+          [["20°", "25°", "30°", "45°", "60°"], ["20°", "25°", "30°", "45°", "60°"]], "angles");
+        deepEq(findAll(h.api.root, "cnb-nhp-oval-option").map(b => b.getAttribute("data-shape")),
+          CNBBuiltinShapes.OVALS.map(o => o.name), "each oval");
+        for (const b of findAll(h.api.root, "cnb-nhp-oval-option")) {
+          assert(b.children[0].children.some(c => c.tag === "rect"), `${b.getAttribute("data-shape")}: drawn with its stem`);
+        }
+        byData(h.api.root, "cnb-nhp-oval-option", "data-shape", "ellipse-30deg-side").onclick();
+        deepEq(h.config.shapes["ellipse-30deg-side"], CNBBuiltinShapes.get("ellipse-30deg-side"), "copied into the config");
+        eq(resolved(h.config, 1).shape, "ellipse-30deg-side", "C♯ is the oval");
+        assert(findAll(h.api.root, "cnb-nhp-shape-option").some(b => b.getAttribute("data-shape") === "ellipse-30deg-side"), "in the Shape row");
+        assert(byData(h.api.root, "cnb-nhp-oval-option", "data-shape", "ellipse-30deg-side").className.includes("on"), "still open, the oval on");
+      });
+    }},
+
   { name: "shape: the importControl slot, and chooseShape for an imported shape", fn: () => {
       let slots = 0;
       withPanel(CNBConfig.createDefault(), [3], (h) => {

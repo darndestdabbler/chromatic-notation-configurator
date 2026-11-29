@@ -24,6 +24,15 @@ The material:
   the 45° trial notation exported by the Configurator and engraved by the
   engine (1.10.0, LilyPond 2.24.2). The score is
   [`oval-4-3579-mockups/engraving.ly`](oval-4-3579-mockups/engraving.ly).
+- [`oval-4-3579-mockups/45DegNoteheads.svg`](oval-4-3579-mockups/45DegNoteheads.svg)
+  and [`oval-4-3579-mockups/60DegNoteheads.svg`](oval-4-3579-mockups/60DegNoteheads.svg)
+  (added 2026-11-29, checked in by session 84): the operator's reference
+  drawings, the ovals at 45 and at 60 degrees. Each draws a chromatic octave,
+  solid and hollow by turns, three times: "3 - 48, 2/3 pitch point" (3
+  semitones tall on the 4-8 staff), "4 - 369, 1/2 pitch point" (4 tall on
+  3-6-9) and "3 - 3579, 2/3 pitch point" (3 tall on 3-5-7-9). They show the
+  rule of decision 1: **a head an odd number of semitones tall takes its
+  pitch 2/3 of the way up, and a head an even number tall in its middle.**
 
 ## 1. What the mockup draws
 
@@ -345,6 +354,15 @@ The operator, 2026-11-29:
    follow-up question the same day).
 4. **A rotation control is to be built** as section 5 describes, as a
    session after this one (session 84 in the session plan).
+
+   *Reversed in session 84 (the operator, 2026-11-29).* A turned copy has to
+   guess where each stem anchor goes, and a stem on the head's side and one
+   through its middle need different answers, so no one rule serves. Instead
+   the notehead panel offers one oval (axes 1.42 : 1, 4 semitones tall) at
+   20, 25, 30, 45 and 60 degrees, each with its stems through the middle and
+   with its stems on its sides, placed in its SVG, under **More ovals**
+   (`cnb/assets/shapes/ovals/`). Another angle is drawn in Inkscape and
+   imported.
 5. **The shape's name `ellipse-45deg` and its file `45deg.svg` are kept**
    when 45deg-369 is renamed Oval-4-369.
 

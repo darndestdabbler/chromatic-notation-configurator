@@ -2,6 +2,26 @@
 
 ## 1.2.0 (unreleased)
 
+### Ovals at five angles among the built-in noteheads
+
+- The notehead panel's **More ovals**, under the Shape row and closed
+  until opened, offers one oval (axes 1.42 : 1, 4 semitones tall) turned
+  20, 25, 30, 45 and 60 degrees, each with its stems through the middle
+  and with its stems on its sides, drawn with its stem and its angle. A
+  chosen one enters the notation and the Shape row as any built-in shape
+  does, and a rule's height resizes it. Held to its height, an oval turned
+  steeper is narrower, with less ink; at 45° it is as wide as tall and
+  stacks closest (session 83's investigation, §2). Another angle is drawn
+  in Inkscape and imported (session 84, in place of a control that turns a
+  shape).
+- The shapes are `ellipse-20deg`, `ellipse-25deg`, `ellipse-30deg`,
+  `ellipse-45deg-1p42` and `ellipse-60deg`, and the same five with
+  `-side`; their SVGs are in `cnb/assets/shapes/ovals/`, written by
+  `build-ovals.mjs` there. The side stems are placed for 3 semitones a
+  staff space. `ellipse-45deg` (axes 5 : 3, Oval-4-369's notehead) is
+  unchanged. Nothing in the export or the engine changes: the ovals are
+  ordinary path data.
+
 ### A third reference notation, Oval-3-3579
 
 - It is checked in beside Kite 4-369 and Oval-4-369. Its ovals are

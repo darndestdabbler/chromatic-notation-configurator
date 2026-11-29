@@ -103,16 +103,27 @@ function svgEl(tag, attrs) {
   return e;
 }
 
-/** A small solid drawing of a shape, at 7 px per semitone, as an <svg>. */
-function thumbnail(shape) {
+/**
+ * A small solid drawing of a shape, at 7 px per semitone, as an <svg>; with
+ * `stem` (and anchors), its up stem too, 0.13 staff spaces wide at 3
+ * semitones a staff space, rising from its anchor (More ovals, session 84).
+ */
+function thumbnail(shape, { stem = false } = {}) {
   const m = CNBNotehead.measure(shape, 7);
   const svg = globalThis.document.createElementNS(SVG_NS, "svg");
+  const rise = stem && shape.anchors ? 24 : 0;
   const w = Math.ceil(m.pixelWidth) + 4;
-  const h = Math.ceil(m.pixelHeight) + 4;
+  const h = Math.ceil(m.pixelHeight) + 4 + rise;
+  const cy = rise + (h - rise) / 2;
   svg.setAttribute("width", w);
   svg.setAttribute("height", h);
   svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
-  CNBNotehead.render(svg, { shape, x: w / 2, y: h / 2, scaleFactor: m.scaleFactor, hollow: false, color: "#1c1c1e" });
+  if (rise) {
+    const a = shape.anchors.crotchetUp, sw = 0.39 * 7;
+    svg.appendChild(svgEl("rect", { x: w / 2 + a.x * m.scaleX - sw / 2, y: cy + a.y * m.scaleY - rise,
+      width: sw, height: rise, fill: "#1c1c1e" }));
+  }
+  CNBNotehead.render(svg, { shape, x: w / 2, y: cy, scaleFactor: m.scaleFactor, hollow: false, color: "#1c1c1e" });
   return svg;
 }
 
@@ -519,6 +530,7 @@ export const CNBNoteheadPanel = {
 
     let lock = true;                 // Keep aspect ratio (editor state only)
     let picking = null;              // the shape whose reference point is being picked
+    let ovalsOpen = false;           // More ovals opened (editor state only)
 
     const el = (tag, className, text) => {
       const e = doc.createElement(tag);
@@ -686,6 +698,7 @@ export const CNBNoteheadPanel = {
         list.appendChild(b);
       }
       group.appendChild(list);
+      group.appendChild(drawOvals(table));
       // The selected notehead's shape, or the one being picked (an import).
       group.appendChild(drawReference(config, picking && shapeOf(config, picking) ? picking : table[pc].shape));
       if (importControl) {
@@ -694,6 +707,36 @@ export const CNBNoteheadPanel = {
         group.appendChild(slot);
       }
       return group;
+    }
+
+    /**
+     * More ovals (session 84): the built-in ovals, closed until opened, in
+     * two labelled rows by where their stems are, each drawn with its up
+     * stem and labelled with its angle, so the Shape row stays short. A
+     * chosen oval enters the config and so also shows in the Shape row.
+     */
+    function drawOvals(table) {
+      const wrap = el("div", "cnb-nhp-ovals");
+      const toggle = button("cnb-nhp-ovals-toggle", `${ovalsOpen ? "▾" : "▸"} More ovals`, () => { ovalsOpen = !ovalsOpen; draw(); });
+      toggle.setAttribute("aria-expanded", String(ovalsOpen));
+      wrap.appendChild(toggle);
+      if (!ovalsOpen) return wrap;
+      for (const [stems, label] of [["middle", "Stems in the middle"], ["sides", "Stems on the sides"]]) {
+        const row = el("div", "cnb-nhp-ovals-row");
+        row.setAttribute("data-stems", stems);
+        row.appendChild(el("span", "cnb-nhp-ovals-label", label));
+        for (const { name, angle } of CNBBuiltinShapes.OVALS.filter(o => o.stems === stems)) {
+          const shape = CNBBuiltinShapes.get(name);
+          const b = button("cnb-nhp-oval-option" + (table[pc].shape === name ? " on" : ""), "", () => chooseShape(name));
+          b.setAttribute("data-shape", name);
+          b.title = shape.displayName;
+          b.appendChild(thumbnail(shape, { stem: true }));
+          b.appendChild(el("span", "cnb-nhp-oval-angle", `${angle}°`));
+          row.appendChild(b);
+        }
+        wrap.appendChild(row);
+      }
+      return wrap;
     }
 
     // ── Reference point (session 60) ──────────────────────────────────────

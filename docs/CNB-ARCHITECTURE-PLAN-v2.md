@@ -235,6 +235,7 @@ shapes: {
 - `anchors` is `null` for stemless shapes. The stem module handles this (no stem drawn).
 - The 4-point anchor model (crotchet-up/down, minim-up/down) accounts for the fact that stem width (~1/5 semitone) affects where the stem visually attaches to filled vs. hollow noteheads. Inkscape extension output provides these.
 - **An anchor is the stem's centre (session 40).** The preview draws the stem centred on it and the export writes the attachment half a stem outward of it, where LilyPond puts the stem's edge (LY spec §4.4c), so a stem goes where the SVG's stem rect puts it: the Kite 4-369 and Oval-4-369 stems are centred. The default notehead's anchors (±146.426) put the up stem's right edge and the down stem's left edge on its sides on its staff of 4 semitones per staff space; each gallery file sets them for its own staff, so its stems sit on the sides too. A config saved earlier keeps its stored anchors, which now place the stem's centre.
+- **Built-in shapes** (`ui/builtin-shapes.js`) enter a config when first chosen. The notehead panel's Shape row offers `NAMES` (the default notehead, `ellipse-45deg` and the two kites). Since session 84 its **More ovals**, closed until opened, offers `OVALS`: one oval (axes 1.42 : 1, 4 semitones tall) turned 20, 25, 30, 45 and 60 degrees, each with its stems through the middle (`ellipse-20deg` … `ellipse-60deg`, the 45° one `ellipse-45deg-1p42` beside the unchanged 5 : 3 `ellipse-45deg`) and on its sides (`ellipse-<angle>deg-side`, the up stem's right edge on the head's right side where the outline is widest, placed for 3 semitones per staff space). Their SVGs are `cnb/assets/shapes/ovals/`, written by `build-ovals.mjs` there. Held to its height, a steeper oval is narrower (`docs/planning/oval-4-3579-investigation.md` §2.2), so the angle is chosen among these or drawn in Inkscape and imported; the Configurator does not turn a shape.
 - `hollowPath` overlay uses white fill. Known limitation: only works on white/solid backgrounds.
 - `lilypondPath` and `lilypondHollowPath` are the pre-baked LilyPond-format paths from `data-lilypond-notehead` / `data-lilypond-hollow` SVG attributes. They are stored in semitone units, Y up. When they are available, the exporter re-emits them from their parsed numbers, divided by the staff's semitones per staff space (or `axisUnitsPerStaffSpace` under a pitch axis). When null, it falls back to converting `svgPath` with the toolkit's normalisation: ÷ SVG units per semitone, Y negated, then the same division (LY spec v1.3 §4.1b; corrected in session 11 for audit 2026-11-02 H2/H3, because earlier exports used them verbatim and were mis-scaled).
 
@@ -2285,6 +2286,7 @@ cnb/
 │
 ├── assets/
 │   ├── shapes/conventional/     The conventional noteheads' SVGs (session 75)
+│   ├── shapes/ovals/            The built-in ovals at five angles and build-ovals.mjs, which writes them (session 84)
 │   └── fonts/                   The Oswald label font; the clef glyphs' licences
 │
 └── index.html                   Application entry point (Phase 6)

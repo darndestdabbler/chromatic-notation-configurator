@@ -1421,6 +1421,59 @@
       "decider": "operator",
       "headline": "Session 83's fixture is Oval-3-3579, not Oval-4-3579: the mockup's heads are 3 semitones tall, as intended",
       "body": "Session 83's plan named the operator's third sample notation Oval-4-3579 and\nasked step 4 to check it in as a fixture if step 2 settled its rotation.\nStep 2 measured the operator's mockup (`Oval-4-3579-Notation.svg`, checked in\nunder `docs/planning/oval-4-3579-mockups/`): its ovals are 3 semitones tall,\nnot 4. In the decisions step (2026-11-29) the operator answered that this is\nas intended, and that the mockup \"should have been labelled Oval-3-3579\". For\na head an odd number of semitones tall, the pitch sits 2/3 of the way up the\nhead. The operator also chose the rotation, 45 degrees with axes 1.42 : 1,\nand the ledgers as drawn (C takes B's ledger, C\u266f its own).\n\nSo the fixture session 83 checks in under step 4 is **Oval-3-3579**\n(`cnb/fixtures/oval-3-3579.svg`, `oval-3-3579-config.json`,\n`oval-3-3579-export-baseline.ly`, `joy-to-the-world-oval-3-3579.ly`), and no\nOval-4-3579 fixture is to be made. A 4-semitone fixture would contradict the\noperator's drawing and decision. Downstream, the trainer\n(`chromatic-notation-trainer`, its session 24) takes Oval-3-3579 and\nOval-4-369 from this session.\n\nThe operator confirmed this record of the decision on 2026-11-29, when\nverification round 3 asked for a formal amendment. The step's files were\nrenamed on the record with `dabbler session plan amend`. The session plan's\nstep 4 and the investigation's Decisions section\n(`docs/planning/oval-4-3579-investigation.md`) say the same."
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 84,
+      "dateTime": "2026-11-29T14:04:43.141000-05:00",
+      "task": "Offer ovals at five angles among the built-in noteheads, in place of a Turn control. One oval, axes 1.42 : 1 with its hole in ellipse-45deg's proportions, is turned 20, 25, 30, 45 and 60 degrees and drawn 4 semitones tall as toolkit-format SVGs in cnb/assets/shapes/ovals/, written by a small generator: ellipse-20deg, -25deg, -30deg and -60deg with their stems through the middle as ellipse-45deg (unchanged), and ellipse-20deg-side \u2026 ellipse-60deg-side with the up stem's right edge on the head's right side and the down stem's left edge on its left, where the outline is widest, placed for a staff of 3 semitones per staff space. Before they are built in, a mock-up sheet in docs/planning/oval-angles-mockups/ draws the ten ovals on the 4-8, 3-6-9 and 3-5-7-9 staffs, solid and hollow, crotchet and minim, stems up and down, at 3 and 4 semitones tall, and the operator confirms it. Then the nine new shapes are built in (cnb/ui/builtin-shapes.js, offered by the notehead panel), with tests holding each one's angle, height, width \u00f7 height against the investigation's \u00a72.2, its equality with its SVG as imported, and its stems in an engine round trip against the preview, the side stems' edges on the head's sides on the 3-6-9 staff. The tutorial, README, CHANGELOG (1.2.0, a minor version) and architecture plan say what the angle does to a head's width and stacking and that another angle is drawn in Inkscape and imported. Finally the operator's two reference drawings, 45DegNoteheads.svg and 60DegNoteheads.svg, are checked in beside the Oval-4-3579 mockup, and the investigation gains a line on what they show (an odd-height head takes its pitch 2/3 of the way up, an even one in its middle) and a note that its decision 4, a rotation control, was reversed in this session, and why.",
+      "releasable": false
+    },
+    {
+      "kind": "amendment",
+      "sessionNumber": 84,
+      "dateTime": "2026-11-29T14:28:36.489000-05:00",
+      "what": "step 'mockup': its files",
+      "reason": "The operator, shown the first sheet, asked for a slimmer one and could not choose between 1.42:1 and ellipse-45deg's 5:3 at 45 degrees; the sheet draws a 1.42:1 45-degree candidate straight from the generator, so build-ovals.mjs exports ovalSvg and loads in a browser (no SVG output changes).",
+      "by": "claude-code (anthropic, claude-opus-5-5)"
+    },
+    {
+      "kind": "decision",
+      "decisionId": "D2",
+      "ordinal": 2,
+      "sessionNumber": 84,
+      "decidedOn": "2026-11-29",
+      "recordedAt": "2026-11-29T14:42:00.837000-05:00",
+      "decider": "operator",
+      "headline": "Ten new built-in ovals: a 1.42:1 oval at 45 degrees with stems through the middle (ellipse-45deg-1p42) joins the nine, beside the unchanged ellipse-45deg; the mock-up sheet is slimmed",
+      "body": "Shown the first mock-up sheet (every oval on 4-8, 3-6-9 and 3-5-7-9 at 3 and 4 semitones tall, crotchets and minims), the operator found it overwhelming: 4 semitones tall is needed only on 3-6-9, the 3-semitone heads should show the pitch 2/3 of the way up, and the sheet should show what the notehead SVGs look like. The sheet now draws the SVGs large, then each oval on 3-6-9 at 4 tall and on 4-8 and 3-5-7-9 at 3 tall with its pitch 2/3 of the way up (the shape's reference point, which a designer sets in the notehead panel; a built-in shape keeps its pitch in the middle), crotchets only. Asked whether the 45-degree oval with stems through the middle should be ellipse-45deg (axes 5:3) or the nine's 1.42:1, the operator was unsure; shown both side by side (5:3: 94% of the ink, a hole 1.46 semitones across, clearing at 3.53 semitones in one column; 1.42:1: a hole 1.63 across, clearing at 3.77), the operator chose to add the 1.42:1 one as a tenth new oval, ellipse-45deg-1p42, so all ten match, keeping ellipse-45deg unchanged for Oval-4-369. A side stem's edge lands 0.11 semitones outside the head on 4-8 at 3 tall, beyond the plan's 'about 0.07'; the operator confirmed the ovals with that shown."
+    },
+    {
+      "kind": "amendment",
+      "sessionNumber": 84,
+      "dateTime": "2026-11-29T14:42:28.427000-05:00",
+      "what": "step 'mockup': its files",
+      "reason": "The operator chose (decision D2) to add the 1.42:1 oval at 45 degrees with stems through the middle as a tenth new oval, ellipse-45deg-1p42, beside the unchanged ellipse-45deg; the generator writes it and the sheet reads it as a file (the browser-loadable drawing of the earlier amendment is no longer needed and is reverted).",
+      "by": "claude-code (anthropic, claude-opus-5-5)"
+    },
+    {
+      "kind": "amendment",
+      "sessionNumber": 84,
+      "dateTime": "2026-11-29T15:31:40.789000-05:00",
+      "what": "step 'builtin': its files",
+      "reason": "The operator asked that the notehead panel not be crowded with noteheads and chose a collapsed 'More ovals' disclosure: the ten ovals are offered there in two labelled rows (stems in the middle, stems on the sides), each drawn with its stem, rather than as ten more thumbnails in the Shape row.",
+      "by": "claude-code (anthropic, claude-opus-5-5)"
+    },
+    {
+      "kind": "decision",
+      "decisionId": "D3",
+      "ordinal": 3,
+      "sessionNumber": 84,
+      "decidedOn": "2026-11-29",
+      "recordedAt": "2026-11-29T15:35:54.395000-05:00",
+      "decider": "operator",
+      "headline": "The notehead panel offers the ovals under a collapsed More ovals, not as ten more thumbnails in the Shape row",
+      "body": "The operator asked that the UI not be crowded with noteheads. The Shape row keeps its four built-in shapes (NAMES) and the notation's own; a More ovals toggle under it, closed until opened, shows two labelled rows of five (Stems in the middle, Stems on the sides), each oval drawn with its up stem and labelled with its angle, since the plain thumbnails draw a middle-stem and a side-stem oval alike. A chosen oval enters the config and so also shows in the Shape row. CNBBuiltinShapes gains OVALS (name, angle, stems) beside NAMES; get and withShape reach the ovals by name."
     }
   ]
 }
