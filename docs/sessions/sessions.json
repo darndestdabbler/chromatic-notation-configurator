@@ -1840,9 +1840,9 @@
     {
       "number": 86,
       "title": "The README, with its place among the four projects",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-03T07:19:18.949000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-03T07:36:15.691000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
