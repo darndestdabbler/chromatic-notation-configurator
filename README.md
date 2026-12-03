@@ -2,6 +2,9 @@
 
 A browser-based tool for designing custom chromatic music notation systems. The Configurator lets you define staff lines, ledger lines, notehead shapes, colors, and rules — then preview your notation and export it as a LilyPond configuration file.
 
+It is one of four projects meant to make custom chromatic notations easier
+to create, to engrave and to learn: see [Four projects](#four-projects).
+
 ## What It Does
 
 The Configurator is the design environment where notation creators make creative decisions:
@@ -14,8 +17,11 @@ The Configurator is the design environment where notation creators make creative
   Ctrl+click to select several) and choose its colour, fill, shape and
   size, as the design lets them vary; the looks are kept as cumulative
   rules
-- **Import notehead shapes** from SVGs produced by the Music Glyph Toolkit
-- **Configure staff geometry** — any number of lines at any semitone positions
+- **Choose or import notehead shapes** — built-in shapes (ovals at five
+  angles, kites, a 45° ellipse), or your own from an SVG, the Music Glyph
+  Toolkit's or one drawn by hand in Inkscape
+- **Configure staff geometry** — lines on any semitones of the octave,
+  repeated in every octave
 - **Configure ledger lines** — automatic, or your own rules for which notes get them
 - **Colour noteheads directly**, or start from suggested colour sets
   (colour-blind-safe ones among them); a colour-blind version of a
@@ -35,27 +41,41 @@ The Configurator is the design environment where notation creators make creative
   browser, the browser's Back and Forward move between the steps you
   opened, and **New** starts afresh
 
-![The Configurator with Kite 4-369 open at step 5, Noteheads: the twelve steps in the sidebar under their groups (The staff, Noteheads, Key signature, Clef, Finish), the top bar with the checks, the Tutorial link, Undo, Redo, New, Open, Save and Export for LilyPond, the staff canvas with Show (crotchets), the key, Show the key signature and the size, and under it the notehead panel for C♯, F and A selected together, with their colour, fill and shape, and Back and Next at the bottom](docs/images/configurator.png)
+![The Configurator with Kite 4-369 open at step 5, Noteheads: the twelve steps in the sidebar under their groups (The staff, Noteheads, Key signature, Clef, Finish); the top bar with the checks (No problems), the Tutorial link, Undo, Redo, New, Open, Save and Export for LilyPond; the staff canvas with Show (Crotchets), the key (C major), Show the key signature and the size, and thirteen octave-chord cards from C to C on the 3-6-9 staff, kite noteheads in sky blue, puce and black, solid and hollow by turns, with the C♯, F and A cards selected; under it the notehead panel for C♯, F and A together, with a close-up of C♯, their colour, fill (Hollow) and shape (kite up) with More ovals below the shapes; and Back to step 4 and Next to step 6 at the bottom](docs/images/configurator.png)
 
-## Three-Tool Pipeline
+## Four projects
 
-The Configurator sits in the middle of a three-tool workflow:
+Conventional notation is built around the diatonic scale. For a musician who
+knows the scales that makes it compact: the key signature says once which
+notes change, and the hands know the rest. For a casual player it makes
+reading hard once the music leaves the key of C, because every sharp and
+flat has to be worked out. A chromatic notation gives each of the twelve
+notes its own place, or its own look, so a note reads the same in every key.
+People have proposed such notations for a long time, and the
+[Music Notation Project](https://musicnotation.org/) collects many of them.
+
+Four projects make such a notation easier to design, to engrave and to
+learn. None is tied to one notation: each works from a description of it.
+
+| Project | What it does |
+|---|---|
+| [Inkscape Music Glyph Toolkit](https://github.com/darndestdabbler/inkscape-music-glyph-toolkit) | An Inkscape extension. You draw a notehead and mark where its stems attach, and it writes the LilyPond path code and the false hollows (cut-outs filled with white, so a small hollow notehead stays visible on a thick staff line). |
+| **Chromatic Notation Configurator** (this repository) | A web page where the notation becomes one configuration: its noteheads, staff, ledger lines, colours, clef and key signature, previewed as LilyPond engraves them and exported for LilyPond. |
+| [LilyPond Chromatic Notation Base](https://github.com/darndestdabbler/lilypond-chromatic-notation-base) | The engine: given an exported configuration, LilyPond renders any score in the notation it describes. |
+| [Chromatic Notation Trainer](https://github.com/darndestdabbler/chromatic-notation-trainer) | A work in progress: an app for the phone and the web that reads the same configuration and drills a student a bar or two at a time, above a piano keyboard or a mandolin fretboard. |
 
 ```
-Inkscape + Music Glyph Toolkit    (Shape authoring & normalization)
-    ↓ produces clean SVG with data- attributes
-Chromatic Notation Configurator   (Notation design & rule assignment)  ← YOU ARE HERE
-    ↓ reads SVG metadata, user configures rules
-.ly config file                   (Generated Scheme code)
+Inkscape + Music Glyph Toolkit      (draw a notehead, mark its stems)
+    ↓ SVG with the LilyPond paths and stem anchors in data- attributes
+Chromatic Notation Configurator     (design the notation)  ← YOU ARE HERE
+    ↓ the configuration: JSON, and the .ly export
+    ├──────────────────────────────────────┐
+    ↓                                      ↓
+LilyPond + Chromatic Notation Base       Chromatic Notation Trainer
+    (renders scores)                         (teaches the notation, a bar or two at a time)
     ↓
-LilyPond + CNB engine             (Renders music)
-    ↓
-PDF / SVG / PNG output
+PDF / SVG / PNG
 ```
-
-**Related repositories:**
-- [lilypond-chromatic-notation-base](https://github.com/darndestdabbler/lilypond-chromatic-notation-base) — LilyPond engine that renders music from exported config files
-- [inkscape-music-glyph-toolkit](https://github.com/darndestdabbler/inkscape-music-glyph-toolkit) — Inkscape extension for authoring notehead shapes
 
 ## Getting Started
 
@@ -113,8 +133,12 @@ Two suites, the same two that [`dabbler.yaml`](dabbler.yaml) declares as the
 run of record.
 
 **Unit suite (`cnb-unit`)** — every `cnb/tests/*-tests.js` file plus the
-gallery gate (`cnb/tests/check-gallery-examples.js`). It needs only Node.js
-18+, takes no arguments, and runs whole in about a second:
+gallery gate (`cnb/tests/check-gallery-examples.js`), about 1,500 tests. It
+needs only Node.js 18+, takes no arguments, and runs whole in seconds. With
+`lilypond` on `PATH` and the engine cloned beside this repository (or where
+`CNB_ENGINE_DIR` points), it also runs the engine round trips, which engrave
+the fixtures and hold the engraving to the preview, and takes a few minutes;
+without them those tests are skipped, saying why:
 
 ```bash
 node cnb/tests/run-tests.js     # or: npm test
@@ -168,12 +192,13 @@ CNB_UAT_TUTORIAL_UPDATE=1 node cnb/uat/uat-tutorial.mjs                         
 
 ## End-to-End Walkthrough: From Shape to Rendered Score
 
-This is the full three-tool pipeline in practice — the same path used to
-verify the ecosystem's shared release gate (a Configurator-designed system
-rendered through the engine, pixel-identical to the engine repo's golden
-baseline). This section covers the design half; the render half lives in
-the [engine repository's README](https://github.com/darndestdabbler/lilypond-chromatic-notation-base)
-— link, don't duplicate.
+This is the pipeline in practice, from a notehead drawn in Inkscape to an
+engraved score, the path the 1.0.0 release gate verified (a
+Configurator-designed system rendered through the engine). This section
+covers the design half; the render half lives in the
+[engine repository's README](https://github.com/darndestdabbler/lilypond-chromatic-notation-base).
+The [tutorial](docs/playbook/tutorial/index.html) walks the same path with one
+notation and a picture of each step.
 
 ### 1. Install the Inkscape extension and author a shape
 
@@ -198,7 +223,9 @@ the [engine repository's README](https://github.com/darndestdabbler/lilypond-chr
 
 ### 2. Import the shape into the Configurator
 
-Open the app (see Usage above), click a notehead on the staff, and use
+Open the app (see Usage above), go to step 5, **Noteheads**, and choose
+**Your own notehead** (conventional noteheads keep LilyPond's own shapes,
+so their panel has no Shape row). Click a notehead on the staff, and use
 **Import from SVG…** in the notehead panel's Shape row (click it, or drop
 the `.svg` on it). The importer extracts the SVG paths, the LilyPond
 paths, and the stem anchors, including the minim pair when present
@@ -211,10 +238,9 @@ such as its centre of mass), or press **Done** to keep its middle. The
 noteheads move to it and the staff lines and ledger lines stay where they
 are, in the preview and the export alike; **Pick the point that sits on the
 pitch** in the Shape row changes it later, and **Centre** puts it back. A
-file that is not toolkit output, or not an SVG at
-all, is refused with a message saying so, and the configuration is left
-unchanged; so is a JSON file that is not a configuration this version can
-open.
+file with no notehead in it, or not an SVG at all, is refused with a message
+saying so, and the configuration is left unchanged; so is a JSON file that
+is not a configuration this version can open.
 
 A file drawn by hand in Inkscape imports where it was drawn: the importer
 reads the transforms of every group and layer, every path command
@@ -235,7 +261,21 @@ is such a file: a layer moved by a transform, relative commands and arcs.
 
 ### 3. Design the notation system
 
-The page is the staff canvas, with one step at a time beside it. Above
+**What the canvas shows.** A chromatic staff gives each of the twelve notes
+of the octave its own height: every semitone is a step up the staff, so C♯
+sits higher than C, where conventional notation puts both on one line or
+space and tells them apart with a sharp. The staff lines fall on chosen
+semitones and repeat every octave (the default 4-8 staff has lines on E and
+G♯), and ledger lines lead the eye from a note in a wide gap, or beyond the
+staff, to a line. The canvas draws the staff once and, along it, one
+**octave-chord card** for each note from C to the C an octave up: the note
+twice, an octave apart (on one stem, for the durations that have one),
+named above and below. An octave chord shows how a note
+looks in two places on the staff, with its notehead, fill, colour, stem and
+ledger lines, so the whole notation can be read along one row.
+
+The page is the sidebar of steps, the staff canvas, and under it the
+panel of the step open. Above
 the staff, the canvas toolbar chooses what it shows: **Show**, the
 crotchets, minims, semibreves or breves, or **All four**, a row a
 duration (showing is all it does: how each duration looks is the
@@ -439,7 +479,10 @@ config:
 
 then run `lilypond -dbackend=svg my-score.ly` with LilyPond 2.24.x or
 2.26.x (the engine supports 2.26 from its 1.1.0; other versions are
-untested). See the
+untested). Use engine 1.10.0 or later: it engraves everything the
+Configurator exports, and an export that uses a newer feature (repeated
+heads' overlap, a sized dozenal clef, a Hollows breve) stops an older
+engine with an unbound variable. See the
 engine README for engine installation, options, and its test tooling.
 
 ### A worked example, checked in
@@ -463,9 +506,13 @@ release-gate verification:
   system through the editors and proves the UI download is byte-identical
   to the headless export
 
-Rendered through the engine, this export passes the engine's golden
-assertion suite (74/74) and is pixel-identical to the engine repo's
-`joy-to-the-world` golden baseline.
+At 1.0.0 this export, rendered through the engine, passed the engine's
+golden assertion suite (74/74) and was pixel-identical to the engine repo's
+`joy-to-the-world` golden baseline. Since then its stems have moved to where
+its SVG draws them, centred on the notehead (export spec 1.3.11), and a
+repeated minim's stem stands on one of its two heads (1.3.23), so its
+engraving now differs from that baseline at the stems. The engine round
+trips in the unit suite hold its preview and its engraving together.
 
 **Oval-4-369, the reference alternative** (named 45deg-369 until 1.2.0). It
 is gentler than Kite. Its heads are ovals tilted 45°, with stems on the
@@ -502,8 +549,8 @@ angle is drawn in Inkscape (Object › Transform › Rotate) and imported.
 - `cnb/fixtures/oval-4-369-export-baseline.ly` — its export; tests keep it
   byte-identical
 - `cnb/fixtures/joy-to-the-world-oval-4-369.ly` — the same score through
-  this export; a test engraves it with the engine (1.2.0 or later) when
-  `lilypond` is on `PATH`
+  this export; a test engraves it with the engine (1.9.0 or later, since
+  the export is in repeat mode) when `lilypond` is on `PATH`
 
 **Oval-3-3579, the third.** Its ovals are 3 semitones tall and tilted 45°,
 solid and hollow by turns and black. The staff has lines at ±3, 5, 7 and 9
@@ -547,18 +594,23 @@ operator's choices.
 
 ## Designing a Notation System
 
-Two operator-facing guides under [`docs/playbook/`](docs/playbook/) cover the
-design workflow end to end:
+Three guides under [`docs/playbook/`](docs/playbook/) cover the design
+workflow:
 
-- **[Tutorial](docs/playbook/tutorial/index.html)** — one notation built from
-  start to finish, a notehead drawn in Inkscape to an engraved score, one
-  section per step of the Configurator with a picture of each (on the site
-  at `/tutorial/`, linked from the app's header).
+- **[Tutorial](docs/playbook/tutorial/index.html)** — start here. One
+  notation built from start to finish, a notehead drawn in Inkscape to an
+  engraved score, one section per step of the Configurator with a picture of
+  each (on the site at `/tutorial/`, linked from the app's header). A
+  browser test builds it through the app at every change, so it stays
+  current.
 - **[Notation-builder playbook](docs/playbook/notation-builder-playbook.md)** —
   the platform model, what the platform can and cannot express (five
   architectural invariants, with exemplar systems and evidence), how much of the
-  published-systems gallery it reproduces, and an executable 12-step build
-  walkthrough with a checked-in fixture as the worked example.
+  published-systems gallery it reproduces, and a 12-step build walkthrough
+  with a checked-in fixture as the worked example. The walkthrough was
+  written for the editors before the stepped page, so it names editors by
+  module, and its palette step predates colours on the noteheads; most of
+  those editors now live in the steps and under Advanced.
 - **[AI-assisted workflow guide](docs/playbook/ai-assisted-workflow.md)** —
   where an AI assistant is high-value across that same walkthrough, prompt
   templates for the high-value steps, and the verification/sign-off points that
@@ -608,14 +660,14 @@ Two engine behaviours apply only when `pitchAxis` is enabled
 
 ### Preview-only settings
 
-None, since session 37 (LY export spec 1.3.10): the colour-blind preview
+None (since 1.1.0, LY export spec 1.3.10): the colour-blind preview
 toggle went with the palette. A notehead's colour is on its rules, and the
 export registers the colours the noteheads use; a colour-blind version is a
 second config. Off-key marks are kept in the file but neither drawn in the
 preview nor exported yet.
 
 Everything the preview shows is exported, or drawn as the engine engraves
-it (session 34, LY export spec 1.3.9):
+it (LY export spec 1.3.9 onward):
 
 - **Ledger rules export.** Every notehead the preview draws engraves the
   ledgers the preview draws for it, in-gap ledgers included (§5.7).
@@ -636,8 +688,8 @@ it (session 34, LY export spec 1.3.9):
   notehead, the preview draws what the engine engraves: minim ×2 and
   semibreve ×4, each head overlapping the last by a share of its own width,
   1/3 by default (`durations.repeatOverlap`, set as a percentage in the
-  Overlap field beside "Repeat the notehead"; it replaced the multinote
-  padding, `engine.multinotePadding`, in session 58). A breve is two tied
+  Overlap field under **Repeated heads** in step 5, Noteheads; it replaced
+  the multinote padding, `engine.multinotePadding`). A breve is two tied
   semibreves, 1 staff space apart, the tie black and below the heads, from
   the middle of the first group to the middle of the second. The export
   writes the overlap as `cnb:multinote-overlap`, which needs engine 1.7.0.
@@ -652,7 +704,7 @@ it (session 34, LY export spec 1.3.9):
   (`durations.breveStyle`). The export writes `cnb:breve-style`, with the
   overlap for a double notehead, which needs engine 1.10.0.
 
-Configs saved before session 34 still load. Their retired settings (line
+Configs saved by 1.0.x still load. Their retired settings (line
 thickness, colour and style, line overrides, ledger width and ends, stem
 thickness and extension, the signature's gutter, repeat counts) are
 ignored.
@@ -663,9 +715,9 @@ and one showing the dozenal clef engraves the engine's own. A glyph clef,
 imported or a treble, bass or alto clef, is registered and engraves over
 the semitones the preview draws it over, its anchor on its pitch, and the
 dozenal clef engraves at its size about the middle line (1.3.21, which
-needs engine 1.8.0); a
-text clef engraves in its font, colour and size, but at the engine's own
-height rather than at its anchor. A key signature that is off engraves
+needs engine 1.8.0). A text clef (a register label written in the config
+file; the Clef step lists one but does not make one) engraves in its font,
+colour and size, but at the engine's own height rather than at its anchor. A key signature that is off engraves
 none. One that is on engraves with its bar's colour, thickness and extent,
 and with an explicit tonic octave. A signature that is not the scale stack
 (other notes, stacks, looks or line sets) exports as a table of its marks
@@ -685,9 +737,9 @@ gallery files use it for Clairnote's own signatures: a dot for each note,
 solid on a line or ledger and hollow in a space, with a tail up on each flat
 and down on each sharp.
 
-Notehead height and width are not on this list either: they do export. A rule's
-size (`apply.heightSemis` / `apply.widthSemis`, in semitones; the rule
-editor's Size row) is engraved as a scaled copy of the shape, registered
+Notehead height and width export too. A rule's size (`apply.heightSemis` /
+`apply.widthSemis`, in semitones; step 1's height, the notehead panel's
+Size, or the Size row of Advanced › Notehead rules) is engraved as a scaled copy of the shape, registered
 under a name such as `crotchet-minim-h1p5-w3` (LY export spec 1.3.4
 §4.1c). The gallery configs set no size, so they draw every notehead at its
 shape's own size.
@@ -705,6 +757,7 @@ example data in, DOM nodes out:
 | Config Schema | JSON config definition, validation, defaults, notehead rule resolution |
 | Music Theory | Pitch class arithmetic, note naming, octave math |
 | Pitch Axis | Sole owner of the pitch → staff-position mapping; identity when `pitchAxis` is off |
+| Colour | Colour math and names: the nearest colour name, and the Scheme symbol the export registers for a hex |
 
 ### Rendering Stack (config in, DOM nodes out)
 
@@ -717,31 +770,37 @@ example data in, DOM nodes out:
 | Stem | Stem rendering with 4-point anchor model |
 | Octave Chord Card | Composite card: labels + staff + ledgers + noteheads + stem |
 | Card Collection | Row/grid of cards for pitch range, duration, and key |
-| Clef | Custom clef glyph in a left gutter, placed on the grid |
-| Key Signature | The selected key's signature marks in a staff-start gutter |
+| Clef | The shown clef (dozenal, treble, bass, alto, imported or text) at the staff's start, placed on the grid |
+| Key Signature | The selected key's signature marks after the clef; the mark table for all 105 keys and the touch check |
+| Accidental Glyphs | LilyPond's own sharp and flat outlines (Emmentaler), in each optical size, for the signature |
 
 ### Export
 
 | Module | Purpose |
 |--------|---------|
 | LilyPond Exporter | Generates the `.ly` file from the JSON config ([CNB-LY-EXPORT-SPEC v1.3](docs/CNB-LY-EXPORT-SPEC-v1_3.md)) |
+| Scheme Emitters | The only way config text reaches the `.ly` file: each value written as inert Scheme or refused |
 
 ### UI Components
 
 | Module | Purpose |
 |--------|---------|
-| Notehead Panel | The selected noteheads' look: colour (and the suggested colour sets), fill, shape, size, nudge |
+| Steps | The twelve steps: their order and groups, which are open yet, the sidebar, Next and Back, and the step in the address |
+| Preview Display | The staff canvas with its Show, key and size controls, and the clef steps' own preview |
+| Notehead Panel | The design choice (conventional, hollows or repeated heads) and the selected noteheads' look: colour (and the suggested colour sets), fill, shape (with More ovals), size, nudge |
+| Notehead Inference | The look table, one look per pitch class, written as notehead rules, and which design a notation is |
 | Pitch Panel | The middle of the staff, the staff spacing and the nudges |
-| SVG Shape Importer | Reads Music Glyph Toolkit SVGs, extracts paths and anchors |
+| SVG Shape Importer | Reads Music Glyph Toolkit SVGs and hand-drawn ones, extracts paths and anchors |
+| Built-in Shapes and Clefs | The shapes and clefs offered without an import |
 | Staff/Ledger Rule Editor | Staff pattern and ledger template configuration |
-| Notehead Rule Editor | Shape/hollow/color rules by pitch, duration, key |
-| Common Properties Editor | Durations, representation mode, engine settings, metadata |
-| Clef Editor | Clef enable, the dozenal, treble, bass and alto clefs, glyph import and selection, a clef's anchor point and its automatic or set size |
-| Key Signature Editor | The magnified signature canvas, Edit and the look card, the key picker and the touch check, the key definitions |
-| Pitch Axis Editor | Pitch-axis presets and the pitch-class → position map |
-| Config Save/Load | JSON import/export |
-| Config Export | Validated LilyPond download |
-| Preview Display | Full notation preview with range, duration and key controls |
+| Notehead Rule Editor | Shape/hollow/colour/size rules by pitch, duration, key (Advanced) |
+| Common Properties Editor | Durations and engine settings (Advanced) |
+| Clef Editor | The Clef dropdown, glyph import, a clef's anchor, height and the pitch it sits on |
+| Key Signature Editor | The key signature's four steps: starting points, the 21 spelled notes' symbols, the magnified designer, every key's preview; and the key definitions |
+| Pitch Axis Editor | Pitch-axis presets and the pitch-class → position map (Advanced) |
+| Config Save/Load, Save File | JSON open and save, through the browser's save dialog where it has one |
+| Config Export | The checks, and the validated LilyPond download with the notation's name, suffix, label and footnote |
+| History, Kept Work | Undo and redo; the design in progress kept in the browser |
 
 See [CNB-ARCHITECTURE-PLAN-v2.md](docs/CNB-ARCHITECTURE-PLAN-v2.md) for the complete modular architecture plan.
 
@@ -754,9 +813,9 @@ The Configurator's native format is a JSON configuration that defines a complete
 - **Pitch Axis** (optional) — Maps pitch classes onto staff positions for compact staves
 - **Ledgers** — Templates with proximity and override trigger rules
 - **Notehead Rules** — Cumulative rules assigning shape, hollow, colour by pitch/duration/key (a notehead's colour lives here; there is no palette)
-- **Durations** — Duration definitions and representation mode
+- **Durations** — Duration definitions, representation mode (shapes or repeated heads), the repeated heads' overlap and the Hollows breve
 - **Keys** — Key definitions and key-signature settings
-- **Clef** — Custom clef glyphs
+- **Clef** — The clefs (built-in, imported or text), the one shown, its anchor and size
 - **Display** — Preview rendering settings (pixels per semitone, label styling)
 - **Engine** — LilyPond-specific settings (not used in preview)
 
@@ -771,6 +830,7 @@ The same JSON config drives both the live preview and the LilyPond export.
 │   │   ├── cnb-config.js            Config schema + validation
 │   │   ├── cnb-music.js             Music theory utilities
 │   │   ├── cnb-pitch-axis.js        Pitch axis (pitch → staff position)
+│   │   ├── cnb-color.js             Colour math and names
 │   │   ├── cnb-grid.js              Semitone grid coordinate system
 │   │   ├── cnb-staff-line.js        Staff line renderer
 │   │   ├── cnb-staff.js             Complete staff renderer
@@ -783,24 +843,33 @@ The same JSON config drives both the live preview and the LilyPond export.
 │   │   ├── cnb-collection.js        Card collection layout
 │   │   ├── cnb-clef.js              Clef renderer
 │   │   ├── cnb-key-signature.js     Key signature renderer
-│   │   └── cnb-lilypond.js          LilyPond exporter
-│   ├── ui/                          UI components (editors, importer, config IO, preview)
-│   ├── assets/                      Gallery example configs (examples/gallery/*.json)
+│   │   ├── cnb-accidental-glyphs.js The signature's sharp and flat
+│   │   ├── cnb-lilypond.js          LilyPond exporter
+│   │   └── cnb-scheme.js            Scheme emitters for the exporter
+│   ├── ui/                          UI components (steps, panels, editors, importer, config IO, preview)
+│   ├── assets/
+│   │   ├── examples/gallery/        Gallery example configs (*.json)
+│   │   ├── shapes/                  Built-in noteheads' SVGs (conventional/, ovals/)
+│   │   └── fonts/                   The Oswald label font and the font licences
 │   ├── tests/
 │   │   ├── run-tests.js             Test runner
 │   │   └── cnb-*-tests.js           Per-module test files
 │   ├── test-pages/
 │   │   └── test-*.html              Visual test pages per module
-│   ├── fixtures/                    Release-gate fixtures and export baselines
+│   ├── fixtures/                    Reference notations, export baselines and round-trip scores
 │   ├── site/assemble-site.mjs       Copies the app into the GitHub Pages site
 │   └── uat/                         Browser UAT drivers (Playwright)
 ├── .github/workflows/pages.yml      Deploys the site on each release tag
+├── CHANGELOG.md                     What changed in each release
 ├── dabbler.yaml                     Test suites of record
+├── package.json                     Dev tooling only (playwright-core for the UAT)
 ├── version.json                     Product version
 └── docs/
     ├── CNB-ARCHITECTURE-PLAN-v2.md
     ├── CNB-LY-EXPORT-SPEC-v1_3.md   Current export spec (v1.2 kept for history)
-    ├── playbook/                    Notation-builder and AI-workflow guides
+    ├── images/                      The README's screenshot
+    ├── planning/                    Design documents, investigations and mock-ups
+    ├── playbook/                    The tutorial, the notation-builder and AI-workflow guides
     ├── research/                    Gallery survey and feasibility matrix
     ├── sessions/                    Dabbler session plan and records
     └── session-sets/                Earlier session-set records (history)
@@ -808,11 +877,13 @@ The same JSON config drives both the live preview and the LilyPond export.
 
 ## Current Status
 
-Version 1.1.0. All rendering, export and UI modules are built and
-covered by the unit suite and the browser UAT, and a Configurator-designed
-system (Kite 4-369) exported through the UI renders through the engine
-pixel-identical to the engine repo's golden baseline. What changed in each
-release is in [`CHANGELOG.md`](CHANGELOG.md). The monolithic predecessor the
+Version 1.1.0 is the latest release, and the site runs it. 1.2.0 is in
+progress: ovals at five angles under More ovals, two more reference
+notations (Oval-3-3579 and Oval-3-48), and 45deg-369 renamed Oval-4-369.
+All rendering, export and UI modules are built and covered by the unit suite
+and the browser UAT, and engine round trips hold the engraving of the
+reference notations and the tutorial's notation to the preview. What changed
+in each release is in [`CHANGELOG.md`](CHANGELOG.md). The monolithic predecessor the
 modules replaced is no longer in the tree; it is preserved at git tag
 `legacy-monolith-final`.
 
