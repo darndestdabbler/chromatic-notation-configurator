@@ -2811,6 +2811,61 @@ it adds a reference notation and breaks no config.
    export baseline and the engine round trip), with the README and the
    1.2.0 `CHANGELOG.md` entry following.
 
+### Session 86: The README, with its place among the four projects
+
+**Why.** The README describes the Configurator as the middle of a
+three-tool pipeline, and says nothing of the purpose the tools share or of
+the fourth project, the Chromatic Notation Trainer. The operator asked for
+a review that adds what is missing (2026-12-03): the context that the
+Configurator is one of four projects meant to make custom chromatic
+notations easier to create and to help people learn them, and a current
+screenshot. The operator's screenshot, `D:\chromatic-notation-configurator.png`,
+is byte for byte `docs/images/configurator.png` (session 80), taken before
+session 84 added More ovals to the Shape row. Release version proposed:
+with 1.2.0, since it changes documentation only.
+
+1. Register.
+2. A section near the top, in place of *Three-Tool Pipeline*: why the
+   projects exist (conventional notation is built around the diatonic
+   scale, and a casual player stalls once a key leaves C; people have
+   proposed chromatic notations for a long time, and the Music Notation
+   Project collects them), and the four projects, each with what it does
+   and its repository:
+   - the [Inkscape Music Glyph Toolkit](https://github.com/darndestdabbler/inkscape-music-glyph-toolkit):
+     draw a notehead and mark its stems, and it writes the LilyPond path
+     code and the false hollows;
+   - the Configurator: the notation as one configuration (noteheads, staff,
+     ledgers, colours, clef, key signature), exported for LilyPond;
+   - the [LilyPond Chromatic Notation Base](https://github.com/darndestdabbler/lilypond-chromatic-notation-base):
+     renders any LilyPond score in the notation a configuration describes;
+   - the [Chromatic Notation Trainer](https://github.com/darndestdabbler/chromatic-notation-trainer),
+     a work in progress: reads the same configuration and drills a student
+     a bar or two at a time, above a piano keyboard or a mandolin fretboard.
+
+   The pipeline diagram stays, with the Trainer beside the engine as a
+   second reader of the configuration. The operator's blog-post draft,
+   `D:\the-notion-of-a-new-notation.md`, is the source for the purpose and
+   the four descriptions. The README states facts and links to the post
+   only if it is published by then. It has no confession and no sales
+   pitch. The Trainer's own README is the reference for what the Trainer
+   does today.
+3. A review of the rest of the README against the Configurator as it is
+   after session 85: what it does, Getting Started, the walkthrough, the
+   reference notations, Known limitations, Architecture, Project Structure
+   and Current Status. Each section is made accurate, and gains detail only
+   where a newcomer would need it (for example, what a chromatic staff is
+   and what an octave-chord card shows, before the steps). Each stale claim
+   found is listed in the session's notes.
+4. The screenshot is retaken through the UAT's server and Chromium, at the
+   same view as the current one (Kite 4-369 at step 5, C♯, F and A
+   selected), if the UI it shows has changed since session 80. The alt text
+   says what it shows. Otherwise the current one stays, and the notes say
+   why.
+5. A link check: every relative link and anchor in the README resolves.
+
+**Non-goals.** No change to the code, the export or the other projects'
+READMEs.
+
 ---
 
 ## Toward 1.2.0
