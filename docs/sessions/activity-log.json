@@ -1506,6 +1506,13 @@
       "dateTime": "2026-12-06T08:30:50.393000-05:00",
       "task": "Set the version on the trunk to 1.2.0 for the release session 88 publishes. version.json reads 1.2.0, and the project plan's status line on releases follows it. CHANGELOG.md's 1.2.0 entry loses \"(unreleased)\", opens with a sentence saying what the release is, as 1.1.0's does, gains session 86's README, and gains a Before you upgrade section whose claims are each checked against the code or a test: the engine version the new reference notations' exports need (read from the settings their export baselines write and the version their engine round trips require), and that a 1.1.0 copy of 45deg-369-config.json still opens while the checked-in files are renamed. The README's Current Status says 1.2.0 is the latest release, no longer in progress, its line on Oval-4-369's old name is confirmed true, and session 86's relative-link check is run again. No code, fixture or export changes; no tag or deploy.",
       "releasable": false
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 88,
+      "dateTime": "2026-12-06T08:39:12.484000-05:00",
+      "task": "Release 1.2.0: the framework packs and publishes what is on the trunk.",
+      "releasable": true
     }
   ]
 }

@@ -99,7 +99,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 85 | Oval-3-48, a fourth reference notation | no | 2026-11-29 |
 | 86 | The README, with its place among the four projects | no | 2026-12-03 |
 | 87 | The changelog and version 1.2.0 | no | 2026-12-06 |
-| 88 | Release 1.2.0 (release: 1.2.0) | — | not declared |
+| 88 | Release 1.2.0 (release: 1.2.0) | yes | 2026-12-06 |
 
 ### Session 2 — Consumer rethread (P3)
 
@@ -880,3 +880,9 @@ Review the README so that it places the Configurator among the four chromatic-no
 **Releasable: no.**
 
 Set the version on the trunk to 1.2.0 for the release session 88 publishes. version.json reads 1.2.0, and the project plan's status line on releases follows it. CHANGELOG.md's 1.2.0 entry loses "(unreleased)", opens with a sentence saying what the release is, as 1.1.0's does, gains session 86's README, and gains a Before you upgrade section whose claims are each checked against the code or a test: the engine version the new reference notations' exports need (read from the settings their export baselines write and the version their engine round trips require), and that a 1.1.0 copy of 45deg-369-config.json still opens while the checked-in files are renamed. The README's Current Status says 1.2.0 is the latest release, no longer in progress, its line on Oval-4-369's old name is confirmed true, and session 86's relative-link check is run again. No code, fixture or export changes; no tag or deploy.
+
+### Session 88 — Release 1.2.0 (release: 1.2.0)
+
+**Releasable: yes.**
+
+Release 1.2.0: the framework packs and publishes what is on the trunk.
