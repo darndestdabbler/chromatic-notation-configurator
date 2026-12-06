@@ -2866,15 +2866,68 @@ with 1.2.0, since it changes documentation only.
 **Non-goals.** No change to the code, the export or the other projects'
 READMEs.
 
+### Session 87: The changelog and version 1.2.0
+
+**Why.** The Chromatic Notation Trainer's packs builder (its session 70)
+builds its notation packs from the Configurator release that carries the
+four reference notations, and waits for it (operator, 2026-12-06). They
+are on the trunk since sessions 83–85, with the ovals of session 84 and the
+README of session 86, under a changelog entry headed "1.2.0 (unreleased)",
+while `version.json` says 1.1.0. A release publishes the version on the
+trunk; it does not set it (sessions 13 and 81). Release version proposed:
+**1.2.0**, a minor version: the work adds noteheads and reference
+notations, and a config saved in 1.1.0 opens as before. *Published schemas
+and partial configs*, first proposed for 1.2.0, is not built and moves to
+1.3.0, below.
+
+1. Register.
+2. `version.json` says 1.2.0, and wherever else the version is stated
+   follows it. `CHANGELOG.md`'s entry is headed "1.2.0", without
+   "(unreleased)", opens with a sentence saying what the release is, as
+   1.1.0's does, and gains what it lacks: session 86's README, and a
+   *Before you upgrade* section. That section says which engine version
+   the new reference notations' exports need, read from what their round
+   trips run against, and that a 1.1.0 copy of `45deg-369-config.json`
+   still opens while the checked-in files are renamed. Each of its claims
+   is checked against the code or a test and not taken from this plan.
+3. The README's *Current Status* says 1.2.0 is the latest release and no
+   longer in progress, and its line on Oval-4-369's old name still reads
+   true. The link check of session 86 is run again.
+
+**Non-goals.** No change to the code, the fixtures or the export. No tag
+and no deploy: those are session 88's.
+
+**Tests.** Suites `cnb-unit` and `cnb-uat`, whole, as the run of record;
+no test is added unless one states the version.
+
+### Session 88: Release 1.2.0 (release: 1.2.0)
+
+**Why.** The second release on the site, and the one the Trainer's packs
+are built from.
+
+1. Register.
+2. The framework packs the trunk and tags it; the tag deploys the site.
+   Confirm the site is up and runs 1.2.0: More ovals is under the Shape
+   row, and Oval-3-3579 and Oval-3-48 open among the reference notations.
+3. Confirm the source archive holds what the Trainer's packs builder
+   reads: for each of Kite 4-369, Oval-4-369, Oval-3-3579 and Oval-3-48,
+   its config and its export baseline under `cnb/fixtures/`. The session's
+   notes name the tag and the archive, for the Trainer's session 70 to pin.
+
+**Non-goals.** No change to any file the release carries: a fault found
+here is a session before this one, and the release starts again.
+
 ---
 
-## Toward 1.2.0
+## Toward 1.3.0
 
-Planned with the operator on 2026-11-08. Release version proposed: 1.2.0,
-a minor version, since the item adds a feature and breaks no config. The
+Planned with the operator on 2026-11-08, then for 1.2.0. Release version
+proposed: 1.3.0, a minor version, since the item adds a feature and breaks
+no config; 1.2.0 went to the reference notations and the ovals, which the
+Trainer waits for (sessions 87 and 88, 2026-12-06). The
 clefs and the key-signature designer, first planned here, moved before
-1.1.0 in session 42 (operator). The session is numbered after the 1.1.0
-release.
+1.1.0 in session 42 (operator). The session is numbered when it is
+scheduled.
 
 ### Published schemas and partial configs
 
