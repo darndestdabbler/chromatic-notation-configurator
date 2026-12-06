@@ -877,9 +877,9 @@ The same JSON config drives both the live preview and the LilyPond export.
 
 ## Current Status
 
-Version 1.1.0 is the latest release, and the site runs it. 1.2.0 is in
-progress: ovals at five angles under More ovals, two more reference
-notations (Oval-3-3579 and Oval-3-48), and 45deg-369 renamed Oval-4-369.
+Version 1.2.0 is the latest release, and the site runs it. It brings ovals
+at five angles under More ovals, two more reference notations (Oval-3-3579
+and Oval-3-48), and 45deg-369 renamed Oval-4-369.
 All rendering, export and UI modules are built and covered by the unit suite
 and the browser UAT, and engine round trips hold the engraving of the
 reference notations and the tutorial's notation to the preview. What changed

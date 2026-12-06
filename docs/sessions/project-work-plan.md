@@ -98,6 +98,8 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 84 | Ovals at five angles among the built-in noteheads | no | 2026-11-29 |
 | 85 | Oval-3-48, a fourth reference notation | no | 2026-11-29 |
 | 86 | The README, with its place among the four projects | no | 2026-12-03 |
+| 87 | The changelog and version 1.2.0 | no | 2026-12-06 |
+| 88 | Release 1.2.0 (release: 1.2.0) | — | not declared |
 
 ### Session 2 — Consumer rethread (P3)
 
@@ -872,3 +874,9 @@ Check in Oval-3-48, a fourth reference notation, from the operator's reference d
 **Releasable: no.**
 
 Review the README so that it places the Configurator among the four chromatic-notation projects and describes the Configurator as it is after session 85. A section near the top replaces Three-Tool Pipeline: why the projects exist (conventional notation is built around the diatonic scale, so a casual player stalls once a key leaves C; chromatic notations have long been proposed, and the Music Notation Project collects them) and the four projects with what each does and its repository (the Inkscape Music Glyph Toolkit, the Configurator, the LilyPond Chromatic Notation Base, and the Chromatic Notation Trainer, a work in progress), drawn from the operator's blog-post draft and the Trainer's README, stating facts without a confession or a sales pitch; the pipeline diagram stays, with the Trainer beside the engine as a second reader of the configuration. The rest of the README is reviewed section by section (what it does, Getting Started, the walkthrough, the reference notations, Known limitations, Architecture, Project Structure, Current Status), made accurate, and given a short introduction a newcomer needs (what a chromatic staff is and what an octave-chord card shows); each stale claim found is listed in the step's notes. The screenshot is retaken through the UAT's Playwright Chromium against the app served locally, at the same view (Kite 4-369 at step 5, C sharp, F and A selected), since session 84 added More ovals to the Shape row it shows, and its alt text says what it shows. Finally every relative link and anchor in the README is checked to resolve. No code, export or other project's README changes.
+
+### Session 87 — The changelog and version 1.2.0
+
+**Releasable: no.**
+
+Set the version on the trunk to 1.2.0 for the release session 88 publishes. version.json reads 1.2.0, and the project plan's status line on releases follows it. CHANGELOG.md's 1.2.0 entry loses "(unreleased)", opens with a sentence saying what the release is, as 1.1.0's does, gains session 86's README, and gains a Before you upgrade section whose claims are each checked against the code or a test: the engine version the new reference notations' exports need (read from the settings their export baselines write and the version their engine round trips require), and that a 1.1.0 copy of 45deg-369-config.json still opens while the checked-in files are renamed. The README's Current Status says 1.2.0 is the latest release, no longer in progress, its line on Oval-4-369's old name is confirmed true, and session 86's relative-link check is run again. No code, fixture or export changes; no tag or deploy.

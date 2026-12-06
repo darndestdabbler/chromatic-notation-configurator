@@ -1,6 +1,29 @@
 # Changelog
 
-## 1.2.0 (unreleased)
+## 1.2.0
+
+The notehead panel offers ovals at five angles, two more reference
+notations (Oval-3-3579 and Oval-3-48) are checked in, 45deg-369 is renamed
+Oval-4-369, and the README places the Configurator among the four
+chromatic-notation projects. A config saved in 1.1.0 opens as before.
+
+### Before you upgrade
+
+- **The new reference notations need engine 1.9.0 or later.** Their
+  exports are in repeat mode, so they write `cnb:multinote-overlap` (engine
+  1.7.0) and `cnb:multinote-stem-on-head` (1.9.0), and their dozenal clef
+  writes `cnb:clef-size-semitones` (1.8.0); on an earlier engine LilyPond
+  stops on the unbound variable. Their engine round trips require 1.9.0 and
+  run against 1.10.0, the engine 1.1.0 already asks for. Their pitch sits on
+  the shape's reference point, which is ordinary path data and needs nothing
+  new from the engine.
+- **A 1.1.0 copy of `45deg-369-config.json` still opens.** The checked-in
+  files are renamed (below), but a copy of the config as 1.1.0 shipped it
+  loads with no errors, warnings or load notes, and exports what
+  `oval-4-369-config.json` exports apart from its name: the header,
+  `cnb:file-suffix`, `cnb:notation-label` and the footnote. A score that
+  includes `45deg-369-export-baseline.ly` by name has to include
+  `oval-4-369-export-baseline.ly` instead.
 
 ### Ovals at five angles among the built-in noteheads
 
@@ -68,6 +91,23 @@ not the notation's name (session 83,
 - The shape keeps its name, `ellipse-45deg`, and its drawing,
   `cnb/fixtures/45deg.svg`, so a saved config that names the shape opens as
   before.
+
+### The README, with its place among the four projects
+
+- A new section, *Four projects*, replaces *Three-Tool Pipeline*: why
+  chromatic notations exist, and the four projects that make one easier to
+  design, to engrave and to learn, each with its repository (the Inkscape
+  Music Glyph Toolkit, the Configurator, the LilyPond Chromatic Notation
+  Base, and the Chromatic Notation Trainer, a work in progress). The
+  pipeline diagram shows the Trainer beside the engine as a second reader
+  of the configuration (session 86).
+- The rest of the README is reviewed section by section and describes the
+  Configurator as it is: what it does, Getting Started, the walkthrough,
+  the reference notations, Known limitations, the architecture, the project
+  structure and the current status.
+- The screenshot is retaken, Kite 4-369 at step 5 with More ovals under the
+  Shape row, and its alt text says what it shows. Every relative link and
+  anchor in the README resolves.
 
 ## 1.1.0
 
