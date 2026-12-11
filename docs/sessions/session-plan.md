@@ -2952,6 +2952,109 @@ baseline is not changed. No version bump and no tag.
 
 **Tests.** Suites `cnb-unit` and `cnb-uat`, whole, as the run of record.
 
+*(After session 89, 2026-12-11.)* The export's ledger table covers the
+cards' pitches, semitones 0–24, and LilyPond's own rule takes every other
+pitch, with a ledger every staff space beyond the staff. So on the 4-369
+staff (Kite 4-369 since session 89, and Oval-4-369 all along) C at 0 and
+24, one staff space beyond the outer lines, engraves no ledger, while B at
+−1 and C♯ at 25 engrave one at the C position. The operator consulted Sol
+and Argon on ledger models for staves whose line groups repeat by octave
+(the brief and both replies are kept, untracked, in
+`.dabbler/scratch/ledger-models-consult/`). Both recommend, for 4-369 now,
+no ledger at a gap's centre in any octave and, beyond the staff, ledgers
+only where the octave groups' lines would be. The operator agreed
+(2026-12-11) and decided two things for the longer-term model: a line drawn
+where a staff line would be is as thick as a staff line, not a ledger; and
+there is one for every staff line the note passes on its way from the staff.
+Sessions 90 and 91 follow.
+
+### Session 90: Beyond the staff, the 4-369 ledgers continue its octave groups
+
+**Why.** The edge inconsistency above, in the reference notations the
+Chromatic Notation Trainer draws. The fix is the consultants' interim rule,
+in today's ledger style, chosen per notation, so the 3-48 and 3-3579 staves
+and every other config export as they do until session 91's mock-ups decide
+their model. Release version proposed: still **1.2.1**, a patch: the
+setting is optional, corrects the reference notations and breaks no config.
+
+1. Register.
+2. A config may set `ledgers.beyondStaff`: `"ledgers"` (the default, and
+   what a config without it means: LilyPond's ledger every staff space
+   beyond the staff) or `"octave-groups"`. Validation accepts only those.
+   With `"octave-groups"` a note beyond the engraved staff's outer lines
+   takes, as ledgers: every line of the staff's pattern repeated by octave
+   that it passes on its way from the staff; the one it is on; the next one
+   beyond it when it lies between two lines of a group; the nearest one
+   beyond it when it lies in a gap and is strictly nearer that line than the
+   last line before the gap; and the ledgers the notation's own rules give
+   it in that octave (none on 4-369). On 4-369, below the staff: C at 0
+   none, B to A (−1 … −3) −3, G♯ to F♯ (−4 … −6) −3 −6, F to C (−7 …
+   −12) −3 −6 −9, B at −13 −3 −6 −9 −15; above it likewise. The rule is a
+   function of `CNBLedgerSet`, named and tested in its tests file.
+3. The export writes the table over the piano's range, engine semitones
+   −39 (A0) to 48 (C8), for a config with `"octave-groups"`, each pitch
+   beyond the cards' 0–24 with the rule's ledgers; beyond that range
+   LilyPond's own rule, as before. A config without the setting exports
+   byte for byte as before. The preview's cards (0–24) are unchanged.
+4. `kite-4-369-config.json` and `oval-4-369-config.json` set
+   `"octave-groups"`. Their export baselines, the Kite and Oval-4-369 probes
+   of the hashed baselines and any inline hashes that pin them are captured
+   again. An engine round trip engraves single notes over the piano's range
+   on both and holds every note's ledgers to the rule.
+5. The LY spec gains 1.3.26 (§5.7: the table over the piano's range, the
+   rule) and the architecture plan §4.4 the setting. The README's reference
+   notations and the CHANGELOG's 1.2.1 entry say what 4-369 now engraves
+   beyond the staff. No editor control yet: session 91 decides how the
+   settings are offered.
+
+**Non-goals.** No new line style and no engine change: the lines are
+LilyPond's ordinary ledgers. The 3-48 and 3-3579 staves, the default and
+the gallery files are not changed. No version bump and no tag.
+
+**Tests.** Suites `cnb-unit` and `cnb-uat`, whole, as the run of record.
+
+### Session 91: Ledger models: the consult, and mock-ups
+
+**Why.** The operator's longer-term model (2026-12-11): on a staff whose
+line groups repeat by octave, beyond the staff a ledger is drawn where the
+next group's lines would be, as thick as a staff line and longer than a
+ledger, so the reader sees where the note falls in that group. The operator
+approves pictures, not a description. No release: the session writes
+documents and mock-ups.
+
+1. Register.
+2. `docs/planning/ledger-models-consult.md` records the consult as the
+   earlier consults are recorded: how it was run, a synthesis, the brief
+   and both replies verbatim (from
+   `.dabbler/scratch/ledger-models-consult/`), the measured tables, and the
+   operator's decisions so far (the staff-line thickness, a line for every
+   staff line passed, session 90's interim rule).
+3. Mock-ups in `docs/planning/ledger-models-mockups/`, drawn with the app's
+   own modules, a `screenshot.mjs` and its shots, as the earlier mock-ups
+   are: on the 4-369, 3-48 and 3-3579 staves, at the canvas's size and at
+   75%, (a) LilyPond's ledgers, (b) the octave groups in ledger style
+   (session 90's rule), (c) the octave groups as group lines (staff-line
+   thickness, at two lengths), and (d) the nearest two lines only, for
+   comparison. The cases the consult asked for: a chromatic sweep across
+   each edge of the staff (about −24 to 48), enlarged strips around 0, 12
+   and 24, a melody crossing each edge, octave chords and close clusters in
+   the next group, a run of sixteenths there, a leap from inside the staff
+   to the far edge of the next group, and on 3-48 a note that takes both
+   its C gap ledger and a group line.
+4. The operator's decisions are recorded in the consult document: the
+   model for each staff, the group line's length, how a designer chooses
+   (the consultants' two settings, a gap rule and a beyond-the-staff rule,
+   and their words), and whether the engine is to draw the lines. If it is,
+   `docs/planning/ledger-group-lines-brief.md` is the engine brief (the
+   engine draws the staff's ledgers itself, a chord's merged, each line
+   with its own thickness and length), as the earlier briefs are. The
+   sessions that build it are planned after this one.
+
+**Non-goals.** Nothing is built in the Configurator or the export; the
+engine is not changed.
+
+**Tests.** Suites `cnb-unit` and `cnb-uat`, whole, as the run of record.
+
 ---
 
 ## Toward 1.3.0
