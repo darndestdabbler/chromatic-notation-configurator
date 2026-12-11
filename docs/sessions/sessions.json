@@ -1920,9 +1920,9 @@
     {
       "number": 90,
       "title": "Beyond the staff, the 4-369 ledgers continue its octave groups",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-11T07:16:50.871000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-11T07:33:46.642000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
