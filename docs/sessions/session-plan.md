@@ -3055,6 +3055,16 @@ engine is not changed.
 
 **Tests.** Suites `cnb-unit` and `cnb-uat`, whole, as the run of record.
 
+*Done in session 91 (2026-12-11).* The consult is recorded in
+`docs/planning/ledger-models-consult.md`, the mock-ups are
+`docs/planning/ledger-models-mockups/`, and the engine brief is
+`docs/planning/ledger-group-lines-brief.md`. The operator chose group lines
+(model c) for the 4-369, 3-48 and 3-3579 staves, 2 notehead widths long,
+each note column's own and a chord's merged, a notation's gap ledgers
+staying ledgers; two settings in Sol's words, *Gap guides* and *Outside the
+staff*; and the engine to draw the lines. The sessions that build it are
+planned next.
+
 ---
 
 ## Toward 1.3.0
