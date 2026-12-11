@@ -1942,9 +1942,9 @@
     {
       "number": 91,
       "title": "Ledger models: the consult, and mock-ups",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-11T16:01:04.867000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-11T16:31:17.864000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
