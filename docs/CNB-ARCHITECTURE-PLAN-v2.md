@@ -325,7 +325,15 @@ ledgers: {
   // Show ledger at semitone L for notehead at semitone N when
   // |N - L| < |N - nearestStaffLine| AND no staff line lies between N and L
   // (session 70: no octave gate; a note midway between two ledgers takes both).
-  proximityRule: true
+  proximityRule: true,
+
+  // OPTIONAL (session 90): the ledgers beyond the engraved staff's outer
+  // lines, in the export. "ledgers" (the default, and what a config without
+  // it means): LilyPond's ledger every staff space. "octave-groups": the
+  // ledgers continue the staff's octave groups (CNBLedgerSet
+  // .octaveGroupLedgers), over the piano's range. Validation accepts only
+  // these two. Kite 4-369 and Oval-4-369 set "octave-groups".
+  // beyondStaff: "octave-groups"
 }
 ```
 
@@ -345,6 +353,25 @@ ledgers: {
   key-signature mark of the mark table beyond them, and since engine 1.4.1
   every signature head takes its entry (session 50, LY spec 1.3.16). Other
   pitches keep the engine's own rule, which reaches the engraved staff.
+- **Beyond the staff, the octave groups (session 90, LY spec 1.3.26 §5.7).**
+  LilyPond's rule draws a ledger every staff space beyond the staff, which on
+  a staff whose lines come in octave groups (4-369's 3-6-9) puts lines where
+  no group has one: C a staff space beyond the outer lines takes none while B
+  and C♯ beyond it take one at C. With `beyondStaff: "octave-groups"` the
+  export's table covers the piano's range, engine semitones −39 (A0) to 48
+  (C8), and each pitch other than the cards' (0–24) and the mark table's
+  marks takes `CNBLedgerSet.octaveGroupLedgers`: of the pattern repeated by
+  octave, every line it passes on its way from the staff, the one it is on,
+  the next one beyond it between two lines of a group (at most
+  `semitonesPerStaffSpace` apart), the nearest one beyond it in a gap when
+  strictly nearer that line than the last line before the gap, and its own
+  rules' ledgers. On 4-369 B at −13 takes −15 −9 −6 −3 and C at −12 −9 −6
+  −3. The lines are LilyPond's ordinary ledgers, so the engine is unchanged;
+  the preview's cards are unchanged (the rule gives 4-369 no ledger on 0–24);
+  the setting applies on a linear staff only (a pitch axis gets a warning).
+  It is the consultants' interim rule, in today's ledger style; session 91's
+  mock-ups decide the longer-term model, and no editor control offers it yet
+  (the staff editor keeps it as loaded).
 
 ### 4.5 Notehead Rules
 
@@ -1474,6 +1501,14 @@ CNBLedgerSet.ledgersFor(config, noteSemitones, range, axis) → number[]
 
 // LilyPond's ledger length for a notehead (or repeated group) width: × 1.5
 CNBLedgerSet.width(headWidth) → number
+
+// The ledgers beyond the staff under ledgers.beyondStaff "octave-groups"
+// (session 90, §4.4): a note within the engraved staff's outer lines its own
+// rules' ledgers; beyond them, the octave groups' lines it passes, the one it
+// is on, the next beyond in a group or (strictly nearer) in a gap, and its
+// own rules' ledgers. Linear semitones; the export writes it for the piano's
+// range beyond the cards' pitches (LY spec 1.3.26 §5.7)
+CNBLedgerSet.octaveGroupLedgers(config, semi) → number[]
 ```
 
 **Ledger display algorithm:**

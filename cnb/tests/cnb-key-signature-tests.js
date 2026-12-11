@@ -75,7 +75,11 @@ const STYLES_BASELINE = path.join(FIXTURES, "key-signature-styles-baseline.json"
 // drawn 0.75 staff spaces after the staff's start and the marks spaced from a
 // glyph clef's origin; their exports are unchanged. In session 89 the Kite
 // 4-369 probes were re-captured in both files, drawn and exported, when the
-// fixture lost its ledger line; every other probe matched its hash.
+// fixture lost its ledger line; every other probe matched its hash. In
+// session 90 the Kite 4-369 and Oval-4-369 export probes of
+// key-signature-styles-baseline.json were re-captured, when the two fixtures
+// took the octave-groups ledgers beyond the staff; their drawn probes, and
+// every probe of key-signature-baseline.json, matched their hashes.
 
 /** The keys each probe draws: name, pitch classes and tonic. */
 const SIGNATURE_KEYS = [
@@ -1087,8 +1091,9 @@ export const tests = [
         ["default", "acc-every", "f713446a7c930a909adf98b9d2e3019ce4a502aa15391a6c5f1f2d489196aa55"],
         // Re-captured in session 58: a repeat-mode export (Kite is one) writes cnb:multinote-overlap;
         // and in session 72, when it began writing cnb:multinote-stem-on-head and Kite's minim
-        // attachments were centred; and in session 89, when the fixture lost its ledger line.
-        ["kite", "acc-sized", "b4095c0e05ea8499436b0670e51664c0f081c5eb84ed0363e0fb031b96023aef"],
+        // attachments were centred; and in session 89, when the fixture lost its ledger line;
+        // and in session 90, when it took the octave-groups ledgers beyond the staff.
+        ["kite", "acc-sized", "c9666e18000c8f6d59daa6b4d79937ea502cefd86fedebde8663a9aa19ecf634"],
         ["twinline", "acc-middle", "fa94ec1d0bcf3f208225d7c7fa0fc31cc5fc6e11e3653fa6dbca8c027e10f8e0"],
       ]) {
         const ly = CNBLilypond.generate(saved(source, variant)).replace(/^%% Date: .*$/m, "");

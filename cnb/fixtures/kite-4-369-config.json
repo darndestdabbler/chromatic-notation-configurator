@@ -125,6 +125,7 @@
   "ledgers": {
     "templates": [],
     "proximityRule": true,
+    "beyondStaff": "octave-groups",
     "lineDefaults": { "thicknessPct": 40, "widthMultiplier": 2.0, "style": "solid", "color": "#000000", "roundedEnds": true },
     "lineOverrides": {}
   },

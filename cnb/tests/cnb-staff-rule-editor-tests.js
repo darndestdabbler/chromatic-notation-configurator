@@ -404,6 +404,23 @@ export const tests = [
     },
   },
   {
+    name: "applyToConfig/stateFromConfig: ledgers.beyondStaff is kept, in Automatic and own rules, and not added when absent (session 90)",
+    fn: () => {
+      for (const beyond of ["octave-groups", "ledgers"]) {
+        const config = CNBConfig.createDefault();
+        config.ledgers.beyondStaff = beyond;
+        const state = E.stateFromConfig(config);
+        assert(E.applyToConfig(config, state).ledgers.beyondStaff === beyond, `${beyond}: own rules keep it`);
+        const auto = { ...state, ledgerMode: "automatic" };
+        assert(E.applyToConfig(config, auto).ledgers.beyondStaff === beyond, `${beyond}: Automatic keeps it`);
+        const moved = { ...state, patternKey: "3-6-9" };
+        assert(E.applyToConfig(config, moved).ledgers.beyondStaff === beyond, `${beyond}: a new staff keeps it`);
+      }
+      const plain = CNBConfig.createDefault();
+      assert(!("beyondStaff" in E.applyToConfig(plain, E.stateFromConfig(plain)).ledgers), "not added when absent");
+    },
+  },
+  {
     name: "applyToConfig: default state produces a config that validates clean",
     fn: () => {
       const applied = E.applyToConfig(CNBConfig.createDefault(), defaultState());

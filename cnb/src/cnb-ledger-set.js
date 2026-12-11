@@ -19,6 +19,12 @@
  *   run the same algorithm in axis coordinates and key lines by axis
  *   position (design §2.4); otherwise the same rule in semitones.
  *
+ * - Beyond the staff (session 90): octaveGroupLedgers() is the interim rule
+ *   a config chooses with ledgers.beyondStaff "octave-groups", the ledgers
+ *   continuing the staff's octave groups. The export applies it to pitches
+ *   beyond the cards' on a linear staff only, not under a pitch axis; the
+ *   preview's cards are unchanged.
+ *
  * - The lines are drawn as the engine draws them (session 34): LilyPond's
  *   0.2 staff spaces thick, 1.5 notehead widths long, black, rounded ends.
  *
@@ -248,6 +254,57 @@ export const CNBLedgerSet = {
     const defs = CNBLedgerSet.buildDefs(config, { minSemi: minSemi - 12, maxSemi: maxSemi + 12 });
     const staffPositions = expandStaffPositions(config, minSemi - 12, maxSemi + 12);
     return CNBLedgerSet.resolve(noteSemitones, defs, staffPositions, axis && axis.enabled ? axis : null);
+  },
+
+  /**
+   * The interim rule beyond the staff (session 90, ledgers.beyondStaff
+   * "octave-groups"): the ledgers a single note takes when, beyond the
+   * engraved staff, the ledgers continue the staff's octave groups. The
+   * engraved staff is the pattern expanded over midpoint − 12 ≤ S <
+   * midpoint + 12 (LY spec §5.1a). A note within its outer lines takes its
+   * own rules' ledgers (ledgersFor) only. A note beyond them takes, of the
+   * pattern repeated by octave: every line it passes on its way from the
+   * staff; the line it is on; the next one beyond it when it lies between two
+   * lines of a group (at most staff.semitonesPerStaffSpace apart); the next
+   * one beyond it in a gap when it is strictly nearer that line than the line
+   * on the staff's side; and its own rules' ledgers. On 4-369: C at 0 none,
+   * B at −1 the line at −3, B at −13 −15 −9 −6 −3.
+   *
+   * Linear semitones only: the export does not apply it under a pitch axis.
+   * The function answers whatever ledgers.beyondStaff says; the export
+   * decides when to use it.
+   *
+   * @param {object} config
+   * @param {number} semi
+   * @returns {number[]} sorted ledger semitones
+   */
+  octaveGroupLedgers(config, semi) {
+    const staff = config.staff || {};
+    const midpoint = staff.midpoint || 0;
+    const own = CNBLedgerSet.ledgersFor(config, [semi], { minSemi: semi - 12, maxSemi: semi + 12 });
+    const engraved = expandStaffPositions(config, midpoint - 12, midpoint + 12).filter(s => s < midpoint + 12);
+    if (engraved.length === 0) return own;
+    const bottom = engraved[0];
+    const top = engraved[engraved.length - 1];
+    if (semi >= bottom && semi <= top) return own;
+
+    const below = semi < bottom;
+    const edge = below ? bottom : top;
+    const lines = expandStaffPositions(config, Math.min(semi, edge) - 12, Math.max(semi, edge) + 12);
+    const result = new Set(own);
+    // Every line passed between the note and the staff, and the one it is on.
+    for (const l of lines) {
+      if (below ? (l >= semi && l < edge) : (l <= semi && l > edge)) result.add(l);
+    }
+    if (!lines.includes(semi)) {
+      // The lines either side of the note: `near` on the staff's side, `far` beyond it.
+      const near = below ? Math.min(...lines.filter(l => l > semi)) : Math.max(...lines.filter(l => l < semi));
+      const far = below ? Math.max(...lines.filter(l => l < semi)) : Math.min(...lines.filter(l => l > semi));
+      const spacing = staff.semitonesPerStaffSpace || 1;
+      const inGroup = Math.abs(far - near) <= spacing;
+      if (inGroup || Math.abs(semi - far) < Math.abs(semi - near)) result.add(far);
+    }
+    return [...result].sort((a, b) => a - b);
   },
 
   /**

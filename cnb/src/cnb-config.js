@@ -61,6 +61,7 @@ function buildDefault() {
         { semiWithinOctave: 10, triggerPCs: [10],       triggerMode: "override" },
       ],
       proximityRule: true,
+      // beyondStaff (optional, session 90): "ledgers" when absent, or "octave-groups".
     },
 
     noteheadRules: [
@@ -472,6 +473,16 @@ export const CNBConfig = {
     // 7. All color hex values match #RRGGBB — covered in check 3 above for
     //    rules. Staff and ledger lines have no colour: the preview
     //    draws them as the engine does, black (session 34).
+
+    // 7a. The ledgers beyond the staff (session 90): absent ("ledgers"),
+    //     "ledgers" or "octave-groups"; the export applies "octave-groups" on
+    //     a linear staff only.
+    const beyondStaff = (config.ledgers || {}).beyondStaff;
+    if (beyondStaff !== undefined && beyondStaff !== "ledgers" && beyondStaff !== "octave-groups") {
+      errors.push(`ledgers.beyondStaff must be "ledgers" or "octave-groups" (got ${JSON.stringify(beyondStaff)})`);
+    } else if (beyondStaff === "octave-groups" && config.pitchAxis && config.pitchAxis.enabled) {
+      warnings.push(`ledgers.beyondStaff "octave-groups" is not applied under a pitch axis: beyond the staff the engraving takes LilyPond's ledgers`);
+    }
 
     // 8. Clef checks (set 009) — only when the clef is enabled, so configs
     //    predating the clef section (and default-off configs) validate

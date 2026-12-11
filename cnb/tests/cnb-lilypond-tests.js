@@ -290,6 +290,44 @@ export const tests = [
       contains(CNBLilypond.sectionB(twin), "'((0 . ", "an axis config keys by its own semitones");
     }},
 
+  { name: "ledgers: with beyondStaff \"octave-groups\" the table runs over the piano's range, A0 to C8, the octave groups' ledgers beyond the cards (session 90)", fn: () => {
+      const table = ly => new Map([...ly.split("#(define cnb:ledgers-by-semitone")[1].split("#(define (cnb:ledgers-of")[0]
+        .matchAll(/\((-?\d+) \. \(([^)]*)\)\)/g)].map(m => [Number(m[1]), m[2].trim()]));
+      const kite = JSON.parse(readFileSync(path.join(CNB_DIR, "fixtures", "kite-4-369-config.json"), "utf8"));
+      delete kite.ledgers.beyondStaff;
+      const plain = CNBLilypond.generate(kite);
+      const before = table(plain);
+      eq(before.size, 25, "without the setting: the cards' 25 pitches");
+      kite.ledgers.beyondStaff = "ledgers";
+      eq(CNBLilypond.generate(kite).replace(/^%% Date: .*$/m, ""), plain.replace(/^%% Date: .*$/m, ""), "\"ledgers\" exports as no setting");
+      kite.ledgers.beyondStaff = "octave-groups";
+      const ly = CNBLilypond.generate(kite);
+      const after = table(ly);
+      eq(JSON.stringify([...after.keys()]), JSON.stringify([...Array(88).keys()].map(i => i - 39)), "engine semitones −39 … 48");
+      for (let s = 0; s <= 24; s++) eq(after.get(s), before.get(s), `card pitch ${s} unchanged`);
+      // 4-369 (2 × (S − 12) / 3): below, B at −13 takes −15 −9 −6 −3; above, C♯ at 37 takes 27 30 33 39.
+      eq(after.get(-13), "-18 -14 -12 -10", "B at −13");
+      eq(after.get(-12), "-14 -12 -10", "C at −12, midway in the gap: the group's lines only");
+      eq(after.get(-1), "-10", "B at −1: the line at −3");
+      eq(after.get(37), "10 12 14 18", "C♯ at 37");
+      eq(after.get(48), "10 12 14 18 20 22", "C8, midway in the gap above 45: the lines 27 … 45 it passes");
+      contains(ly, "%% there, and beyond the staff, over the piano's range (A0 to C8), the", "the table's comment says so");
+    }},
+
+  { name: "ledgers: beyondStaff \"octave-groups\" keys by engine semitone on a moved staff and changes nothing under a pitch axis (session 90)", fn: () => {
+      const moved = CNBConfig.createDefault();
+      moved.staff.midpoint = 18;
+      moved.staff.semitonePattern = [2, 10];
+      moved.ledgers.beyondStaff = "octave-groups";
+      const b = CNBLilypond.sectionB(moved);
+      contains(b, "'((-39 . ", "the table starts at engine semitone −39 (preview −33)");
+      contains(b, " (48 . (", "and ends at engine semitone 48 (preview 54)");
+      const twin = JSON.parse(readFileSync(path.join(CNB_DIR, "assets", "examples", "gallery", "twinline-compact.json"), "utf8"));
+      const plain = CNBLilypond.generate(twin).replace(/^%% Date: .*$/m, "");
+      twin.ledgers.beyondStaff = "octave-groups";
+      eq(CNBLilypond.generate(twin).replace(/^%% Date: .*$/m, ""), plain, "an axis config exports as before");
+    }},
+
   // Engine round trip (session 34): for the default, Kite 4-369, Oval-4-369
   // and (sessions 83 and 85) Oval-3-3579 and Oval-3-48 fixtures and every
   // gallery file (Twinline among them), every card's octave chord engraves exactly the ledgers the
@@ -329,6 +367,46 @@ export const tests = [
           const got = chords[pc].ledgers;
           if (got.length !== want.length || got.some((p, i) => Math.abs(p - want[i]) > 2e-3)) {
             failures.push(`${name} pc ${pc}: engraved ledgers at ${JSON.stringify(got)}, preview ${JSON.stringify(want)}`);
+          }
+        });
+      }
+      if (failures.length > 0) throw new Error(failures.join("\n    "));
+    }},
+
+  // Engine round trip (session 90, LY spec 1.3.26 §5.7): Kite 4-369 and
+  // Oval-4-369 set ledgers.beyondStaff "octave-groups", so a single note on
+  // every key of the piano, A0 to C8, engraves the card's ledgers on the
+  // cards' pitches (0–24) and the octave groups' beyond them. Skips with the
+  // reason logged without LilyPond or the engine.
+  { name: "ledgers (engine): beyond the staff, Kite 4-369 and Oval-4-369 engrave the octave-group ledgers over the piano's range", fn: async () => {
+      const engine = findEngine();
+      if (engine.skip) { console.log(`      (skipped: ${engine.skip})`); return; }
+      const names = ["c", "cis", "d", "dis", "e", "f", "fis", "g", "gis", "a", "ais", "b"];
+      // Engine semitone → LilyPond pitch: middle C (0) is c', A0 (−39) a,,, and C8 (48) c'''''.
+      const pitch = e => {
+        const octave = Math.floor(e / 12);
+        return names[((e % 12) + 12) % 12] + (octave >= 0 ? "'".repeat(octave + 1) : ",".repeat(-octave - 1));
+      };
+      const engineSemis = [...Array(88).keys()].map(i => i - 39);
+      const failures = [];
+      for (const f of ["kite-4-369-config.json", "oval-4-369-config.json"]) {
+        const config = CNBConfigIO.loadFromText(readFileSync(path.join(CNB_DIR, "fixtures", f), "utf8")).config;
+        eq(config.ledgers.beyondStaff, "octave-groups", `${f} sets octave-groups`);
+        const shift = config.staff.midpoint - 12;
+        const music = engineSemis.map(e => `${pitch(e)}4 r4`).join(" ");
+        const { chords, error } = await measureLedgers(engine, CNBLilypond.generate(config), music);
+        if (error) { failures.push(`${f}: ${error.slice(0, 400)}`); continue; }
+        if (chords.length !== engineSemis.length) { failures.push(`${f}: ${chords.length} notes engraved`); continue; }
+        engineSemis.forEach((e, i) => {
+          const s = e + shift;
+          const semis = s >= 0 && s <= 24
+            ? CNBLedgerSet.ledgersFor(config, [s], { minSemi: s - 12, maxSemi: s + 12 })
+            : CNBLedgerSet.octaveGroupLedgers(config, s);
+          const want = semis.map(l => CNBStaff.lilypondPosition(config, l)).sort((a, b) => a - b);
+          const got = chords[i].ledgers;
+          if (chords[i].semitones[0] !== e) failures.push(`${f}: note ${i} engraved at ${chords[i].semitones}, written ${e}`);
+          else if (got.length !== want.length || got.some((p, j) => Math.abs(p - want[j]) > 2e-3)) {
+            failures.push(`${f} semitone ${e}: engraved ledgers at ${JSON.stringify(got)}, the rule ${JSON.stringify(want)}`);
           }
         });
       }
@@ -563,8 +641,10 @@ export const tests = [
       // matched to the engine's golden score, which the rebuilt fixture must
       // reproduce, except its stem attachments, which since session 40 centre
       // the stems where the SVG's stem rects draw them, and its ledger table:
-      // since session 89 the fixture has no ledger line, so every entry is
-      // empty.
+      // since session 89 the fixture has no ledger line, so the entries of
+      // the cards' pitches, 0–24, are empty; since session 90 (ledgers
+      // .beyondStaff "octave-groups") the table runs over the piano's range,
+      // A0 to C8, the ledgers beyond the staff continuing its octave groups.
       const normalize = (text) => text.replace(/\r\n/g, "\n").replace(/^%% Date: .*$/m, "%% Date: <NORMALIZED>");
       const baseline = readFileSync(path.join(CNB_DIR, "fixtures", "kite-4-369-export-baseline.ly"), "utf8");
       const config = JSON.parse(readFileSync(path.join(CNB_DIR, "fixtures", "kite-4-369-config.json"), "utf8"));

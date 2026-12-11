@@ -364,10 +364,14 @@ export const CNBStaffRuleEditor = {
    * @returns {object} config.ledgers object
    */
   buildLedgers(state) {
+    // The ledgers beyond the staff (session 90), kept as loaded: the editor
+    // offers no control for it, and left out when the config had none.
+    const beyond = state.beyondStaff !== undefined ? { beyondStaff: state.beyondStaff } : {};
     if (state.ledgerMode === "automatic") {
       return {
         templates: CNBStaffRuleEditor.automaticTemplates(patternOf(state), axisOf(state)),
         proximityRule: true,
+        ...beyond,
       };
     }
     const templates = (state.templates || []).map((t, i) => {
@@ -386,6 +390,7 @@ export const CNBStaffRuleEditor = {
     return {
       templates,
       proximityRule: !!state.proximityRule,
+      ...beyond,
     };
   },
 
@@ -442,6 +447,8 @@ export const CNBStaffRuleEditor = {
         triggerMode: t.triggerMode,
       })),
       proximityRule: ledgers.proximityRule !== false,
+      // The ledgers beyond the staff (session 90), carried through unedited.
+      ...(ledgers.beyondStaff !== undefined ? { beyondStaff: ledgers.beyondStaff } : {}),
       // The config's pitch axis, which places the Automatic spots
       // (session 28). The editor does not edit it.
       pitchAxis: config && config.pitchAxis ? deepClone(config.pitchAxis) : null,

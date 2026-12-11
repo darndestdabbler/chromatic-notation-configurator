@@ -1,7 +1,7 @@
 # CNB LilyPond Export Format Specification — v1.3 (Pitch Axis)
 
-**Version:** 1.3.25 (Pitch axis / I2 relaxation; engine-handoff reconciliation; path units; preview-only settings; sized shape variants; the staff's range follows its middle; engine behaviours under an axis; the clef and the key signature; stem attachment units; ledger lines and key-scoped rules; colours on the noteheads; stems where the notehead's SVG puts them; the breve as tied semibreves; clefs to choose from; the breve's tie below the noteheads; the key signature's mark table; the signature's ledgers; sharps and flats; sharps and flats sized in semitones; the key signature's placed, coloured and layered symbols; the repeated heads' overlap and the breve's tie between its groups; clefs sized about an anchor; noteheads placed by their shape's reference point; a repeated minim's stem on one of its noteheads; the breve in shape mode, a double notehead or two tied semibreves; the preview's clef where the engine engraves it)
-**Date:** November 18, 2026 (1.3.25); November 17, 2026 (1.3.24); November 15, 2026 (1.3.23); November 13, 2026 (1.3.20, 1.3.21, 1.3.22); November 12, 2026 (1.3.19); November 11, 2026 (1.3.14, 1.3.15, 1.3.16, 1.3.17, 1.3.18); November 10, 2026 (1.3.12, 1.3.13); November 9, 2026 (1.3.11); November 8, 2026 (1.3.10); November 7, 2026 (1.3.5, 1.3.6, 1.3.7, 1.3.8, 1.3.9); November 6, 2026 (1.3.4); November 3, 2026 (1.3.2, 1.3.3); October 31, 2026 (1.3.1); July 12, 2026 (1.3 adopted; drafted July 10, 2026)
+**Version:** 1.3.26 (Pitch axis / I2 relaxation; engine-handoff reconciliation; path units; preview-only settings; sized shape variants; the staff's range follows its middle; engine behaviours under an axis; the clef and the key signature; stem attachment units; ledger lines and key-scoped rules; colours on the noteheads; stems where the notehead's SVG puts them; the breve as tied semibreves; clefs to choose from; the breve's tie below the noteheads; the key signature's mark table; the signature's ledgers; sharps and flats; sharps and flats sized in semitones; the key signature's placed, coloured and layered symbols; the repeated heads' overlap and the breve's tie between its groups; clefs sized about an anchor; noteheads placed by their shape's reference point; a repeated minim's stem on one of its noteheads; the breve in shape mode, a double notehead or two tied semibreves; the preview's clef where the engine engraves it; the 4-369 ledgers beyond the staff)
+**Date:** December 11, 2026 (1.3.26); November 18, 2026 (1.3.25); November 17, 2026 (1.3.24); November 15, 2026 (1.3.23); November 13, 2026 (1.3.20, 1.3.21, 1.3.22); November 12, 2026 (1.3.19); November 11, 2026 (1.3.14, 1.3.15, 1.3.16, 1.3.17, 1.3.18); November 10, 2026 (1.3.12, 1.3.13); November 9, 2026 (1.3.11); November 8, 2026 (1.3.10); November 7, 2026 (1.3.5, 1.3.6, 1.3.7, 1.3.8, 1.3.9); November 6, 2026 (1.3.4); November 3, 2026 (1.3.2, 1.3.3); October 31, 2026 (1.3.1); July 12, 2026 (1.3 adopted; drafted July 10, 2026)
 **Status:** **CANONICAL.** Drafted by
 `docs/session-sets/013-pitch-axis-engine-discovery/` session 2 as
 `docs/planning/CNB-LY-EXPORT-SPEC-v1_3-draft.md`; adopted (renamed into
@@ -107,7 +107,12 @@ Twinline baselines are byte-identical. 1.3.24, for both: the breve in shape
 mode, §4.1d. A config in shape mode whose `durations.breveStyle` is
 `"double"` or `"tied"` writes `cnb:breve-style`, and `"double"` the
 overlap, which needs engine 1.10.0; the five export baselines are
-byte-identical.)*
+byte-identical. 1.3.26, for both: the 4-369 ledgers beyond the staff, §5.7.
+A config whose `ledgers.beyondStaff` is `"octave-groups"` writes its ledger
+table over the piano's range, engine semitones −39 to 48, the ledgers beyond
+the staff continuing its octave groups; no engine change is needed. Only the
+Kite 4-369 and Oval-4-369 baselines change; the default, sized and Twinline
+baselines are byte-identical.)*
 
 Summary of additions:
 
@@ -132,6 +137,7 @@ Summary of additions:
 | Noteheads placed by their shape's reference point (1.3.22, linear and axis alike) | a notehead's shape centred on its pitch by its origin | a shape whose reference point is off its origin vertically registered for the noteheads as `<registration>-ref`, its path and cutout moved so the point is on the pitch, its attachments unchanged; the key signature's marks keep the unmoved shape (§4.1e) |
 | A repeated minim's stem (1.3.23, linear and axis alike) | the minim's attachment point read across the whole group of heads | the stem on one head of the group, the last when up and the first when down, as a single head's: `cnb:multinote-stem-on-head #t`, written in repeat mode, as engine 1.9.0 engraves it (§4.4c) |
 | The breve in shape mode (1.3.24, linear and axis alike) | one head | as `durations.breveStyle` says: two heads overlapping, or two heads 1 staff space apart, tied; `cnb:breve-style 'double` (with `cnb:multinote-overlap`) or `'tied`, as engine 1.10.0 engraves it (§4.1d) |
+| The 4-369 ledgers beyond the staff (1.3.26, linear staves) | the table for the cards' pitches, 0–24; LilyPond's ledger every staff space beyond them | with `ledgers.beyondStaff` `"octave-groups"`, the table over the piano's range, engine semitones −39 to 48, the ledgers beyond the staff where the octave groups' lines would be (§5.7) |
 | Validation | v1.2.1 §8 | pitch-axis checks + the fail-loud gate (§8a) |
 
 ---
@@ -1578,6 +1584,62 @@ measured through `cnb/tests/engine-probe.js`): for the default, Kite
 4-369 and Oval-4-369 fixtures and every gallery file (Twinline among them),
 the octave chord of every card engraves exactly the ledgers the card draws.
 
+**Beyond the staff, the octave groups (1.3.26).** A staff whose lines come
+in groups repeated by octave, as 4-369's 3-6-9 does, engraved LilyPond's
+ledger every staff space beyond its outer lines. So C one staff space beyond
+them (0 and 24) engraved none, while B at −1 and C♯ at 25 engraved one at
+the C position, a line of no group. Since session 90 a config may choose the
+consultants' interim rule (the consult is kept with session 91's record),
+`ledgers.beyondStaff`:
+
+- `"ledgers"`, the default, and what a config without the field means: the
+  table as above, LilyPond's rule beyond it.
+- `"octave-groups"`: the table also covers the piano's range, **engine
+  semitones −39 (A0) to 48 (C8)**. The cards' pitches (0–24) and the mark
+  table's marks keep the ledgers the preview draws; every other pitch takes
+  `CNBLedgerSet.octaveGroupLedgers`. Beyond that range the engine's rule
+  applies, as before.
+
+The rule (`CNBLedgerSet.octaveGroupLedgers(config, semi)`): the engraved
+staff is the pattern expanded over `staff.midpoint − 12 ≤ S <
+staff.midpoint + 12` (§5.1a). A note within its outer lines takes the
+ledgers its own rules give it. A note beyond them takes, as ledgers, of the
+pattern repeated by octave: every line it passes on its way from the staff;
+the line it is on; the next line beyond it when it lies between two lines
+of a group (at most `staff.semitonesPerStaffSpace` apart); the nearest line
+beyond it when it lies in a gap and is strictly nearer that line than the
+last line before the gap; and the ledgers the notation's own rules give it
+in that octave (none on 4-369). On 4-369, below the staff:
+
+| Notes | Ledgers (semitones) | Staff positions |
+|---|---|---|
+| C at 0 | none | — |
+| B to A, −1 … −3 | −3 | −10 |
+| G♯ to F♯, −4 … −6 | −6 −3 | −12 −10 |
+| F to C, −7 … −12 | −9 −6 −3 | −14 −12 −10 |
+| B at −13 | −15 −9 −6 −3 | −18 −14 −12 −10 |
+
+and above it likewise: C at 24 none, C♯ to D♯ 27, E to F♯ 27 30, G to C
+27 30 33, C♯ at 37 27 30 33 39. The lines are LilyPond's ordinary ledgers,
+through the same table, so nothing changes in the engine. The preview's
+cards are unchanged: they draw semitones 0–24, where the rule gives 4-369
+no ledger.
+
+- **Linear staves only.** Under a pitch axis the setting is not applied,
+  and validation warns.
+- **Which exports change:** Kite 4-369 and Oval-4-369, which set
+  `"octave-groups"`. A config without the setting, or with `"ledgers"`,
+  exports byte for byte as in 1.3.25: the default, Oval-3-3579, Oval-3-48,
+  sized and Twinline baselines and every gallery file are unchanged.
+- **The table's comment** says the ledgers continue the staff's octave
+  groups over the piano's range, only when the setting applies.
+
+**Verified** by an engine round trip (`cnb/tests/cnb-lilypond-tests.js`,
+measured through `cnb/tests/engine-probe.js`): on Kite 4-369 and
+Oval-4-369, a single note on every engine semitone from −39 to 48 engraves
+exactly the rule's ledgers, the cards' pitches the preview's, within 0.002
+half staff spaces.
+
 ## 6. SECTION C — ADDITIONS
 
 ### 6.3 The `(x-offset . N)` field
@@ -1751,7 +1813,8 @@ engine round-trip test as evidence.
 
 | Version | Date | Changes |
 |---------|------|---------|
-| **1.3.25** | **Nov 18, 2026** | **The preview's clef where the engine engraves it (session 79): §5.5 *Gutter* and §5.6a. The preview draws the clef 0.75 staff spaces after the staff's start, as engine 1.10.0 engraves every clef, and its gutter on its right only, as the engine adds it; the marks after a glyph clef are spaced from its origin, its path's x = 0, as LilyPond spaces them. Engine round trips hold the clef's left edge and the marks after treble, dozenal, bass and text clefs to the preview within 0.005 staff spaces at magnifications 1, 7/4 and 5/2. Documentation and preview only: export output is unchanged, and the five export baselines are byte-identical.** |
+| **1.3.26** | **Dec 11, 2026** | **The 4-369 ledgers beyond the staff (session 90): §5.7. A config may set `ledgers.beyondStaff`: `"ledgers"` (the default, LilyPond's ledger every staff space beyond the staff) or `"octave-groups"`, which writes the ledger table over the piano's range, engine semitones −39 (A0) to 48 (C8), each pitch beyond the cards' taking `CNBLedgerSet.octaveGroupLedgers`: every line of the staff's octave groups it passes, the one it is on, the next one beyond it in a group, the nearest one beyond it in a gap when strictly nearer, and its own rules' ledgers. Linear staves only. Kite 4-369 and Oval-4-369 set it; an engine round trip holds every note A0 to C8 on both to the rule. Output changes only for a config with the setting: the Kite 4-369 and Oval-4-369 baselines; the default, sized and Twinline baselines are byte-identical. No engine change.** |
+| 1.3.25 | Nov 18, 2026 | The preview's clef where the engine engraves it (session 79): §5.5 *Gutter* and §5.6a. The preview draws the clef 0.75 staff spaces after the staff's start, as engine 1.10.0 engraves every clef, and its gutter on its right only, as the engine adds it; the marks after a glyph clef are spaced from its origin, its path's x = 0, as LilyPond spaces them. Engine round trips hold the clef's left edge and the marks after treble, dozenal, bass and text clefs to the preview within 0.005 staff spaces at magnifications 1, 7/4 and 5/2. Documentation and preview only: export output is unchanged, and the five export baselines are byte-identical. |
 | 1.3.24 | Nov 17, 2026 | The breve in shape mode (session 76, engine 1.10.0): §4.1d. A shape-mode breve whose `durations.breveStyle` is `"double"` is two heads overlapping as a repeated minim's, and `"tied"` two heads 1 staff space apart, tied below them from centre to centre; the export writes `cnb:breve-style 'double` (with `cnb:multinote-overlap`) or `'tied` among the engine settings, and the preview draws the same. An engine round trip holds every card's breve, double and tied, to the preview within 0.001 staff spaces on the default notehead and the tutorial's diamond, at overlaps 1/3 and 0.25. Output changes only for a shape-mode config with such a `breveStyle`; the five export baselines are byte-identical. Needs engine 1.10.0. |
 | 1.3.23 | Nov 15, 2026 | A repeated minim's stem on one of its noteheads (session 72, engine sessions 43 and 44): §4.4c. In repeat mode a minim's stem attaches to one head of its group as a single head's does, the last when up and the first when down, a centred stem on its head's centre; the export writes `cnb:multinote-stem-on-head #t` after the overlap, and the preview draws the same. The Kite 4-369 fixture's minim attachments are centred as its crotchet's. The engine round trips in the suite hold every stem to the preview within 0.001 staff spaces against engine 1.9.0. Output changes for every config in repeat mode: the Kite 4-369 and 45deg-369 baselines; the default, sized and Twinline baselines are byte-identical. Needs engine 1.9.0. |
 | 1.3.22 | Nov 13, 2026 | Noteheads placed by their shape's reference point (session 60): new §4.1e. A notehead whose shape's `reference.y` is nonzero draws with `<registration>-ref`, the shape or its sized variant with its path and cutout moved up the reference's height, so the point is on the pitch; its attachment points are unchanged, Section C names it, and the key signature's marks keep the unmoved shape and their `at`; a signature sharing a shape whose reference is off its origin across exports the mark table rather than `'chord`. The reference's x is not applied to noteheads. The notehead panel picks the height on the enlarged shape, after an import or later. An engine round trip holds heads, stems, dots and repeated heads with an off-centre reference to the preview within 0.001 staff spaces. Output changes only for a config with such a shape; the five export baselines are byte-identical. No engine change. |

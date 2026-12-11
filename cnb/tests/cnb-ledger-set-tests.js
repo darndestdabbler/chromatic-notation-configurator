@@ -482,6 +482,58 @@ export const tests = [
       });
     }},
 
+  // ── Beyond the staff: the octave groups (session 90) ───────────────────────
+
+  { name: "octaveGroupLedgers: 4-369 below the staff takes the octave groups' lines it passes, the one it is on, and the next beyond in a group or nearer in a gap", fn: () => {
+      const cfg = config369();
+      cfg.ledgers.templates = [];
+      for (const [semis, want] of [
+        [[0], []],                                  // C, a staff space below the line at 3
+        [[-1, -2, -3], [-3]],                       // B to A
+        [[-4, -5, -6], [-6, -3]],                   // G♯ to F♯
+        [[-7, -8, -9, -10, -11, -12], [-9, -6, -3]], // F to C (C at −12 midway in the gap: none beyond)
+        [[-13], [-15, -9, -6, -3]],                 // B, strictly nearer −15 than −9
+      ]) {
+        for (const s of semis) eqArr(CNBLedgerSet.octaveGroupLedgers(cfg, s), want, `semitone ${s}`);
+      }
+    }},
+
+  { name: "octaveGroupLedgers: 4-369 above the staff is the mirror of below", fn: () => {
+      const cfg = config369();
+      cfg.ledgers.templates = [];
+      for (const [semis, want] of [
+        [[24], []],
+        [[25, 26, 27], [27]],
+        [[28, 29, 30], [27, 30]],
+        [[31, 32, 33, 34, 35, 36], [27, 30, 33]],
+        [[37], [27, 30, 33, 39]],
+      ]) {
+        for (const s of semis) eqArr(CNBLedgerSet.octaveGroupLedgers(cfg, s), want, `semitone ${s}`);
+      }
+    }},
+
+  { name: "octaveGroupLedgers: a note within the staff's outer lines takes its own rules' ledgers only", fn: () => {
+      const cfg = config369();
+      cfg.ledgers.templates = [];
+      for (let s = 3; s <= 21; s++) eqArr(CNBLedgerSet.octaveGroupLedgers(cfg, s), [], `4-369 semitone ${s}`);
+      const def = config48();
+      for (const s of [4, 10, 12, 14, 20]) {
+        eqArr(CNBLedgerSet.octaveGroupLedgers(def, s),
+          CNBLedgerSet.ledgersFor(def, [s], { minSemi: s - 12, maxSemi: s + 12 }), `4-8 semitone ${s}`);
+      }
+      eqArr(CNBLedgerSet.octaveGroupLedgers(def, 12), [12], "4-8: C in the middle keeps its in-gap ledger");
+    }},
+
+  { name: "octaveGroupLedgers: beyond the staff a note also takes its own rules' ledgers in that octave", fn: () => {
+      const cfg = config369();
+      cfg.ledgers.templates = [{ semiWithinOctave: 0, triggerPCs: [0], triggerMode: "override" }];
+      eqArr(CNBLedgerSet.octaveGroupLedgers(cfg, 0), [0], "C at 0: its own ledger, no group line");
+      eqArr(CNBLedgerSet.octaveGroupLedgers(cfg, -12), [-12, -9, -6, -3], "C at −12: the group lines and its own");
+      eqArr(CNBLedgerSet.octaveGroupLedgers(cfg, 36), [27, 30, 33, 36], "C at 36: the group lines and its own");
+      eqArr(CNBLedgerSet.octaveGroupLedgers(cfg, 12), [12], "C at 12, within the staff: its own only");
+      eqArr(CNBLedgerSet.octaveGroupLedgers(cfg, -13), [-15, -9, -6, -3], "B is not C: the group lines only");
+    }},
+
 ];
 
 function eq(a, b, msg) {

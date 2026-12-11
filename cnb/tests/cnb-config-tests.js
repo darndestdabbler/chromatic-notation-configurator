@@ -1346,6 +1346,34 @@ export const tests = [
       w[0].includes("not drawn in the preview or exported yet"), `warning names the rule: ${JSON.stringify(w)}`);
   }},
 
+  { name: "validate: ledgers.beyondStaff is absent, \"ledgers\" or \"octave-groups\"; anything else is an error (session 90)", fn: () => {
+    const errorsWith = (value) => {
+      const cfg = CNBConfig.createDefault();
+      if (value !== undefined) cfg.ledgers.beyondStaff = value;
+      return CNBConfig.validate(cfg).errors.filter(e => e.includes("beyondStaff"));
+    };
+    assert(!("beyondStaff" in CNBConfig.createDefault().ledgers), "the default has no beyondStaff: it means \"ledgers\"");
+    for (const ok of [undefined, "ledgers", "octave-groups"]) deepEq(errorsWith(ok), [], `${ok} is accepted`);
+    for (const bad of ["octave", "", null, true, 1]) {
+      const e = errorsWith(bad);
+      assert(e.length === 1 && e[0].includes('"ledgers" or "octave-groups"'), `${JSON.stringify(bad)} is refused: ${JSON.stringify(e)}`);
+    }
+  }},
+
+  { name: "validate: ledgers.beyondStaff \"octave-groups\" under an enabled pitch axis warns it is not applied (session 90)", fn: () => {
+    const cfg = CNBConfig.createDefault();
+    cfg.ledgers.beyondStaff = "octave-groups";
+    const warned = c => CNBConfig.validate(c).warnings.filter(w => w.includes("beyondStaff"));
+    deepEq(warned(cfg), [], "no warning on a linear staff");
+    cfg.pitchAxis = {
+      enabled: true, kind: "pitch-class-map-v1", octaveStride: 12, axisUnitsPerStaffSpace: 4,
+      pitchClasses: [...Array(12).keys()].map(pc => ({ pc, position: pc })),
+    };
+    const w = warned(cfg);
+    assert(w.length === 1 && w[0].includes("not applied under a pitch axis"), `the warning: ${JSON.stringify(w)}`);
+    assert(!CNBConfig.validate(cfg).errors.some(e => e.includes("beyondStaff")), "a warning, not an error");
+  }},
+
 ];
 
 // ── Clef test helpers (set 009) ───────────────────────────────────────────────
