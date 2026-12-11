@@ -100,6 +100,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 86 | The README, with its place among the four projects | no | 2026-12-03 |
 | 87 | The changelog and version 1.2.0 | no | 2026-12-06 |
 | 88 | Release 1.2.0 (release: 1.2.0) | yes | 2026-12-06 |
+| 89 | Kite 4-369 without its ledger | no | 2026-12-11 |
 
 ### Session 2 — Consumer rethread (P3)
 
@@ -886,3 +887,13 @@ Set the version on the trunk to 1.2.0 for the release session 88 publishes. vers
 **Releasable: yes.**
 
 Release 1.2.0: the framework packs and publishes what is on the trunk.
+
+### Session 89 — Kite 4-369 without its ledger
+
+**Releasable: no.**
+
+Take the ledger line out of the Kite 4-369 reference notation, at the operator's word that 4-369 needs no ledger lines (2026-12-10): cnb/fixtures/kite-4-369-config.json gets no ledger template ("templates": [], as Oval-4-369 has), and its export baseline is generated again from it, so that no pitch has a ledger in its cnb:ledgers-by-semitone table. The Kite probes of the three hashed baselines (preview-baseline.json, key-signature-baseline.json, key-signature-styles-baseline.json) are captured again, with each file's description noting the session-89 re-capture, and every other probe keeps its hash. The engine test that pinned Kite's C ledger (cnb-staff-tests.js, staff lines and ledgers) now pins that Kite engraves no ledger, with its staff lines at the preview's thickness as before, and the staff-rule editor test's message says Kite has no ledgers. The generic ledger round trip (every card engraves the ledgers the preview draws) and joy-to-the-world-configurator.ly, which includes the generated export by name, need no edit. No UAT pins Kite's ledger. The README's worked-example section says Kite 4-369 and Oval-4-369 have no ledger lines; cnb/ui/builtin-shapes.js says nothing about Kite's ledgers, so it is left as it is. CHANGELOG.md gains a 1.2.1 (unreleased) entry. No version bump, no tag, and no change to the other reference notations or the engine's golden baseline.
+
+**Amended after acceptance:**
+
+- 2026-12-11 — step 'fixture': its checks: The accepted check cut the ledger table at the first '))', which an empty entry such as (0 . ()) contains, so it found no entries and would fail on a correct baseline; the table is now cut between its define and the cnb:ledgers-of define. (claude-code (anthropic, claude-opus-5-5))

@@ -562,7 +562,9 @@ export const tests = [
       // Captured before session 11's path-unit change: the export set 007
       // matched to the engine's golden score, which the rebuilt fixture must
       // reproduce, except its stem attachments, which since session 40 centre
-      // the stems where the SVG's stem rects draw them.
+      // the stems where the SVG's stem rects draw them, and its ledger table:
+      // since session 89 the fixture has no ledger line, so every entry is
+      // empty.
       const normalize = (text) => text.replace(/\r\n/g, "\n").replace(/^%% Date: .*$/m, "%% Date: <NORMALIZED>");
       const baseline = readFileSync(path.join(CNB_DIR, "fixtures", "kite-4-369-export-baseline.ly"), "utf8");
       const config = JSON.parse(readFileSync(path.join(CNB_DIR, "fixtures", "kite-4-369-config.json"), "utf8"));

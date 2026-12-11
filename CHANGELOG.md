@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.1 (unreleased)
+
+- **Kite 4-369 has no ledger line.** The reference notation had one ledger
+  template, at C, drawn for C, C♯ and D; 4-369 needs no ledger lines, for
+  kites or ovals, so `cnb/fixtures/kite-4-369-config.json` has none and its
+  preview and its export draw none (every entry of its
+  `cnb:ledgers-by-semitone` is empty). Its staff lines, noteheads and stems
+  are as before. A saved copy of the old config still opens and draws its
+  ledger. No other notation changes: Oval-4-369 already had no ledger, and
+  the 3-5-7-9 and 4-8 staves keep theirs.
+
 ## 1.2.0
 
 The notehead panel offers ovals at five angles, two more reference

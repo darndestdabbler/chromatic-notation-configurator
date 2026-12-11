@@ -489,7 +489,8 @@ engine README for engine installation, options, and its test tooling.
 
 Four reference notations are checked in. Kite 4-369 and Oval-4-369 use
 the 3-6-9 staff with 3 semitones per staff space, 4-semitone noteheads, a
-three-colour cycle and solid and hollow heads in alternation. Oval-3-3579
+three-colour cycle, solid and hollow heads in alternation and
+no ledger lines. Oval-3-3579
 uses the 3-5-7-9 staff and Oval-3-48 the 4-8 staff, below. Any config exports headlessly with
 `node cnb/fixtures/export-config.mjs <config.json> [out.ly]`.
 

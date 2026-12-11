@@ -73,7 +73,9 @@ const STYLES_BASELINE = path.join(FIXTURES, "key-signature-styles-baseline.json"
 // centred; their signatures are unchanged. In session 79 the drawn probes of
 // the gallery files with a clef were re-captured in both files, the clef
 // drawn 0.75 staff spaces after the staff's start and the marks spaced from a
-// glyph clef's origin; their exports are unchanged.
+// glyph clef's origin; their exports are unchanged. In session 89 the Kite
+// 4-369 probes were re-captured in both files, drawn and exported, when the
+// fixture lost its ledger line; every other probe matched its hash.
 
 /** The keys each probe draws: name, pitch classes and tonic. */
 const SIGNATURE_KEYS = [
@@ -1069,8 +1071,9 @@ export const tests = [
         ["default", "acc-middle", "D major", "8d100b51fcc9315619aa8c7aa9eaee76dbac232c9a2c4b785a03581db702b1f7"],
         ["default", "acc-every", "B♭ major", "3a2aa5e3ed332468a479ca867992d0c837a744625c87057ba8d9a3b3b51b7ceb"],
         ["default", "acc-octave", "C♯ major", "12774c73295731309ac4722720208b067a653345ab39be4660dbde386395a8cc"],
-        ["kite", "acc-bottom", "C♯ major", "ee2042fe00a4388ac183f700130282e5a98fb6427bd6dc6a71e8ad9a1f375236"],
-        ["kite", "acc-sized", "E♭ minor", "9442e1423b3ba50540cb2097677edfe81385b855c1e76c36bc25009ee569d261"],
+        // Kite's re-captured in session 89, when the fixture lost its ledger line.
+        ["kite", "acc-bottom", "C♯ major", "0ae8f0759fc7b5bfded3fbb9fcc11cdea9b60b467237dcb7264062be0f3bd77c"],
+        ["kite", "acc-sized", "E♭ minor", "f19138387469c25280ed8f06954eabdf0130c1affbf62cdcf1e2e560e25eb19d"],
         ["twinline", "acc-middle", "D major", "bb1d3fc52bde38d909fc38ed24b59240558bced487e2d8602695a11e6249f792"],
         ["clairnote-dn", "acc-every", "B♭ major", "e74ff00417287f16804ab5cd70c71ef950e0f86fd8752d3c314a8a88eb22510d"],
         ["default", "chords-looks", "D major", "fa243a5ca7de3bdde6e4e843444d1cf9c97b791a92a09f0fb0f9ff80ad3e379b"],
@@ -1084,8 +1087,8 @@ export const tests = [
         ["default", "acc-every", "f713446a7c930a909adf98b9d2e3019ce4a502aa15391a6c5f1f2d489196aa55"],
         // Re-captured in session 58: a repeat-mode export (Kite is one) writes cnb:multinote-overlap;
         // and in session 72, when it began writing cnb:multinote-stem-on-head and Kite's minim
-        // attachments were centred.
-        ["kite", "acc-sized", "80fc421a31ed15b80431f6f80b22abcbfdac53f9f22867b4944ffe23dcf5fd5f"],
+        // attachments were centred; and in session 89, when the fixture lost its ledger line.
+        ["kite", "acc-sized", "b4095c0e05ea8499436b0670e51664c0f081c5eb84ed0363e0fb031b96023aef"],
         ["twinline", "acc-middle", "fa94ec1d0bcf3f208225d7c7fa0fc31cc5fc6e11e3653fa6dbca8c027e10f8e0"],
       ]) {
         const ly = CNBLilypond.generate(saved(source, variant)).replace(/^%% Date: .*$/m, "");

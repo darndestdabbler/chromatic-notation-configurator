@@ -1,5 +1,5 @@
 {
-  "description": "Session 54 (key-signature design §13.2): every fixture and gallery file, saved with each of session 53's key-signature styles (notehead-chords in the middle; accidentals in the middle and on every line set) in four keys, rendered by CNBCollection.render at crotchet through the stub DOM and exported by CNBLilypond.generate (its date line removed), hashed with session 53's code (commit 5656e8a), before the styles became one model. cnb/tests/cnb-key-signature-tests.js loads the same configs through CNBConfigIO.loadFromText, which converts the style, and holds every render and export to these hashes. The Clairnote SN and DN probes saved with notehead-chords were re-captured in session 55, when the two gallery files took Clairnote's own signatures (dots with tails, the tails imported shapes placed by their reference points), so those probes draw and export the files' new looks; every other probe matched its hash. The export probes of the Kite 4-369 and Oval-4-369 fixtures, which are in repeat mode, were re-captured in session 58, when a repeat-mode export began writing cnb:multinote-overlap (the repeated heads' overlap as a share of the head's width); their signatures are unchanged, and every other probe matched its hash. The export probes of the Kite 4-369 and Oval-4-369 fixtures were re-captured in session 72, when a repeat-mode export began writing cnb:multinote-stem-on-head and the Kite fixture's minim attachments were centred; their signatures are unchanged, and every other probe matched its hash. The drawn probes of the gallery files with a clef were re-captured in session 79, when the preview came to draw the clef 0.75 staff spaces after the staff's start, where the engine engraves it, with its gutter padding on its right only, and to space the marks from a glyph clef's origin; their exports are unchanged, and every other probe matched its hash.",
+  "description": "Session 54 (key-signature design §13.2): every fixture and gallery file, saved with each of session 53's key-signature styles (notehead-chords in the middle; accidentals in the middle and on every line set) in four keys, rendered by CNBCollection.render at crotchet through the stub DOM and exported by CNBLilypond.generate (its date line removed), hashed with session 53's code (commit 5656e8a), before the styles became one model. cnb/tests/cnb-key-signature-tests.js loads the same configs through CNBConfigIO.loadFromText, which converts the style, and holds every render and export to these hashes. The Clairnote SN and DN probes saved with notehead-chords were re-captured in session 55, when the two gallery files took Clairnote's own signatures (dots with tails, the tails imported shapes placed by their reference points), so those probes draw and export the files' new looks; every other probe matched its hash. The export probes of the Kite 4-369 and Oval-4-369 fixtures, which are in repeat mode, were re-captured in session 58, when a repeat-mode export began writing cnb:multinote-overlap (the repeated heads' overlap as a share of the head's width); their signatures are unchanged, and every other probe matched its hash. The export probes of the Kite 4-369 and Oval-4-369 fixtures were re-captured in session 72, when a repeat-mode export began writing cnb:multinote-stem-on-head and the Kite fixture's minim attachments were centred; their signatures are unchanged, and every other probe matched its hash. The drawn probes of the gallery files with a clef were re-captured in session 79, when the preview came to draw the clef 0.75 staff spaces after the staff's start, where the engine engraves it, with its gutter padding on its right only, and to space the marks from a glyph clef's origin; their exports are unchanged, and every other probe matched its hash. The Kite 4-369 probes were re-captured in session 89, when the fixture lost its ledger line (4-369 needs none); every other probe matched its hash.",
   "probes": [
     {
       "id": "default · notehead-chords · middle · C major",
@@ -78,78 +78,78 @@
     },
     {
       "id": "kite-4-369-config.json · notehead-chords · middle · C major",
-      "sha256": "4525cfe1d0ebcbddd4f84ec6e5fcb3061d32dda3804f7e49d969a336bbd8712f",
-      "length": 36570
+      "sha256": "77fa33ecf6504f7e8fdf773bef459aa8473eafe9f2c3b04029120fdbb5cffc1c",
+      "length": 34302
     },
     {
       "id": "kite-4-369-config.json · notehead-chords · middle · A minor",
-      "sha256": "2cd5ae489491340ec1b80e672e0234eba0163e11cd4bfab6e90d9d4043ef5b5c",
-      "length": 36521
+      "sha256": "14d86d44d94f68955568eec26120ea3c2f19a502fe4eed996e1a57f572d13695",
+      "length": 34448
     },
     {
       "id": "kite-4-369-config.json · notehead-chords · middle · D major",
-      "sha256": "8b57c07815ff53d5f6f632015ed9cc37743eda5ff93f537eb36bf7f2c0554790",
-      "length": 36578
+      "sha256": "fa01c9956040211720eb24f7643fa6dd8749100df365367e7f673b10f670ee31",
+      "length": 34310
     },
     {
       "id": "kite-4-369-config.json · notehead-chords · middle · E♭ major",
-      "sha256": "b1a76938b4eaab6afdc2096c7beaa348bef6546f5e63eccc8b5276ea829356a7",
-      "length": 36376
+      "sha256": "b930632860081a5c23ed4977f49bbde751616ce49914a1af5b655e3ea66fea33",
+      "length": 34303
     },
     {
       "id": "kite-4-369-config.json · notehead-chords · middle · export",
-      "sha256": "9441a7247e5724ffa3e5582811c230b3e516933bdc66b6e51c730f6ca1b9ab9c",
-      "length": 8094
+      "sha256": "ab3f675416c76af1d8df240d59cfe9a420112f793bab02778951208e95438b0c",
+      "length": 8084
     },
     {
       "id": "kite-4-369-config.json · accidentals · middle · C major",
-      "sha256": "39287bad936d6a7f4211d68a4afe098540ea366156bf878d7efc923c86b72634",
-      "length": 32540
+      "sha256": "16b29d7ed0d6f18fde8e1893d1a35db06c95979ecb6c0ad61edd297d5d2ab3e2",
+      "length": 31105
     },
     {
       "id": "kite-4-369-config.json · accidentals · middle · A minor",
-      "sha256": "39287bad936d6a7f4211d68a4afe098540ea366156bf878d7efc923c86b72634",
-      "length": 32540
+      "sha256": "16b29d7ed0d6f18fde8e1893d1a35db06c95979ecb6c0ad61edd297d5d2ab3e2",
+      "length": 31105
     },
     {
       "id": "kite-4-369-config.json · accidentals · middle · D major",
-      "sha256": "59f1c5ff1c775d5b27128cc0ab7602d1467e067329112276fa904543619a8ff4",
-      "length": 34839
+      "sha256": "a6bba6cac17a0a1f4bd5a720219c5b4205cc195765513332429376425fdd4344",
+      "length": 33404
     },
     {
       "id": "kite-4-369-config.json · accidentals · middle · E♭ major",
-      "sha256": "257e0e4dc22cd53792b8acf40e866d27284cf86c0ed66c770f4273cb77aa07bc",
-      "length": 34657
+      "sha256": "e96fa023a7da9b26bf6632de55a087ac28fc5aa0a926cb8e73b53f4bae344b3c",
+      "length": 33222
     },
     {
       "id": "kite-4-369-config.json · accidentals · middle · export",
-      "sha256": "53f32b711ca3304f9697c255f87303c6f02b1d4c38568528c4ae0012543ec48a",
-      "length": 34788
+      "sha256": "3a88acf3c04e5918f95aa6f77412d080bbdb6f81274e2e291dd14af5b629fb9f",
+      "length": 34778
     },
     {
       "id": "kite-4-369-config.json · accidentals · every-set · C major",
-      "sha256": "39287bad936d6a7f4211d68a4afe098540ea366156bf878d7efc923c86b72634",
-      "length": 32540
+      "sha256": "16b29d7ed0d6f18fde8e1893d1a35db06c95979ecb6c0ad61edd297d5d2ab3e2",
+      "length": 31105
     },
     {
       "id": "kite-4-369-config.json · accidentals · every-set · A minor",
-      "sha256": "39287bad936d6a7f4211d68a4afe098540ea366156bf878d7efc923c86b72634",
-      "length": 32540
+      "sha256": "16b29d7ed0d6f18fde8e1893d1a35db06c95979ecb6c0ad61edd297d5d2ab3e2",
+      "length": 31105
     },
     {
       "id": "kite-4-369-config.json · accidentals · every-set · D major",
-      "sha256": "94997b77a4a831fa5c4655d62815aa7488182896de99ae30b699f318659b57ff",
-      "length": 36553
+      "sha256": "046bf5df161c27c59af1fe89b6b51156ecec147c5161bcbe1f89a4da590d7d3e",
+      "length": 35118
     },
     {
       "id": "kite-4-369-config.json · accidentals · every-set · E♭ major",
-      "sha256": "32c801f09b49fef6baa189aa1398f3029d209f35ad0269ee6a98f95c0881ccb1",
-      "length": 36200
+      "sha256": "4dbb2cd5e9ab10f56fd695f2bbab762a215ff1972fe3c0b789a62a9f1b925348",
+      "length": 34765
     },
     {
       "id": "kite-4-369-config.json · accidentals · every-set · export",
-      "sha256": "0e89c516d15c11da766ca5c77be7dd1fb80d35d2d232d443a34fa00ff05fbdd7",
-      "length": 48577
+      "sha256": "2505c3928788a15774dfc17494851de7ac837fd0c9ae209a7f66a0658fe93a56",
+      "length": 48567
     },
     {
       "id": "oval-4-369-config.json · notehead-chords · middle · C major",

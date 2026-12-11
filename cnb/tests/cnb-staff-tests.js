@@ -150,33 +150,39 @@ export const tests = [
     }},
 
   // Engine-backed (session 34): the preview draws staff lines and ledgers at
-  // the size the engine engraves them. For one octave-chord card with
-  // ledgers, on the default and Kite 4-369 fixtures, crotchet and minim, the
-  // engraved staff-line thickness and each ledger's thickness and length,
-  // in staff spaces, match the rendered card's (±0.001; one chord per
-  // score, since LilyPond shortens neighbouring notes' ledgers). Skips with
-  // the reason logged without LilyPond or the engine.
-  { name: "lines (engine): staff lines and ledgers engrave at the preview's thickness and length, default and Kite", fn: async () => {
+  // the size the engine engraves them. For the C octave-chord card, on the
+  // default and Kite 4-369 fixtures, crotchet and minim, the engraved
+  // staff-line thickness matches the rendered card's, and on the default
+  // each ledger's thickness and length, in staff spaces, do too (±0.001;
+  // one chord per score, since LilyPond shortens neighbouring notes'
+  // ledgers). Since session 89 Kite 4-369 has no ledger line, so its card
+  // draws none and the engraving has none. Skips with the reason logged
+  // without LilyPond or the engine.
+  { name: "lines (engine): staff lines and ledgers engrave at the preview's thickness and length, default and Kite (no ledgers)", fn: async () => {
       const engine = findEngine();
       if (engine.skip) { console.log(`      (skipped: ${engine.skip})`); return; }
       const kite = CNBConfigIO.loadFromText(readFileSync(path.join(FIXTURES, "kite-4-369-config.json"), "utf8")).config;
       const failures = [];
-      for (const [label, config] of [["default", CNBConfig.createDefault()], ["Kite 4-369", kite]]) {
+      for (const [label, config, ledgered] of [["default", CNBConfig.createDefault(), true], ["Kite 4-369", kite, false]]) {
         const grid = CNBGrid.create(config, { minSemi: -4, maxSemi: 28 });
         const space = CNBStaff.staffSpacePx(config, grid);
         const staffLine = withDomStub(svg => Number(CNBStaff.render(svg, grid, config, 100).children[0].getAttribute("stroke-width"))) / space;
         for (const [duration, token] of [["crotchet", "4"], ["minim", "2"]]) {
           // Card pc 0 draws semitones 0 and 12, the engine's c' and c''.
-          const ledger = withDomStub(container => {
+          const ledgers = withDomStub(container => {
             const svg = CNBCard.render(container, grid, config, { pc: 0, duration }).children[1];
-            const rect = svg.children.find(c => c.getAttribute("class") === "cnb-ledger-set").children[0];
-            return { width: Number(rect.getAttribute("width")) / space, thickness: Number(rect.getAttribute("height")) / space };
+            return svg.children.find(c => c.getAttribute("class") === "cnb-ledger-set").children.map(rect =>
+              ({ width: Number(rect.getAttribute("width")) / space, thickness: Number(rect.getAttribute("height")) / space }));
           });
+          const ledger = ledgers[0];
+          if (ledgered !== ledgers.length > 0) failures.push(`${label} ${duration}: the card draws ${ledgers.length} ledgers`);
           const got = await measureLines(engine, CNBLilypond.generate(config), `<c' c''>${token}`);
           if (got.error) { failures.push(`${label} ${duration}: ${got.error}`); continue; }
           const near = (a, b) => Math.abs(a - b) <= 1e-3;
           if (!near(got.staffLine, staffLine)) failures.push(`${label}: staff line engraved ${got.staffLine}, preview ${staffLine}`);
-          if (got.ledgers.length === 0) failures.push(`${label} ${duration}: no ledger engraved`);
+          if (ledgered && got.ledgers.length === 0) failures.push(`${label} ${duration}: no ledger engraved`);
+          if (!ledgered && got.ledgers.length > 0) failures.push(`${label} ${duration}: ${got.ledgers.length} ledgers engraved, none drawn`);
+          if (!ledger) continue;
           for (const l of got.ledgers) {
             for (const k of ["width", "thickness"]) {
               if (!near(l[k], ledger[k])) failures.push(`${label} ${duration} ledger at ${l.y}: ${k} engraved ${l[k]} staff spaces, preview ${ledger[k]}`);

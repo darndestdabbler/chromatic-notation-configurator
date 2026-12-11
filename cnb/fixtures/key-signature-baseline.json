@@ -1,5 +1,5 @@
 {
-  "description": "Pre-designer canvas key-signature baseline (sha256 + length of the stub-DOM JSON of CNBCollection.render at crotchet, keys and the signature on, one key defined), per fixture and gallery file in four keys, captured in session 48 before the key-signature designer's settings (docs/planning/key-signature-designer-design.md), so their defaults are proved to draw today's signature. Regenerate only with captureSignatureBaseline() in cnb/tests/cnb-key-signature-tests.js, and only when an intentional change to how a signature at its defaults is drawn is approved. Re-captured in session 49, when every signature's gold stems took round caps and its ledgers their engraved length (4/3 of a head plus their 0.1-staff-space caps), as the engine draws them; with those two undone, every probe matched its session-48 hash. Re-captured in session 50, when the scale stack came to be spaced by its ink (the ledgers of its first and last stacks), as engine 1.4.1 engraves it since its signature heads take the notation's ledgers; with that undone, every probe matched its session-49 hash. The sized fixture and the Hass and Trilinear gallery files were re-captured in session 50, when each signature head's ledgers took the head's own width, as the engine draws them (their ledgered heads are narrower than their widest mark, so their ledgers were drawn too long), and the Clairnote SN and DN probes once more, when the two gallery files took their own Clairnote-style signatures (dots and slashed dots, a new stack at each change of parity, on the bottom line set). The Clairnote SN and DN probes were re-captured in session 55, when the two gallery files took Clairnote's own signatures: dots, solid on a line or ledger and hollow in a space (SN through the line and space looks, DN through its noteheads), with a tail up on each flat and down on each sharp, each tail an imported filled shape placed by its reference point with no ledgers; every other probe matched its hash. The probes of the gallery files with a clef were re-captured in session 79, when the preview came to draw the clef 0.75 staff spaces after the staff's start, where the engine engraves it, with its gutter padding on its right only, and to space the marks from a glyph clef's origin; every other probe matched its hash.",
+  "description": "Pre-designer canvas key-signature baseline (sha256 + length of the stub-DOM JSON of CNBCollection.render at crotchet, keys and the signature on, one key defined), per fixture and gallery file in four keys, captured in session 48 before the key-signature designer's settings (docs/planning/key-signature-designer-design.md), so their defaults are proved to draw today's signature. Regenerate only with captureSignatureBaseline() in cnb/tests/cnb-key-signature-tests.js, and only when an intentional change to how a signature at its defaults is drawn is approved. Re-captured in session 49, when every signature's gold stems took round caps and its ledgers their engraved length (4/3 of a head plus their 0.1-staff-space caps), as the engine draws them; with those two undone, every probe matched its session-48 hash. Re-captured in session 50, when the scale stack came to be spaced by its ink (the ledgers of its first and last stacks), as engine 1.4.1 engraves it since its signature heads take the notation's ledgers; with that undone, every probe matched its session-49 hash. The sized fixture and the Hass and Trilinear gallery files were re-captured in session 50, when each signature head's ledgers took the head's own width, as the engine draws them (their ledgered heads are narrower than their widest mark, so their ledgers were drawn too long), and the Clairnote SN and DN probes once more, when the two gallery files took their own Clairnote-style signatures (dots and slashed dots, a new stack at each change of parity, on the bottom line set). The Clairnote SN and DN probes were re-captured in session 55, when the two gallery files took Clairnote's own signatures: dots, solid on a line or ledger and hollow in a space (SN through the line and space looks, DN through its noteheads), with a tail up on each flat and down on each sharp, each tail an imported filled shape placed by its reference point with no ledgers; every other probe matched its hash. The probes of the gallery files with a clef were re-captured in session 79, when the preview came to draw the clef 0.75 staff spaces after the staff's start, where the engine engraves it, with its gutter padding on its right only, and to space the marks from a glyph clef's origin; every other probe matched its hash. The Kite 4-369 probes were re-captured in session 89, when the fixture lost its ledger line (4-369 needs none); every other probe matched its hash.",
   "capturedAt": "e83d251",
   "probes": [
     {
@@ -24,23 +24,23 @@
     },
     {
       "id": "kite-4-369-config.json · C major",
-      "sha256": "4525cfe1d0ebcbddd4f84ec6e5fcb3061d32dda3804f7e49d969a336bbd8712f",
-      "length": 36570
+      "sha256": "77fa33ecf6504f7e8fdf773bef459aa8473eafe9f2c3b04029120fdbb5cffc1c",
+      "length": 34302
     },
     {
       "id": "kite-4-369-config.json · A minor",
-      "sha256": "2cd5ae489491340ec1b80e672e0234eba0163e11cd4bfab6e90d9d4043ef5b5c",
-      "length": 36521
+      "sha256": "14d86d44d94f68955568eec26120ea3c2f19a502fe4eed996e1a57f572d13695",
+      "length": 34448
     },
     {
       "id": "kite-4-369-config.json · D major",
-      "sha256": "8b57c07815ff53d5f6f632015ed9cc37743eda5ff93f537eb36bf7f2c0554790",
-      "length": 36578
+      "sha256": "fa01c9956040211720eb24f7643fa6dd8749100df365367e7f673b10f670ee31",
+      "length": 34310
     },
     {
       "id": "kite-4-369-config.json · E♭ major",
-      "sha256": "b1a76938b4eaab6afdc2096c7beaa348bef6546f5e63eccc8b5276ea829356a7",
-      "length": 36376
+      "sha256": "b930632860081a5c23ed4977f49bbde751616ce49914a1af5b655e3ea66fea33",
+      "length": 34303
     },
     {
       "id": "oval-4-369-config.json · C major",
