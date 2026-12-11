@@ -2917,6 +2917,41 @@ are built from.
 **Non-goals.** No change to any file the release carries: a fault found
 here is a session before this one, and the release starts again.
 
+### Session 89: Kite 4-369 without its ledger
+
+**Why.** The operator (2026-12-10): 4-369 needs no ledger lines, for kites
+or ovals. Kite 4-369's config has one ledger template, at C, triggered by
+C, C♯ and D, so its preview and its export draw a ledger there. The
+Chromatic Notation Trainer draws what the pack says, and its session 107
+waits for this one: it pins the commit that lands this session's work. Release
+version proposed: **1.2.1**, a patch, since it corrects a reference
+notation and breaks no config. The release is its own session, scheduled
+when the operator wants it. The Trainer's app takes the fix from the commit
+and does not need the release. Only the packs its site hosts, which are
+built from a release tag, wait for it.
+
+1. Register.
+2. `cnb/fixtures/kite-4-369-config.json` has no ledger template
+   (`"templates": []`, as Oval-4-369 already has). Its export baseline
+   (`cnb/fixtures/kite-4-369-export-baseline.ly`, through
+   `export-kite-4-369.mjs`) is generated again and has no ledger for any
+   pitch. The other files generated from this config follow it: the
+   preview baseline, `joy-to-the-world-configurator.ly` and the engine
+   round trips. The tests and UATs that pin Kite's ledger at C (a search
+   for `kite-4-369` and `ledger` finds them) now pin that it draws none,
+   with its staff lines as before.
+3. The README's *Kite 4-369* section and the built-in shapes' notes say
+   it has no ledger, where they say anything about its ledgers. Nothing
+   else in their text changes. `CHANGELOG.md` gains a "1.2.1 (unreleased)"
+   entry that says so.
+
+**Non-goals.** The other reference notations are left as they are:
+Oval-4-369 already has no ledger, and the 3-3579 and 4-8 staves keep
+theirs. The engine repository's own golden
+baseline is not changed. No version bump and no tag.
+
+**Tests.** Suites `cnb-unit` and `cnb-uat`, whole, as the run of record.
+
 ---
 
 ## Toward 1.3.0
