@@ -3065,17 +3065,226 @@ staying ledgers; two settings in Sol's words, *Gap guides* and *Outside the
 staff*; and the engine to draw the lines. The sessions that build it are
 planned next.
 
+*(After session 91, 2026-12-12.)* Working in the Chromatic Notation
+Trainer's chat, the operator looked again at the lines beyond the staff,
+with a mock-up drawn from the Trainer's own engraving (a chromatic sweep and
+a melody above and below the staff, on the four reference notations) and a
+follow-up consult of Sol and Argon. The handoff, the brief, both replies,
+the sources, the mock-up's page and script and the operator's pitch-point
+examples are kept, untracked, in `.dabbler/scratch/ledger-models-consult-2/`
+(`handoff.md` is the summary). The operator decided (2026-12-12):
+
+- **Joined, staff-styled lines are the default look.** A line beyond the
+  staff is as thin as a staff line and runs as one line across the
+  neighbouring notes that need it. This reverses session 91's decision 3
+  ("per column only… never joined"), which rested on a caution of Sol's
+  about engine code, and which no mock-up had shown joined. Both consultants
+  now recommend lifting it. Dodeka and Muto, in print, draw such lines.
+- **The whole next group is the default reveal** (rule D): a note in a gap
+  beyond the staff takes the whole next group once its head floats clear of
+  the last line, or it is at least as close to the next line. **Line by
+  line** (rule B) is the compact alternative, with the same float trigger.
+  Session 90's strictly-nearer rule is replaced by them.
+- **The line's style is a setting of its own:** like the staff lines (the
+  default, a live link: thickness, colour and dash follow the staff line the
+  continued line repeats, joined), like ledgers (separate, per note), or
+  custom.
+- **Joined lines break** where no voice has a note, at a note that does not
+  need the line, at clef and key changes, at double and final bars and at
+  system breaks. They run on across ordinary bar lines, accidentals and
+  voices. There is no distance cap.
+- **A continued line copies its staff line's style, dash included**, and a
+  notation's own gap guides stay ledgers beside the continued lines (3-48
+  keeps its C gap guide).
+- **Session 91's other decisions stand:** the octave pattern continued
+  beyond the staff, the cumulative lines from the staff to the note, the
+  staff-line thickness, an isolated line 2 notehead widths long, *Gap
+  guides* as an independent setting, and the engine drawing the lines.
+- **Release 1.3.0, no 1.2.1.** Sessions 89 and 90 and the new settings go
+  out together as one minor version, so session 90's interim
+  `"octave-groups"` value never ships as a setting on its own. In the
+  consult of 2026-12-12 the operator also decided that the value is
+  replaced outright, with no migration and no alias (no release carried it,
+  and the Trainer's fixtures are pinned before it); that the published
+  schemas follow this work, as 1.4.0, since the schema is about to change;
+  and that the record (session 92) and the design (session 93) are separate
+  sessions.
+
+Sessions 92 and 93 follow. The sessions that build the design are outlined
+under "Toward 1.3.0" and numbered when session 93's design is approved.
+
+### Session 92: Lines beyond the staff: the second consult's record, and the pitch point
+
+**Why.** The second consult and the operator's decisions reverse one of
+session 91's recorded decisions and replace session 90's rule, and they
+exist only in an untracked folder. The engine brief in the repository still
+says "never joined". The pitch point (a 3-semitone notehead moved so that a
+staff line crosses it at 1/3 or 2/3 of its height) is recorded as a
+mechanism and nowhere as a principle, and the float trigger depends on it.
+No release: the session writes documents.
+
+1. Register.
+2. `docs/planning/ledger-models-consult-2.md` records the follow-up consult
+   as the first is recorded: how it was run (the models, the script), a
+   synthesis (where Sol and Argon agree and differ), the precedent from the
+   operator's books (Dodeka and Muto, with the page references of
+   `sources.md`), the three reveal rules and three line styles the mock-up
+   compared, the operator's six decisions of 2026-12-12 and the three of
+   the consult that planned this session, and the brief and both replies
+   verbatim, all from `.dabbler/scratch/ledger-models-consult-2/`. It says
+   which coordinates it uses (the Configurator's, 12 the staff's middle)
+   and that the brief sent counted from 0 there. The Trainer mock-up's page
+   and script (`ledger-mockup.src.html`, `gen2.ts`) are copied beside it,
+   in `docs/planning/ledger-models-consult-2/`, with a line saying they
+   draw with the Trainer's core and are kept as the record of what the
+   operator saw.
+3. `docs/planning/ledger-models-consult.md` gains a dated note under *The
+   operator's decisions after the mock-ups*: decision 3 is reversed and the
+   strictly-nearer reveal of decision 1 replaced, by the second consult,
+   with a link. Its text is otherwise left as the record of session 91.
+4. `docs/planning/ledger-group-lines-brief.md` is revised for the engine,
+   as the handoff's section 7 says, and dated: one line for each run of
+   neighbouring note columns that need it at each height, from half a head
+   width before the first head to half after the last, an isolated line
+   still 2 head widths; the breaks and the non-breaks decided above; the
+   line's thickness, colour and dash per line, the staff line's by default;
+   which lines a note takes still given per pitch by the export; the lines'
+   vertical extent reserved in layout; LilyPond's ledgers suppressed where
+   the engine draws, gap guides still drawn as ledgers; and the
+   `LedgerLineSpanner` stencil replaced, as both consultants recommend. The
+   settings' names and the export's tables are marked as session 93's to
+   settle, so the brief is not sent to the engine before that session.
+5. `docs/planning/pitch-point.md` records the pitch point as the operator's
+   design judgment: the principle, the project's term, that the operator
+   knows no published notation that does it, the mechanism it already has
+   (a shape's `reference`, LY spec §4.1e), and why it bears on the float
+   trigger. With it, one consolidated figure made from the operator's
+   examples in `pitch-point-examples/` (the reference drawing beside the
+   45°, 60° and 90° ovals, each staff labelled), and the operator's
+   original SVGs kept beside it. `docs/planning/oval-4-3579-investigation.md`
+   and the README's reference notations point to it.
+6. `CHANGELOG.md`'s "1.2.1 (unreleased)" heading becomes "1.3.0
+   (unreleased)", its entries unchanged.
+
+**Non-goals.** No schema, rule, editor, export or fixture changes, and no
+design of the settings: session 93. The engine is not changed and the brief
+is not sent. No version bump and no tag.
+
+**Tests.** Suites `cnb-unit` and `cnb-uat`, whole, as the run of record.
+
+### Session 93: Designing the lines beyond the staff, with mock-ups
+
+**Why.** The decisions say what a reader sees. They do not yet say what a
+config stores, what the editor offers, what the preview's cards draw or
+what the export hands the engine, and four points are open. The operator
+approves pictures, drawn with the app's own modules, before anything is
+built. No release: the session writes a design and mock-ups.
+
+1. Register.
+2. `docs/planning/lines-beyond-the-staff-design.md`, for the operator's
+   approval. It settles:
+   - **The schema.** *Outside the staff* (ordinary ledgers, or the octave
+     pattern continued), *Reveal* (whole group, the default when continuing,
+     or line by line) and *Line style* (like the staff lines, like ledgers,
+     or custom: thickness, colour, an isolated line's length, join
+     neighbouring notes) as fields of `ledgers`, with their validation and
+     defaults. `"octave-groups"` is replaced outright: no migration and no
+     alias. A config without the settings draws and exports as it does now.
+     *Gap guides* (None, Regular spacing, Custom…) as the editor's words
+     for the ledger templates, as session 91 decided.
+   - **The nominal head.** The float trigger measures the notation's
+     nominal head extent, with its pitch point, not a drawn glyph. The
+     design defines it; the proposal to weigh is one extent for a notation,
+     as `CNBStaff.symbolSpace` takes one figure, so that noteheads that
+     differ by pitch class cannot move a reader's landmarks. It gives the
+     rule exactly (the float test, the midpoint test independent of it, the
+     tie revealing, the tolerance) and the tables it yields for Kite 4-369,
+     Oval-4-369, Oval-3-3579 and Oval-3-48 under D and under B.
+   - **The style link.** Which properties "like the staff lines" ties to
+     the staff line (Sol's question), written so that a continued line
+     copies the line it repeats. Staff lines are all solid today, so the
+     dash is copied when staff lines can have one; a configurable dash
+     pattern for staff lines (Muto 2-06) is not part of 1.3.0 and stays
+     under "After 1.1.0".
+   - **The preview.** What the cards draw: under the whole-group rule a
+     card at the staff's edge takes a group (Kite's C at 0 and 24), so the
+     card rows grow; a card is one note column, so joining shows only in
+     the engraving. Whether the Staff step also shows a short passage
+     beyond the staff is the design's to propose.
+   - **The export.** What the engine needs beyond
+     `cnb:ledgers-by-semitone`: which of a note's lines are continued lines
+     and which are gap guides, and the continued lines' style and joining.
+     The engine brief's settings are completed from it, and the engine
+     release it needs is named.
+   - **The Trainer.** A fixture of the per-pitch lines for the four
+     reference notations, under each reveal rule, which the Trainer pins
+     instead of deriving the rule again, and what else of the settings the
+     Trainer reads from a pack's config.
+   - **The editor's words**, reconciling the operator's (*by line groups*,
+     *staff-styled*), Sol's and Argon's, in the Staff and Ledger lines
+     steps.
+3. Mock-ups in `docs/planning/lines-beyond-the-staff-mockups/`, drawn with
+   the app's own modules, a `screenshot.mjs` and its shots, as the earlier
+   mock-ups are: the editor's controls in their steps at 1440 and 1280 px;
+   the cards of the four reference notations under D and under B, with
+   today's beside them; and, since the cards cannot show joining, the
+   sweep and the two melodies of the Trainer's mock-up in the three line
+   styles, so that the record has them in the Configurator's own drawing.
+4. The operator reviews the design and the mock-ups; the decisions are
+   recorded in the design. `docs/planning/ledger-group-lines-brief.md` is
+   completed from them and is then the brief for the engine's session. The
+   build sessions outlined under "Toward 1.3.0" are numbered in this plan,
+   with the engine release they wait for.
+
+**Non-goals.** Nothing is built in the Configurator or the export; the
+engine is not changed. No dash pattern for staff lines. No version bump and
+no tag.
+
+**Tests.** Suites `cnb-unit` and `cnb-uat`, whole, as the run of record.
+
 ---
 
 ## Toward 1.3.0
 
-Planned with the operator on 2026-11-08, then for 1.2.0. Release version
-proposed: 1.3.0, a minor version, since the item adds a feature and breaks
-no config; 1.2.0 went to the reference notations and the ovals, which the
-Trainer waits for (sessions 87 and 88, 2026-12-06). The
-clefs and the key-signature designer, first planned here, moved before
-1.1.0 in session 42 (operator). The session is numbered when it is
-scheduled.
+Decided by the operator on 2026-12-12: 1.3.0 is sessions 89 and 90 with the
+lines beyond the staff, a minor version, since it adds settings and no
+released config breaks (session 90's `"octave-groups"` was never released).
+There is no 1.2.1. The outline below follows sessions 92 and 93; each item
+is numbered, and written out, when session 93's design is approved.
+
+- **The engine's session and release**, in `lilypond-chromatic-notation-base`,
+  from `docs/planning/ledger-group-lines-brief.md` as session 93 completes
+  it: an engine minor version, the next after 1.10.0. The export session
+  below waits for it.
+- **The rule and the schema.** `CNBLedgerSet` gains the reveal rules and
+  the nominal head, in place of `octaveGroupLedgers`' strictly-nearer rule;
+  validation takes the new fields; the Kite 4-369, Oval-4-369, Oval-3-3579
+  and Oval-3-48 fixtures set them; the preview's cards draw the lines in
+  their style; the Trainer's fixture of per-pitch lines is written and
+  pinned by a test.
+- **The editor.** *Gap guides*, *Outside the staff*, *Reveal* and *Line
+  style* in the Staff and Ledger lines steps, with the walk-through and the
+  tutorial where they show those steps.
+- **The export and the engine round trip.** The export writes what the
+  design gives the engine; the LY spec and the architecture plan follow;
+  an engine round trip holds the lines a note takes, their style and their
+  joined runs to the design, across magnification as the others are.
+- **The changelog and version 1.3.0**, then **the release** as a session of
+  its own, headed `(release: 1.3.0)`.
+
+---
+
+## Toward 1.4.0
+
+Planned with the operator on 2026-11-08, then for 1.2.0, and until
+2026-12-12 for 1.3.0. Release version proposed: 1.4.0, a minor version,
+since the item adds a feature and breaks no config. 1.2.0 went to the
+reference notations and the ovals, which the Trainer waits for (sessions 87
+and 88, 2026-12-06), and 1.3.0 goes to the lines beyond the staff (operator,
+2026-12-12): the schemas are published after that work, which changes the
+`ledgers` section. The clefs and the key-signature designer, first planned
+here, moved before 1.1.0 in session 42 (operator). The session is numbered
+when it is scheduled.
 
 ### Published schemas and partial configs
 
