@@ -1964,9 +1964,9 @@
     {
       "number": 92,
       "title": "Lines beyond the staff: the second consult's record, and the pitch point",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-12T06:28:16.489000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-12T06:45:05.535000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
