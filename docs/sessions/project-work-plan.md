@@ -104,7 +104,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 90 | Beyond the staff, the 4-369 ledgers continue its octave groups | no | 2026-12-11 |
 | 91 | Ledger models: the consult, and mock-ups | no | 2026-12-11 |
 | 92 | Lines beyond the staff: the second consult's record, and the pitch point | no | 2026-12-12 |
-| 93 | Designing the lines beyond the staff, with mock-ups | — | not declared |
+| 93 | Designing the lines beyond the staff, with mock-ups | no | 2026-12-12 |
 
 ### Session 2 — Consumer rethread (P3)
 
@@ -919,3 +919,15 @@ Design the longer-term ledger model for staves whose line groups repeat by octav
 **Releasable: no.**
 
 Bring the second ledger consult and the operator's decisions of 2026-12-12 into the repository as documents, with no code, schema, export or fixture change. docs/planning/ledger-models-consult-2.md records the follow-up consult as the first is recorded (how it was run, a synthesis, Dodeka and Muto as precedent, the three reveal rules and three line styles compared, the operator's six decisions and the three of the planning consult, and the brief and both replies verbatim), with the Trainer mock-up's page and script copied beside it; the first consult's record gains a dated note that decision 3 is reversed and the strictly-nearer reveal replaced; the engine brief is revised for joined, staff-styled lines, its settings and tables left for session 93; docs/planning/pitch-point.md records the pitch point as the operator's design judgment, with one consolidated figure made from the operator's examples (kept beside it) and pointers from the Oval-4-3579 investigation and the README; and CHANGELOG.md's unreleased heading becomes 1.3.0.
+
+### Session 93 — Designing the lines beyond the staff, with mock-ups
+
+**Releasable: no.**
+
+Design the lines beyond the staff for the operator's approval, as a document and mock-ups only: nothing is built in the Configurator, the export or the engine, and there is no release. A small prototype of the reveal rules beside the mock-ups (the whole next group, D, and line by line, B, both with the float trigger measured on the notation's nominal head and its pitch point, the midpoint test independent of it, ties revealing, a stated tolerance) computes the per-pitch tables for Kite 4-369, Oval-4-369, Oval-3-3579 and Oval-3-48 from their fixtures with the app's own modules. docs/planning/lines-beyond-the-staff-design.md settles the schema (Outside the staff, Reveal and Line style as fields of ledgers, their validation and defaults, "octave-groups" replaced outright, Gap guides as the editor's words for the templates), the nominal head and the exact rule with those tables, which staff-line properties "like the staff lines" links, what the preview's cards draw, what the export hands the engine beyond cnb:ledgers-by-semitone and the engine release it needs, the Trainer's fixture of per-pitch lines, and the editor's words in the Staff and Ledger lines steps. Mock-ups in docs/planning/lines-beyond-the-staff-mockups/, drawn with cnb/src and cnb/ui modules and shot by a screenshot.mjs, show the editor's controls at 1440 and 1280 px, each reference notation's cards under D and B beside today's, and the sweep and two melodies in the three line styles. The operator reviews them; their decisions are recorded in the design, the engine brief is completed from it, and the build sessions toward 1.3.0 are numbered in the session plan.
+
+**Amended after acceptance:**
+
+- 2026-12-12 — step 'operator-review': its files: The operator asked for standalone mock-ups for the open decisions and a Form App form to explain them and gather the answers (2026-12-12): the rule gains the alternatives to draw, the mock-ups gain decision figures, and a script builds the form with the figures embedded. (claude-code (anthropic, claude-opus-5-5))
+- 2026-12-12 — step 'operator-review': its files: The operator's review asked for a third consult with Sol and Argon and for the reading rules to be settings: the step now records the consult (lines-beyond-the-staff-consult.md), a second review form and its builder, two new figures (decision-trigger, decision-steps), the rule prototype's new trigger options, and every shot, since screenshot.mjs re-shoots all of them and PNG bytes differ run to run. (claude-code (anthropic, claude-opus-5-5))
+- 2026-12-12 — step 'operator-review': its files: The operator's second review renamed gap guides to gap ledgers, so tables.mjs's column heading changed with the design's tables it prints and checks. (claude-code (anthropic, claude-opus-5-5))

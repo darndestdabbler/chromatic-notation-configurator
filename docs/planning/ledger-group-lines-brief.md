@@ -1,22 +1,31 @@
 # Brief: group lines, the staff's octave groups continued beyond it
 
 **For:** an engine session (`lilypond-chromatic-notation-base`), released
-as an engine **minor** version (the next after 1.10.0).
+as engine **1.11.0**, a minor version after 1.10.0.
 **From:** Configurator session 91, 2026-12-11; **revised in session 92,
-2026-12-12**, after the second consult.
-**Status: not ready to send.** The lines' look and the rules below are
-decided. The settings' names and the export's tables are **Configurator
-session 93's to settle**, with its design and mock-ups, and the brief is
-completed from them there. It is not sent to the engine before then.
+2026-12-12**, after the second consult; **completed in session 93,
+2026-12-12**, from the approved design
+[`lines-beyond-the-staff-design.md`](lines-beyond-the-staff-design.md)
+(§6 the export, §11 the operator's decisions).
+**Status: ready to send.** The settings' names and forms and the export's
+tables below are the design's, as the operator approved them.
 **Decisions:** [`ledger-models-consult.md`](ledger-models-consult.md),
 *The operator's decisions after the mock-ups* (session 91), as changed by
 [`ledger-models-consult-2.md`](ledger-models-consult-2.md), *The
-operator's decisions (2026-12-12)*. **Mock-ups:**
+operator's decisions (2026-12-12)*, and the design's §11. **Mock-ups:**
 [`ledger-models-mockups/`](ledger-models-mockups/) (session 91: group
-lines 2 notehead widths long, in `shots/`) and the Trainer mock-up kept in
-[`ledger-models-consult-2/`](ledger-models-consult-2/) (the lines joined).
-**Then:** the Configurator sessions that build the design draw the lines in
-the preview, export them, and hold the engraving to the preview.
+lines 2 notehead widths long, in `shots/`), the Trainer mock-up kept in
+[`ledger-models-consult-2/`](ledger-models-consult-2/) (the lines joined),
+and [`lines-beyond-the-staff-mockups/shots/`](lines-beyond-the-staff-mockups/shots/)
+(`music-*.png`: the sweep and two melodies in the three line styles).
+**Then:** Configurator session 96 exports the tables and settings below and
+holds the engraving to the preview; it waits for the 1.11.0 release.
+
+**The words.** The Configurator calls the lines a note takes beyond the
+staff the **staff extensions**, the staff itself the **core staff**, a set
+of lines at most a staff space apart a **line group**, and a notation's own
+ledgers in its gaps **gap ledgers** (this brief said *gap guides* before
+session 93; the word stays below where the text is session 91's). The engine's names say *continued lines*.
 
 **What the revision changed.** Session 91's brief drew each note column's
 lines on their own, "never joined". The second consult reversed that: a
@@ -40,9 +49,10 @@ thick, 1.5 head widths long.
 The operator's model reads them as **the staff itself, shown where it is
 needed**: as thin as a staff line, in the staff line's style, and continuous
 across the neighbouring notes that need them, as Dodeka and Muto draw them
-in print. A gap guide of the notation's own (3-48's C ledger, 3-3579's B
-and C♯ ledgers) stays a ledger, beside them: on 3-48 B at −1 takes a ledger
-at 0 and a continued line at −4.
+in print. A gap ledger of the notation's own (3-48's C ledger, 3-3579's B
+and C♯ ledgers) stays a ledger, beside them: on 3-48 A♯ at −2 takes the
+continued lines at −4 and −8, and, where the notation lets its gap ledgers
+not hold a note, B at −1 takes its ledger at 0 and those lines too.
 
 LilyPond's `LedgerLineSpanner` draws all of a staff's ledgers at one
 thickness, one length per head, and never across columns, so the lines need
@@ -50,48 +60,81 @@ the engine.
 
 ## Which lines a note takes
 
-**Given per pitch by the export**, as today. Whether a note takes a line is
-a function of its pitch and the notation alone, under either reveal rule
-(the whole next group, or line by line), so the export can still hand the
-engine a table by pitch; the engine applies no reveal rule of its own. What
-is decided between notes is only the **joining**.
-
-The export must also say, for each line a note takes, whether it is a
-**continued line** (drawn by the engine, as below) or a **gap guide**
-(drawn by LilyPond as an ordinary ledger), and each continued line's style.
-How it says so is session 93's to settle (see *The settings*).
+**Given per pitch by the export**, as today. Which lines a note takes is a
+function of its pitch and the notation alone, under every setting the
+Configurator offers (the whole next line group or one line at a time,
+whether a floating note brings it in, whether a gap ledger holds a note:
+design §1.3, §2), so the export hands the engine tables by pitch, and **the
+engine applies no rule of its own**. What is decided between notes is only
+the **joining**.
 
 ## The settings
 
-*Session 93's to settle.* The names, the forms and the tables below are
-session 91's proposal, kept for reference; they will change.
+The export writes two tables over the piano's range, engine semitones −39
+(A0) to 48 (C8), keyed by engine semitone (middle C = 0) as
+`cnb:ledgers-by-semitone` is (LY spec §5.7), each entry a list of LilyPond
+staff positions (half staff spaces from the middle line):
+
+- **`cnb:ledgers-by-semitone`**, as today, holds the **gap ledgers** only.
+  LilyPond draws them as ledgers; an empty entry still turns a head's
+  ledgers off.
+- **`cnb:continued-lines-by-semitone`** (new) holds the **continued
+  lines**, which the engine draws. Because they are not in the ledgers'
+  table, LilyPond never draws them: no suppression is needed.
+
+and, for a custom line style only, four settings:
 
 ```lilypond
-#(set! cnb:group-line-positions '(-18 -14 -12 -10 10 12 14 18))
-#(set! cnb:group-line-length 2)
+%% Lines beyond the staff: the staff's line groups continued
+#(set! cnb:continued-lines-by-semitone
+   '(… (0 . (-14 -12 -10)) (1 . ()) …
+     (24 . (10 12 14)) …))                  ; Kite 4-369
+#(set! cnb:continued-line-thickness 0.15)   ; custom only; #f = the staff line's
+#(set! cnb:continued-line-color "#1a1a1a")  ; custom only; #f = the staff line's
+#(set! cnb:continued-line-length 2.5)       ; custom only; notehead widths, 2
+#(set! cnb:continued-line-join #f)          ; custom only; #t
 ```
 
-What the settings must carry, whatever their names:
+| Variable | Engine default | The Configurator writes it |
+|---|---|---|
+| `cnb:continued-lines-by-semitone` | `'()` | with the staff extensions like the staff lines, or custom |
+| `cnb:continued-line-thickness` | `#f`: the staff line's, live | custom; staff spaces |
+| `cnb:continued-line-color` | `#f`: the staff line's, live | custom; `"#RRGGBB"` |
+| `cnb:continued-line-length` | `2` | custom, when not 2; an isolated line's length in notehead widths |
+| `cnb:continued-line-join` | `#t` | custom, when off |
 
-- **which of a note's lines are continued lines**, and which gap guides;
-- **each continued line's thickness, colour and dash**, per line: by
-  default the staff line's it repeats (so a continued line repeating a
-  dashed staff line, as Muto's at 6, is dashed). Staff lines are all solid
-  today; the dash is carried when staff lines can have one;
-- **whether continued lines join** between neighbouring notes (on by
-  default; off, each note column draws its own, the *like ledgers* style);
-- **an isolated line's length**, 2 notehead widths by default;
-- defaults under which **an export that sets none of them engraves byte for
-  byte as engine 1.10.0 does**, and validation that names the variable, as
-  the engine's other settings do.
+- **Like the staff lines** writes the table alone; every style setting
+  stays at the engine's default, the live link to the staff line it
+  repeats.
+- **Like ledgers** writes nothing new: the continued lines go in
+  `cnb:ledgers-by-semitone` beside the gap ledgers, and engine 1.10.0
+  engraves them as LilyPond's ledgers.
+- **With `'()` and the four at their defaults**, an export engraves byte
+  for byte as engine 1.10.0 does.
+- **Validation** names the variable, as the engine's other settings do: an
+  entry that is not a semitone and a list of numbers; a thickness or length
+  that is not a positive number or `#f`; a colour that is not
+  `"#RRGGBB"` or `#f`; a join that is not a boolean.
+- **A key signature's marks** beyond the staff take their semitone's
+  continued lines as ledgers, in `cnb:ledgers-by-semitone` (the design's
+  §6.1): a signature is not a run of note columns.
+
+What the settings carry, as session 92 asked: which of a note's lines are
+continued lines (the new table) and which gap ledgers (the old); each
+continued line's thickness and colour, the staff line's it repeats by
+default, and its dash once staff lines can have one (Muto's at 6; staff
+lines are all solid today, and a dash pattern for them is not part of this
+release); whether continued lines join; an isolated line's length.
 
 ## What the engine draws
 
 - **The lines a head takes are unchanged.** Each head still takes its
   `cnb:ledgers-by-semitone` entry. The continued lines the engine draws
   itself; LilyPond's ledgers are **suppressed wherever the engine draws**
-  and draw only the rest, the gap guides among them, so no line is drawn
-  twice.
+  and draw only the rest, the gap ledgers among them, so no line is drawn
+  twice. (With the two tables above, the engine draws exactly
+  `cnb:continued-lines-by-semitone`'s lines and LilyPond exactly the
+  ledgers', so nothing is drawn twice by construction.)
 - **One line per run.** At each height, a run of neighbouring note columns
   that all take the continued line there is drawn as **one line**, from
   half a head width before the first head's left edge to half a head width
@@ -124,8 +167,8 @@ What the settings must carry, whatever their names:
   the staff line's by default: the `StaffSymbol`'s line thickness, so a
   staff's `\magnifyStaff` and `StaffSymbol.thickness` follow, with square
   ends as the staff lines have, centred on its height.
-- **Not joined** (the *like ledgers* style): each column's own line, of the
-  isolated length, a chord's merged across its heads; where two
+- **Not joined** (`cnb:continued-line-join #f`): each column's own line,
+  of the isolated length, a chord's merged across its heads; where two
   neighbours' lines at one height would touch they are shortened as
   LilyPond shortens neighbouring ledgers.
 - **Layout.** The lines' **vertical extent is reserved during layout**, not
@@ -153,7 +196,7 @@ whose neighbours would overdraw unmerged lines.
 - For each column, the heights it takes and its heads' X extent in the
   system's coordinates; for each height, merge the contiguous columns into
   runs and draw each run (Argon outlines it with `ly:round-filled-box`).
-- Draw the gap guides as the native ledgers are drawn.
+- Draw the gap ledgers as the native ledgers are drawn.
 - Check that the native collector hands the spanner every head the rules
   need, inside the staff's gaps included (Sol), on the LilyPond versions
   supported; if its collection, breaking or spacing gets in the way, a
@@ -177,9 +220,11 @@ The engine session measures, on LilyPond 2.24.2 and 2.26.0, at
 
 - a single note on every semitone from −39 to 48 on each of the three
   staves, with the tables the Configurator writes for it: each line's
-  height, thickness and length, continued lines and gap guides (3-48's C,
+  height, thickness and length, continued lines and gap ledgers (3-48's C,
   3-3579's B and C♯) where the tables put them;
-- 3-48's B at −1 and C♯ at 25, each a gap guide and a continued line;
+- a note with a gap ledger and a continued line together (3-48's B at −1
+  with the setting that lets gap ledgers not hold it: its C ledger at 0 and
+  the continued line at −4);
 - chords in the next group, a second's heads set either side of the stem:
   one line at each height, across both heads;
 - a run of eighths and sixteenths in the next group: one line at each
@@ -192,8 +237,8 @@ The engine session measures, on LilyPond 2.24.2 and 2.26.0, at
   staff lines have one);
 - the vertical extent reserved: a whole group revealed above a staff, with
   a staff close below it;
-- the *like ledgers* style: each column's own line, shortened where
-  neighbours would touch;
+- `cnb:continued-line-join #f`: each column's own line, shortened where
+  neighbours would touch; and a custom thickness, colour and length;
 - that an export setting none of the settings engraves byte for byte as
   engine 1.10.0 does (the engine's golden files unchanged).
 

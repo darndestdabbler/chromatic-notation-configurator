@@ -3242,6 +3242,19 @@ no tag.
 
 **Tests.** Suites `cnb-unit` and `cnb-uat`, whole, as the run of record.
 
+**Done in session 93** (2026-12-12). The design is approved
+(`docs/planning/lines-beyond-the-staff-design.md`, its decisions in §11),
+after two review forms in Form App and a third consult with Sol and Argon
+(`lines-beyond-the-staff-consult.md`). The operator made every reading
+choice a setting of the notation, their answers the defaults: a floating
+note brings in the next line group (`ledgers.floating`), a gap ledger the
+notehead touches holds it (`ledgers.gapLedgersHold`), beside
+`beyondStaff`, `reveal` and `lineStyle`. The words are *core staff*,
+*staff extensions*, *line group* and *gap ledgers*; step 2 becomes *Core
+staff* and step 4 *Staff extensions and gap ledgers*, its choices shown as
+small pictures. The engine brief (`ledger-group-lines-brief.md`) is ready
+to send, for engine 1.11.0. The build is sessions 94–98 below.
+
 ---
 
 ## Toward 1.3.0
@@ -3249,28 +3262,134 @@ no tag.
 Decided by the operator on 2026-12-12: 1.3.0 is sessions 89 and 90 with the
 lines beyond the staff, a minor version, since it adds settings and no
 released config breaks (session 90's `"octave-groups"` was never released).
-There is no 1.2.1. The outline below follows sessions 92 and 93; each item
-is numbered, and written out, when session 93's design is approved.
+There is no 1.2.1. The sessions follow session 93's approved design,
+`docs/planning/lines-beyond-the-staff-design.md` (§9 the build).
 
-- **The engine's session and release**, in `lilypond-chromatic-notation-base`,
-  from `docs/planning/ledger-group-lines-brief.md` as session 93 completes
-  it: an engine minor version, the next after 1.10.0. The export session
-  below waits for it.
-- **The rule and the schema.** `CNBLedgerSet` gains the reveal rules and
-  the nominal head, in place of `octaveGroupLedgers`' strictly-nearer rule;
-  validation takes the new fields; the Kite 4-369, Oval-4-369, Oval-3-3579
-  and Oval-3-48 fixtures set them; the preview's cards draw the lines in
-  their style; the Trainer's fixture of per-pitch lines is written and
-  pinned by a test.
-- **The editor.** *Gap guides*, *Outside the staff*, *Reveal* and *Line
-  style* in the Staff and Ledger lines steps, with the walk-through and the
-  tutorial where they show those steps.
-- **The export and the engine round trip.** The export writes what the
-  design gives the engine; the LY spec and the architecture plan follow;
-  an engine round trip holds the lines a note takes, their style and their
-  joined runs to the design, across magnification as the others are.
-- **The changelog and version 1.3.0**, then **the release** as a session of
-  its own, headed `(release: 1.3.0)`.
+**The engine's session and release** come first, in
+`lilypond-chromatic-notation-base`, from
+`docs/planning/ledger-group-lines-brief.md`, which session 93 completed and
+marked ready to send: engine **1.11.0**, a minor version after 1.10.0.
+Sessions 94 and 95 do not need it; session 96 waits for its release.
+
+### Session 94: The staff extensions' rule and schema
+
+**Why.** The design's rule, with its settings and the nominal head, replaces
+session 90's `octaveGroupLedgers`, and the four reference notations take
+the staff extensions. Everything after it (the editor, the export, the
+Trainer) reads the rule from `CNBLedgerSet`. No release.
+
+1. Register.
+2. `CNBLedgerSet` gains the rule of the design's §1: the continued lines,
+   their line groups, the nominal head (`nominalHead(config)`, the mean of
+   the twelve crotchet heads with their pitch points), the trigger (reaches,
+   or floats touching no line, gap ledgers holding under
+   `gapLedgersHold`), `reveal` `"group"` and `"line"`, the gap ledgers
+   beside them; `octaveGroupLedgers` goes. The prototype
+   (`docs/planning/lines-beyond-the-staff-mockups/rule.js`) and the
+   design's tables are the specification: a test holds the module to every
+   row of §1.5, and to the other settings' changes the design names.
+3. `CNBConfig.validate` takes `beyondStaff` (`"ledgers"`,
+   `"octave-pattern"`), `reveal`, `floating`, `gapLedgersHold` and
+   `lineStyle` (design §2), errors and warnings as listed; `"octave-groups"`
+   is refused, naming it. `createDefault()` does not gain them.
+4. The Kite 4-369, Oval-4-369, Oval-3-3579 and Oval-3-48 fixtures set
+   `beyondStaff: "octave-pattern"` with the defaults; their export
+   baselines are regenerated as the export stands until session 96 (the
+   continued lines in `cnb:ledgers-by-semitone`, as *like ledgers*), and
+   the LY spec's §5.7 notes that the rule changed.
+5. The cards draw each note's lines in its style (like the staff lines: 0.1
+   staff spaces, 2 notehead widths, square ends; like ledgers; custom) and
+   the card rows' grid grows to hold them (`CNBCollection.gridRange`).
+6. `cnb/fixtures/lines-beyond-the-staff.json`, the Trainer's fixture (design
+   §7): for each of the four notations its nominal head and, for each
+   combination of `reveal`, `floating` and `gapLedgersHold` and each
+   semitone from −39 to 48, the continued lines and the gap ledgers; a test
+   pins it to `CNBLedgerSet`.
+7. The architecture plan's §4.4 and Module 5 describe the rule and the
+   fields.
+
+**Non-goals.** No editor controls (session 95) and no new export tables
+(session 96). No dash pattern for staff lines. No version bump.
+
+**Tests.** `cnb-ledger-set-tests.js` (the rule, the tables, each setting),
+`cnb-config-tests.js` (validation), `cnb-card-tests.js` and
+`cnb-collection-tests.js` (the cards' lines and grid), the fixture test, the
+export baselines; suites `cnb-unit` and `cnb-uat`, whole.
+
+### Session 95: The Core staff and Staff extensions steps
+
+**Why.** The operator decided the steps and words in session 93: step 2
+holds the core staff alone, and step 4 the gap ledgers and the staff
+extensions together, each choice a small picture. No release.
+
+1. Register.
+2. Step 2 is named **Core staff** in the sidebar and the step bar ("The
+   lines always drawn"); nothing beyond the staff is set there.
+3. Step 4 becomes **Staff extensions and gap ledgers** (design §5.2): *Gap
+   ledgers* (None, Regular spacing, Custom…: the Automatic / My own rules
+   choice in new words), then *Staff extensions*: Above and below the core
+   staff (Ordinary ledger lines, Staff extensions), and with them on Show,
+   A note floating in the gap, A gap ledger the notehead touches (only with
+   gap ledgers) and Line style (with Custom…'s four fields), under a pitch
+   axis Ordinary ledger lines only, with why.
+4. The picture cards (design §5.3): each choice drawn on the notation being
+   edited with `CNBLedgerSet`, its label above, the chosen one outlined, a
+   click or Enter choosing it, and a line where a choice changes no note.
+5. The strip of a short passage beyond the staff (design §4.2), shown while
+   the staff extensions are on, joining the lines as the engraving will.
+6. The walk-through and the tutorial follow, where they show steps 2 and 4.
+
+**Non-goals.** No change to the rule or the export. No version bump.
+
+**Tests.** The staff and ledger editors' tests (each control writes its
+field, the pictures draw each choice), the steps' tests (the names); the
+browser UAT at 1440 and 1280 px; suites `cnb-unit` and `cnb-uat`, whole.
+
+### Session 96: The staff extensions reach LilyPond
+
+**Why.** The export hands engine 1.11.0 the continued lines, and the
+engraving is held to the preview. Waits for the engine's 1.11.0 release. No
+release.
+
+1. Register.
+2. The export writes, with the staff extensions like the staff lines or
+   custom, `cnb:continued-lines-by-semitone` and the gap ledgers alone in
+   `cnb:ledgers-by-semitone`, over engine semitones −39 to 48, and for
+   custom the four `cnb:continued-line-*` settings when not at the
+   engine's defaults (design §6); like ledgers, one table as session 94
+   left it. A key signature's marks keep their lines as ledgers.
+3. The LY spec gains §5.7's continued lines (1.3.27) and the architecture
+   plan's §4.4 and §9 follow.
+4. The four reference fixtures' baselines are regenerated; every other
+   baseline and gallery file exports byte for byte as before.
+5. An engine round trip (`cnb/tests/engine-probe.js` measuring the
+   continued lines beside the ledgers): every note from −39 to 48 on the
+   four notations, chords and runs, each line's height, thickness and
+   length, and the joined runs, within 0.001 staff spaces of the preview,
+   at `cnb:default-magnify` 1, 7/4 and 5/2 and under `\magnifyStaff`.
+
+**Non-goals.** No change to the rule or the editor. No version bump.
+
+**Tests.** `cnb-lilypond-tests.js` (the tables, the settings, the
+baselines, the round trip); suites `cnb-unit` and `cnb-uat`, whole.
+
+### Session 97: The changelog and version 1.3.0
+
+**Why.** 1.3.0 is complete once session 96 lands. No release: the next
+session publishes.
+
+1. Register.
+2. `CHANGELOG.md`'s "1.3.0 (unreleased)" gains sessions 94–96 and is dated;
+   `package.json` and the page's version say 1.3.0; the README's reference
+   notations and the tutorial name the staff extensions.
+
+**Non-goals.** No feature work.
+
+**Tests.** Suites `cnb-unit` and `cnb-uat`, whole, as before a release.
+
+### Session 98: Release 1.3.0 (release: 1.3.0)
+
+The framework packs and publishes what is on the trunk.
 
 ---
 
