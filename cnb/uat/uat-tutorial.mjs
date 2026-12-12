@@ -7,10 +7,12 @@
  * result on the page and in the live config, and screenshots the main area
  * as NN-<id>.png.
  *
- *   1 Notehead height 2.  2 The 3-5-7-9 pattern: lines at 3, 5, 7 and 9,
- *   the middle C (12), the ledgers switched to Automatic.  3 No change,
- *   the middle confirmed C.  4 No change, the automatic ledgers: B (11) and
- *   C♯ (13) in the gap, B taking B's, C♯ C♯'s, C both, A♯ and D none.
+ *   1 Notehead height 2.  2 Core staff: the 3-5-7-9 pattern, lines at 3,
+ *   5, 7 and 9, the middle C (12), the gap ledgers switched to Regular
+ *   spacing.  3 No change, the middle confirmed C.  4 Staff extensions and
+ *   gap ledgers: no change, Regular spacing's gap ledgers, B (11) and C♯
+ *   (13), B taking B's, C♯ C♯'s, C both, A♯ and D none; the staff
+ *   extensions left at Ordinary ledger lines (session 95).
  *   5 Your own notehead, Hollows with two tied semibreves (the page starts
  *   from conventional noteheads, session 75); diamond.svg imported for every
  *   notehead, C♯ D♯ F♯ G♯ A♯ red (#cc0000); all four durations shown as
@@ -281,17 +283,17 @@ async function main() {
       await open("staff");
       await page.click('#staff-editor-host [data-pattern-key="3-5-7-9"]');
       const c = await live();
-      check("2. Staff: the 3-5-7-9 pattern chosen, lines at 3, 5, 7 and 9 (E♭, F, G, A), 2 semitones a staff space, the middle C (12)",
+      check("2. Core staff: the 3-5-7-9 pattern chosen, lines at 3, 5, 7 and 9 (E♭, F, G, A), 2 semitones a staff space, the middle C (12)",
         JSON.stringify(c.staff.semitonePattern) === "[3,5,7,9]" && c.staff.semitonesPerStaffSpace === 2 &&
         c.staff.midpoint === 12 &&
         (await page.$eval('#staff-editor-host [data-pattern-key="3-5-7-9"]', o => o.classList.contains("selected"))),
         JSON.stringify(c.staff));
-      check("2. Staff: the default's ledger rules follow the staff, switched to Automatic (session 70)",
+      check("2. Core staff: the default's ledger rules follow the staff, switched to Regular spacing (session 70)",
         CNBStaffRuleEditor.ledgerModeOf(c.staff.semitonePattern, c.ledgers) === "automatic",
         JSON.stringify(c.ledgers));
       const ys = await page.$$eval(".cnb-pvd-preview .staff-lines-bg line", ls => ls.map(l => Number(l.getAttribute("y1"))));
       const gaps = [...new Set(ys.slice(1).map((y, i) => Math.round(Math.abs(y - ys[i]))))].sort((a, b) => a - b);
-      check("2. Staff: the canvas draws the new staff, lines a staff space apart with a gap of 3 staff spaces",
+      check("2. Core staff: the canvas draws the new staff, lines a staff space apart with a gap of 3 staff spaces",
         ys.length >= 4 && gaps.length === 2 && gaps[1] === 3 * gaps[0], JSON.stringify({ lines: ys.length, gaps }));
     },
 
@@ -306,18 +308,30 @@ async function main() {
     async "ledger-lines"() {
       await open("ledger-lines");
       // Nothing to click: step 2's staff change switched the default's own
-      // ledger rules to Automatic (session 70).
+      // ledger rules to Regular spacing (session 70), and the staff
+      // extensions stay at Ordinary ledger lines (session 95), so the
+      // downloads are unchanged.
       const c = await live();
       const automatic = CNBStaffRuleEditor.ledgerModeOf(c.staff.semitonePattern, c.ledgers) === "automatic";
       const range = { minSemi: -6, maxSemi: 30 };
       const at = (s) => JSON.stringify(CNBLedgerSet.ledgersFor(c, [s], range));
-      check("4. Ledger lines: Automatic already on, and in the gap B (11) takes the B ledger, C♯ (13) the C♯ ledger, C (12) both, A♯ (10) and D (14) none",
+      const heading = await page.textContent('[data-panel="ledger-lines"] .card-head h2');
+      const choices = await page.evaluate(() => ({
+        gap: document.querySelector('#ledger-editor-host [data-ledger-mode].on')?.textContent,
+        beyond: document.querySelector('#ledger-editor-host [data-beyond-staff].on')?.textContent,
+      }));
+      check("4. Staff extensions and gap ledgers: the step so headed, Gap ledgers showing Regular spacing and Staff extensions Ordinary ledger lines, none of the extensions' settings in the config",
+        heading === "Staff extensions and gap ledgers" && choices.gap === "Regular spacing" &&
+        choices.beyond === "Ordinary ledger lines" &&
+        ["beyondStaff", "reveal", "floating", "gapLedgersHold", "lineStyle"].every(k => !(k in c.ledgers)),
+        JSON.stringify({ heading, choices, ledgers: Object.keys(c.ledgers) }));
+      check("4. Staff extensions and gap ledgers: Regular spacing already on, and in the gap B (11) takes the B ledger, C♯ (13) the C♯ ledger, C (12) both, A♯ (10) and D (14) none",
         automatic && (await page.$eval('#ledger-editor-host [data-ledger-mode="automatic"]', b => b.classList.contains("on"))) &&
         at(11) === "[11]" && at(12) === "[11,13]" && at(13) === "[13]" && at(10) === "[]" && at(14) === "[]",
         JSON.stringify({ automatic, b: at(11), c: at(12), cs: at(13), as: at(10), d: at(14) }));
       const ledgered = await page.$$eval(".cnb-pvd-preview .pc-col", cols =>
         [...new Set(cols.filter(col => col.dataset.ledgers !== "0").map(col => Number(col.dataset.pc)))].sort((a, b) => a - b));
-      check("4. Ledger lines: on the canvas only C, C♯, B and the upper C draw ledgers, the gap's",
+      check("4. Staff extensions and gap ledgers: on the canvas only C, C♯, B and the upper C draw ledgers, the gap's",
         JSON.stringify(ledgered) === "[0,1,11,12]", JSON.stringify(ledgered));
     },
 

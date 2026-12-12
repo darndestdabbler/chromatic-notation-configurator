@@ -21,6 +21,40 @@ suite does not install its prerequisites (`npm install`,
 installer, Node.js 20+, an installed Microsoft Edge). On
 a machine without them a driver exits 2 and names what is missing.
 
+## The Core staff and Staff extensions steps — 2026-12-12 (session 95)
+
+Session 95 renamed step 2 **Core staff** and step 4 **Staff extensions and
+gap ledgers**, gave step 4 its Gap ledgers choice (None, Regular spacing,
+Custom…) and its Staff extensions section of
+[`docs/planning/lines-beyond-the-staff-design.md`](planning/lines-beyond-the-staff-design.md)
+§5.2–§5.3: Above and below the core staff, the Show, floating and
+gap-ledger choices as picture cards, the line style with Custom…'s four
+fields, and the strip of §4.2, drawn at the canvas's Size.
+
+`uat-app-layout.mjs` gains step 4's checks, at 1440 and 1280 px: with Kite
+4-369 open the step is headed Staff extensions and gap ledgers, its Gap
+ledgers None and its Staff extensions on; Show and floating draw two
+pictures each, the default outlined, with no hold row; a click on One line
+at a time writes `ledgers.reveal` `"line"` and the canvas redraws its
+continued lines; Enter on a focused card chooses it; Custom… opens its four
+fields and a thickness typed writes `lineStyle`; the strip draws a run above
+and a run below; Ordinary ledger lines removes the five fields and hides the
+rows, the line style and the strip; Oval-3-48 shows the hold row; and the
+page does not scroll sideways. It saves `app-step4-kite-<w>.png` and
+`app-step4-oval-3-48-<w>.png`. The drivers' comments and check names call
+the steps by their new names and Automatic Regular spacing; no behaviour
+changed.
+
+**Fixed:** the first run failed one check, Kite 4-369 at 1280 px drawing two
+rows where it draws one: step 4's longer name, which could not wrap, widened
+the sidebar past its 200 px and took the width from the canvas. A sidebar
+label now wraps (`cnb/ui/app.css`), the step's name on two lines, and the
+canvas is one row again.
+
+**The full browser UAT** (`node cnb/uat/run-uat.mjs`, 2026-12-12): passed,
+20 of 20 drivers, every check of each passing (`uat-app-layout.mjs` 123 of
+123), with no console or page errors.
+
 ## Trying sessions 78–79 — 2026-11-19 (session 80)
 
 The operator tried what sessions 78–79 added (the Clef steps as designed in

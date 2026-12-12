@@ -184,6 +184,11 @@ summary:focus-visible, [tabindex]:focus-visible {
 }
 .step-group:first-child { margin-top: 0; }
 .section-link { gap: var(--space-2); }
+/* A long step name wraps rather than widen the sidebar (session 95: step 4,
+ * Staff extensions and gap ledgers, would push the canvas into two rows). */
+.sidebar { min-width: 0; }
+.section-link { white-space: normal; line-height: 1.3; padding-top: 6px; padding-bottom: 6px; align-items: baseline; }
+.section-link .step-number { align-self: baseline; }
 .step-number { flex: none; width: 1.6em; text-align: right; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .section-link.on .step-number { color: var(--accent); }
 .section-link.unavailable { color: var(--ink-2); opacity: .55; cursor: not-allowed; }
@@ -498,6 +503,32 @@ summary:focus-visible, [tabindex]:focus-visible {
 .cnb-sre-template-at, .cnb-sre-template-show { font-size: 13px; color: var(--ink-2); }
 .cnb-sre-template-pos { width: 72px; }
 .cnb-sre-template-row .cnb-sre-template-remove { margin-left: auto; }
+/* Step 4's two sections (session 95, lines-beyond-the-staff design §5.2):
+   Gap ledgers, then Staff extensions, each choice a row of small pictures. */
+.cnb-sre-heading { font-size: 15px; font-weight: 600; color: var(--ink); margin: 0 0 var(--space-2); }
+.cnb-sre-extensions { border-top: 1px solid var(--line); padding-top: var(--space-4); }
+.cnb-sre-field { margin-bottom: var(--space-3); }
+.cnb-sre-field > .segmented { margin-bottom: var(--space-1); }
+.cnb-sre-pictures { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-1); }
+.cnb-sre-picture {
+  border: 1px solid var(--line); border-radius: var(--radius-m); padding: 6px 8px;
+  background: #fff; cursor: pointer; max-width: 100%; overflow-x: auto;
+}
+.cnb-sre-picture:hover { border-color: #cfccc4; }
+.cnb-sre-picture:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cnb-sre-picture.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.cnb-sre-picture-label { font-size: 13px; color: var(--ink); margin-bottom: 4px; }
+.cnb-sre-picture.on .cnb-sre-picture-label { color: var(--accent); font-weight: 600; }
+.cnb-sre-picture svg { display: block; }
+.cnb-sre-custom-style { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin-top: var(--space-2); }
+.cnb-sre-custom-row { display: inline-flex; align-items: center; gap: var(--space-2); font-size: 13px; color: var(--ink-2); }
+.cnb-sre-custom-thickness, .cnb-sre-custom-length { width: 72px; }
+.cnb-sre-custom-unit { font-size: 12px; }
+/* The strip (design §4.2): two short passages, each scrolling inside its own box. */
+.cnb-sre-strip { margin-top: var(--space-3); }
+.cnb-sre-strip-row { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-2); }
+.cnb-sre-strip-run { border: 1px solid var(--line); border-radius: var(--radius-s); background: #fff; overflow-x: auto; max-width: 100%; min-width: 0; }
+.cnb-sre-strip-run svg { display: block; }
 
 /* Notehead rule editor (Module 14). */
 .cnb-nre-rule-card {

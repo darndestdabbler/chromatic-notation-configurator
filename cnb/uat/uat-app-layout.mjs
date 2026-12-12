@@ -19,7 +19,8 @@
  * a label strip and middle line on every row, no sideways scroll, and it
  * saves app-pitch-1440.png and app-pitch-1280.png.
  *
- * Session 26 adds the Ledger lines section to the walk, checks each
+ * Session 26 adds the Ledger lines section (since session 95 Staff
+ * extensions and gap ledgers) to the walk, checks each
  * section's preview (the ledger marks and spots, the Clef and Key
  * signature partial staffs), that the staff editor's three mounts stay in
  * step, and that the Export section edits the name and file suffix.
@@ -40,12 +41,12 @@
  * checks list says its one warning in a designer's words with a Show the
  * rule link (design §8.5), saves checks-list-1440.png (mock-up 4), and
  * follows the link to the rule in Advanced. Session 32: it then opens the
- * default config with Automatic ledgers, chooses the 2-4-6-8-10 and
+ * default config with Regular spacing gap ledgers, chooses the 2-4-6-8-10 and
  * 3-5-7-9 presets in turn, and saves panel-staff-<preset>.png for each.
  *
  * Session 39: the page opens on Notehead height and lists the sections in
- * the order a notation is designed (Notehead height, Staff, Pitch, Ledger
- * lines, Noteheads, Key signature, Clef, then Advanced and Export). Setting
+ * the order a notation is designed (Notehead height, Core staff, Pitch,
+ * Staff extensions and gap ledgers, since session 95, Noteheads, Key signature, Clef, then Advanced and Export). Setting
  * the height to 4 semitones puts it on the Default rule and draws every
  * canvas notehead's box 4 semitones tall; The shape's own height clears it.
  *
@@ -57,6 +58,16 @@
  * by keyboard; the step bar stays in the window while the page scrolls; the
  * staff canvas is hidden in steps 6–9. The kept panel shots are named by
  * step (panel-clef-symbol, panel-ks-symbol-type).
+ *
+ * Session 95 (lines-beyond-the-staff design §5.2): with Kite 4-369 open,
+ * step 4 is headed Staff extensions and gap ledgers, its Gap ledgers None
+ * and its Staff extensions on; the Show and floating choices draw two
+ * pictures each, the default outlined, with no hold row; a click on One
+ * line at a time writes ledgers.reveal and redraws the canvas, Enter on a
+ * focused card chooses it, Custom… opens its four fields, the strip is
+ * drawn, and Ordinary ledger lines removes the five fields and hides the
+ * rows and the strip; Oval-3-48 shows the hold row. It saves
+ * app-step4-kite-<w>.png and app-step4-oval-3-48-<w>.png.
  *
  * Dependency resolution, env vars and exit codes are the same as
  * uat-kite-pipeline.mjs (playwright-core plus ms-playwright cache Chromium;
@@ -81,6 +92,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..", "..");
 const KITE = path.join(ROOT, "cnb", "fixtures", "kite-4-369-config.json");
 const TWINLINE = path.join(ROOT, "cnb", "assets", "examples", "gallery", "twinline-compact.json");
+const OVAL_3_48 = path.join(ROOT, "cnb", "fixtures", "oval-3-48-config.json");
 const PORT = Number(process.env.CNB_UAT_PORT || 8161);
 // A toolkit-style clef glyph (the uat-clef-editor.mjs sample), 6 semitones tall.
 const SAMPLE_CLEF_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="300" viewBox="0 0 100 300">
@@ -383,11 +395,11 @@ for (const [width, height] of [[1440, 900], [1280, 800]]) {
   }));
   await openSection(page, "ledger-lines");
   let m = await marks();
-  check(`${width}: Ledger lines marks the canvas, draws the candidate spots and says which columns draw ledger lines`,
+  check(`${width}: Staff extensions and gap ledgers marks the canvas, draws the candidate spots and says which columns draw ledger lines`,
     m.focus && m.spots > 0 && m.ledgered.includes("0") && !m.ledgered.includes("5"), JSON.stringify(m));
   await openSection(page, "clef-symbol");
   m = await marks();
-  check(`${width}: leaving Ledger lines removes the marks and spots`, !m.focus && m.spots === 0, JSON.stringify(m));
+  check(`${width}: leaving Staff extensions and gap ledgers removes the marks and spots`, !m.focus && m.spots === 0, JSON.stringify(m));
   const partial = (id) => page.evaluate((hostId) => {
     const host = document.getElementById(hostId);
     return [...host.querySelectorAll(".cnb-pvd-partial .pc-col")].map(c => c.dataset.pc).join(",");
@@ -417,14 +429,14 @@ for (const [width, height] of [[1440, 900], [1280, 800]]) {
   await openSection(page, "ledger-lines");
   await page.click('#ledger-editor-host [data-ledger-mode="automatic"]');
   let cfg = await stateJson();
-  check(`${width}: Ledger lines › Automatic writes the automatic spot (C, by proximity)`,
+  check(`${width}: Gap ledgers › Regular spacing writes the automatic spot (C, by proximity)`,
     JSON.stringify(cfg.ledgers.templates) === JSON.stringify([{ semiWithinOctave: 0, triggerPCs: [], triggerMode: "proximity" }]) &&
     cfg.ledgers.proximityRule === true, JSON.stringify(cfg.ledgers.templates));
   await openSection(page, "staff");
   await page.click('#staff-editor-host [data-pattern-key="custom"]');
   await page.click('#staff-editor-host .cnb-sre-pc-toggle[data-pc="0"]');   // lines on C, E and G♯: spacing 4, no spot left
   cfg = await stateJson();
-  check(`${width}: a staff edit keeps the Automatic ledger lines and they follow the pattern`,
+  check(`${width}: a Core staff edit keeps Regular spacing and its gap ledgers follow the pattern`,
     JSON.stringify(cfg.staff.semitonePattern) === "[0,4,8]" && cfg.ledgers.templates.length === 0 &&
     await page.evaluate(() => document.querySelector('#ledger-editor-host [data-ledger-mode="automatic"]').classList.contains("on")),
     JSON.stringify(cfg.ledgers));
@@ -457,6 +469,73 @@ for (const [width, height] of [[1440, 900], [1280, 800]]) {
     /^(No problems|\d+ (warning|error)s?)$/.test((await page.textContent("#checks-indicator")).trim()),
     await page.textContent("#checks-indicator"));
   await page.screenshot({ path: path.join(SHOT_DIR, `app-kite-${width}.png`), fullPage: true });
+
+  // ── Step 4, Staff extensions and gap ledgers (session 95, lines-beyond-the-staff design §5.2) ──
+  {
+    const live = async () => JSON.parse(await page.textContent("#state-json"));
+    const host = "#ledger-editor-host";
+    const pics = (name) => page.$$eval(`${host} .cnb-sre-pictures[data-choice="${name}"] .cnb-sre-picture`,
+      els => els.map(e => ({ on: e.classList.contains("on"), svg: !!e.querySelector("svg.cnb-passage") })));
+    const continued = () => page.$$eval(".cnb-pvd-preview .cnb-continued-line", els => els.length);
+    await openSection(page, "ledger-lines");
+    const heading = await page.textContent('[data-panel="ledger-lines"] .card-head h2');
+    const ext = await page.evaluate((h) => ({
+      none: document.querySelector(`${h} [data-ledger-mode="none"]`)?.classList.contains("on"),
+      on: document.querySelector(`${h} [data-beyond-staff="octave-pattern"]`)?.classList.contains("on"),
+      hold: !!document.querySelector(`${h} .cnb-sre-pictures[data-choice="gapLedgersHold"]`),
+      strip: document.querySelectorAll(`${h} .cnb-sre-strip-run svg`).length,
+    }), host);
+    check(`${width}: step 4 is headed Staff extensions and gap ledgers; Kite 4-369 has Gap ledgers None and Staff extensions on`,
+      heading === "Staff extensions and gap ledgers" && ext.none && ext.on, JSON.stringify({ heading, ext }));
+    const [show, floating] = [await pics("reveal"), await pics("floating")];
+    check(`${width}: Show and floating draw two pictures each, the default outlined, and no hold row (Kite has no gap ledgers)`,
+      [show, floating].every(r => r.length === 2 && r.every(c => c.svg) && r[0].on && !r[1].on) && !ext.hold,
+      JSON.stringify({ show, floating, hold: ext.hold }));
+    check(`${width}: the strip draws a run above and a run below the core staff`, ext.strip === 2, String(ext.strip));
+    const before = await continued();
+    await page.click(`${host} .cnb-sre-pictures[data-choice="reveal"] .cnb-sre-picture[data-value="line"]`);
+    await page.waitForTimeout(150);
+    const afterReveal = await live();
+    const after = await continued();
+    check(`${width}: a click on One line at a time writes ledgers.reveal "line" and the canvas redraws its continued lines`,
+      afterReveal.ledgers.reveal === "line" && after !== before && after > 0, JSON.stringify({ before, after, reveal: afterReveal.ledgers.reveal }));
+    await page.focus(`${host} .cnb-sre-pictures[data-choice="floating"] .cnb-sre-picture[data-value="wait"]`);
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(100);
+    check(`${width}: Enter on a focused card chooses it (floating: waits)`,
+      (await live()).ledgers.floating === "wait" &&
+      await page.evaluate((h) => document.querySelector(`${h} .cnb-sre-pictures[data-choice="floating"] .cnb-sre-picture[data-value="wait"]`).classList.contains("on"), host));
+    await page.click(`${host} [data-line-style="custom"]`);
+    const fields = await page.$$eval(`${host} .cnb-sre-custom-style input`, els => els.map(e => e.className));
+    await setField(page, `${host} .cnb-sre-custom-thickness`, "0.15");
+    const styled = (await live()).ledgers.lineStyle;
+    check(`${width}: Custom… opens its four fields, and a thickness typed writes lineStyle`,
+      fields.length === 4 && styled && styled.thickness === 0.15 && styled.length === 2 && styled.join === true,
+      JSON.stringify({ fields, styled }));
+    l = await layout(page);
+    check(`${width}: the page does not scroll sideways in step 4`, l.pageScrollWidth <= l.pageWidth, JSON.stringify(l));
+    await page.screenshot({ path: path.join(SHOT_DIR, `app-step4-kite-${width}.png`), fullPage: true });
+    await page.click(`${host} [data-beyond-staff="ledgers"]`);
+    const ord = await live();
+    const left = await page.evaluate((h) => ({
+      rows: document.querySelectorAll(`${h} .cnb-sre-pictures`).length,
+      strip: document.querySelectorAll(`${h} .cnb-sre-strip`).length,
+      style: document.querySelectorAll(`${h} [data-line-style]`).length,
+    }), host);
+    check(`${width}: Ordinary ledger lines removes the five fields and hides the rows, the line style and the strip`,
+      ["beyondStaff", "reveal", "floating", "gapLedgersHold", "lineStyle"].every(k => !(k in ord.ledgers)) &&
+      left.rows === 0 && left.strip === 0 && left.style === 0, JSON.stringify({ ledgers: Object.keys(ord.ledgers), left }));
+    await page.setInputFiles("#open-file", OVAL_3_48);
+    await page.waitForFunction(() => document.getElementById("config-name").textContent.includes("Oval-3-48"));
+    await page.waitForTimeout(150);
+    check(`${width}: Oval-3-48, whose gap ledgers can hold a note, shows the hold row`,
+      (await pics("gapLedgersHold")).length === 2);
+    l = await layout(page);
+    check(`${width}: the page does not scroll sideways in step 4 (Oval-3-48)`, l.pageScrollWidth <= l.pageWidth, JSON.stringify(l));
+    await page.screenshot({ path: path.join(SHOT_DIR, `app-step4-oval-3-48-${width}.png`), fullPage: true });
+    await page.setInputFiles("#open-file", KITE);
+    await page.waitForFunction(() => document.getElementById("config-name").textContent.includes("Kite 4-369"));
+  }
 
   // ── A notehead selected (session 27, mock-up 2) ──
   await openSection(page, "noteheads");
@@ -618,7 +697,7 @@ for (const [width, height] of [[1440, 900], [1280, 800]]) {
       followed.listHidden && JSON.stringify(followed.shown) === '["advanced"]' && followed.keysOpen, JSON.stringify(followed));
 
     // ── Two more staves to start from (session 32) ──
-    // The default config with Automatic ledgers, so each preset's canvas
+    // The default config with Regular spacing gap ledgers, so each preset's canvas
     // draws the ledgers its spacing gives (3-5-7-9: C♯ and B).
     await page.setInputFiles("#open-file", {
       name: "default.json", mimeType: "application/json",
@@ -632,7 +711,7 @@ for (const [width, height] of [[1440, 900], [1280, 800]]) {
       await page.click(`#staff-editor-host [data-pattern-key="${key}"]`);
       await page.waitForTimeout(100);
       const chosen = await stateJson();
-      check(`1440: choosing the ${key} preset writes its pattern, midpoint 12, spacing 2 and its Automatic ledgers`,
+      check(`1440: choosing the ${key} preset writes its pattern, midpoint 12, spacing 2 and its Regular spacing gap ledgers`,
         JSON.stringify(chosen.staff.semitonePattern) === JSON.stringify(pattern) && chosen.staff.midpoint === 12 &&
         chosen.staff.semitonesPerStaffSpace === 2 &&
         JSON.stringify(chosen.ledgers.templates.map(t => t.semiWithinOctave)) === JSON.stringify(spots),

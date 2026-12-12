@@ -4,7 +4,10 @@
  * The Configurator is a sequence of twelve numbered steps in five groups
  * (design §1.1). This list is the one place they are named, numbered and
  * ordered: the sidebar and the step bar are built from it here, and the
- * walk-through and the tutorial follow it (sessions 67 and 68).
+ * walk-through and the tutorial follow it (sessions 67 and 68). Session 95
+ * renamed step 2 Core staff and step 4 Staff extensions and gap ledgers
+ * (lines-beyond-the-staff design §5); their ids, "staff" and "ledger-lines",
+ * and so the addresses, are unchanged.
  *
  * Each step:
  *   id         the panel's data-panel and the sidebar link's data-section
@@ -79,12 +82,12 @@ const NEEDS_SIGNATURE = "Show a key signature in step 6 first.";
 export const CNBSteps = [
   { id: "notehead-height", number: 1, group: "The staff", label: "Notehead height",
     title: "Notehead height", component: "noteheads", canvas: "staff" },
-  { id: "staff", number: 2, group: "The staff", label: "Staff",
-    title: "Staff", component: "staff", canvas: "staff" },
+  { id: "staff", number: 2, group: "The staff", label: "Core staff",
+    title: "Core staff", component: "staff", canvas: "staff" },
   { id: "pitch", number: 3, group: "The staff", label: "Pitch",
     title: "Pitch", component: "staff", canvas: "staff" },
-  { id: "ledger-lines", number: 4, group: "The staff", label: "Ledger lines",
-    title: "Ledger lines", component: "staff", canvas: "staff" },
+  { id: "ledger-lines", number: 4, group: "The staff", label: "Staff extensions and gap ledgers",
+    title: "Staff extensions and gap ledgers", component: "staff", canvas: "staff" },
   { id: "noteheads", number: 5, group: "Noteheads", label: "Noteheads",
     title: "Noteheads", component: "noteheads", canvas: "staff" },
   { id: "ks-symbol-type", number: 6, group: "Key signature", label: "Symbol type",

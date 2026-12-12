@@ -81,9 +81,9 @@ export const tests = [
     fn: () => {
       eq(CNBSteps.map(s => s.group), ["The staff", "The staff", "The staff", "The staff", "Noteheads",
         "Key signature", "Key signature", "Key signature", "Key signature", "Clef", "Clef", "Finish"], "groups");
-      eq(CNBSteps.map(s => s.label), ["Notehead height", "Staff", "Pitch", "Ledger lines", "Noteheads",
+      eq(CNBSteps.map(s => s.label), ["Notehead height", "Core staff", "Pitch", "Staff extensions and gap ledgers", "Noteheads",
         "Symbol type", "Custom symbols", "Designer", "Preview", "Symbol and size", "Placement", "Export"], "labels");
-      eq(CNBSteps.map(s => s.title), ["Notehead height", "Staff", "Pitch", "Ledger lines", "Noteheads",
+      eq(CNBSteps.map(s => s.title), ["Notehead height", "Core staff", "Pitch", "Staff extensions and gap ledgers", "Noteheads",
         "Key signature symbol type", "Custom key signature symbols", "Key signature designer",
         "Key signature preview", "Clef symbol import and sizing", "Clef semitone/staff assignment",
         "Export"], "titles");
@@ -263,7 +263,7 @@ export const tests = [
         const root = container.children[container.children.length - 1];
         return root.children.filter(c => c.tag === "button").map(b => b.textContent);
       };
-      eq(buttons("notehead-height"), ["2. Staff →"], "step 1");
+      eq(buttons("notehead-height"), ["2. Core staff →"], "step 1");
       eq(buttons("ks-symbol-type"), ["← 5. Noteheads", "7. Custom key signature symbols →"], "step 6 with a signature");
       eq(buttons("export"), ["← 11. Clef semitone/staff assignment"], "step 12");
       eq(buttons("advanced"), [], "Advanced");

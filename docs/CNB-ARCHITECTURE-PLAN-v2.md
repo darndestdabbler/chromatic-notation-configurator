@@ -394,8 +394,24 @@ ledgers: {
   table over the piano's range, engine semitones −39 (A0) to 48 (C8);
   session 96 gives them a table of their own, engraved like the staff
   (engine 1.11.0). Nothing applies under an enabled pitch axis (validation
-  warns). No editor control offers the settings yet: the staff editor keeps
-  them as loaded. Session 90's interim `"octave-groups"` and
+  warns). **The editor (session 95, design §5.2–§5.3):** step 4, *Staff
+  extensions and gap ledgers* (step 2 is *Core staff*), has two sections.
+  *Gap ledgers*: None, Regular spacing (the automatic rule) or Custom… (the
+  template rows). *Staff extensions*: **Above and below the core staff**,
+  Ordinary ledger lines (`beyondStaff` and the four other fields removed, as
+  a config that never had them) or Staff extensions (`"octave-pattern"`
+  with the defaults above); with them on, **Show** (`reveal`), **A note
+  floating in the gap** (`floating`) and, when the notation has gap
+  ledgers, **A gap ledger the notehead touches** (`gapLedgersHold`), each a
+  row of picture cards, a few notes the choice changes drawn under each
+  option (`CNBStaffRuleEditor.pictureNotes`), the chosen one outlined,
+  chosen by a click, Enter or Space; **Line style**, Like the staff lines,
+  Like ledger lines or Custom… with its thickness, colour, length and join;
+  and the strip (§4.2), a rising and a falling run of beamed eighths
+  through the next line group (`CNBStaffRuleEditor.stripNotes`) at the
+  canvas's size. The pictures and the strip are drawn by `CNBPassage`
+  (`cnb/ui/passage.js`). Under a pitch axis only Ordinary ledger lines is
+  offered. Session 90's interim `"octave-groups"` and
   `CNBLedgerSet`'s function for it are gone; validation refuses the value,
   which was never released.
 
@@ -1930,13 +1946,13 @@ Detailed specifications deferred. Summary:
 | Module | Scope | Existing Code to Migrate |
 |--------|-------|--------------------------|
 | 12 — Palette Editor | *Retired in session 37* (§4.6): the curated sets are suggestions in the notehead panel | `music-color-palettes.js`, palette popup |
-| 13 — Staff/Ledger Rule Editor | Pattern selection, line overrides, ledger templates | Staff rules panel |
+| 13 — Staff/Ledger Rule Editor | Pattern selection (step 2, Core staff); the gap ledgers and the staff extensions (step 4, Staff extensions and gap ledgers, session 95, §4.4), its pictures and strip drawn by `ui/passage.js` (`CNBPassage.render(host, config, notes, opts)`: a short passage of the notation, its core staff, each note's continued lines and gap ledgers, stems and beamed pairs, at a given px a semitone; tested by `cnb-passage-tests.js`) | Staff rules panel |
 | 14 — Notehead Rule Editor | Create/edit rules by pitch/duration/key | Notehead cards |
 | 15 — Common Properties | Durations, representation mode, engine settings | Partial |
 | 16 — SVG Shape Importer | Parse SVG for paths, anchors, LY data attributes | SVG importer |
 | 17 — Config Save/Load | JSON export/import | New |
 | 18 — Config Export (LY) | LilyPond file download (wraps Module 11) | LY export button |
-| 19 — Preview Display | Full preview with range/duration/key controls; since session 63 the page is the twelve steps of the step-by-step design (`docs/planning/step-by-step-configurator-design.md` §1, §2), listed and ordered by the step registry `ui/steps.js` (`CNBSteps`, `CNBStepNav`: availability, Next and Back, the sidebar and the step bar), the canvas hidden in steps 6–9 (and in steps 10 and 11 since session 79, which draw the clef's own preview beside their options, at 16 px a semitone with the label strip, its anchor marked and its drags: `CNBPreviewDisplay.renderPartial` with `onClefDrag`; the canvas's clef mode is gone); since session 65 step 7 is available when the signature is shown and is neither of step 6's starting points (`CNBStepNav.startingPoint(config)`: "noteheads" with no look set, "traditional" for the Accidentals settings, else null, design §3.1); session 63's Hollow minims tick and session 36's shape-or-repeat choice above the canvas went in session 75, when the duration buttons became one **Show** choice (Crotchets, Minims, Semibreves, Breves or All four, one on at a time) and the Noteheads step gained its choice of design (`CNBNoteheadPanel.renderDesign`, §4.8 "The notehead designs"), the notehead panel offering only the rows the design lets vary, its close-up at the duration shown, and every change to the notehead rules re-seeding the editors that keep a copy of them; since session 71 each step opened is an entry in the browser's history, its id after the address's `#` (`CNBStepNav.fromHash`), so Back and Forward move between steps and an address with a step opens it, the notation in progress is kept in the browser after every change with its step and whether it is saved to a file (`ui/kept-work.js`, `CNBKeptWork`, localStorage guarded) and restored through `CNBConfigIO.mergeLoaded` when the page opens again, **New** starts afresh (since session 75 from conventional noteheads), New and leaving the page (`beforeunload`) ask first while it is not saved, and step 8 opened from a key in step 9 shows **Back to every key**, its history entry marked `fromKeys` | New (replaces monolith preview) |
+| 19 — Preview Display | Full preview with range/duration/key controls; since session 63 the page is the twelve steps of the step-by-step design (`docs/planning/step-by-step-configurator-design.md` §1, §2), listed and ordered by the step registry `ui/steps.js` (`CNBSteps`, `CNBStepNav`: availability, Next and Back, the sidebar and the step bar; since session 95 steps 2 and 4 are **Core staff** and **Staff extensions and gap ledgers**, their ids still `staff` and `ledger-lines`, and a long step name wraps in the sidebar), the canvas hidden in steps 6–9 (and in steps 10 and 11 since session 79, which draw the clef's own preview beside their options, at 16 px a semitone with the label strip, its anchor marked and its drags: `CNBPreviewDisplay.renderPartial` with `onClefDrag`; the canvas's clef mode is gone); since session 65 step 7 is available when the signature is shown and is neither of step 6's starting points (`CNBStepNav.startingPoint(config)`: "noteheads" with no look set, "traditional" for the Accidentals settings, else null, design §3.1); session 63's Hollow minims tick and session 36's shape-or-repeat choice above the canvas went in session 75, when the duration buttons became one **Show** choice (Crotchets, Minims, Semibreves, Breves or All four, one on at a time) and the Noteheads step gained its choice of design (`CNBNoteheadPanel.renderDesign`, §4.8 "The notehead designs"), the notehead panel offering only the rows the design lets vary, its close-up at the duration shown, and every change to the notehead rules re-seeding the editors that keep a copy of them; since session 71 each step opened is an entry in the browser's history, its id after the address's `#` (`CNBStepNav.fromHash`), so Back and Forward move between steps and an address with a step opens it, the notation in progress is kept in the browser after every change with its step and whether it is saved to a file (`ui/kept-work.js`, `CNBKeptWork`, localStorage guarded) and restored through `CNBConfigIO.mergeLoaded` when the page opens again, **New** starts afresh (since session 75 from conventional noteheads), New and leaving the page (`beforeunload`) ask first while it is not saved, and step 8 opened from a key in step 9 shows **Back to every key**, its history entry marked `fromKeys` | New (replaces monolith preview) |
 
 ---
 
@@ -2344,6 +2360,7 @@ cnb/
 │   ├── cnb-key-signature-tests.js (set 010)
 │   ├── cnb-key-signature-editor-tests.js (set 010)
 │   ├── cnb-pitch-axis-tests.js (set 014)
+│   ├── cnb-passage-tests.js    (session 95)
 │   └── cnb-lilypond-tests.js
 │
 ├── test-pages/
@@ -2361,6 +2378,7 @@ cnb/
 │   ├── colour-sets.js           (session 37; the palette editor retired)
 │   ├── builtin-clefs.js         (session 45; the clefs the Clef panel offers)
 │   ├── staff-rule-editor.js
+│   ├── passage.js               (session 95; CNBPassage, a short passage of the notation for step 4's pictures and strip)
 │   ├── notehead-rule-editor.js
 │   ├── common-props-editor.js
 │   ├── clef-editor.js          Module 21 (set 009)

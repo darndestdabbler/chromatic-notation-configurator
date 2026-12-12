@@ -301,14 +301,22 @@ conventional noteheads on the 4-8 staff.
 1. **Notehead height** — how tall every notehead is, in semitones; each
    keeps its shape's proportions. Set it first: the staff, the ledger lines
    and each notehead's own size are judged against it.
-2. **Staff** — pick a staff pattern (which semitones within the octave
-   carry lines, e.g. 4-8 or 3-6-9).
+2. **Core staff** — the lines always drawn: pick a staff pattern (which
+   semitones within the octave carry lines, e.g. 4-8 or 3-6-9).
 3. **Pitch** — the middle of the staff, the staff spacing, and nudges that
    move a note up to a semitone from its place: drag its notehead up or
    down on the staff, or type the nudge in its field. A nudge moves the
    pitch, not only its notehead, so a staff line on that pitch moves with it.
-4. **Ledger lines** — Automatic, or your own rules for which notes get
-   which ledgers.
+4. **Staff extensions and gap ledgers** — the lines a note takes where
+   the core staff has none. **Gap ledgers**: None, Regular spacing, or
+   Custom… rules for which notes get which ledgers in the staff's gaps.
+   **Above and below the core staff**: ordinary ledger lines, or the staff
+   extensions, the staff's own lines continued in their line groups, with
+   how many show (a whole group or one line at a time), what a note
+   floating in a gap does, whether a gap ledger it touches holds it, and
+   the line style, each choice a small picture of the notation, and a
+   strip showing how the engraving joins the lines across neighbouring
+   notes.
 
 **Noteheads**
 
@@ -584,9 +592,9 @@ records how it was designed.
 tilted 45°, on the 4-8 staff: lines at ±4 and 8 semitones from the middle.
 Its pitch sits 2/3 of the way up the head, as Oval-3-3579's does. Its heads
 are solid and hollow by turns and black, C hollow. In the gap in the middle
-of the staff, B, C, C♯ and D all take the C ledger, set with the Staff step's
-own ledger rules (one ledger at C for those four pitch classes); the
-Automatic ledgers would give D none, since it is as near the line above. It
+of the staff, B, C, C♯ and D all take the C ledger, set with step 4's Custom…
+gap ledgers (one ledger at C for those four pitch classes); the
+Regular spacing would give D none, since it is as near the line above. It
 uses the dozenal clef. The
 [investigation](docs/planning/oval-4-3579-investigation.md) records the
 operator's choices.

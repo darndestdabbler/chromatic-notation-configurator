@@ -6,16 +6,16 @@
  * default config, and checks it engraves where the stride-7 fixture
  * (cnb/assets/examples/gallery/twinline-compact.json) does:
  *
- *   1. Staff › Staff lines on: C♯, D, G, A♯ and B, with C in the middle.
+ *   1. Core staff › Staff lines on: C♯, D, G, A♯ and B, with C in the middle.
  *      Moving the middle to G in step 3 renames them D, F, F♯, G♯ and A,
  *      Twinline's lines.
- *   2. Ledger lines › Automatic.
+ *   2. Staff extensions and gap ledgers › Gap ledgers › Regular spacing.
  *   3. Pitch › Middle of the staff: G; Staff spacing 3.4286; then the
  *      nudges of design §3.3, read from the fixture (C♯ −1 … B −0.71).
  *   4. The result: every semitone 0–23 engraves at the fixture's half-space
  *      staff position, and the exported staff-line positions match, within
  *      0.01. The five shared pairs sit level on the canvas, and the
- *      Automatic ledger spots have followed the nudged lines to C and A♯.
+ *      Regular spacing's gap ledger spots have followed the nudged lines to C and A♯.
  *      The columns that draw ledger lines are the fixture's.
  *
  * Then, separately:
@@ -212,7 +212,7 @@ check("STAFF: the custom pattern C♯, D, G, A♯, B with the middle at C",
   JSON.stringify(cfg.staff.semitonePattern) === "[1,2,7,10,11]" && cfg.staff.midpoint === 12,
   JSON.stringify(cfg.staff));
 
-// ── 2. Ledger lines: Automatic ──────────────────────────────────────────────
+// ── 2. Gap ledgers: Regular spacing ─────────────────────────────────────────
 await openSection(page, "ledger-lines");
 await page.click('#ledger-editor-host [data-ledger-mode="automatic"]');
 
@@ -251,7 +251,7 @@ check("EXPORT: the staff-line positions match the fixture's export (±0.01)",
   near(staffLines(ly), CNBLilypond.computeStaffLinePositions(twinline)),
   `${staffLines(ly)} vs ${CNBLilypond.computeStaffLinePositions(twinline)}`);
 check("EXPORT: the pitch-axis procedure is exported", ly.includes("cnb:get-pitch-staff-position"));
-check("LEDGERS: the Automatic spots followed the nudged lines to C and A♯",
+check("LEDGERS: the Regular spacing spots followed the nudged lines to C and A♯",
   JSON.stringify(cfg.ledgers.templates) === JSON.stringify([
     { semiWithinOctave: 0, triggerPCs: [], triggerMode: "proximity" },
     { semiWithinOctave: 10, triggerPCs: [], triggerMode: "proximity" }]) && cfg.ledgers.proximityRule === true,

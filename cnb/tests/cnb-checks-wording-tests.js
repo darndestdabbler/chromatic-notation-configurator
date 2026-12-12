@@ -177,8 +177,8 @@ export const tests = [
     name: "describe: staff, export, key, clef and axis messages open their step, or Advanced (session 63)",
     fn: () => {
       const open = (section, control) => {
-        const names = { staff: "Staff", export: "Export", "ks-preview": "Key signature preview",
-          "clef-symbol": "Clef symbol import and sizing", advanced: "Advanced", "ledger-lines": "Ledger lines" };
+        const names = { staff: "Core staff", export: "Export", "ks-preview": "Key signature preview",
+          "clef-symbol": "Clef symbol import and sizing", advanced: "Advanced", "ledger-lines": "Staff extensions and gap ledgers" };
         const target = { kind: "section", section };
         if (control) target.control = control;
         return { label: "Open " + names[section], target };

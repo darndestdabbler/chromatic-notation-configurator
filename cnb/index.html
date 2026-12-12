@@ -82,7 +82,7 @@
         </section>
 
         <section class="card panel" data-panel="staff" hidden>
-          <div class="card-head"><h2>Staff</h2><span class="sub">Where the staff lines are</span></div>
+          <div class="card-head"><h2>Core staff</h2><span class="sub">The lines always drawn</span></div>
           <div class="card-body"><div id="staff-editor-host"></div></div>
         </section>
 
@@ -92,7 +92,7 @@
         </section>
 
         <section class="card panel" data-panel="ledger-lines" hidden>
-          <div class="card-head"><h2>Ledger lines</h2><span class="sub">Where short lines appear for notes off the staff</span></div>
+          <div class="card-head"><h2>Staff extensions and gap ledgers</h2><span class="sub">The lines a note takes where the core staff has none: in its gaps, and beyond it</span></div>
           <div class="card-body"><div id="ledger-editor-host"></div></div>
         </section>
 
@@ -293,9 +293,10 @@
     // The sidebar and the step bar are built from the step registry, and
     // redrawn when the step or the config changes, since a step is greyed
     // while it has nothing to edit. The canvas shows what the open step
-    // needs (design §6): the Ledger lines step marks the ledger spots and
+    // needs (design §6): step 4, Staff extensions and gap ledgers, marks the ledger spots and
     // the columns that draw them; the key-signature steps hide it.
     let previewApi = null;
+    let staffEditorSize = null;   // the canvas Size step 4's strip was drawn at (session 95)
     let currentSection = "notehead-height";
     const stepBar = byId("step-bar");
     for (const step of CNBSteps) {
@@ -630,6 +631,8 @@
         if (next) adoptPitchChange(next);
       },
       onRender: (options) => {
+        // A new Size redraws step 4's strip at it (session 95).
+        if (previewApi && staffEditorSize !== null && previewApi.getSize() !== staffEditorSize) mountStaffEditor();
         const before = shownDuration();
         canvasOptions = options;
         refreshSectionPreviews();
@@ -1066,7 +1069,8 @@
     }
 
     /** The staff editor is mounted once per section (session 26): its staff
-     *  part in Staff and its ledgers part in Ledger lines. Every mount emits
+     *  part in Core staff and its ledgers part in Staff extensions and gap
+     *  ledgers (step 4, session 95). Every mount emits
      *  both whole slices from its own state, so an edit in one re-seeds the
      *  other (not the one being edited, which would lose its focus). The
      *  staff part shows the export's staff spacing, which depends on the
@@ -1078,12 +1082,15 @@
       ["ledgers", "ledger-editor-host"],
     ];
     function mountStaffEditor(except = null) {
+      staffEditorSize = previewApi ? previewApi.getSize() : CNBPreviewDisplay.readSize(storage);
       for (const [part, id] of STAFF_MOUNTS) {
         if (part === except) continue;
         byId(id).textContent = "";
         CNBStaffRuleEditor.render(byId(id), {
           config: appConfig,
           parts: [part],
+          // Step 4's strip is drawn at the canvas's size (session 95).
+          pxPerSemi: CNBPreviewDisplay.SIZES[staffEditorSize],
           onChange: (slices) => {
             appConfig.staff = slices.staff;
             appConfig.ledgers = slices.ledgers;

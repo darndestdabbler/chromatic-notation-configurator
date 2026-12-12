@@ -757,7 +757,7 @@ export const tests = [
       const all = E.render(container, {}).root;
       const order = all.children.map(c => String(c.className).split(" ").pop());
       assertEqualArrays(order, ["cnb-sre-pattern", "cnb-sre-derived",
-        "cnb-sre-ledger-mode", "cnb-sre-ledgers", "cnb-sre-validation"], "default: all, in order");
+        "cnb-sre-ledger-mode", "cnb-sre-ledgers", "cnb-sre-extensions", "cnb-sre-validation"], "default: all, in order");
       assertThrows(() => E.render(container, { parts: ["overrides"] }), "the overrides part left with the line styles (session 34)");
       let lastSlices = null;
       const ledgerOnly = E.render(container, { parts: ["ledgers"], onChange: (s) => { lastSlices = s; } });
@@ -794,6 +794,256 @@ export const tests = [
       const row = findByAttr(handle.root, "data-template-index", "0")[0];
       assert(findAll(row, "cnb-sre-template-mode")[0].value === "proximity", "listed as 'when a note is near'");
     }),
+  },
+
+  {
+    name: "render (session 95): Gap ledgers, None · Regular spacing · Custom…, each writing its templates and shown on for the configs that give it",
+    fn: () => withDomStub((container) => {
+      const fixture = (name) => CNBConfigIO.loadFromText(
+        readFileSync(new URL(`../fixtures/${name}-config.json`, import.meta.url), "utf8")).config;
+      const regular = E.applyToConfig(CNBConfig.createDefault(),
+        { ...defaultState(), patternKey: "3-5-7-9", ledgerMode: "automatic" });
+      const shownOn = (config) => {
+        const root = E.render(container, { config, parts: ["ledgers"] }).root;
+        return findAll(root, "cnb-sre-ledger-mode-options")[0].children
+          .filter(b => String(b.className).includes("on")).map(b => b.getAttribute("data-ledger-mode"));
+      };
+      assertEqualArrays(shownOn(CNBConfig.createDefault()), ["own"], "the default config: Custom…");
+      assertEqualArrays(shownOn(fixture("kite-4-369")), ["none"], "Kite 4-369: None");
+      assertEqualArrays(shownOn(regular), ["automatic"], "3-5-7-9, automatic: Regular spacing");
+      assertEqualArrays(shownOn(fixture("oval-3-48")), ["own"], "Oval-3-48: Custom…");
+
+      let last = null;
+      const handle = E.render(container, { onChange: (s) => { last = s; } });
+      const button = (mode) => findByAttr(handle.root, "data-ledger-mode", mode)[0];
+      assertEqualArrays([E.LEDGER_MODES.none.label, E.LEDGER_MODES.automatic.label, E.LEDGER_MODES.own.label],
+        ["None", "Regular spacing", "Custom…"], "the words");
+      assert(findAll(handle.root, "cnb-sre-gap-ledgers-hint")[0].textContent.includes("gaps between the staff's line groups"),
+        "the section's hint");
+      button("none").onclick();
+      assertEqualArrays(last.ledgers.templates, [], "None writes no templates");
+      assert(findAll(handle.root, "cnb-sre-template-row").length === 0, "no rows under None");
+      assert(String(button("none").className).includes("on"), "None shown on");
+      button("automatic").onclick();
+      assertEqualArrays(last.ledgers.templates, E.automaticTemplates([4, 8]), "Regular spacing writes the automatic spots");
+      assert(last.ledgers.proximityRule === true, "with the proximity rule on");
+      button("own").onclick();
+      assertEqualArrays(last.ledgers.templates, E.automaticTemplates([4, 8]), "Custom… starts from the automatic spots");
+      assert(findAll(handle.root, "cnb-sre-template-row").length === 1, "its row listed");
+      findAll(handle.root, "cnb-sre-template-remove")[0].onclick();
+      assert(String(button("none").className).includes("on"), "the last row removed shows None");
+
+      // A pattern with no automatic spot: Custom… starts from one row.
+      const noSpots = E.applyToConfig(CNBConfig.createDefault(), { ...defaultState(), patternKey: "custom", customPattern: [0, 4, 8], ledgerMode: "automatic" });
+      const h2 = E.render(container, { config: noSpots, parts: ["ledgers"], onChange: (s) => { last = s; } });
+      findByAttr(h2.root, "data-ledger-mode", "own")[0].onclick();
+      assertEqualArrays(last.ledgers.templates, [{ semiWithinOctave: 0, triggerPCs: [0], triggerMode: "override" }], "one starting row");
+    }),
+  },
+
+  // ── Staff extensions (session 95, lines-beyond-the-staff design §5.2, §5.3) ──
+  {
+    name: "render (session 95): Above and below the core staff writes beyondStaff with the defaults; Ordinary ledger lines removes the five fields",
+    fn: () => withDomStub((container) => {
+      let last = null;
+      const handle = E.render(container, { parts: ["ledgers"], onChange: (s) => { last = s; } });
+      const beyond = (v) => findByAttr(handle.root, "data-beyond-staff", v)[0];
+      assert(String(beyond("ledgers").className).includes("on"), "the default config: Ordinary ledger lines");
+      assert(findAll(handle.root, "cnb-sre-pictures").length === 0, "no pictures while off");
+      beyond("octave-pattern").onclick();
+      assertEqualArrays(
+        [last.ledgers.beyondStaff, last.ledgers.reveal, last.ledgers.floating, last.ledgers.gapLedgersHold, last.ledgers.lineStyle],
+        ["octave-pattern", "group", "next-group", true, "staff"], "on, with the defaults");
+      assert(findAll(handle.root, "cnb-sre-pictures").length === 3, "Show, floating and, with the default's gap ledgers, the hold row");
+      beyond("ledgers").onclick();
+      for (const f of ["beyondStaff", "reveal", "floating", "gapLedgersHold", "lineStyle"]) {
+        assert(!(f in last.ledgers), `${f} removed`);
+      }
+      assert(CNBConfig.validate(E.applyToConfig(CNBConfig.createDefault(), handle.getState())).warnings
+        .every(w => !/beyondStaff|reveal|floating|lineStyle/.test(w)), "no warning left behind");
+    }),
+  },
+  {
+    name: "render (session 95): the picture cards draw each choice, the chosen one outlined; a click or Enter chooses",
+    fn: () => withDomStub((container) => {
+      const kite = CNBConfigIO.loadFromText(readFileSync(new URL("../fixtures/kite-4-369-config.json", import.meta.url), "utf8")).config;
+      let last = null;
+      const handle = E.render(container, { config: kite, parts: ["ledgers"], onChange: (s) => { last = s; } });
+      const row = (name) => findByAttr(handle.root, "data-choice", name)[0];
+      assert(row("reveal") && row("floating"), "Show and floating rows");
+      assert(!row("gapLedgersHold"), "no hold row: Kite 4-369 has no gap ledgers");
+      const cards = row("reveal").children;
+      assertEqualArrays(cards.map(c => c.children[0].textContent), ["A whole line group at a time", "One line at a time"], "labels above");
+      assert(String(cards[0].className).includes("on") && !String(cards[1].className).includes("on"), "the default outlined");
+      const lines = (card) => {
+        const out = [];
+        const walk = (e) => { if (e.attrs && e.attrs.class === "cnb-continued-line") out.push(e.attrs.y); (e.children || []).forEach(walk); };
+        walk(card);
+        return out;
+      };
+      assert(lines(cards[0]).length > lines(cards[1]).length, "a whole group draws more lines than one line at a time");
+      assert(cards.every(c => c.attrs.tabindex === "0" && c.attrs.role === "button"), "focusable");
+      cards[1].onclick();
+      assert(last.ledgers.reveal === "line", "a click writes reveal");
+      const floatCards = findByAttr(handle.root, "data-choice", "floating")[0].children;
+      floatCards[1].onkeydown({ key: "Enter", preventDefault() {} });
+      assert(last.ledgers.floating === "wait", "Enter writes floating");
+      const again = findByAttr(handle.root, "data-choice", "floating")[0].children;
+      assert(String(again[1].className).includes("on"), "the chosen card outlined after a redraw");
+      const hint = findAll(handle.root, "cnb-sre-choice-floating")[0];
+      assert(findAll(hint, "cnb-sre-hint")[0].textContent === "Inside the staff, C at 12 floats the same way.", "the floating hint");
+    }),
+  },
+  {
+    name: "render (session 95): the hold row shows only with gap ledgers (Oval-3-48), and writes gapLedgersHold",
+    fn: () => withDomStub((container) => {
+      const oval = CNBConfigIO.loadFromText(readFileSync(new URL("../fixtures/oval-3-48-config.json", import.meta.url), "utf8")).config;
+      let last = null;
+      const handle = E.render(container, { config: oval, parts: ["ledgers"], onChange: (s) => { last = s; } });
+      const hold = findByAttr(handle.root, "data-choice", "gapLedgersHold")[0];
+      assert(hold, "the hold row");
+      assertEqualArrays(hold.children.map(c => c.children[0].textContent),
+        ["holds the note: the next group waits", "does not count"], "its words");
+      hold.children[1].onclick();
+      assert(last.ledgers.gapLedgersHold === false, "written");
+    }),
+  },
+  {
+    name: "render (session 95): where the two options change no note, the pictures are alike and a line says so",
+    fn: () => withDomStub((container) => {
+      const names = ["kite-4-369", "oval-4-369", "oval-3-3579", "oval-3-48"];
+      let seen = 0;
+      for (const n of names) {
+        const config = CNBConfigIO.loadFromText(readFileSync(new URL(`../fixtures/${n}-config.json`, import.meta.url), "utf8")).config;
+        const handle = E.render(container, { config, parts: ["ledgers"] });
+        for (const name of ["reveal", "floating", "gapLedgersHold"]) {
+          const row = findAll(handle.root, "cnb-sre-choice-" + name)[0];
+          if (!row) continue;
+          const { alike } = E.pictureNotes(E.applyToConfig(config, handle.getState()), name);
+          const said = findAll(row, "cnb-sre-hint").some(h => h.textContent.includes("so the two pictures are alike"));
+          assert(said === alike, `${n} ${name}: the line shown exactly when alike`);
+          if (alike) seen++;
+        }
+      }
+      // Oval-3-3579 and Oval-3-48 hold every note beyond the staff with a
+      // line or a gap ledger, so no note floats: their floating pictures are alike.
+      assert(seen >= 2, "the floating row alike on Oval-3-3579 and Oval-3-48");
+    }),
+  },
+  {
+    name: "pictureNotes: the notes each choice changes, below the core staff; reveal three a staff spacing apart, the others five",
+    fn: () => {
+      const load = (n) => CNBConfigIO.loadFromText(readFileSync(new URL(`../fixtures/${n}-config.json`, import.meta.url), "utf8")).config;
+      const kite = load("kite-4-369");
+      const reveal = E.pictureNotes(kite, "reveal");
+      assertEqualArrays(reveal.notes, [-6, -3, 0], "Kite 4-369: C at 0 is the first note a whole group changes");
+      assert(reveal.alike === false, "they differ");
+      const floating = E.pictureNotes(kite, "floating");
+      assertEqualArrays(floating.notes, [-2, -1, 0, 1, 2], "Kite 4-369: the edge down through C at 0");
+      assert(floating.alike === false, "C at 0 floats");
+      const hold = E.pictureNotes(load("oval-3-48"), "gapLedgersHold");
+      assert(hold.notes.length === 5 && hold.alike === false, "Oval-3-48: its C ledger holds a note");
+    },
+  },
+  {
+    name: "floatingInside: Kite 4-369's C at 12; on 3-5-7-9 none with Regular spacing's gap ledgers holding, C at 12 with None",
+    fn: () => {
+      const kite = CNBConfigIO.loadFromText(readFileSync(new URL("../fixtures/kite-4-369-config.json", import.meta.url), "utf8")).config;
+      assert(E.floatingInside(kite) === 12, "C at 12");
+      const regular = E.applyToConfig(CNBConfig.createDefault(), { ...defaultState(), patternKey: "3-5-7-9", ledgerMode: "automatic" });
+      assert(E.floatingInside(regular) === null, "B and C♯ ledgers hold C at 12");
+      assert(E.floatingInside(CNBConfig.merge(regular, { ledgers: { templates: [] } })) === 12, "with no gap ledgers C at 12 floats");
+      assert(E.floatingInside(CNBConfig.merge(regular, { ledgers: { gapLedgersHold: false } })) === 12, "gap ledgers not counted");
+    },
+  },
+  {
+    name: "render (session 95): Line style, Custom… seeded from the style it leaves, its four fields writing lineStyle",
+    fn: () => withDomStub((container) => {
+      const kite = CNBConfigIO.loadFromText(readFileSync(new URL("../fixtures/kite-4-369-config.json", import.meta.url), "utf8")).config;
+      let last = null;
+      const handle = E.render(container, { config: kite, parts: ["ledgers"], onChange: (s) => { last = s; } });
+      const style = (k) => findByAttr(handle.root, "data-line-style", k)[0];
+      assert(String(style("staff").className).includes("on"), "Like the staff lines");
+      style("ledgers").onclick();
+      assert(last.ledgers.lineStyle === "ledgers", "Like ledger lines");
+      style("custom").onclick();
+      assertEqualArrays(last.ledgers.lineStyle, { thickness: 0.2, color: "#000000", length: 1.5, join: false }, "seeded from ledgers");
+      const field = (k) => findAll(handle.root, "cnb-sre-custom-" + k)[0];
+      field("thickness").onchange({ target: { value: "0.15" } });
+      field("color").onchange({ target: { value: "#1A1A1A" } });
+      field("length").onchange({ target: { value: "2.5" } });
+      field("join").onchange({ target: { checked: true } });
+      assertEqualArrays(last.ledgers.lineStyle, { thickness: 0.15, color: "#1a1a1a", length: 2.5, join: true }, "each field written");
+      field("thickness").onchange({ target: { value: "-1" } });
+      assert(last.ledgers.lineStyle.thickness === 0.15, "a thickness not above 0 is not written");
+      style("staff").onclick();
+      style("custom").onclick();
+      assertEqualArrays(last.ledgers.lineStyle, { thickness: 0.1, color: "#000000", length: 2, join: true }, "seeded from the staff lines");
+    }),
+  },
+  {
+    name: "render (session 95): under a pitch axis only Ordinary ledger lines is offered, with why",
+    fn: () => withDomStub((container) => {
+      const handle = E.render(container, { config: loadTwinlineCompact(), parts: ["ledgers"] });
+      const buttons = findAll(handle.root, "cnb-sre-extensions")[0];
+      assert(findByAttr(buttons, "data-beyond-staff", "octave-pattern").length === 0, "no Staff extensions button");
+      assert(findByAttr(buttons, "data-beyond-staff", "ledgers").length === 1, "Ordinary ledger lines");
+      assert(findAll(buttons, "cnb-sre-hint").some(h => h.textContent.includes("pitch axis")), "a line saying why");
+    }),
+  },
+
+  {
+    name: "render (session 95): the strip shows with the staff extensions on, not with Ordinary ledger lines or under a pitch axis",
+    fn: () => withDomStub((container) => {
+      const kite = CNBConfigIO.loadFromText(readFileSync(new URL("../fixtures/kite-4-369-config.json", import.meta.url), "utf8")).config;
+      const handle = E.render(container, { config: kite, parts: ["ledgers"] });
+      const strip = () => findAll(handle.root, "cnb-sre-strip");
+      assert(strip().length === 1, "shown");
+      assert(findAll(strip()[0], "cnb-sre-strip-run").length === 2, "a run above and a run below");
+      findByAttr(handle.root, "data-beyond-staff", "ledgers")[0].onclick();
+      assert(strip().length === 0, "not with Ordinary ledger lines");
+      const axis = E.render(container, { config: loadTwinlineCompact(), parts: ["ledgers"] });
+      assert(findAll(axis.root, "cnb-sre-strip").length === 0, "not under a pitch axis");
+      // Drawn at the canvas's size, which the host passes as pxPerSemi.
+      const height = (px) => {
+        const h = E.render(container, { config: kite, parts: ["ledgers"], pxPerSemi: px });
+        return Number(findAll(h.root, "cnb-sre-strip-run")[0].children[0].attrs.height);
+      };
+      assert(height(16) > height(9), `taller at Large than at Small (${height(16)} > ${height(9)})`);
+    }),
+  },
+  {
+    name: "render (session 95): the strip's continued lines follow the line style, joined like the staff lines, separate like ledger lines",
+    fn: () => withDomStub((container) => {
+      const kite = CNBConfigIO.loadFromText(readFileSync(new URL("../fixtures/kite-4-369-config.json", import.meta.url), "utf8")).config;
+      const handle = E.render(container, { config: kite, parts: ["ledgers"] });
+      const count = () => {
+        let n = 0;
+        const walk = (e) => { if (e.attrs && e.attrs.class === "cnb-continued-line") n++; (e.children || []).forEach(walk); };
+        walk(findAll(handle.root, "cnb-sre-strip")[0]);
+        return n;
+      };
+      const joined = count();
+      findByAttr(handle.root, "data-line-style", "ledgers")[0].onclick();
+      const separate = count();
+      assert(joined > 0 && separate > joined, `fewer runs joined (${joined}) than lines one for each note (${separate})`);
+      const beams = [];
+      const walk = (e) => { if (e.attrs && e.attrs.class === "cnb-passage-beam") beams.push(e); (e.children || []).forEach(walk); };
+      walk(findAll(handle.root, "cnb-sre-strip")[0]);
+      assert(beams.length === 8, "eighths beamed in pairs, four pairs a run");
+    }),
+  },
+  {
+    name: "stripNotes: from the core staff's edges through the next line group, eight notes each way",
+    fn: () => {
+      const load = (n) => CNBConfigIO.loadFromText(readFileSync(new URL(`../fixtures/${n}-config.json`, import.meta.url), "utf8")).config;
+      const kite = E.stripNotes(load("kite-4-369"));
+      assertEqualArrays(kite.above, [21, 23, 24, 26, 28, 30, 31, 33], "Kite 4-369 above: 21 to the group 27 30 33");
+      assertEqualArrays(kite.below, [3, 1, 0, -2, -4, -6, -7, -9], "Kite 4-369 below: 3 to the group −3 −6 −9");
+      const oval = E.stripNotes(load("oval-3-48"));
+      assertEqualArrays([oval.above[0], oval.above[7]], [20, 32], "Oval-3-48 above: 20 to the group 28 32");
+      assertEqualArrays([oval.below[0], oval.below[7]], [4, -8], "Oval-3-48 below: 4 to the group −4 −8");
+    },
   },
 
   // ── The ledgers follow a staff change while they are the defaults (session 70) ──
@@ -879,7 +1129,7 @@ export const tests = [
     fn: () => withDomStub((container) => {
       const handle = E.render(container, {});
       const hint = () => findAll(handle.root, "cnb-sre-ledgers-staff-hint").map(h => h.textContent);
-      assert(hint().length === 1 && hint()[0].includes("switches the ledgers to Automatic"), "the default's rules: they follow");
+      assert(hint().length === 1 && hint()[0].includes("switches the gap ledgers to Regular spacing"), "the default's rules: they follow");
       findAll(handle.root, "cnb-sre-template-add")[0].onclick();
       assert(hint().length === 1 && hint()[0].includes("stay when the staff changes"), "edited rules: they stay");
     }),

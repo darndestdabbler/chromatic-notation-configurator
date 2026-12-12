@@ -106,7 +106,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 92 | Lines beyond the staff: the second consult's record, and the pitch point | no | 2026-12-12 |
 | 93 | Designing the lines beyond the staff, with mock-ups | no | 2026-12-12 |
 | 94 | The staff extensions' rule and schema | no | 2026-12-12 |
-| 95 | The Core staff and Staff extensions steps | — | not declared |
+| 95 | The Core staff and Staff extensions steps | no | 2026-12-12 |
 | 96 | The staff extensions reach LilyPond | — | not declared |
 | 97 | The changelog and version 1.3.0 | — | not declared |
 | 98 | Release 1.3.0 (release: 1.3.0) | — | not declared |
@@ -946,3 +946,16 @@ Put the approved rule for the lines beyond the staff (docs/planning/lines-beyond
 **Amended after acceptance:**
 
 - 2026-12-12 — step 'schema': its files: Three more files carry the replaced octave-groups setting: the staff test's Kite engine round trip measures card ledgers, which the fixture's new staff extensions change until session 96, so it holds Kite without them; README and the unreleased 1.3.0 CHANGELOG entry described octave-groups. (claude-code (anthropic, claude-opus-5-5))
+
+### Session 95 — The Core staff and Staff extensions steps
+
+**Releasable: no.**
+
+Build the editor for the lines beyond the staff as the operator decided it in session 93 (docs/planning/lines-beyond-the-staff-design.md §4.2, §5). Step 2 is renamed Core staff ("The lines always drawn") and sets nothing beyond the staff. Step 4 becomes Staff extensions and gap ledgers ("The lines a note takes where the core staff has none: in its gaps, and beyond it"), in two sections: Gap ledgers, None · Regular spacing · Custom… (the Automatic / My own rules choice in new words, the same templates), then Staff extensions: Above and below the core staff (Ordinary ledger lines · Staff extensions), and with the extensions on Show (reveal), A note floating in the gap (floating), A gap ledger the notehead touches (gapLedgersHold, only with gap ledgers), each a row of picture cards drawn on the notation being edited with CNBLedgerSet, its label above, the chosen one outlined, a click or Enter choosing it and a line where the two pictures are alike; Line style as a segmented control (Like the staff lines · Like ledger lines · Custom…, which opens Thickness, Colour, Length of a line on its own and Join neighbouring notes); and the strip of a short passage beyond the staff, a rising run above and a falling run below in beamed eighths, its continued lines joined as the engraving will join them. Under a pitch axis only Ordinary ledger lines is offered, with why. A small drawing module, cnb/ui/passage.js, draws the pictures and the strip with the preview's own modules. The browser UAT checks step 4 at 1440 and 1280 px, the walk-through and the tutorial follow the new names, and the README and the architecture plan describe the steps. No change to the rule, the schema or the export; no version bump.
+
+**Amended after acceptance:**
+
+- 2026-12-12 — step 'step-names': its files: cnb-steps-tests holds the tutorial's step headings to the registry's titles, so the tutorial's headings for steps 2 and 4 must change with the names; its prose and shots stay in the tutorial step (claude-code (anthropic, claude-opus-5-5))
+- 2026-12-12 — step 'extension-controls': its files: On Oval-3-48 the pictures' note names run together: CNBPassage spaces named notes at least 40 px apart (claude-code (anthropic, claude-opus-5-5))
+- 2026-12-12 — step 'strip': its files: The strip is drawn at the canvas's pxPerSemi, which only the page knows: index.html passes the canvas's Size to the editor and re-mounts it when the Size changes (claude-code (anthropic, claude-opus-5-5))
+- 2026-12-12 — step 'browser-uat': its files: The UAT found step 4's longer name widening the sidebar past its 200 px at 1280 px, so Kite's canvas took two rows: sidebar labels now wrap (claude-code (anthropic, claude-opus-5-5))

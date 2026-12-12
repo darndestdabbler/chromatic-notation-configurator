@@ -204,8 +204,8 @@ check("CLICK 3-6-9: no line style controls; every preview staff line is black an
       l.getAttribute("stroke") === "#000000" && !l.getAttribute("stroke-dasharray"))));
 
 // The default's own ledger rules were written for 4-8: choosing another
-// staff switches them to Automatic, the new staff's (session 70).
-check("CLICK 3-6-9: the default's ledger rules follow the staff, switched to Automatic with 3-6-9's spot (C)",
+// staff switches them to Regular spacing, the new staff's (session 70).
+check("CLICK 3-6-9: the default's ledger rules follow the staff, switched to Regular spacing with 3-6-9's spot (C)",
   JSON.stringify(j.ledgers) === JSON.stringify({ templates: [{ semiWithinOctave: 0, triggerPCs: [], triggerMode: "proximity" }], proximityRule: true }) &&
   await page.evaluate(() => document.querySelector('[data-ledger-mode="automatic"]').classList.contains("on")),
   JSON.stringify(j.ledgers));
@@ -213,7 +213,7 @@ check("CLICK 3-6-9: the default's ledger rules follow the staff, switched to Aut
 // ── Add a ledger template ───────────────────────────────────────────────────
 check("BEFORE TEMPLATE: column F (semi 5) has 0 ledgers", (await ledgerCount(5)) === 0);
 await page.click('[data-ledger-mode="own"]');
-check("MY OWN RULES: the hint says these rules stay when the staff changes",
+check("CUSTOM GAP LEDGERS: the hint says these rules stay when the staff changes",
   await page.evaluate(() => (document.querySelector(".cnb-sre-ledgers-staff-hint")?.textContent || "").includes("stay when the staff changes")));
 await page.click(".cnb-sre-template-add");
 j = await readJson();

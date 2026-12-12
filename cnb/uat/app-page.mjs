@@ -96,9 +96,11 @@ export function canvasConfig(config, size) {
  * 65), step 11 a clef. The staff canvas is hidden in steps
  * 6–11 ("ks-…" and "clef-…", session 79: the Clef steps draw the
  * clef's own preview beside their options). Since session 26 the staff
- * editor is mounted once per section: its pattern and line look in Staff,
- * the ledger rules (Automatic or My own rules) in Ledger lines, and the
- * line overrides in Advanced.
+ * editor is mounted once per section: its pattern and line look in Core
+ * staff, the gap ledgers (None, Regular spacing or Custom…) and the staff
+ * extensions in Staff extensions and gap ledgers (named so since session
+ * 95; their ids stay "staff" and "ledger-lines"), and the line overrides
+ * in Advanced.
  */
 export async function openSection(page, name) {
   await page.click(`.section-link[data-section="${name}"]`);

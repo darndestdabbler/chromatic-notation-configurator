@@ -42,7 +42,10 @@
  *     of the Pitch section), kept in the state as `pitchAxis`. Since
  *     session 70 a change of the staff pattern switches the ledgers to
  *     Automatic while they are still the default notation's own rules
- *     (followsStaff); a designer's own rules stay.
+ *     (followsStaff); a designer's own rules stay. Since session 95
+ *     (lines-beyond-the-staff design §5.2) the choice is Gap ledgers, in
+ *     new words for the same templates: None (own rules, none of them),
+ *     Regular spacing (automatic) and Custom… (own rules).
  *   - `staff.midpoint` is the center of the two-octave octave-chord card
  *     range (semis 0–24), i.e. 12, for every pattern — every preset (4-8,
  *     3-6-9, 2-4-6-8-10, 3-5-7-9) uses it and the card/stem modules assume it. That
@@ -89,23 +92,79 @@ import { CNBGrid } from "../src/cnb-grid.js";
 import { CNBStaff } from "../src/cnb-staff.js";
 import { CNBLedgerSet } from "../src/cnb-ledger-set.js";
 import { CNBPitchAxis } from "../src/cnb-pitch-axis.js";
+import { CNBPassage } from "./passage.js";
 
 // Pitch-class labels (kept inline like Module 12 so the editor core adds no
 // dependency beyond Module A).
 const PC_LABELS = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
 
-/** The two ledger modes (design §1, step 3) and what each one does. */
+/**
+ * The Gap ledgers choice (lines-beyond-the-staff design §5.2, session 95):
+ * the ledger templates in a designer's words. "automatic" and "own" are the
+ * state's two ledger modes (design §1, step 3, session 26: Automatic and My
+ * own rules until session 95); "none" is "own" with no templates.
+ */
 const LEDGER_MODES = {
+  none: {
+    label: "None",
+    description: "No gap ledgers: a note in a gap takes no ledger line.",
+  },
   automatic: {
-    label: "Automatic",
-    description: "A ledger line can appear wherever the staff's spacing continues past its " +
-      "lines, and shows when a notehead is closer to it than to any staff line.",
+    label: "Regular spacing",
+    description: "A gap ledger can appear wherever the staff's spacing continues into a gap, " +
+      "and shows when a notehead is closer to it than to any staff line.",
   },
   own: {
-    label: "My own rules",
-    description: "At each spot you add, a ledger line shows when one of the chosen notes is played.",
+    label: "Custom…",
+    description: "At each spot you add, a gap ledger shows when one of the chosen notes is played.",
   },
 };
+
+/** The Gap ledgers choice a state shows: "none", "automatic" or "own". */
+function gapChoice(state) {
+  if (state.ledgerMode === "automatic") return "automatic";
+  return (state.templates || []).length === 0 ? "none" : "own";
+}
+
+/**
+ * The staff extensions' choices drawn as pictures (lines-beyond-the-staff
+ * design §5.2, §5.3, session 95): each a ledgers field, its words, and its
+ * two options, the default first.
+ */
+const EXTENSION_CHOICES = {
+  reveal: {
+    label: "Show",
+    options: [["group", "A whole line group at a time"], ["line", "One line at a time"]],
+  },
+  floating: {
+    label: "A note floating in the gap, its notehead touching no line",
+    options: [["next-group", "brings in the next line group"], ["wait", "waits until it reaches the next group"]],
+  },
+  gapLedgersHold: {
+    label: "A gap ledger the notehead touches",
+    options: [[true, "holds the note: the next group waits"], [false, "does not count"]],
+  },
+};
+
+/** The Line style choice (design §5.2), and the custom style each one seeds (design §2). */
+const LINE_STYLES = {
+  staff: { label: "Like the staff lines", hint: "Thin, and joined across neighbouring notes. " +
+    "Follows the staff lines' thickness and colour.", seed: { thickness: 0.1, color: "#000000", length: 2, join: true } },
+  ledgers: { label: "Like ledger lines", hint: "Short, one for each note.",
+    seed: { thickness: 0.2, color: "#000000", length: 1.5, join: false } },
+  custom: { label: "Custom…", hint: "" },
+};
+
+/** The core staff's engraved lines: the pattern over staff.midpoint ± 12 (LY spec §5.1a). */
+function coreStaff(config) {
+  const mid = config.staff?.midpoint ?? 12;
+  return CNBStaff.getPositions(config, { minSemi: mid - 12, maxSemi: mid + 11 });
+}
+
+/** A note's name and semitone: "C at 12", "B at −1". */
+function noteAt(semi) {
+  return PC_LABELS[((semi % 12) + 12) % 12] + " at " + String(semi).replace("-", "−");
+}
 
 /** The template trigger modes, in a designer's words. */
 const TRIGGER_MODE_LABELS = {
@@ -219,6 +278,8 @@ export const CNBStaffRuleEditor = {
   STAFF_PATTERN_PRESETS,
   PC_LABELS,
   LEDGER_MODES,
+  EXTENSION_CHOICES,
+  LINE_STYLES,
   PARTS,
 
   /**
@@ -279,6 +340,98 @@ export const CNBStaffRuleEditor = {
       JSON.stringify(t.triggerPCs) === JSON.stringify(a.triggerPCs);
     return loaded.length === auto.length && loaded.every((t, i) => exact(t, auto[i]))
       ? "automatic" : "own";
+  },
+
+  /**
+   * The notes a staff-extensions choice's pictures draw (design §5.3), and
+   * whether its two options give every one of them the same lines. Scanning
+   * down from the core staff's lowest line, the first note whose lines the
+   * two options differ on: for "reveal" three notes a staff spacing apart,
+   * that one the highest; for "floating" and "gapLedgersHold" five
+   * neighbouring notes from the staff's edge down through it (or about it,
+   * when it is further down). With no such note, the notes below the edge,
+   * and alike is true.
+   * @param {object} config  the notation being edited (its other settings apply)
+   * @param {"reveal"|"floating"|"gapLedgersHold"} field
+   * @returns {{notes:number[], alike:boolean}} notes ascending
+   */
+  pictureNotes(config, field) {
+    const [a, b] = EXTENSION_CHOICES[field].options.map(o => o[0]);
+    const withChoice = (v) => CNBConfig.merge(config, { ledgers: { beyondStaff: "octave-pattern", [field]: v } });
+    const ca = withChoice(a), cb = withChoice(b);
+    const differs = (s) => JSON.stringify(CNBLedgerSet.lines(ca, s)) !== JSON.stringify(CNBLedgerSet.lines(cb, s));
+    const low = coreStaff(config)[0];
+    let d = null;
+    for (let s = low - 1; s >= low - 24 && d === null; s--) if (differs(s)) d = s;
+    let notes;
+    if (field === "reveal") {
+      const sps = config.staff?.semitonesPerStaffSpace || 1;
+      const top = d ?? low - 1;
+      notes = [top - 2 * sps, top - sps, top];
+    } else {
+      const top = d === null || d >= low - 5 ? low - 1 : d + 2;
+      notes = [top - 4, top - 3, top - 2, top - 1, top];
+    }
+    return { notes, alike: !notes.some(differs) };
+  },
+
+  /**
+   * The strip's notes (design §4.2): eight notes rising from the core
+   * staff's top line to the last line of the next line group above it, and
+   * eight falling from its bottom line to the last line of the next group
+   * below, evenly spread, rounded to semitones. A line group is a run of the
+   * staff's lines, continued by octave beyond it, at most a staff spacing
+   * apart. Kite 4-369: 21 23 24 26 28 30 31 33, and 3 1 0 −2 −4 −6 −7 −9.
+   * @param {object} config
+   * @returns {{above:number[], below:number[]}}
+   */
+  stripNotes(config) {
+    const staff = coreStaff(config);
+    const sps = config.staff?.semitonesPerStaffSpace || 1;
+    const top = staff[staff.length - 1], bottom = staff[0];
+    // The next group beyond an edge: lines from the first one past it while
+    // each is within a staff spacing of the last.
+    const groupEnd = (from, dir) => {
+      const lines = CNBStaff.getPositions(config, dir > 0
+        ? { minSemi: from + 1, maxSemi: from + 24 } : { minSemi: from - 24, maxSemi: from - 1 });
+      if (dir < 0) lines.reverse();
+      if (lines.length === 0) return from + dir * 12;
+      let end = lines[0];
+      for (const l of lines.slice(1)) {
+        if (Math.abs(l - end) > sps) break;
+        end = l;
+      }
+      return end;
+    };
+    const run = (from, to) => Array.from({ length: 8 }, (_, i) => Math.round(from + i * (to - from) / 7) || 0);
+    return { above: run(top, groupEnd(top, 1)), below: run(bottom, groupEnd(bottom, -1)) };
+  },
+
+  /**
+   * A note inside the core staff that floats, its nominal head
+   * (CNBLedgerSet.nominalHead) touching no staff line and, while gap ledgers
+   * hold, none of its gap ledgers, within 0.05 staff spaces (design §1.3):
+   * the one nearest the staff's middle, or null. Kite 4-369's C at 12.
+   * @param {object} config
+   * @returns {number|null}
+   */
+  floatingInside(config) {
+    const staff = coreStaff(config);
+    if (staff.length < 2) return null;
+    const head = CNBLedgerSet.nominalHead(config);
+    const tol = 0.05 * (config.staff?.semitonesPerStaffSpace || 1);
+    const hold = config.ledgers?.gapLedgersHold !== false;
+    const touches = (s, lines) => lines.some(l => l >= s + head.bottom - tol && l <= s + head.top + tol);
+    const mid = Math.round(config.staff?.midpoint ?? 12);
+    for (let k = 0; k <= 24; k++) {
+      for (const s of k === 0 ? [mid] : [mid + k, mid - k]) {
+        if (s <= staff[0] || s >= staff[staff.length - 1] || staff.includes(s)) continue;
+        if (touches(s, staff)) continue;
+        if (hold && touches(s, CNBLedgerSet.lines(config, s).gapLedgers)) continue;
+        return s;
+      }
+    }
+    return null;
   },
 
   /**
@@ -472,10 +625,15 @@ export const CNBStaffRuleEditor = {
    *   div.cnb-staff-rule-editor
    *   ├── staff:     div.cnb-sre-pattern         (pattern options, Staff lines on pills)
    *   │              div.cnb-sre-derived         (staff spacing, middle of the staff; read-only)
-   *   ├── ledgers:   div.cnb-sre-ledger-mode     (Automatic / My own rules)
-   *   │              div.cnb-sre-ledgers         (My own rules only: template rows + add)
-   *   │              label.cnb-sre-proximity     (My own rules, with a "when a note is near"
+   *   ├── ledgers:   div.cnb-sre-ledger-mode     (Gap ledgers: None / Regular spacing / Custom…)
+   *   │              div.cnb-sre-ledgers         (Custom… only: template rows + add)
+   *   │              label.cnb-sre-proximity     (Custom…, with a "when a note is near"
    *   │                                           rule or the rule off: proximityRule)
+   *   │              div.cnb-sre-extensions      (Staff extensions, session 95: above and
+   *   │                                           below the core staff; with them on, the
+   *   │                                           Show, floating and gap-ledger picture
+   *   │                                           cards (div.cnb-sre-pictures), Line style
+   *   │                                           and the strip (div.cnb-sre-strip))
    *   └── div.cnb-sre-validation                 (CNBConfig.validate pass-through)
    * The lines have no look of their own to edit: the preview draws staff and
    * ledger lines as the engine does, and the export carries which ledgers
@@ -485,13 +643,16 @@ export const CNBStaffRuleEditor = {
    * editor is fully drivable in Node tests via a stub document.
    *
    * @param {HTMLElement} container
-   * @param {{config?:object, parts?:string[], onChange?:(slices:{staff:object,ledgers:object}, state:object)=>void}} [opts]
+   * @param {{config?:object, parts?:string[], pxPerSemi?:number, onChange?:(slices:{staff:object,ledgers:object}, state:object)=>void}} [opts]
    *        `config` seeds the editor state and is the base for the validation
    *        pass-through (defaults to CNBConfig.createDefault()). `parts`
    *        (session 26) names what to draw, from PARTS ("staff", "ledgers";
    *        both by default, always in that order), so
    *        a host can mount the editor once per section; every mount still
-   *        emits both whole slices from its own state.
+   *        emits both whole slices from its own state. `pxPerSemi`
+   *        (session 95) is the canvas's size, px a semitone, at which the
+   *        strip is drawn (design §4.2); without it, the config's
+   *        display.pxPerSemi.
    * @returns {{root:HTMLElement, getState:()=>object, getStaff:()=>object,
    *            getLedgers:()=>object, applyTo:(config:object)=>object,
    *            setState:(partial:object)=>void, redraw:()=>void}}
@@ -507,6 +668,7 @@ export const CNBStaffRuleEditor = {
     }
     const state = CNBStaffRuleEditor.stateFromConfig(baseConfig);
     const onChange = opts.onChange || (() => {});
+    const stripPx = opts.pxPerSemi ?? baseConfig.display?.pxPerSemi ?? 11;
 
     const root = doc.createElement("div");
     root.className = "cnb-staff-rule-editor";
@@ -645,40 +807,54 @@ export const CNBStaffRuleEditor = {
     }
 
     // ── Ledger templates ─────────────────────────────────────────────────
-    /** The Automatic / My own rules choice (design §1, step 3; §8.3). */
+    /** The Gap ledgers choice, None · Regular spacing · Custom… (design §5.2). */
     function drawLedgerMode() {
       const wrap = el("div", "cnb-sre-section cnb-sre-ledger-mode");
-      wrap.appendChild(title("Which ones show"));
+      wrap.appendChild(el("h3", "cnb-sre-heading", "Gap ledgers"));
       const group = el("div", "segmented cnb-sre-ledger-mode-options");
+      const on = gapChoice(state);
       for (const [mode, info] of Object.entries(LEDGER_MODES)) {
-        const button = el("button", state.ledgerMode === mode ? "on" : "", info.label);
+        const button = el("button", on === mode ? "on" : "", info.label);
         button.type = "button";
         button.setAttribute("data-ledger-mode", mode);
         button.onclick = () => {
-          if (state.ledgerMode === mode) return;
-          // Either way the list starts from the automatic spots: switching
-          // to My own rules edits them rather than starting from nothing.
-          state.templates = CNBStaffRuleEditor.automaticTemplates(patternOf(state), axisOf(state));
-          if (mode === "automatic") state.proximityRule = true;
-          state.ledgerMode = mode;
+          if (on === mode) return;
+          const spots = CNBStaffRuleEditor.automaticTemplates(patternOf(state), axisOf(state));
+          if (mode === "automatic") {
+            state.templates = spots;
+            state.proximityRule = true;
+            state.ledgerMode = "automatic";
+          } else if (mode === "none") {
+            state.templates = [];
+            state.proximityRule = true;
+            state.ledgerMode = "own";
+          } else {
+            // Custom… edits the automatic spots rather than starting from
+            // nothing, or one row where the pattern has none.
+            state.templates = spots.length > 0 ? spots
+              : [{ semiWithinOctave: 0, triggerPCs: [0], triggerMode: "override" }];
+            state.ledgerMode = "own";
+          }
           changed();
         };
         group.appendChild(button);
       }
       wrap.appendChild(group);
-      wrap.appendChild(el("div", "cnb-sre-hint cnb-sre-ledger-mode-desc",
-        LEDGER_MODES[state.ledgerMode === "automatic" ? "automatic" : "own"].description));
+      wrap.appendChild(el("div", "cnb-sre-hint cnb-sre-gap-ledgers-hint",
+        "Short ledger lines in the gaps between the staff's line groups, in every octave, " +
+        "to help read a note there."));
+      wrap.appendChild(el("div", "cnb-sre-hint cnb-sre-ledger-mode-desc", LEDGER_MODES[on].description));
       return wrap;
     }
 
     function drawLedgers() {
       const wrap = el("div", "cnb-sre-section cnb-sre-ledgers");
-      wrap.appendChild(title("My own rules"));
+      wrap.appendChild(title("Custom gap ledgers"));
       wrap.appendChild(el("div", "cnb-sre-hint cnb-sre-ledgers-staff-hint",
         CNBStaffRuleEditor.followsStaff(state)
           ? "These are the default notation's rules, written for its 4–8 staff: " +
-            "choosing another staff switches the ledgers to Automatic."
-          : "These rules stay when the staff changes: fit them to the new staff, or choose Automatic."));
+            "choosing another staff switches the gap ledgers to Regular spacing."
+          : "These rules stay when the staff changes: fit them to the new staff, or choose Regular spacing."));
 
       (state.templates || []).forEach((t, idx) => {
         const row = el("div", "cnb-sre-template-row");
@@ -763,6 +939,180 @@ export const CNBStaffRuleEditor = {
       return label;
     }
 
+    // ── Staff extensions (session 95, lines-beyond-the-staff design §5.2) ─
+    const BEYOND_DEFAULTS = { reveal: "group", floating: "next-group", gapLedgersHold: true, lineStyle: "staff" };
+
+    /** A labelled field: an uppercase title, the control, and a hint. */
+    function field(label, control, hint, className) {
+      const wrap = el("div", "cnb-sre-field" + (className ? " " + className : ""));
+      wrap.appendChild(title(label));
+      wrap.appendChild(control);
+      if (hint) wrap.appendChild(el("div", "cnb-sre-hint", hint));
+      return wrap;
+    }
+
+    /** A segmented choice; each button carries data-<attr> and calls choose(value). */
+    function segmented(options, on, attr, choose) {
+      const group = el("div", "segmented");
+      for (const [value, label] of options) {
+        const b = el("button", value === on ? "on" : "", label);
+        b.type = "button";
+        b.setAttribute("data-" + attr, String(value));
+        b.onclick = () => { if (value !== on) choose(value); };
+        group.appendChild(b);
+      }
+      return group;
+    }
+
+    /**
+     * A choice drawn as picture cards (design §5.3): each option's label
+     * above a short passage of the notation with that option applied, the
+     * chosen one outlined; a click, Enter or Space chooses.
+     */
+    function pictureChoice(cfg, name) {
+      const choice = EXTENSION_CHOICES[name];
+      const current = state[name] ?? BEYOND_DEFAULTS[name];
+      const { notes, alike } = CNBStaffRuleEditor.pictureNotes(cfg, name);
+      const row = el("div", "cnb-sre-pictures");
+      row.setAttribute("data-choice", name);
+      for (const [value, label] of choice.options) {
+        const card = el("div", "cnb-sre-picture" + (value === current ? " on" : ""));
+        card.setAttribute("data-value", String(value));
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+        card.setAttribute("aria-pressed", value === current ? "true" : "false");
+        card.appendChild(el("div", "cnb-sre-picture-label", label));
+        const drawn = CNBConfig.merge(cfg, { ledgers: { [name]: value } });
+        CNBPassage.render(card, drawn, notes, { names: true, pxPerSemi: 4 });
+        const choose = () => {
+          if (value === current) return;
+          state[name] = value;
+          changed();
+        };
+        card.onclick = choose;
+        card.onkeydown = (e) => {
+          if (e && (e.key === "Enter" || e.key === " ")) {
+            if (e.preventDefault) e.preventDefault();
+            choose();
+          }
+        };
+        row.appendChild(card);
+      }
+      let hint = null;
+      if (alike) {
+        hint = "This notation has no note these choices change here, so the two pictures are alike.";
+      } else if (name === "floating") {
+        const s = CNBStaffRuleEditor.floatingInside(cfg);
+        if (s !== null) hint = "Inside the staff, " + noteAt(s) + " floats the same way.";
+      }
+      return field(choice.label, row, hint, "cnb-sre-choice-" + name);
+    }
+
+    /** Line style: Like the staff lines · Like ledger lines · Custom…, with Custom…'s four fields. */
+    function drawLineStyle() {
+      const ls = state.lineStyle ?? "staff";
+      const kind = ls && typeof ls === "object" ? "custom" : (ls === "ledgers" ? "ledgers" : "staff");
+      const control = segmented(Object.entries(LINE_STYLES).map(([k, v]) => [k, v.label]), kind, "line-style", (k) => {
+        if (k === "custom") state.lineStyle = { ...LINE_STYLES[kind].seed };
+        else state.lineStyle = k;
+        changed();
+      });
+      const f = field("Line style", control, LINE_STYLES[kind].hint || null, "cnb-sre-line-style");
+      if (kind === "custom") {
+        const box = el("div", "cnb-sre-custom-style");
+        const input = (label, key, attrs, read, unit) => {
+          const row = el("label", "cnb-sre-custom-row");
+          row.appendChild(el("span", "cnb-sre-custom-label", label));
+          const i = el("input", "cnb-sre-custom-" + key);
+          for (const [k, v] of Object.entries(attrs)) i[k] = v;
+          if (i.type === "checkbox") i.checked = !!ls[key]; else i.value = String(ls[key]);
+          i.onchange = (e) => {
+            const v = read(e, i);
+            if (v === null) return;
+            state.lineStyle = { ...state.lineStyle, [key]: v };
+            changed();
+          };
+          row.appendChild(i);
+          if (unit) row.appendChild(el("span", "cnb-sre-custom-unit", unit));
+          box.appendChild(row);
+        };
+        const number = (e, i) => {
+          const v = parseFloat(valueFrom(e, i));
+          return Number.isFinite(v) && v > 0 ? v : null;
+        };
+        input("Thickness", "thickness", { type: "number", step: "0.01", min: "0.01" }, number, "staff spaces");
+        input("Colour", "color", { type: "color" }, (e, i) => {
+          const v = String(valueFrom(e, i));
+          return /^#[0-9a-fA-F]{6}$/.test(v) ? v.toLowerCase() : null;
+        });
+        input("Length of a line on its own", "length", { type: "number", step: "0.1", min: "0.1" }, number, "notehead widths");
+        input("Join neighbouring notes", "join", { type: "checkbox" }, (e, i) => checkedFrom(e, i));
+        f.appendChild(box);
+      }
+      return f;
+    }
+
+    /**
+     * The strip (design §4.2): a rising run above the core staff and a
+     * falling run below it, in beamed eighths, the continued lines joined as
+     * the engraving will join them, which the canvas's one-note cards
+     * cannot show. A picture: no events. Drawn at the canvas's size
+     * (opts.pxPerSemi).
+     */
+    function drawStrip(cfg) {
+      const wrap = el("div", "cnb-sre-strip");
+      wrap.appendChild(el("div", "cnb-sre-hint",
+        "How the engraving draws them, beside each other (the canvas's cards show one note each):"));
+      const { above, below } = CNBStaffRuleEditor.stripNotes(cfg);
+      const row = el("div", "cnb-sre-strip-row");
+      for (const notes of [above, below]) {
+        const box = el("div", "cnb-sre-strip-run");
+        CNBPassage.render(box, cfg, notes, { beamPairs: true, pxPerSemi: stripPx, spacing: 2.6 });
+        row.appendChild(box);
+      }
+      wrap.appendChild(row);
+      return wrap;
+    }
+
+    function drawExtensions() {
+      const wrap = el("div", "cnb-sre-section cnb-sre-extensions");
+      wrap.appendChild(el("h3", "cnb-sre-heading", "Staff extensions"));
+      const axisOn = axisOf(state).enabled;
+      const on = !axisOn && state.beyondStaff === "octave-pattern";
+      const options = axisOn ? [["ledgers", "Ordinary ledger lines"]]
+        : [["ledgers", "Ordinary ledger lines"], ["octave-pattern", "Staff extensions"]];
+      const control = segmented(options, on ? "octave-pattern" : "ledgers", "beyond-staff", (v) => {
+        if (v === "octave-pattern") {
+          state.beyondStaff = "octave-pattern";
+          for (const [k, d] of Object.entries(BEYOND_DEFAULTS)) if (state[k] === undefined) state[k] = deepClone(d);
+        } else {
+          // As a config that never had them (design §2).
+          for (const k of BEYOND_FIELDS) delete state[k];
+        }
+        changed();
+      });
+      const hint = axisOn
+        ? "Under a pitch axis the staff extensions are not applied: they continue the staff's lines " +
+          "by semitone, and the pitch axis places the lines by its own map."
+        : on ? "Notes take the staff's own lines, in their line groups, as if the staff went on."
+          : "Beyond the canvas's pitches the engraving takes LilyPond's ledger lines, one every staff space.";
+      wrap.appendChild(field("Above and below the core staff", control, hint));
+      if (!on) return wrap;
+
+      let cfg;
+      try {
+        cfg = CNBStaffRuleEditor.applyToConfig(baseConfig, state);
+      } catch {
+        return wrap;
+      }
+      wrap.appendChild(pictureChoice(cfg, "reveal"));
+      wrap.appendChild(pictureChoice(cfg, "floating"));
+      if ((cfg.ledgers.templates || []).length > 0) wrap.appendChild(pictureChoice(cfg, "gapLedgersHold"));
+      wrap.appendChild(drawLineStyle());
+      wrap.appendChild(drawStrip(cfg));
+      return wrap;
+    }
+
     // ── Validation pass-through (Module A) ───────────────────────────────
     function drawValidation() {
       const wrap = el("div", "cnb-sre-validation");
@@ -793,7 +1143,7 @@ export const CNBStaffRuleEditor = {
       }
       if (parts.has("ledgers")) {
         root.appendChild(drawLedgerMode());
-        if (state.ledgerMode !== "automatic") {
+        if (gapChoice(state) === "own") {
           root.appendChild(drawLedgers());
           // The proximity switch matters only to rules set to "when a note
           // is near", so it shows only when one is (or while it is off).
@@ -801,6 +1151,7 @@ export const CNBStaffRuleEditor = {
             root.appendChild(drawProximity());
           }
         }
+        root.appendChild(drawExtensions());
       }
       root.appendChild(drawValidation());
     }

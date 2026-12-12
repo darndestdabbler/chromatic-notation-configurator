@@ -185,7 +185,7 @@ check("SIDEBAR: opening Staff puts #staff in the address", await at("staff"), aw
 await page.click("#step-bar .step-next");
 check("NEXT: Next puts #pitch in the address", await at("pitch"), await where());
 await openSection(page, "ledger-lines");
-check("SIDEBAR: opening Ledger lines puts #ledger-lines in the address", await at("ledger-lines"), await where());
+check("SIDEBAR: opening Staff extensions and gap ledgers puts #ledger-lines in the address", await at("ledger-lines"), await where());
 
 await page.goBack();
 check("BACK: Back opens Pitch", await at("pitch"), await where());

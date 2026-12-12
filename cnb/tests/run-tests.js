@@ -60,6 +60,7 @@ const TEST_FILES = [
   "./cnb-checks-wording-tests.js",
   "./cnb-preview-display-tests.js",
   "./cnb-steps-tests.js",
+  "./cnb-passage-tests.js",
   "./check-gallery-examples.js",
   "./oval-4-3579-mockup-tests.js",
   "./oval-angles-mockup-tests.js",
