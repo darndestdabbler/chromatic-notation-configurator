@@ -431,9 +431,12 @@ export const CNBCard = {
     const measured = CNBNotehead.measure(shape, gridContext.pxPerSemi, resolved);
     const { pixelWidth } = measured;
     const repeat = CNBCard.repeatLayout(config, gridContext, shape, duration, resolved);
+    // The staff extensions (session 94) in the notation's line style, as
+    // long as their style says for the notehead or the repeated group.
     const ledgerGroup = CNBLedgerSet.render(svg, gridContext, config, [lowerSemi, upperSemi], {
       centerX: headX,
       width: CNBLedgerSet.width(repeat.groupWidth),
+      lineStyle: config.ledgers?.lineStyle ?? "staff",
     });
     // Fluid columns say how many ledger lines they draw, so the editor's
     // Ledger lines section can tint them (session 26, design §6).

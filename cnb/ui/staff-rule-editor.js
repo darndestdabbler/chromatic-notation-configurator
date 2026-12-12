@@ -142,6 +142,14 @@ function deepClone(v) {
   return v === undefined ? v : JSON.parse(JSON.stringify(v));
 }
 
+/** The ledgers' fields for the lines beyond the staff (session 94), those set. */
+const BEYOND_FIELDS = ["beyondStaff", "reveal", "floating", "gapLedgersHold", "lineStyle"];
+function beyondFields(from) {
+  const out = {};
+  for (const f of BEYOND_FIELDS) if (from[f] !== undefined) out[f] = deepClone(from[f]);
+  return out;
+}
+
 /**
  * Sort, dedupe and validate a semitone-within-octave pattern.
  * Throws on non-integer or out-of-range entries — invalid pattern input is a
@@ -364,9 +372,10 @@ export const CNBStaffRuleEditor = {
    * @returns {object} config.ledgers object
    */
   buildLedgers(state) {
-    // The ledgers beyond the staff (session 90), kept as loaded: the editor
-    // offers no control for it, and left out when the config had none.
-    const beyond = state.beyondStaff !== undefined ? { beyondStaff: state.beyondStaff } : {};
+    // The lines beyond the staff (sessions 90 and 94), kept as loaded: the
+    // editor offers no control for them yet, and leaves out those the config
+    // had none of.
+    const beyond = beyondFields(state);
     if (state.ledgerMode === "automatic") {
       return {
         templates: CNBStaffRuleEditor.automaticTemplates(patternOf(state), axisOf(state)),
@@ -447,8 +456,8 @@ export const CNBStaffRuleEditor = {
         triggerMode: t.triggerMode,
       })),
       proximityRule: ledgers.proximityRule !== false,
-      // The ledgers beyond the staff (session 90), carried through unedited.
-      ...(ledgers.beyondStaff !== undefined ? { beyondStaff: ledgers.beyondStaff } : {}),
+      // The lines beyond the staff (sessions 90 and 94), carried through unedited.
+      ...beyondFields(ledgers),
       // The config's pitch axis, which places the Automatic spots
       // (session 28). The editor does not edit it.
       pitchAxis: config && config.pitchAxis ? deepClone(config.pitchAxis) : null,

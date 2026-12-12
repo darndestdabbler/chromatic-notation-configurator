@@ -105,6 +105,11 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 91 | Ledger models: the consult, and mock-ups | no | 2026-12-11 |
 | 92 | Lines beyond the staff: the second consult's record, and the pitch point | no | 2026-12-12 |
 | 93 | Designing the lines beyond the staff, with mock-ups | no | 2026-12-12 |
+| 94 | The staff extensions' rule and schema | no | 2026-12-12 |
+| 95 | The Core staff and Staff extensions steps | — | not declared |
+| 96 | The staff extensions reach LilyPond | — | not declared |
+| 97 | The changelog and version 1.3.0 | — | not declared |
+| 98 | Release 1.3.0 (release: 1.3.0) | — | not declared |
 
 ### Session 2 — Consumer rethread (P3)
 
@@ -931,3 +936,13 @@ Design the lines beyond the staff for the operator's approval, as a document and
 - 2026-12-12 — step 'operator-review': its files: The operator asked for standalone mock-ups for the open decisions and a Form App form to explain them and gather the answers (2026-12-12): the rule gains the alternatives to draw, the mock-ups gain decision figures, and a script builds the form with the figures embedded. (claude-code (anthropic, claude-opus-5-5))
 - 2026-12-12 — step 'operator-review': its files: The operator's review asked for a third consult with Sol and Argon and for the reading rules to be settings: the step now records the consult (lines-beyond-the-staff-consult.md), a second review form and its builder, two new figures (decision-trigger, decision-steps), the rule prototype's new trigger options, and every shot, since screenshot.mjs re-shoots all of them and PNG bytes differ run to run. (claude-code (anthropic, claude-opus-5-5))
 - 2026-12-12 — step 'operator-review': its files: The operator's second review renamed gap guides to gap ledgers, so tables.mjs's column heading changed with the design's tables it prints and checks. (claude-code (anthropic, claude-opus-5-5))
+
+### Session 94 — The staff extensions' rule and schema
+
+**Releasable: no.**
+
+Put the approved rule for the lines beyond the staff (docs/planning/lines-beyond-the-staff-design.md §1–§4, §7) into the Configurator, replacing session 90's interim octaveGroupLedgers. CNBLedgerSet gains the notation's nominal head (nominalHead), the rule (lines(config, semi): the continued lines, in their line groups, revealed a whole group or one line at a time, triggered when the nominal head reaches the next line or floats touching no line, gap ledgers holding under gapLedgersHold, and the gap ledgers beside them) and noteLedgers (the two together, for where every line is drawn as a ledger), with the prototype rule.js and the design's §1.5 tables as the specification. The cards draw each note's continued lines in the notation's lineStyle (like the staff lines, like ledgers, or custom) and the card rows' grid grows to hold them; key-signature marks take their continued lines as ledgers, as the export engraves them. CNBConfig.validate takes beyondStaff ("ledgers", "octave-pattern"), reveal, floating, gapLedgersHold and lineStyle with the design's §2 errors and warnings, and refuses "octave-groups" by name; createDefault() does not gain them. Kite 4-369, Oval-4-369, Oval-3-3579 and Oval-3-48 set beyondStaff "octave-pattern" with the defaults, the export writes their continued lines and gap ledgers in cnb:ledgers-by-semitone over the piano's range (as like ledgers, until session 96), octaveGroupLedgers goes, and the export and drawn baselines that change are regenerated. cnb/fixtures/lines-beyond-the-staff.json, the Trainer's fixture of every combination of the three settings over semitones −39 to 48 for the four notations, is written and pinned to CNBLedgerSet. The LY spec's §5.7 notes the rule changed, and the architecture plan's §4.4 and Module 5 describe the rule and the fields. No editor controls, no new export tables, no dash pattern, no version bump.
+
+**Amended after acceptance:**
+
+- 2026-12-12 — step 'schema': its files: Three more files carry the replaced octave-groups setting: the staff test's Kite engine round trip measures card ledgers, which the fixture's new staff extensions change until session 96, so it holds Kite without them; README and the unreleased 1.3.0 CHANGELOG entry described octave-groups. (claude-code (anthropic, claude-opus-5-5))

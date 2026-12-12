@@ -474,7 +474,9 @@ export const CNBCollection = {
    * semitones lower until it fits. With a key, a signature mark beyond the
    * range widens it to that mark with the noteheads' 4 semitones of headroom
    * (session 50), so a signature on a line set beyond the cards' pitches is
-   * not cut off.
+   * not cut off. With the staff extensions on (ledgers.beyondStaff
+   * "octave-pattern", session 94) it holds every continued line a card
+   * draws, a semitone clear.
    *
    * @param {number[]} pitchClasses
    * @param {object} [config]
@@ -498,6 +500,17 @@ export const CNBCollection = {
       const high = Math.max(...signature);
       if (low < range.minSemi) range.minSemi = Math.floor(low) - 4;
       if (high > range.maxSemi) range.maxSemi = Math.ceil(high) + 4;
+    }
+    if (config && (config.ledgers || {}).beyondStaff === "octave-pattern") {
+      // The staff extensions a card draws (session 94), a semitone clear.
+      for (const pc of pitchClasses) {
+        for (const s of [pc, pc + 12]) {
+          for (const l of CNBLedgerSet.lines(config, s).continued) {
+            range.minSemi = Math.min(range.minSemi, Math.floor(l) - 1);
+            range.maxSemi = Math.max(range.maxSemi, Math.ceil(l) + 1);
+          }
+        }
+      }
     }
     if (config) {
       const clipped = () => {

@@ -1580,6 +1580,21 @@
       "what": "step 'operator-review': its files",
       "reason": "The operator's second review renamed gap guides to gap ledgers, so tables.mjs's column heading changed with the design's tables it prints and checks.",
       "by": "claude-code (anthropic, claude-opus-5-5)"
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 94,
+      "dateTime": "2026-12-12T11:50:21.757000-05:00",
+      "task": "Put the approved rule for the lines beyond the staff (docs/planning/lines-beyond-the-staff-design.md \u00a71\u2013\u00a74, \u00a77) into the Configurator, replacing session 90's interim octaveGroupLedgers. CNBLedgerSet gains the notation's nominal head (nominalHead), the rule (lines(config, semi): the continued lines, in their line groups, revealed a whole group or one line at a time, triggered when the nominal head reaches the next line or floats touching no line, gap ledgers holding under gapLedgersHold, and the gap ledgers beside them) and noteLedgers (the two together, for where every line is drawn as a ledger), with the prototype rule.js and the design's \u00a71.5 tables as the specification. The cards draw each note's continued lines in the notation's lineStyle (like the staff lines, like ledgers, or custom) and the card rows' grid grows to hold them; key-signature marks take their continued lines as ledgers, as the export engraves them. CNBConfig.validate takes beyondStaff (\"ledgers\", \"octave-pattern\"), reveal, floating, gapLedgersHold and lineStyle with the design's \u00a72 errors and warnings, and refuses \"octave-groups\" by name; createDefault() does not gain them. Kite 4-369, Oval-4-369, Oval-3-3579 and Oval-3-48 set beyondStaff \"octave-pattern\" with the defaults, the export writes their continued lines and gap ledgers in cnb:ledgers-by-semitone over the piano's range (as like ledgers, until session 96), octaveGroupLedgers goes, and the export and drawn baselines that change are regenerated. cnb/fixtures/lines-beyond-the-staff.json, the Trainer's fixture of every combination of the three settings over semitones \u221239 to 48 for the four notations, is written and pinned to CNBLedgerSet. The LY spec's \u00a75.7 notes the rule changed, and the architecture plan's \u00a74.4 and Module 5 describe the rule and the fields. No editor controls, no new export tables, no dash pattern, no version bump.",
+      "releasable": false
+    },
+    {
+      "kind": "amendment",
+      "sessionNumber": 94,
+      "dateTime": "2026-12-12T12:13:33.967000-05:00",
+      "what": "step 'schema': its files",
+      "reason": "Three more files carry the replaced octave-groups setting: the staff test's Kite engine round trip measures card ledgers, which the fixture's new staff extensions change until session 96, so it holds Kite without them; README and the unreleased 1.3.0 CHANGELOG entry described octave-groups.",
+      "by": "claude-code (anthropic, claude-opus-5-5)"
     }
   ]
 }

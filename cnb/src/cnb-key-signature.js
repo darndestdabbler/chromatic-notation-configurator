@@ -289,8 +289,10 @@ function reachOf(layouts) {
  *  px: one box a stack, step apart (the box's width plus the gap). */
 const span = m => m.columns * m.step - m.gap;
 
-/** A head's ledgers at pitch semi: whether the notation draws any there. */
+/** A head's ledgers at pitch semi: whether the notation draws any there, its
+ *  staff extensions among them (session 94: a mark takes them as ledgers). */
 function ledgered(config, semi, axis) {
+  if (!axis.enabled) return CNBLedgerSet.noteLedgers(config, semi).length > 0;
   return CNBLedgerSet.ledgersFor(config, [semi], { minSemi: semi - 12, maxSemi: semi + 12 }, axis).length > 0;
 }
 

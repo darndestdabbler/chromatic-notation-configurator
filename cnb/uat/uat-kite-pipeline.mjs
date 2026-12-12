@@ -430,8 +430,10 @@ check("LOAD: editors re-seeded — 3-6-9 staff pattern and repeat mode show sele
     document.querySelectorAll(".cnb-nre-rule-card").length === 5));
 
 // ── STEP 2: the preview renders the loaded system ────────────────────────────
+// The grid the collection draws, with the config: since session 94 the
+// fixture's staff extensions widen it (CNBCollection.gridRange).
 const expectedLines = CNBStaff.getPositions(cfg, CNBCollection.gridRange(
-  [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])).length;
+  [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], cfg)).length;
 check(`PREVIEW: full chromatic row (13 cards) with ${expectedLines} staff lines (Node-side CNBStaff.getPositions on the same config)`,
   (await cardCount()) === 13 &&
   await page.$$eval(".cnb-pvd-preview .staff-lines-bg line",

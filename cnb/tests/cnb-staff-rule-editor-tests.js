@@ -404,20 +404,30 @@ export const tests = [
     },
   },
   {
-    name: "applyToConfig/stateFromConfig: ledgers.beyondStaff is kept, in Automatic and own rules, and not added when absent (session 90)",
+    name: "applyToConfig/stateFromConfig: the lines beyond the staff's five fields are kept, in Automatic and own rules, and not added when absent (sessions 90, 94)",
     fn: () => {
-      for (const beyond of ["octave-groups", "ledgers"]) {
+      const custom = { thickness: 0.15, color: "#1a1a1a", length: 2.5, join: false };
+      for (const fields of [
+        { beyondStaff: "ledgers" },
+        { beyondStaff: "octave-pattern", reveal: "line", floating: "wait", gapLedgersHold: false, lineStyle: custom },
+      ]) {
         const config = CNBConfig.createDefault();
-        config.ledgers.beyondStaff = beyond;
+        Object.assign(config.ledgers, CNBConfig.clone(fields));
         const state = E.stateFromConfig(config);
-        assert(E.applyToConfig(config, state).ledgers.beyondStaff === beyond, `${beyond}: own rules keep it`);
-        const auto = { ...state, ledgerMode: "automatic" };
-        assert(E.applyToConfig(config, auto).ledgers.beyondStaff === beyond, `${beyond}: Automatic keeps it`);
-        const moved = { ...state, patternKey: "3-6-9" };
-        assert(E.applyToConfig(config, moved).ledgers.beyondStaff === beyond, `${beyond}: a new staff keeps it`);
+        const keeps = (out, label) => {
+          for (const [f, v] of Object.entries(fields)) {
+            assert(JSON.stringify(out.ledgers[f]) === JSON.stringify(v), `${label}: ${f} kept`);
+          }
+        };
+        keeps(E.applyToConfig(config, state), "own rules");
+        keeps(E.applyToConfig(config, { ...state, ledgerMode: "automatic" }), "Automatic");
+        keeps(E.applyToConfig(config, { ...state, patternKey: "3-6-9" }), "a new staff");
       }
       const plain = CNBConfig.createDefault();
-      assert(!("beyondStaff" in E.applyToConfig(plain, E.stateFromConfig(plain)).ledgers), "not added when absent");
+      const out = E.applyToConfig(plain, E.stateFromConfig(plain)).ledgers;
+      for (const f of ["beyondStaff", "reveal", "floating", "gapLedgersHold", "lineStyle"]) {
+        assert(!(f in out), `${f} not added when absent`);
+      }
     },
   },
   {

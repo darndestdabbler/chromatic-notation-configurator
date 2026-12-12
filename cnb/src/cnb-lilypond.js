@@ -509,8 +509,7 @@ function clefRegistrationLines(config) {
 // p + 12 (CNBCard).
 const PREVIEW_SEMIS = { min: 0, max: 24 };
 // The piano's range in engine semitones (middle C = 0), A0 to C8: the table's
-// reach under ledgers.beyondStaff "octave-groups" (session 90, LY spec
-// 1.3.26 §5.7).
+// reach under ledgers.beyondStaff "octave-pattern" (session 94, LY spec §5.7).
 const PIANO_SEMIS = { min: -39, max: 48 };
 const LEDGER_ENTRIES_PER_LINE = 6;
 
@@ -533,13 +532,14 @@ const LEDGER_ENTRIES_PER_LINE = 6;
  * linear staff the engine puts semitone 12 on the middle line, where the
  * preview puts the midpoint (§5.5).
  *
- * Beyond the staff (session 90, LY spec 1.3.26 §5.7): with
- * ledgers.beyondStaff "octave-groups" on a linear staff the table also
- * covers the piano's range, engine semitones −39 (A0) to 48 (C8), each pitch
- * other than the cards' and the marks' taking CNBLedgerSet.octaveGroupLedgers,
- * the ledgers continuing the staff's octave groups. Beyond that range the
- * engine's rule still applies. Without the setting, or under a pitch axis,
- * the table is as before.
+ * The staff extensions (session 94, LY spec §5.7; session 90's interim
+ * "octave-groups" before it): with ledgers.beyondStaff "octave-pattern" on a
+ * linear staff the table also covers the piano's range, engine semitones −39
+ * (A0) to 48 (C8), and every entry is CNBLedgerSet.noteLedgers, the pitch's
+ * continued lines and gap ledgers together, as ledgers (session 96 splits
+ * them into their own table). Beyond that range the engine's rule still
+ * applies. Without the setting, or under a pitch axis, the table is as
+ * before.
  */
 function ledgerLines(config, axis) {
   const midpoint = (config.staff || {}).midpoint || 0;
@@ -553,16 +553,16 @@ function ledgerLines(config, axis) {
   // shape has ledgers false, session 55) add no entry.
   const ledgered = m => !m.mark.sign && (m.symbols.length === 0 || m.symbols[0].kind === "head");
   for (const entry of markTable(config)) for (const m of entry.sig.marks) if (ledgered(m)) semis.add(m.semi);
-  // The pitches the preview draws keep its ledgers; the rest of the piano's
-  // range, under "octave-groups", takes the octave groups' (session 90).
-  const drawn = new Set(semis);
-  const octaveGroups = !axis.enabled && (config.ledgers || {}).beyondStaff === "octave-groups";
-  if (octaveGroups) for (let e = PIANO_SEMIS.min; e <= PIANO_SEMIS.max; e++) semis.add(e + shift);
+  // With the staff extensions (session 94) the table covers the piano's
+  // range, each pitch taking its continued lines and its gap ledgers, all as
+  // ledgers (CNBLedgerSet.noteLedgers), as the preview draws them.
+  const extended = !axis.enabled && (config.ledgers || {}).beyondStaff === "octave-pattern";
+  if (extended) for (let e = PIANO_SEMIS.min; e <= PIANO_SEMIS.max; e++) semis.add(e + shift);
   const entries = [];
   for (const s of [...semis].sort((a, b) => a - b)) {
-    const ledgers = (drawn.has(s)
-      ? CNBLedgerSet.ledgersFor(config, [s], { minSemi: s - 12, maxSemi: s + 12 }, axis)
-      : CNBLedgerSet.octaveGroupLedgers(config, s))
+    const ledgers = (extended
+      ? CNBLedgerSet.noteLedgers(config, s)
+      : CNBLedgerSet.ledgersFor(config, [s], { minSemi: s - 12, maxSemi: s + 12 }, axis))
       .map(l => fmtNum(CNBStaff.lilypondPosition(config, l), "ledger position (ledgers.templates)"));
     entries.push(`(${fmtNum(s - shift, "staff.midpoint")} . (${ledgers.join(" ")}))`);
   }
@@ -570,12 +570,11 @@ function ledgerLines(config, axis) {
   for (let i = 0; i < entries.length; i += LEDGER_ENTRIES_PER_LINE) {
     rows.push("     " + entries.slice(i, i + LEDGER_ENTRIES_PER_LINE).join(" "));
   }
-  const heading = octaveGroups ? [
+  const heading = extended ? [
     "%% Ledger lines — each notehead the preview draws gets the ledgers drawn",
-    "%% there, and beyond the staff, over the piano's range (A0 to C8), the",
-    "%% ledgers continue the staff's octave groups: engine semitone (middle",
-    "%% C = 0) → ledger staff positions. Any other pitch keeps the engine's",
-    "%% ledger rule.",
+    "%% there, and over the piano's range (A0 to C8) the staff's own lines",
+    "%% continue beyond it, as ledgers: engine semitone (middle C = 0) →",
+    "%% ledger staff positions. Any other pitch keeps the engine's ledger rule.",
   ] : [
     "%% Ledger lines — each notehead the preview draws gets the ledgers drawn",
     "%% there: engine semitone (middle C = 0) → ledger staff positions. Any",

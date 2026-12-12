@@ -490,11 +490,12 @@ engine README for engine installation, options, and its test tooling.
 Four reference notations are checked in. Kite 4-369 and Oval-4-369 use
 the 3-6-9 staff with 3 semitones per staff space, 4-semitone noteheads, a
 three-colour cycle, solid and hollow heads in alternation and
-no ledger lines on the staff. Notes beyond the staff engrave ledgers only
-where the octave groups' lines would be (`ledgers.beyondStaff`
-`"octave-groups"`, from A0 to C8): none at C, one staff space beyond the
-outer lines, the line at A for B to A below and at D♯ for C♯ to D♯ above,
-and one for every line of a group a note passes. Oval-3-3579
+no ledger lines on the staff. All four continue their staff beyond it
+(`ledgers.beyondStaff` `"octave-pattern"`, from A0 to C8, the design in
+`docs/planning/lines-beyond-the-staff-design.md`): a note beyond the staff
+takes the staff's own lines, a whole group of them at a time, drawn like
+the staff lines on the cards and engraved as ledgers for now; on 4-369 the
+C just below the staff takes the group at A, F♯ and D♯. Oval-3-3579
 uses the 3-5-7-9 staff and Oval-3-48 the 4-8 staff, below. Any config exports headlessly with
 `node cnb/fixtures/export-config.mjs <config.json> [out.ly]`.
 

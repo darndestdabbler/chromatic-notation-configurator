@@ -79,7 +79,12 @@ const STYLES_BASELINE = path.join(FIXTURES, "key-signature-styles-baseline.json"
 // session 90 the Kite 4-369 and Oval-4-369 export probes of
 // key-signature-styles-baseline.json were re-captured, when the two fixtures
 // took the octave-groups ledgers beyond the staff; their drawn probes, and
-// every probe of key-signature-baseline.json, matched their hashes.
+// every probe of key-signature-baseline.json, matched their hashes. In
+// session 94 the Kite 4-369 and Oval-4-369 probes were re-captured in both
+// files, drawn and exported, when the fixtures took the staff extensions
+// (ledgers.beyondStaff "octave-pattern"): the cards draw each note's
+// continued lines, the row's grid grows to hold them, and a mark beyond the
+// staff takes its continued lines as ledgers.
 
 /** The keys each probe draws: name, pitch classes and tonic. */
 const SIGNATURE_KEYS = [
@@ -1075,9 +1080,10 @@ export const tests = [
         ["default", "acc-middle", "D major", "8d100b51fcc9315619aa8c7aa9eaee76dbac232c9a2c4b785a03581db702b1f7"],
         ["default", "acc-every", "B♭ major", "3a2aa5e3ed332468a479ca867992d0c837a744625c87057ba8d9a3b3b51b7ceb"],
         ["default", "acc-octave", "C♯ major", "12774c73295731309ac4722720208b067a653345ab39be4660dbde386395a8cc"],
-        // Kite's re-captured in session 89, when the fixture lost its ledger line.
-        ["kite", "acc-bottom", "C♯ major", "0ae8f0759fc7b5bfded3fbb9fcc11cdea9b60b467237dcb7264062be0f3bd77c"],
-        ["kite", "acc-sized", "E♭ minor", "f19138387469c25280ed8f06954eabdf0130c1affbf62cdcf1e2e560e25eb19d"],
+        // Kite's re-captured in session 89, when the fixture lost its ledger line, and in
+        // session 94, when it took the staff extensions (ledgers.beyondStaff "octave-pattern").
+        ["kite", "acc-bottom", "C♯ major", "2da9df2c23503963068595785605b30a88b31671ee234d9db9f81ce4c588c5b3"],
+        ["kite", "acc-sized", "E♭ minor", "b3dca5b376f24e8c8310a5b4039c3c20d0cb4cc7bc24c0ac190b05998be0ddc2"],
         ["twinline", "acc-middle", "D major", "bb1d3fc52bde38d909fc38ed24b59240558bced487e2d8602695a11e6249f792"],
         ["clairnote-dn", "acc-every", "B♭ major", "e74ff00417287f16804ab5cd70c71ef950e0f86fd8752d3c314a8a88eb22510d"],
         ["default", "chords-looks", "D major", "fa243a5ca7de3bdde6e4e843444d1cf9c97b791a92a09f0fb0f9ff80ad3e379b"],
@@ -1092,8 +1098,9 @@ export const tests = [
         // Re-captured in session 58: a repeat-mode export (Kite is one) writes cnb:multinote-overlap;
         // and in session 72, when it began writing cnb:multinote-stem-on-head and Kite's minim
         // attachments were centred; and in session 89, when the fixture lost its ledger line;
-        // and in session 90, when it took the octave-groups ledgers beyond the staff.
-        ["kite", "acc-sized", "c9666e18000c8f6d59daa6b4d79937ea502cefd86fedebde8663a9aa19ecf634"],
+        // and in session 90, when it took the octave-groups ledgers beyond the staff; and in
+        // session 94, when it took the staff extensions in their place.
+        ["kite", "acc-sized", "27b9c1ad5f5106e7d8d0bea34d24b71fee8cae34def5b6ae82388522d672f0b1"],
         ["twinline", "acc-middle", "fa94ec1d0bcf3f208225d7c7fa0fc31cc5fc6e11e3653fa6dbca8c027e10f8e0"],
       ]) {
         const ly = CNBLilypond.generate(saved(source, variant)).replace(/^%% Date: .*$/m, "");
@@ -1851,6 +1858,35 @@ export const tests = [
         eq(d.children[0].children.length, 2, "D's ledgers at 12 and 14");
         eq(svg.children.length, 3, "each mark appended");
       });
+    }},
+
+  { name: "render: a mark beyond the staff takes its staff extensions as ledgers (session 94, lines-beyond-the-staff design §6.1)", fn: () => {
+      const kite = extended => {
+        const c = CNBConfigIO.mergeLoaded(JSON.parse(fs.readFileSync(path.join(FIXTURES, "kite-4-369-config.json"), "utf8"))).config;
+        c.keys.enabled = true;
+        c.keys.keySignature.enabled = true;
+        c.keys.keySignature.placement.position = "bottom-set";
+        c.keys.definitions = [{ name: "C", pitchClasses: [0, 2, 4, 5, 7, 9, 11] }];
+        if (extended) c.ledgers.beyondStaff = "octave-pattern"; else delete c.ledgers.beyondStaff;
+        return c;
+      };
+      deepEq(CNBKeySignature.signatureSemis(kite(true), "C"), [0, 2, 4, 5, 7, 9, 11, 12], "C at 0, beyond the staff's line at 3");
+      const lines = config => withSvgStub(svg => {
+        const grid = CNBGrid.create(config, { minSemi: -12, maxSemi: 24 });
+        const g = CNBKeySignature.render(svg, grid, config, "C");
+        const rects = g.children.filter(c => c.getAttribute("class") === "cnb-ledger-set").flatMap(s => s.children);
+        return { grid, rects };
+      });
+      const off = lines(kite(false));
+      eq(off.rects.length, 0, "without the staff extensions 4-369 draws no ledgers");
+      const on = lines(kite(true));
+      eq(on.rects.length, 3, "C at 0 takes the group below, −9 −6 −3");
+      const ys = on.rects.map(r => Number(r.getAttribute("y")) + Number(r.getAttribute("height")) / 2).sort((a, b) => a - b);
+      deepEq(ys.map(y => Math.round(y * 1e6)), [-3, -6, -9].map(s => Math.round(on.grid.semiToY(s) * 1e6)), "at the lines");
+      for (const r of on.rects) {
+        assert(r.getAttribute("rx") !== null && r.getAttribute("rx") !== undefined, "drawn as ledgers, rounded");
+        eq(r.getAttribute("class"), null, "not as continued lines");
+      }
     }},
 
 ];

@@ -10,19 +10,21 @@
   are as before. A saved copy of the old config still opens and draws its
   ledger. No other notation changes: Oval-4-369 already had no ledger, and
   the 3-5-7-9 and 4-8 staves keep theirs.
-- **Beyond the staff, the 4-369 ledgers continue its octave groups.**
-  LilyPond drew a ledger every staff space beyond the staff, so on 4-369 C
-  one staff space beyond the outer lines had none while B and C♯ beyond it
-  had one at C, a line of no group. Kite 4-369 and Oval-4-369 now engrave,
-  beyond the staff, ledgers only where the octave groups' lines would be:
-  every line of a group a note passes, the one it is on, and the next one
-  beyond it (in a gap only when the note is nearer it); C at 0 and 24
-  still takes none, B at −13 the four lines −15, −9, −6 and −3. It is the
-  optional `ledgers.beyondStaff` setting, `"octave-groups"`, written to the
-  export's ledger table over the piano's range, A0 to C8 (LY spec 1.3.26
-  §5.7); a config without it means `"ledgers"`, LilyPond's rule. There is
-  no control for it yet. The preview, the engine and every other
-  notation's export are unchanged.
+- **Beyond the staff, the staff continues.** LilyPond drew a ledger every
+  staff space beyond the staff, so on 4-369 a note beyond the outer lines
+  took lines no group of the staff has. With the optional
+  `ledgers.beyondStaff` setting `"octave-pattern"` (the design in
+  `docs/planning/lines-beyond-the-staff-design.md`), a note beyond the
+  staff takes the staff's own lines continued, in their groups: every line
+  between it and the staff, the one it is on, and the next group whole once
+  the note reaches it or floats touching no line. On 4-369 C at 0 takes the
+  group at −9, −6 and −3, and B at −13 the group below it too. The cards
+  draw the lines like the staff lines, and the export writes them, with the
+  notation's own ledgers, to its ledger table over the piano's range, A0 to
+  C8 (LY spec §5.7). Its settings, `reveal`, `floating`, `gapLedgersHold`
+  and `lineStyle`, are kept on `ledgers`; there is no control for them yet.
+  All four reference notations set it. A config without it means
+  `"ledgers"`, LilyPond's rule, and is unchanged.
 
 ## 1.2.0
 

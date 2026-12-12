@@ -61,7 +61,11 @@ function buildDefault() {
         { semiWithinOctave: 10, triggerPCs: [10],       triggerMode: "override" },
       ],
       proximityRule: true,
-      // beyondStaff (optional, session 90): "ledgers" when absent, or "octave-groups".
+      // Optional, not in the default (session 94, lines-beyond-the-staff
+      // design §2): beyondStaff, "ledgers" when absent, or "octave-pattern"
+      // (the staff extensions), and with it reveal ("group" | "line"),
+      // floating ("next-group" | "wait"), gapLedgersHold (boolean) and
+      // lineStyle ("staff" | "ledgers" | { thickness, color, length, join }).
     },
 
     noteheadRules: [
@@ -474,14 +478,56 @@ export const CNBConfig = {
     //    rules. Staff and ledger lines have no colour: the preview
     //    draws them as the engine does, black (session 34).
 
-    // 7a. The ledgers beyond the staff (session 90): absent ("ledgers"),
-    //     "ledgers" or "octave-groups"; the export applies "octave-groups" on
-    //     a linear staff only.
-    const beyondStaff = (config.ledgers || {}).beyondStaff;
-    if (beyondStaff !== undefined && beyondStaff !== "ledgers" && beyondStaff !== "octave-groups") {
-      errors.push(`ledgers.beyondStaff must be "ledgers" or "octave-groups" (got ${JSON.stringify(beyondStaff)})`);
-    } else if (beyondStaff === "octave-groups" && config.pitchAxis && config.pitchAxis.enabled) {
-      warnings.push(`ledgers.beyondStaff "octave-groups" is not applied under a pitch axis: beyond the staff the engraving takes LilyPond's ledgers`);
+    // 7a. The lines beyond the staff (session 94, lines-beyond-the-staff
+    //     design §2): beyondStaff absent ("ledgers"), "ledgers" or
+    //     "octave-pattern", the staff extensions, applied on a linear staff
+    //     only; and their four settings. Session 90's "octave-groups" is
+    //     replaced outright and refused.
+    const led = config.ledgers || {};
+    const beyondStaff = led.beyondStaff;
+    const isHex = v => typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v);
+    const positive = v => typeof v === "number" && Number.isFinite(v) && v > 0;
+    if (beyondStaff !== undefined && beyondStaff !== "ledgers" && beyondStaff !== "octave-pattern") {
+      errors.push(`ledgers.beyondStaff must be "ledgers" or "octave-pattern" (got ${JSON.stringify(beyondStaff)})`);
+    } else if (beyondStaff === "octave-pattern" && config.pitchAxis && config.pitchAxis.enabled) {
+      warnings.push(`ledgers.beyondStaff "octave-pattern" is not applied under a pitch axis: beyond the staff the engraving takes LilyPond's ledgers`);
+    }
+    for (const [field, allowed] of [["reveal", ["group", "line"]], ["floating", ["next-group", "wait"]]]) {
+      if (led[field] !== undefined && !allowed.includes(led[field])) {
+        errors.push(`ledgers.${field} must be ${allowed.map(v => `"${v}"`).join(" or ")} (got ${JSON.stringify(led[field])})`);
+      }
+    }
+    if (led.gapLedgersHold !== undefined && typeof led.gapLedgersHold !== "boolean") {
+      errors.push(`ledgers.gapLedgersHold must be true or false (got ${JSON.stringify(led.gapLedgersHold)})`);
+    }
+    const lineStyle = led.lineStyle;
+    if (lineStyle !== undefined && lineStyle !== "staff" && lineStyle !== "ledgers") {
+      if (lineStyle === null || typeof lineStyle !== "object" || Array.isArray(lineStyle)) {
+        errors.push(`ledgers.lineStyle must be "staff", "ledgers" or a custom style (got ${JSON.stringify(lineStyle)})`);
+      } else {
+        if (!positive(lineStyle.thickness)) {
+          errors.push(`ledgers.lineStyle.thickness must be a number above 0 (got ${JSON.stringify(lineStyle.thickness)})`);
+        } else if (lineStyle.thickness < 0.05 || lineStyle.thickness > 0.5) {
+          warnings.push(`ledgers.lineStyle.thickness ${lineStyle.thickness} staff spaces is outside 0.05–0.5: allowed, but unlikely to look right`);
+        }
+        if (!positive(lineStyle.length)) {
+          errors.push(`ledgers.lineStyle.length must be a number above 0 (got ${JSON.stringify(lineStyle.length)})`);
+        } else if (lineStyle.length < 1 || lineStyle.length > 4) {
+          warnings.push(`ledgers.lineStyle.length ${lineStyle.length} notehead widths is outside 1–4: allowed, but unlikely to look right`);
+        }
+        if (!isHex(lineStyle.color)) {
+          errors.push(`ledgers.lineStyle.color must be a #RRGGBB hex (got ${JSON.stringify(lineStyle.color)})`);
+        }
+        if (typeof lineStyle.join !== "boolean") {
+          errors.push(`ledgers.lineStyle.join must be true or false (got ${JSON.stringify(lineStyle.join)})`);
+        }
+      }
+    }
+    if (beyondStaff !== "octave-pattern") {
+      const kept = ["reveal", "floating", "gapLedgersHold", "lineStyle"].filter(f => led[f] !== undefined);
+      if (kept.length > 0) {
+        warnings.push(`ledgers.${kept.join(", ledgers.")} ${kept.length > 1 ? "are" : "is"} kept but not read: the staff extensions are off (ledgers.beyondStaff is not "octave-pattern")`);
+      }
     }
 
     // 8. Clef checks (set 009) — only when the clef is enabled, so configs

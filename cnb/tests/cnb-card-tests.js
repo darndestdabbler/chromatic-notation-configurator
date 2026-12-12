@@ -42,6 +42,14 @@ function fixture() {
   return { config, grid, shape };
 }
 
+/** The Kite 4-369 fixture, loaded as the app loads it, with the staff extensions on. */
+function kiteExtended() {
+  const raw = JSON.parse(readFileSync(path.join(FIXTURES, "kite-4-369-config.json"), "utf8"));
+  const config = CNBConfigIO.mergeLoaded(raw).config;
+  config.ledgers.beyondStaff = "octave-pattern";
+  return config;
+}
+
 /** Pick apart a rendered card's note-slice SVG. */
 function dissect(col) {
   const [labelTop, svg, labelBottom] = col.children;
@@ -181,6 +189,55 @@ export const tests = [
         eq(f.getAttribute("data-ledgers"), "0", "F draws none");
         const fixed = CNBCard.render(container, grid, config, { pc: 0, duration: "crotchet" });
         eq(fixed.getAttribute("data-ledgers"), null, "no data-ledgers off fluid");
+      });
+    }},
+
+  // ── render: the staff extensions (session 94, lines-beyond-the-staff design §4.1) ──
+
+  { name: "render: with the staff extensions a Kite 4-369 card draws C at 0's lines −3 −6 −9 and C at 24's 27 30 33 in each line style", fn: () => {
+      const custom = { thickness: 0.15, color: "#123456", length: 2.5, join: false };
+      for (const [lineStyle, want] of [
+        [undefined, { thickness: 0.1, length: 2, color: "#000000", rounded: false }],
+        ["staff", { thickness: 0.1, length: 2, color: "#000000", rounded: false }],
+        ["ledgers", { thickness: 0.2, length: 1.5, color: "#000000", rounded: true }],
+        [custom, { thickness: 0.15, length: 2.5, color: "#123456", rounded: false }],
+      ]) {
+        const config = kiteExtended();
+        if (lineStyle !== undefined) config.ledgers.lineStyle = lineStyle;
+        const grid = CNBGrid.create(config, { minSemi: -12, maxSemi: 36 });
+        const resolved = CNBCard.resolveNotehead(config, 0, "crotchet", null);
+        const { groupWidth } = CNBCard.repeatLayout(config, grid, config.shapes[resolved.shape], "crotchet", resolved);
+        const space = 3 * grid.pxPerSemi;                       // Kite: 3 semitones a staff space
+        withDomStub(container => {
+          // The card for C draws 0 and 12; the upper C's, 12 and 24.
+          const rects = [0, 12].flatMap(pc =>
+            dissect(CNBCard.render(container, grid, config, { pc, duration: "crotchet" })).ledgerG.children);
+          const label = JSON.stringify(lineStyle);
+          eq(rects.length, 6, `${label}: six lines`);
+          const t = want.thickness * space;
+          const ys = rects.map(r => Number(r.getAttribute("y")) + t / 2);
+          const expected = [-9, -6, -3, 27, 30, 33].map(s => grid.semiToY(s));
+          eq(JSON.stringify([...ys].sort((a, b) => a - b).map(y => Math.round(y * 1e6))),
+            JSON.stringify([...expected].sort((a, b) => a - b).map(y => Math.round(y * 1e6))), `${label}: at the lines`);
+          for (const r of rects) {
+            approx(Number(r.getAttribute("height")), t, `${label}: thickness`, 1e-6);
+            approx(Number(r.getAttribute("width")), want.length * groupWidth, `${label}: length`, 1e-6);
+            eq(r.getAttribute("fill"), want.color, `${label}: colour`);
+            eq(r.getAttribute("rx") !== null && r.getAttribute("rx") !== undefined, want.rounded, `${label}: ends`);
+          }
+        });
+      }
+    }},
+
+  { name: "render: without the staff extensions a Kite 4-369 card draws as before, no lines for C", fn: () => {
+      const config = kiteExtended();
+      delete config.ledgers.beyondStaff;
+      const grid = CNBGrid.create(config, { minSemi: -12, maxSemi: 36 });
+      withDomStub(container => {
+        for (const pc of [0, 1, 11, 12]) {
+          const col = CNBCard.render(container, grid, config, { pc, duration: "crotchet" });
+          eq(dissect(col).ledgerG.children.length, 0, `pc ${pc}: no lines (4-369 has no gap ledgers)`);
+        }
       });
     }},
 

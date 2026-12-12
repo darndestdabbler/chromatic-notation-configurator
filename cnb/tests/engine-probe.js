@@ -772,8 +772,19 @@ export function readKeys(engine, ly, music) {
  */
 export const NO_PAGES = ["-dno-print-pages"];
 
-/** Run LilyPond on the config and a score in a scratch directory: { error, output }. */
-function compile(engine, ly, score) {
+/**
+ * Run LilyPond on the config and a score in a scratch directory: { error,
+ * output }.
+ *
+ * A LilyPond that fails having printed nothing at all, not even its version
+ * line, never read the score: now and then (twice in session 94's runs of
+ * record, each time a different probe on an unchanged config) the process
+ * exits so on Windows, and the same compile succeeds when run again. Such a
+ * compile is run once more; a failure that prints anything, as every error in
+ * the score or the engine does, is returned as it is. The error then says how
+ * the process ended, so a repeat can be told apart.
+ */
+function compile(engine, ly, score, attempt = 1) {
   const dir = mkdtempSync(path.join(os.tmpdir(), "cnb-probe-"));
   writeFileSync(path.join(dir, "config.ly"), ly, "utf8");
   writeFileSync(path.join(dir, "score.ly"), score, "utf8");
@@ -782,6 +793,14 @@ function compile(engine, ly, score) {
       { cwd: dir, timeout: 120000, windowsHide: true },
       (error, stdout, stderr) => {
         rmSync(dir, { recursive: true, force: true });
+        const silent = `${stdout}${stderr}`.trim() === "";
+        if (error && silent && attempt === 1) {
+          resolve(compile(engine, ly, score, 2));
+          return;
+        }
+        if (error) {
+          error.message += ` [exit code ${error.code}, signal ${error.signal}, killed ${error.killed}, attempt ${attempt}]`;
+        }
         resolve({ error, output: `${stdout}\n${stderr}` });
       });
   });

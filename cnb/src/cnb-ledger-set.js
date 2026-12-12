@@ -19,11 +19,17 @@
  *   run the same algorithm in axis coordinates and key lines by axis
  *   position (design §2.4); otherwise the same rule in semitones.
  *
- * - Beyond the staff (session 90): octaveGroupLedgers() is the interim rule
- *   a config chooses with ledgers.beyondStaff "octave-groups", the ledgers
- *   continuing the staff's octave groups. The export applies it to pitches
- *   beyond the cards' on a linear staff only, not under a pitch axis; the
- *   preview's cards are unchanged.
+ * - The staff extensions (session 94, docs/planning/lines-beyond-the-staff-
+ *   design.md §1, replacing session 90's interim "octave-groups"): with
+ *   ledgers.beyondStaff "octave-pattern" on a linear staff, lines() gives a note beyond the engraved staff the staff's own
+ *   lines continued, in their line groups (runs of lines at most a staff
+ *   space apart): every one between the staff and the note, the one it is
+ *   on, the next one when it lies between two lines of a group, and in a gap
+ *   the next group (reveal "group") or line ("line") once the notation's
+ *   nominal head (nominalHead) reaches it, or floats touching no line
+ *   (floating "next-group"), a gap ledger it touches holding it
+ *   (gapLedgersHold). Its gap ledgers, the notation's own ledgers, are given
+ *   beside them.
  *
  * - The lines are drawn as the engine draws them (session 34): LilyPond's
  *   0.2 staff spaces thick, 1.5 notehead widths long, black, rounded ends.
@@ -36,6 +42,9 @@
 import { CNBMusic } from "./cnb-music.js";
 import { CNBLedgerLine } from "./cnb-ledger-line.js";
 import { CNBStaff } from "./cnb-staff.js";
+import { CNBConfig } from "./cnb-config.js";
+import { CNBNotehead } from "./cnb-notehead.js";
+import { CNBPitchAxis } from "./cnb-pitch-axis.js";
 
 // LilyPond's ledger line, which the engine leaves at its defaults (session
 // 34, measured against the engine): 0.2 staff spaces thick (line thickness
@@ -43,6 +52,15 @@ import { CNBStaff } from "./cnb-staff.js";
 // quarter of its width on each side (length-fraction 0.25).
 const LEDGER_THICKNESS = 0.2;
 const LEDGER_LENGTH = 1.5;
+// A staff line, as the engine engraves it (session 34): 0.1 staff spaces.
+const STAFF_LINE_THICKNESS = 0.1;
+
+// The staff extensions' touch test (design §1.3): a head touches a line
+// within half a staff line (0.05 staff spaces) of its edge, and a thousandth
+// of a semitone more, so a head whose edge is on the line touches it.
+const TOUCH_TOLERANCE = 0.05;
+// Comparing distances in semitones, a tie is a tie.
+const EPS = 1e-9;
 
 /** Expand config.staff.semitonePattern to absolute positions within a range. */
 function expandStaffPositions(config, minSemi, maxSemi) {
@@ -257,54 +275,135 @@ export const CNBLedgerSet = {
   },
 
   /**
-   * The interim rule beyond the staff (session 90, ledgers.beyondStaff
-   * "octave-groups"): the ledgers a single note takes when, beyond the
-   * engraved staff, the ledgers continue the staff's octave groups. The
-   * engraved staff is the pattern expanded over midpoint − 12 ≤ S <
-   * midpoint + 12 (LY spec §5.1a). A note within its outer lines takes its
-   * own rules' ledgers (ledgersFor) only. A note beyond them takes, of the
-   * pattern repeated by octave: every line it passes on its way from the
-   * staff; the line it is on; the next one beyond it when it lies between two
-   * lines of a group (at most staff.semitonesPerStaffSpace apart); the next
-   * one beyond it in a gap when it is strictly nearer that line than the line
-   * on the staff's side; and its own rules' ledgers. On 4-369: C at 0 none,
-   * B at −1 the line at −3, B at −13 −15 −9 −6 −3.
+   * The notation's nominal head (design §1.2): one extent for the notation,
+   * which the staff extensions' touch test measures. For each of the twelve
+   * pitch classes the crotchet notehead resolved with no key gives a box,
+   * its height (heightSemis, else the shape's semitoneHeight) centred on the
+   * shape's origin, moved by its reference point as the head is drawn
+   * (CNBNotehead.referenceShift); the nominal head is the mean of their
+   * bottoms and of their tops. Kite 4-369 −2 to 2; the 3-semitone ovals,
+   * their pitch point half a semitone above the centre, −2 to 1.
    *
-   * Linear semitones only: the export does not apply it under a pitch axis.
-   * The function answers whatever ledgers.beyondStaff says; the export
-   * decides when to use it.
+   * @param {object} config
+   * @returns {{bottom:number, top:number}} semitones about the pitch, Y up
+   */
+  nominalHead(config) {
+    const shapes = config.shapes || {};
+    let bottom = 0, top = 0, n = 0;
+    for (let pc = 0; pc < 12; pc++) {
+      const head = CNBConfig.resolveNotehead(config, pc, "crotchet", null);
+      const shape = shapes[head.shape];
+      if (!shape) continue;
+      const height = head.heightSemis ?? shape.semitoneHeight;
+      const centre = -CNBNotehead.referenceShift(shape, height / shape.naturalHeight);
+      bottom += centre - height / 2;
+      top += centre + height / 2;
+      n++;
+    }
+    return n ? { bottom: bottom / n, top: top / n } : { bottom: -1, top: 1 };
+  },
+
+  /**
+   * The lines a single note takes (design §1): its continued lines, the
+   * staff extensions, and its gap ledgers, the ledgers its notation's own
+   * rules give it (ledgersFor). A gap ledger at a continued line's height is
+   * given once, as the continued line.
+   *
+   * The continued lines are given only with ledgers.beyondStaff
+   * "octave-pattern" on a linear staff (no enabled pitch axis), to a note
+   * beyond the engraved staff (the pattern over midpoint − 12 ≤ S <
+   * midpoint + 12, LY spec §5.1a): every continued line between the staff
+   * and the note and the one it is on; the next one when the note lies
+   * between two lines of a group (at most a staff space apart); and when it
+   * lies in a gap, the next group (ledgers.reveal "group", the default) or
+   * the next line ("line") when the nominal head (nominalHead) reaches the
+   * next line, or, with ledgers.floating "next-group" (the default; "wait"
+   * does not), when it floats, touching neither its last line nor, with
+   * ledgers.gapLedgersHold (on by default), a gap ledger in its gap. Under
+   * "group" a group drawn at all is drawn whole.
    *
    * @param {object} config
    * @param {number} semi
-   * @returns {number[]} sorted ledger semitones
+   * @returns {{continued:number[], gapLedgers:number[]}} sorted semitones
    */
-  octaveGroupLedgers(config, semi) {
+  lines(config, semi) {
+    const ledgers = config.ledgers || {};
+    const axis = CNBPitchAxis.create(config);
+    const gap = CNBLedgerSet.ledgersFor(config, [semi], { minSemi: semi - 12, maxSemi: semi + 12 }, axis);
+    const none = { continued: [], gapLedgers: gap };
+    if (ledgers.beyondStaff !== "octave-pattern" || axis.enabled) return none;
+
     const staff = config.staff || {};
     const midpoint = staff.midpoint || 0;
-    const own = CNBLedgerSet.ledgersFor(config, [semi], { minSemi: semi - 12, maxSemi: semi + 12 });
     const engraved = expandStaffPositions(config, midpoint - 12, midpoint + 12).filter(s => s < midpoint + 12);
-    if (engraved.length === 0) return own;
-    const bottom = engraved[0];
-    const top = engraved[engraved.length - 1];
-    if (semi >= bottom && semi <= top) return own;
+    if (engraved.length === 0) return none;
+    const lo = engraved[0], hi = engraved[engraved.length - 1];
+    if (semi >= lo && semi <= hi) return none;
 
-    const below = semi < bottom;
-    const edge = below ? bottom : top;
-    const lines = expandStaffPositions(config, Math.min(semi, edge) - 12, Math.max(semi, edge) + 12);
-    const result = new Set(own);
-    // Every line passed between the note and the staff, and the one it is on.
-    for (const l of lines) {
-      if (below ? (l >= semi && l < edge) : (l <= semi && l > edge)) result.add(l);
+    const dir = semi > hi ? 1 : -1;
+    const edge = dir > 0 ? hi : lo;
+    const sps = staff.semitonesPerStaffSpace || 1;
+    const wholeGroup = ledgers.reveal !== "line";
+
+    // The line groups beyond the edge, nearest the staff first, each its
+    // lines from the staff outward.
+    const groups = [];
+    for (const l of expandStaffPositions(config, Math.min(semi, edge) - 24, Math.max(semi, edge) + 24)) {
+      const g = groups[groups.length - 1];
+      if (g && l - g[g.length - 1] <= sps + EPS) g.push(l); else groups.push([l]);
     }
-    if (!lines.includes(semi)) {
-      // The lines either side of the note: `near` on the staff's side, `far` beyond it.
-      const near = below ? Math.min(...lines.filter(l => l > semi)) : Math.max(...lines.filter(l => l < semi));
-      const far = below ? Math.max(...lines.filter(l => l < semi)) : Math.min(...lines.filter(l => l > semi));
-      const spacing = staff.semitonesPerStaffSpace || 1;
-      const inGroup = Math.abs(far - near) <= spacing;
-      if (inGroup || Math.abs(semi - far) < Math.abs(semi - near)) result.add(far);
+    const beyond = groups
+      .map(g => g.filter(l => dir * (l - edge) > 0))
+      .filter(g => g.length)
+      .map(g => (dir > 0 ? g : g.reverse()))
+      .sort((a, b) => dir * (a[0] - b[0]));
+
+    const taken = new Set();
+    let last = edge, next = null, nextGroup = null;
+    for (const g of beyond) {
+      for (const l of g) {
+        if (dir * (l - semi) <= 0) { taken.add(l); last = l; }   // passed, or on it
+        else if (next === null) { next = l; nextGroup = g; }
+      }
+      if (wholeGroup && g.some(l => taken.has(l))) g.forEach(l => taken.add(l));
     }
-    return [...result].sort((a, b) => a - b);
+    if (next !== null && Math.abs(last - semi) > EPS) {
+      const inGroup = Math.abs(next - last) <= sps + EPS;
+      const head = CNBLedgerSet.nominalHead(config);
+      const tol = TOUCH_TOLERANCE * sps + 1e-3;
+      const bottom = semi + head.bottom, top = semi + head.top;
+      const touches = l => l >= bottom - tol && l <= top + tol;
+      // It reaches the next line: its far edge touches it or passes it.
+      const reaches = dir * ((dir > 0 ? top : bottom) - next) >= -tol;
+      // It floats: it touches neither its last line nor, with
+      // gapLedgersHold, a gap ledger in its gap.
+      const landmarks = [last];
+      if (ledgers.gapLedgersHold !== false) {
+        landmarks.push(...gap.filter(l => dir * (l - last) > EPS && dir * (l - next) < -EPS));
+      }
+      const floats = ledgers.floating !== "wait" && !landmarks.some(touches);
+      if (inGroup || reaches || floats) {
+        if (wholeGroup) nextGroup.forEach(l => taken.add(l)); else taken.add(next);
+      }
+    }
+    return {
+      continued: [...taken].sort((a, b) => a - b),
+      gapLedgers: gap.filter(l => !taken.has(l)),
+    };
+  },
+
+  /**
+   * Every line a single note takes, its continued lines and its gap ledgers
+   * together (lines()), sorted: what a note takes where every line is drawn
+   * as a ledger.
+   *
+   * @param {object} config
+   * @param {number} semi
+   * @returns {number[]} sorted semitones
+   */
+  noteLedgers(config, semi) {
+    const { continued, gapLedgers } = CNBLedgerSet.lines(config, semi);
+    return [...continued, ...gapLedgers].sort((a, b) => a - b);
   },
 
   /**
@@ -314,31 +413,93 @@ export const CNBLedgerSet = {
    * @param {object} gridContext   From CNBGrid.create()
    * @param {object} config
    * @param {number[]} noteSemitones
-   * @param {{centerX?:number, width?:number}} [opts]
+   * @param {{centerX?:number, width?:number, lineStyle?:string|object}} [opts]
    *        width defaults to the ledger for the first shape's notehead
    *        (CNBLedgerSet.width); centerX defaults to column.paddingH +
-   *        width/2 (a column layout).
+   *        width/2 (a column layout). With ledgers.beyondStaff
+   *        "octave-pattern" on a linear staff each note takes its lines():
+   *        its gap ledgers as ledgers and its continued lines in lineStyle
+   *        (continuedStyle; the cards pass the notation's), or, without one,
+   *        as ledgers (a key signature's marks, design §6.1).
    * @returns {SVGGElement}
    */
   render(svgParent, gridContext, config, noteSemitones, opts = {}) {
-    const semis = CNBLedgerSet.ledgersFor(config, noteSemitones,
-      { minSemi: gridContext.minSemi, maxSemi: gridContext.maxSemi }, gridContext.axis);
-
     const width = opts.width ?? defaultLedgerWidth(config, gridContext.pxPerSemi);
     const paddingH = config.display?.column?.paddingH ?? 16;
     const centerX = opts.centerX ?? paddingH + width / 2;
-    const thickness = LEDGER_THICKNESS * CNBStaff.staffSpacePx(config, gridContext);
+    const staffSpace = CNBStaff.staffSpacePx(config, gridContext);
+    const thickness = LEDGER_THICKNESS * staffSpace;
 
     const NS = "http://www.w3.org/2000/svg";
     const g = document.createElementNS(NS, "g");
     g.setAttribute("class", "cnb-ledger-set");
 
-    for (const semi of semis) {
+    // The staff extensions (session 94): each note's lines from lines(); the
+    // continued lines in opts.lineStyle, or, without one, as ledgers.
+    const extended = (config.ledgers || {}).beyondStaff === "octave-pattern" &&
+      !(gridContext.axis && gridContext.axis.enabled);
+    let ledgerSemis, continued = [];
+    if (extended) {
+      const gap = new Set(), cont = new Set();
+      for (const s of noteSemitones) {
+        const l = CNBLedgerSet.lines(config, s);
+        l.continued.forEach(x => cont.add(x));
+        l.gapLedgers.forEach(x => gap.add(x));
+      }
+      if (opts.lineStyle) continued = [...cont].sort((a, b) => a - b);
+      else cont.forEach(x => gap.add(x));
+      ledgerSemis = [...gap].filter(x => !continued.includes(x)).sort((a, b) => a - b);
+    } else {
+      ledgerSemis = CNBLedgerSet.ledgersFor(config, noteSemitones,
+        { minSemi: gridContext.minSemi, maxSemi: gridContext.maxSemi }, gridContext.axis);
+    }
+
+    for (const semi of ledgerSemis) {
       CNBLedgerLine.render(g, { y: gridContext.semiToY(semi), centerX, width, thickness });
+    }
+    if (continued.length > 0) {
+      const style = CNBLedgerSet.continuedStyle(opts.lineStyle);
+      const headWidth = width / LEDGER_LENGTH;
+      for (const semi of continued) {
+        const y = gridContext.semiToY(semi);
+        if (style.rounded) {
+          CNBLedgerLine.render(g, { y, centerX, width, thickness });
+          continue;
+        }
+        const t = style.thickness * staffSpace, w = style.length * headWidth;
+        const rect = document.createElementNS(NS, "rect");
+        rect.setAttribute("class", "cnb-continued-line");
+        rect.setAttribute("x", String(centerX - w / 2));
+        rect.setAttribute("y", String(y - t / 2));
+        rect.setAttribute("width", String(w));
+        rect.setAttribute("height", String(t));
+        rect.setAttribute("fill", style.color);
+        g.appendChild(rect);
+      }
     }
 
     svgParent.appendChild(g);
     return g;
+  },
+
+  /**
+   * How the cards draw the continued lines in a ledgers.lineStyle (design
+   * §3, §4.1): "staff" (the default) like the staff lines, 0.1 staff spaces
+   * thick, 2 notehead widths long, black, square ends; "ledgers" as a ledger
+   * (rounded: 0.2, 1.5 widths); a custom object its thickness (staff
+   * spaces), colour and length (notehead widths), square ends.
+   *
+   * @param {string|object} [lineStyle]
+   * @returns {{thickness:number, length:number, color:string, rounded:boolean}}
+   */
+  continuedStyle(lineStyle = "staff") {
+    if (lineStyle === "ledgers") {
+      return { thickness: LEDGER_THICKNESS, length: LEDGER_LENGTH, color: "#000000", rounded: true };
+    }
+    if (lineStyle && typeof lineStyle === "object") {
+      return { thickness: lineStyle.thickness, length: lineStyle.length, color: lineStyle.color, rounded: false };
+    }
+    return { thickness: STAFF_LINE_THICKNESS, length: 2, color: "#000000", rounded: false };
   },
 
 };

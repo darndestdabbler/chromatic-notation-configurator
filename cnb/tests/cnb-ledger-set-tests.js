@@ -11,7 +11,11 @@ import { CNBConfig } from "../src/cnb-config.js";
 import { CNBGrid } from "../src/cnb-grid.js";
 import { CNBLedgerSet } from "../src/cnb-ledger-set.js";
 import { CNBPitchAxis } from "../src/cnb-pitch-axis.js";
+import { CNBConfigIO } from "../ui/config-io.js";
 import { withSvgStub } from "./svg-stub.js";
+import { readFileSync } from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
 
 function assert(condition, message) {
   if (!condition) throw new Error(message || "Assertion failed");
@@ -482,59 +486,253 @@ export const tests = [
       });
     }},
 
-  // ── Beyond the staff: the octave groups (session 90) ───────────────────────
+  // ── The staff extensions (session 94, lines-beyond-the-staff design §1) ──
 
-  { name: "octaveGroupLedgers: 4-369 below the staff takes the octave groups' lines it passes, the one it is on, and the next beyond in a group or nearer in a gap", fn: () => {
-      const cfg = config369();
-      cfg.ledgers.templates = [];
-      for (const [semis, want] of [
-        [[0], []],                                  // C, a staff space below the line at 3
-        [[-1, -2, -3], [-3]],                       // B to A
-        [[-4, -5, -6], [-6, -3]],                   // G♯ to F♯
-        [[-7, -8, -9, -10, -11, -12], [-9, -6, -3]], // F to C (C at −12 midway in the gap: none beyond)
-        [[-13], [-15, -9, -6, -3]],                 // B, strictly nearer −15 than −9
+  { name: "nominalHead: −2 to 2 on Kite 4-369 and Oval-4-369, −2 to 1 on the 3-semitone ovals (their pitch point above the centre)", fn: () => {
+      for (const [fixture, bottom, top] of [
+        ["kite-4-369", -2, 2], ["oval-4-369", -2, 2], ["oval-3-3579", -2, 1], ["oval-3-48", -2, 1],
       ]) {
-        for (const s of semis) eqArr(CNBLedgerSet.octaveGroupLedgers(cfg, s), want, `semitone ${s}`);
+        const head = CNBLedgerSet.nominalHead(extended(fixture));
+        near(head.bottom, bottom, `${fixture}: bottom`);
+        near(head.top, top, `${fixture}: top`);
       }
     }},
 
-  { name: "octaveGroupLedgers: 4-369 above the staff is the mirror of below", fn: () => {
-      const cfg = config369();
-      cfg.ledgers.templates = [];
-      for (const [semis, want] of [
-        [[24], []],
-        [[25, 26, 27], [27]],
-        [[28, 29, 30], [27, 30]],
-        [[31, 32, 33, 34, 35, 36], [27, 30, 33]],
-        [[37], [27, 30, 33, 39]],
+  { name: "nominalHead: the mean of the twelve crotchet heads, a sized one among them; other durations do not enter", fn: () => {
+      const cfg = extended("kite-4-369");
+      cfg.noteheadRules.push({ name: "C small", priority: 99,
+        match: { pitchClasses: [0], durations: "all", keys: "all" }, apply: { heightSemis: 1 } });
+      cfg.noteheadRules.push({ name: "Minims tall", priority: 100,
+        match: { pitchClasses: "all", durations: ["minim"], keys: "all" }, apply: { heightSemis: 8 } });
+      const head = CNBLedgerSet.nominalHead(cfg);
+      near(head.top, (11 * 2 + 0.5) / 12, "one head of 1 semitone among eleven of 4; minims do not enter");
+      near(head.bottom, -head.top, "centred");
+    }},
+
+  { name: "lines: every row of the design's §1.5 tables, the whole group (D), line by line (B) and the gap ledgers, −24 to 48", fn: () => {
+      const tables = designTables();
+      deepEq(Object.keys(tables), ["Kite 4-369", "Oval-4-369", "Oval-3-3579", "Oval-3-48"], "the four notations");
+      for (const [name, { fixture }] of Object.entries(NOTATIONS)) {
+        const group = extended(fixture), line = extended(fixture, { reveal: "line" });
+        const rows = tables[name];
+        let covered = 0;
+        for (const row of rows) {
+          for (let s = row.from; s <= row.to; s++) {
+            covered++;
+            const d = CNBLedgerSet.lines(group, s), b = CNBLedgerSet.lines(line, s);
+            eqArr(d.continued, row.d, `${name} ${s}: D`);
+            eqArr(b.continued, row.b, `${name} ${s}: B`);
+            eqArr(d.gapLedgers, row.gap, `${name} ${s}: gap ledgers`);
+          }
+        }
+        const [lo, hi] = rows.staff;
+        eq(covered, 73 - (hi - lo + 1), `${name}: every pitch from −24 to 48 beyond the staff`);
+        for (let s = lo; s <= hi; s++) eqArr(CNBLedgerSet.lines(group, s).continued, [], `${name} ${s}: within the staff`);
+      }
+    }},
+
+  { name: "lines: floating \"wait\" leaves Kite 4-369's C at 0 and 24 with nothing; only the Cs, which float in its gaps, change", fn: () => {
+      // On 4-369 every C beyond the staff is in the middle of a gap, its head
+      // touching no line: it floats. Under "wait" it keeps the lines a note a
+      // semitone nearer the staff takes; every other note is unchanged.
+      const def = extended("kite-4-369"), wait = extended("kite-4-369", { floating: "wait" });
+      for (let s = -39; s <= 48; s++) {
+        if (((s % 12) + 12) % 12 === 0) continue;
+        eqArr(CNBLedgerSet.lines(wait, s).continued, CNBLedgerSet.lines(def, s).continued, `semitone ${s}`);
+      }
+      for (const [s, byDefault, waiting] of [
+        [0, [-9, -6, -3], []],
+        [24, [27, 30, 33], []],
+        [-12, [-21, -18, -15, -9, -6, -3], [-9, -6, -3]],
+        [36, [27, 30, 33, 39, 42, 45], [27, 30, 33]],
+        [48, [27, 30, 33, 39, 42, 45, 51, 54, 57], [27, 30, 33, 39, 42, 45]],
       ]) {
-        for (const s of semis) eqArr(CNBLedgerSet.octaveGroupLedgers(cfg, s), want, `semitone ${s}`);
+        eqArr(CNBLedgerSet.lines(def, s).continued, byDefault, `C at ${s}: the next group by default`);
+        eqArr(CNBLedgerSet.lines(wait, s).continued, waiting, `C at ${s}: waits`);
       }
     }},
 
-  { name: "octaveGroupLedgers: a note within the staff's outer lines takes its own rules' ledgers only", fn: () => {
-      const cfg = config369();
-      cfg.ledgers.templates = [];
-      for (let s = 3; s <= 21; s++) eqArr(CNBLedgerSet.octaveGroupLedgers(cfg, s), [], `4-369 semitone ${s}`);
-      const def = config48();
-      for (const s of [4, 10, 12, 14, 20]) {
-        eqArr(CNBLedgerSet.octaveGroupLedgers(def, s),
-          CNBLedgerSet.ledgersFor(def, [s], { minSemi: s - 12, maxSemi: s + 12 }), `4-8 semitone ${s}`);
+  { name: "lines: gapLedgersHold false lets Oval-3-48's B to D take the group beside their C ledger, and Oval-3-3579's C and C♯", fn: () => {
+      for (const s of [-1, 0, 1, 2]) {
+        const group = CNBLedgerSet.lines(extended("oval-3-48", { gapLedgersHold: false }), s);
+        eqArr(group.continued, [-8, -4], `Oval-3-48 ${s}: D`);
+        eqArr(group.gapLedgers, [0], `Oval-3-48 ${s}: its C ledger beside them`);
+        eqArr(CNBLedgerSet.lines(extended("oval-3-48", { gapLedgersHold: false, reveal: "line" }), s).continued, [-4],
+          `Oval-3-48 ${s}: B`);
+        eqArr(CNBLedgerSet.lines(extended("oval-3-48"), s).continued, [], `Oval-3-48 ${s}: held by default`);
       }
-      eqArr(CNBLedgerSet.octaveGroupLedgers(def, 12), [12], "4-8: C in the middle keeps its in-gap ledger");
+      const free = extended("oval-3-3579", { gapLedgersHold: false });
+      for (const s of [0, 1]) eqArr(CNBLedgerSet.lines(free, s).continued, [-9, -7, -5, -3], `Oval-3-3579 ${s}`);
+      for (const s of [24, 25]) eqArr(CNBLedgerSet.lines(free, s).continued, [27, 29, 31, 33], `Oval-3-3579 ${s}`);
     }},
 
-  { name: "octaveGroupLedgers: beyond the staff a note also takes its own rules' ledgers in that octave", fn: () => {
-      const cfg = config369();
-      cfg.ledgers.templates = [{ semiWithinOctave: 0, triggerPCs: [0], triggerMode: "override" }];
-      eqArr(CNBLedgerSet.octaveGroupLedgers(cfg, 0), [0], "C at 0: its own ledger, no group line");
-      eqArr(CNBLedgerSet.octaveGroupLedgers(cfg, -12), [-12, -9, -6, -3], "C at −12: the group lines and its own");
-      eqArr(CNBLedgerSet.octaveGroupLedgers(cfg, 36), [27, 30, 33, 36], "C at 36: the group lines and its own");
-      eqArr(CNBLedgerSet.octaveGroupLedgers(cfg, 12), [12], "C at 12, within the staff: its own only");
-      eqArr(CNBLedgerSet.octaveGroupLedgers(cfg, -13), [-15, -9, -6, -3], "B is not C: the group lines only");
+  { name: "lines: no continued lines without beyondStaff, with \"ledgers\", or under an enabled pitch axis; the gap ledgers are ledgersFor's", fn: () => {
+      const plain = extended("oval-3-48");
+      delete plain.ledgers.beyondStaff;
+      const ledgers = extended("oval-3-48", { beyondStaff: "ledgers" });
+      for (const cfg of [plain, ledgers]) {
+        for (let s = -39; s <= 48; s++) {
+          const got = CNBLedgerSet.lines(cfg, s);
+          eqArr(got.continued, [], `semitone ${s}`);
+          eqArr(got.gapLedgers, CNBLedgerSet.ledgersFor(cfg, [s], { minSemi: s - 12, maxSemi: s + 12 }), `semitone ${s}`);
+        }
+      }
+      const axis = twinline({ pattern: [2, 9], templates: [{ semiWithinOctave: 0, triggerPCs: [0, 1], triggerMode: "override" }] });
+      axis.ledgers.beyondStaff = "octave-pattern";
+      for (let s = -24; s <= 36; s++) {
+        const got = CNBLedgerSet.lines(axis, s);
+        eqArr(got.continued, [], `axis ${s}`);
+        eqArr(got.gapLedgers, CNBLedgerSet.ledgersFor(axis, [s], { minSemi: s - 12, maxSemi: s + 12 }, CNBPitchAxis.create(axis)),
+          `axis ${s}: its ledgers`);
+      }
+    }},
+
+  { name: "render: the continued lines in lineStyle (staff, ledgers, custom), the gap ledgers as ledgers; without lineStyle all as ledgers", fn: () => {
+      const cfg = extended("oval-3-48");
+      const grid = CNBGrid.create(cfg, { minSemi: -24, maxSemi: 12 });
+      const space = 4 * grid.pxPerSemi;                     // 3-48: 4 semitones a staff space
+      // D at −10 takes the continued lines −8 −4 and its C ledger at −12 (design §1.5).
+      const draw = lineStyle => withSvgStub(svg =>
+        CNBLedgerSet.render(svg, grid, cfg, [-10], { centerX: 50, width: 30, lineStyle }).children);
+      const yOf = r => Number(r.getAttribute("y")) + Number(r.getAttribute("height")) / 2;
+      const isRound = r => r.getAttribute("rx") !== null && r.getAttribute("rx") !== undefined;
+      for (const [lineStyle, t, w, color] of [
+        ["staff", 0.1, 40, "#000000"],
+        [{ thickness: 0.3, color: "#aa0000", length: 3, join: true }, 0.3, 60, "#aa0000"],
+      ]) {
+        const rects = draw(lineStyle);
+        eq(rects.length, 3, `${JSON.stringify(lineStyle)}: three lines`);
+        const ledger = rects.filter(isRound);
+        eq(ledger.length, 1, "the gap ledger, rounded");
+        eq(yOf(ledger[0]), grid.semiToY(-12), "at C");
+        eq(Number(ledger[0].getAttribute("width")), 30, "a ledger's length");
+        const cont = rects.filter(r => !isRound(r));
+        deepEq(cont.map(yOf), [-8, -4].map(s => grid.semiToY(s)), "the continued lines");
+        for (const r of cont) {
+          eq(r.getAttribute("class"), "cnb-continued-line", "classed");
+          near(Number(r.getAttribute("height")), t * space, "thickness in staff spaces");
+          near(Number(r.getAttribute("width")), w, "length in notehead widths (30 / 1.5 = 20 px a head)");
+          eq(r.getAttribute("fill"), color, "colour");
+        }
+      }
+      for (const rects of [draw("ledgers"), draw(undefined)]) {
+        eq(rects.length, 3, "three lines");
+        for (const r of rects) {
+          assert(isRound(r), "as ledgers");
+          eq(Number(r.getAttribute("width")), 30, "a ledger's length");
+          near(Number(r.getAttribute("height")), 0.2 * space, "a ledger's thickness");
+        }
+      }
+    }},
+
+  { name: "continuedStyle: like the staff lines by default, like ledgers, or custom", fn: () => {
+      deepEq(CNBLedgerSet.continuedStyle(), { thickness: 0.1, length: 2, color: "#000000", rounded: false }, "default");
+      deepEq(CNBLedgerSet.continuedStyle("staff"), { thickness: 0.1, length: 2, color: "#000000", rounded: false }, "staff");
+      deepEq(CNBLedgerSet.continuedStyle("ledgers"), { thickness: 0.2, length: 1.5, color: "#000000", rounded: true }, "ledgers");
+      deepEq(CNBLedgerSet.continuedStyle({ thickness: 0.15, color: "#123456", length: 2.5, join: false }),
+        { thickness: 0.15, length: 2.5, color: "#123456", rounded: false }, "custom");
+    }},
+
+  { name: "noteLedgers: the continued lines and the gap ledgers together, sorted", fn: () => {
+      for (const { fixture } of Object.values(NOTATIONS)) {
+        const cfg = extended(fixture);
+        for (let s = -39; s <= 48; s++) {
+          const { continued, gapLedgers } = CNBLedgerSet.lines(cfg, s);
+          eqArr(CNBLedgerSet.noteLedgers(cfg, s), [...continued, ...gapLedgers].sort((a, b) => a - b), `${fixture} ${s}`);
+        }
+      }
+      eqArr(CNBLedgerSet.noteLedgers(extended("oval-3-3579"), -12), [-13, -9, -7, -5, -3], "Oval-3-3579's C at −12");
+    }},
+
+  // The Trainer's fixture (design §7): written by
+  // cnb/fixtures/lines-beyond-the-staff.mjs, held here to CNBLedgerSet entry by
+  // entry, so a change of the rule fails until the fixture is written again.
+  { name: "lines-beyond-the-staff.json: every notation's nominal head and, for every setting and semitone −39 … 48, its continued lines and gap ledgers are CNBLedgerSet's", fn: () => {
+      const fixture = JSON.parse(readFileSync(path.join(ROOT, "cnb", "fixtures", "lines-beyond-the-staff.json"), "utf8"));
+      deepEq(fixture.semitones, { from: -39, to: 48 }, "the range");
+      deepEq(fixture.notations.map(n => n.name), Object.keys(NOTATIONS), "the four notations, in order");
+      const combinations = [];
+      for (const reveal of ["group", "line"]) {
+        for (const floating of ["next-group", "wait"]) {
+          for (const gapLedgersHold of [true, false]) combinations.push({ reveal, floating, gapLedgersHold });
+        }
+      }
+      for (const n of fixture.notations) {
+        const { fixture: file } = NOTATIONS[n.name];
+        eq(n.config, `cnb/fixtures/${file}-config.json`, `${n.name}: its config`);
+        deepEq(n.nominalHead, CNBLedgerSet.nominalHead(extended(file)), `${n.name}: its nominal head`);
+        deepEq(n.settings.map(({ reveal, floating, gapLedgersHold }) => ({ reveal, floating, gapLedgersHold })), combinations,
+          `${n.name}: every combination of the settings`);
+        for (const s of n.settings) {
+          const cfg = extended(file, { reveal: s.reveal, floating: s.floating, gapLedgersHold: s.gapLedgersHold });
+          deepEq(s.pitches.map(p => p.semi), [...Array(88).keys()].map(i => i - 39), `${n.name} ${s.reveal}/${s.floating}/${s.gapLedgersHold}: the semitones`);
+          for (const p of s.pitches) {
+            const where = `${n.name} ${s.reveal}/${s.floating}/${s.gapLedgersHold} at ${p.semi}`;
+            const { continued, gapLedgers } = CNBLedgerSet.lines(cfg, p.semi);
+            deepEq(p.continued, continued, `${where}: continued lines`);
+            deepEq(p.gapLedgers, gapLedgers, `${where}: gap ledgers`);
+          }
+        }
+      }
+      // The fixtures' own settings are the first combination, and C at 0 on
+      // 4-369 takes the group at −9 −6 −3 (design §1.5).
+      const kite = fixture.notations[0].settings[0];
+      deepEq(kite.pitches.find(p => p.semi === 0).continued, [-9, -6, -3], "Kite 4-369's C at 0");
     }},
 
 ];
+
+// ─── The staff extensions' fixtures and the design's tables ─────────────────
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+
+const NOTATIONS = {
+  "Kite 4-369": { fixture: "kite-4-369" },
+  "Oval-4-369": { fixture: "oval-4-369" },
+  "Oval-3-3579": { fixture: "oval-3-3579" },
+  "Oval-3-48": { fixture: "oval-3-48" },
+};
+
+/** A reference fixture, loaded as the app loads it, with the staff extensions on and the given settings. */
+function extended(fixture, settings = {}) {
+  const raw = JSON.parse(readFileSync(path.join(ROOT, "cnb", "fixtures", `${fixture}-config.json`), "utf8"));
+  const config = CNBConfigIO.mergeLoaded(raw).config;
+  Object.assign(config.ledgers, { beyondStaff: "octave-pattern" }, settings);
+  return config;
+}
+
+/**
+ * The design's §1.5 tables (docs/planning/lines-beyond-the-staff-design.md,
+ * between the tables.mjs markers): for each notation its rows, { from, to,
+ * d, b, gap } in semitones, and `staff`, the staff's outer lines.
+ */
+function designTables() {
+  const text = readFileSync(path.join(ROOT, "docs", "planning", "lines-beyond-the-staff-design.md"), "utf8")
+    .replace(/\r\n/g, "\n");
+  const block = text.split("<!-- tables.mjs: begin -->")[1].split("<!-- tables.mjs: end -->")[0];
+  const num = t => Number(t.replace(/−/g, "-"));
+  const list = cell => (cell.trim() === "—" ? [] : cell.trim().split(/\s+/).map(num));
+  const out = {};
+  let rows = null;
+  for (const line of block.split("\n")) {
+    const heading = line.match(/^#### (.+)$/);
+    if (heading) { rows = out[heading[1]] = []; continue; }
+    const staff = line.match(/^\| \*the staff, (−?\d+)–(−?\d+)\*/);
+    if (staff) { rows.staff = [num(staff[1]), num(staff[2])]; continue; }
+    const row = line.match(/^\| (−?\d+)(?:–(−?\d+))? [^|]*\|([^|]*)\|([^|]*)\|([^|]*)\|$/);
+    if (!row) continue;
+    const from = num(row[1]), to = row[2] === undefined ? from : num(row[2]);
+    rows.push({ from, to, d: list(row[3]), b: list(row[4]), gap: list(row[5]) });
+  }
+  return out;
+}
+
+function near(a, b, msg) {
+  // The design's figures are to a thousandth of a semitone.
+  if (Math.abs(a - b) > 1e-3) throw new Error(`${msg || "near"}: expected ${b}, got ${a}`);
+}
+
+function deepEq(a, b, msg) { eqArr(a, b, msg); }
 
 function eq(a, b, msg) {
   if (a !== b) throw new Error(`${msg || "eq"}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);

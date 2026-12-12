@@ -144,6 +144,20 @@ export const tests = [
       eq(subset.maxSemi, 23, "subset max");
     }},
 
+  { name: "gridRange: with the staff extensions it holds every continued line a card draws, a semitone clear; without them it is unchanged (session 94)", fn: () => {
+      const pcs = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+      const kite = loadViaIO(path.join(FIXTURES, "kite-4-369-config.json"));
+      delete kite.ledgers.beyondStaff;
+      const plain = CNBCollection.gridRange(pcs, kite, ["crotchet"]);
+      eq(JSON.stringify(plain), JSON.stringify(CNBCollection.gridRange(pcs)), "without: the noteheads' headroom");
+      kite.ledgers.beyondStaff = "octave-pattern";
+      // Under a whole group C at 0 takes −9 −6 −3 and C at 24 27 30 33.
+      eq(JSON.stringify(CNBCollection.gridRange(pcs, kite, ["crotchet"])), JSON.stringify({ minSemi: -10, maxSemi: 34 }), "group");
+      kite.ledgers.reveal = "line";
+      // Line by line C at 0 takes −3 and C at 24 27, within the headroom.
+      eq(JSON.stringify(CNBCollection.gridRange(pcs, kite, ["crotchet"])), JSON.stringify(plain), "line: unchanged");
+    }},
+
   { name: "gridRange: a config with no clef shown, or a clef inside the range, leaves it unchanged", fn: () => {
       const pcs = [0, 1, 2, 3, 4, 5, 6];
       const plain = CNBCollection.gridRange(pcs, CNBConfig.createDefault());

@@ -327,13 +327,27 @@ ledgers: {
   // (session 70: no octave gate; a note midway between two ledgers takes both).
   proximityRule: true,
 
-  // OPTIONAL (session 90): the ledgers beyond the engraved staff's outer
-  // lines, in the export. "ledgers" (the default, and what a config without
-  // it means): LilyPond's ledger every staff space. "octave-groups": the
-  // ledgers continue the staff's octave groups (CNBLedgerSet
-  // .octaveGroupLedgers), over the piano's range. Validation accepts only
-  // these two. Kite 4-369 and Oval-4-369 set "octave-groups".
-  // beyondStaff: "octave-groups"
+  // OPTIONAL (session 94, docs/planning/lines-beyond-the-staff-design.md):
+  // the lines beyond the engraved staff's outer lines. "ledgers" (the
+  // default, and what a config without it means): LilyPond's ledger every
+  // staff space. "octave-pattern": the staff extensions, the staff's own
+  // lines continued beyond it in their line groups (CNBLedgerSet.lines).
+  // Validation accepts only these two (session 90's "octave-groups" is an
+  // error). The four reference fixtures set "octave-pattern" with the
+  // defaults below.
+  // beyondStaff: "octave-pattern",
+  // reveal: "group",          // | "line": in a gap, the next group whole
+  //                           //   or only its nearest line
+  // floating: "next-group",   // | "wait": a note touching no line takes the
+  //                           //   next group, or waits until it reaches it
+  // gapLedgersHold: true,     // a gap ledger the note touches holds it
+  //                           //   (it does not float)
+  // lineStyle: "staff"        // | "ledgers" | { thickness, color, length,
+  //                           //   join }: how the cards draw the continued
+  //                           //   lines (CNBLedgerSet.continuedStyle);
+  //                           //   thickness in staff spaces (a warning
+  //                           //   outside 0.05–0.5), length in notehead
+  //                           //   widths (outside 1–4), color #RRGGBB
 }
 ```
 
@@ -353,25 +367,37 @@ ledgers: {
   key-signature mark of the mark table beyond them, and since engine 1.4.1
   every signature head takes its entry (session 50, LY spec 1.3.16). Other
   pitches keep the engine's own rule, which reaches the engraved staff.
-- **Beyond the staff, the octave groups (session 90, LY spec 1.3.26 §5.7).**
+- **Beyond the staff, the staff continues (session 94, design
+  `docs/planning/lines-beyond-the-staff-design.md` §1, LY spec 1.3.27 §5.7).**
   LilyPond's rule draws a ledger every staff space beyond the staff, which on
-  a staff whose lines come in octave groups (4-369's 3-6-9) puts lines where
-  no group has one: C a staff space beyond the outer lines takes none while B
-  and C♯ beyond it take one at C. With `beyondStaff: "octave-groups"` the
-  export's table covers the piano's range, engine semitones −39 (A0) to 48
-  (C8), and each pitch other than the cards' (0–24) and the mark table's
-  marks takes `CNBLedgerSet.octaveGroupLedgers`: of the pattern repeated by
-  octave, every line it passes on its way from the staff, the one it is on,
-  the next one beyond it between two lines of a group (at most
-  `semitonesPerStaffSpace` apart), the nearest one beyond it in a gap when
-  strictly nearer that line than the last line before the gap, and its own
-  rules' ledgers. On 4-369 B at −13 takes −15 −9 −6 −3 and C at −12 −9 −6
-  −3. The lines are LilyPond's ordinary ledgers, so the engine is unchanged;
-  the preview's cards are unchanged (the rule gives 4-369 no ledger on 0–24);
-  the setting applies on a linear staff only (a pitch axis gets a warning).
-  It is the consultants' interim rule, in today's ledger style; session 91's
-  mock-ups decide the longer-term model, and no editor control offers it yet
-  (the staff editor keeps it as loaded).
+  a staff whose lines come in groups (4-369's 3-6-9) puts lines where no
+  group has one. With `beyondStaff: "octave-pattern"` the staff's own lines
+  continue beyond the engraved staff (the pattern over `midpoint ± 12`,
+  repeated by octave), in **line groups**, runs of lines at most
+  `semitonesPerStaffSpace` apart. A note beyond the staff takes, as
+  **continued lines** (`CNBLedgerSet.lines`), every line between it and the
+  staff, the one it is on, the next one when it lies between two lines of a
+  group, and, in a gap, the next group whole (`reveal "group"`, or its
+  nearest line under `"line"`) once the note **reaches** it, or once it
+  **floats**, touching no line (`floating "next-group"`; `"wait"` waits for
+  the reach); a gap ledger the note touches holds it (`gapLedgersHold`). The
+  touch is measured with the notation's **nominal head**
+  (`CNBLedgerSet.nominalHead`): the mean of its twelve crotchet heads, moved
+  by the shape's reference point, touching within 0.05 staff spaces. On
+  4-369 C at 0 takes −9 −6 −3, and C at −12 the group below as well. Its
+  **gap ledgers** are the notation's own (`ledgersFor`). The cards draw the
+  continued lines in `lineStyle` (like the staff lines by default: 0.1 staff
+  spaces, 2 notehead widths, black, square ends) and the rows' grid grows to
+  hold them (`CNBCollection.gridRange`); a key signature's marks take them
+  as ledgers (design §6.1). The export writes each pitch's continued lines
+  and gap ledgers together (`CNBLedgerSet.noteLedgers`), as ledgers, to its
+  table over the piano's range, engine semitones −39 (A0) to 48 (C8);
+  session 96 gives them a table of their own, engraved like the staff
+  (engine 1.11.0). Nothing applies under an enabled pitch axis (validation
+  warns). No editor control offers the settings yet: the staff editor keeps
+  them as loaded. Session 90's interim `"octave-groups"` and
+  `CNBLedgerSet`'s function for it are gone; validation refuses the value,
+  which was never released.
 
 ### 4.5 Notehead Rules
 
@@ -1492,8 +1518,15 @@ CNBLedgerSet.buildDefs(config, noteRange) → ledgerDef[]
 CNBLedgerSet.resolve(noteSemitones, ledgerDefs, staffPositions) → number[]
 // Returns absolute semitone positions of ledgers to display.
 
-// Render resolved ledger lines
-CNBLedgerSet.render(svgParent, gridContext, config, noteSemitones) → SVGGElement
+// Render resolved ledger lines. With ledgers.beyondStaff "octave-pattern" on
+// a linear staff each note takes its lines(): its gap ledgers as ledgers, and
+// its continued lines in opts.lineStyle (continuedStyle; the cards pass the
+// notation's ledgers.lineStyle): rect.cnb-continued-line, square ends, the
+// style's thickness in staff spaces and length in notehead widths, or under
+// "ledgers" as ledgers. Without a lineStyle (a key signature's marks) they
+// are drawn as ledgers. Otherwise ledgersFor, as before.
+CNBLedgerSet.render(svgParent, gridContext, config, noteSemitones,
+                    { centerX, width, lineStyle }) → SVGGElement
 
 // The ledgers render draws for a set of notes on a grid spanning range
 // (session 34; the export writes them per pitch, LY spec 1.3.9 §5.7)
@@ -1502,14 +1535,34 @@ CNBLedgerSet.ledgersFor(config, noteSemitones, range, axis) → number[]
 // LilyPond's ledger length for a notehead (or repeated group) width: × 1.5
 CNBLedgerSet.width(headWidth) → number
 
-// The ledgers beyond the staff under ledgers.beyondStaff "octave-groups"
-// (session 90, §4.4): a note within the engraved staff's outer lines its own
-// rules' ledgers; beyond them, the octave groups' lines it passes, the one it
-// is on, the next beyond in a group or (strictly nearer) in a gap, and its
-// own rules' ledgers. Linear semitones; the export writes it for the piano's
-// range beyond the cards' pitches (LY spec 1.3.26 §5.7)
-CNBLedgerSet.octaveGroupLedgers(config, semi) → number[]
+// The staff extensions (session 94, §4.4; lines-beyond-the-staff design §1).
+// The notation's nominal head: the mean bottom and top of its twelve crotchet
+// heads, in semitones about the pitch, moved by the shape's reference point
+// (Kite 4-369 −2 to 2; the 3-semitone ovals −2 to 1)
+CNBLedgerSet.nominalHead(config) → { bottom, top }
+
+// A single note's continued lines and gap ledgers, sorted semitones: under
+// ledgers.beyondStaff "octave-pattern" on a linear staff the staff's own
+// lines continued as ledgers.reveal, .floating and .gapLedgersHold say;
+// otherwise continued [] and gapLedgers ledgersFor's
+CNBLedgerSet.lines(config, semi) → { continued, gapLedgers }
+
+// Both together, sorted: what the export writes for a pitch (LY spec
+// 1.3.27 §5.7) and a key signature's mark takes, every line a ledger
+CNBLedgerSet.noteLedgers(config, semi) → number[]
+
+// How the cards draw the continued lines in a ledgers.lineStyle: "staff"
+// 0.1 staff spaces, 2 head widths, black, square; "ledgers" 0.2, 1.5,
+// rounded; a custom object its own thickness, length and colour, square
+CNBLedgerSet.continuedStyle(lineStyle) → { thickness, length, color, rounded }
 ```
+
+The rule's per-pitch answers for the four reference notations, every
+combination of the settings and every semitone from −39 to 48, are
+`cnb/fixtures/lines-beyond-the-staff.json`, written by
+`cnb/fixtures/lines-beyond-the-staff.mjs` and held to `CNBLedgerSet` by its
+test; the Chromatic Notation Trainer pins its own drawing to it (design
+§7).
 
 **Ledger display algorithm:**
 
@@ -2324,6 +2377,12 @@ cnb/
 │   ├── shapes/ovals/            The built-in ovals at five angles and build-ovals.mjs, which writes them (session 84)
 │   └── fonts/                   The Oswald label font; the clef glyphs' licences
 │
+├── fixtures/                    The reference notations' configs (Kite 4-369, Oval-4-369,
+│                                Oval-3-3579, Oval-3-48, each with "octave-pattern" since
+│                                session 94), their export baselines, the preview and
+│                                key-signature hash baselines, and lines-beyond-the-staff.json
+│                                with lines-beyond-the-staff.mjs, which writes it (session 94)
+│
 └── index.html                   Application entry point (Phase 6)
 ```
 
@@ -2364,7 +2423,7 @@ This table maps every LilyPond export element (from CNB-LY-EXPORT-SPEC-v1.2) to 
 | `cnb:indent` | `0` | `engine.indent` | If changed |
 | `cnb:collision-threshold` | `2` | `engine.collisionThreshold` | If changed |
 | `cnb:default-staff-line-thickness`, `-color`, `cnb:stem-thickness` | — | none: the preview draws the engine's lines and stems (session 34) | Never (LY spec §5.2a) |
-| `cnb:ledgers-by-semitone` + `NoteHead.ledger-positions` / `no-ledgers` | — (the engine's own ledger rule) | `ledgers` resolved for semitones 0–24 and the mark table's marks (`CNBLedgerSet.ledgersFor`) | Always (LY spec 1.3.9 §5.7, 1.3.16) |
+| `cnb:ledgers-by-semitone` + `NoteHead.ledger-positions` / `no-ledgers` | — (the engine's own ledger rule) | `ledgers` resolved for semitones 0–24 and the mark table's marks (`CNBLedgerSet.ledgersFor`); with `ledgers.beyondStaff` `"octave-pattern"` on a linear staff, engine semitones −39 to 48, each pitch's continued lines and gap ledgers (`CNBLedgerSet.noteLedgers`) | Always (LY spec 1.3.9 §5.7, 1.3.16; 1.3.27) |
 | `cnb:file-suffix` | `""` | `meta.fileSuffix` | Always |
 | `cnb:notation-label` | `""` | `meta.notationLabel` | Always |
 | `cnb:notation-footnote` | `""` | `meta.notationFootnote` | If non-empty |

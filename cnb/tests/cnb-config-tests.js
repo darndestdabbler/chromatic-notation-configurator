@@ -1346,23 +1346,74 @@ export const tests = [
       w[0].includes("not drawn in the preview or exported yet"), `warning names the rule: ${JSON.stringify(w)}`);
   }},
 
-  { name: "validate: ledgers.beyondStaff is absent, \"ledgers\" or \"octave-groups\"; anything else is an error (session 90)", fn: () => {
+  { name: "validate: ledgers.beyondStaff is absent, \"ledgers\" or \"octave-pattern\"; \"octave-groups\" and anything else is an error naming it (session 94)", fn: () => {
     const errorsWith = (value) => {
       const cfg = CNBConfig.createDefault();
       if (value !== undefined) cfg.ledgers.beyondStaff = value;
       return CNBConfig.validate(cfg).errors.filter(e => e.includes("beyondStaff"));
     };
-    assert(!("beyondStaff" in CNBConfig.createDefault().ledgers), "the default has no beyondStaff: it means \"ledgers\"");
-    for (const ok of [undefined, "ledgers", "octave-groups"]) deepEq(errorsWith(ok), [], `${ok} is accepted`);
-    for (const bad of ["octave", "", null, true, 1]) {
+    const def = CNBConfig.createDefault().ledgers;
+    for (const f of ["beyondStaff", "reveal", "floating", "gapLedgersHold", "lineStyle"]) {
+      assert(!(f in def), `the default has no ${f}`);
+    }
+    for (const ok of [undefined, "ledgers", "octave-pattern"]) deepEq(errorsWith(ok), [], `${ok} is accepted`);
+    for (const bad of ["octave-groups", "octave", "", null, true, 1]) {
       const e = errorsWith(bad);
-      assert(e.length === 1 && e[0].includes('"ledgers" or "octave-groups"'), `${JSON.stringify(bad)} is refused: ${JSON.stringify(e)}`);
+      assert(e.length === 1 && e[0].includes('"ledgers" or "octave-pattern"') && e[0].includes(JSON.stringify(bad)),
+        `${JSON.stringify(bad)} is refused, naming it: ${JSON.stringify(e)}`);
     }
   }},
 
-  { name: "validate: ledgers.beyondStaff \"octave-groups\" under an enabled pitch axis warns it is not applied (session 90)", fn: () => {
+  { name: "validate: reveal, floating, gapLedgersHold and lineStyle take the design's values; anything else is an error naming the field and value (session 94)", fn: () => {
+    const check = (settings) => {
+      const cfg = CNBConfig.createDefault();
+      Object.assign(cfg.ledgers, { beyondStaff: "octave-pattern" }, settings);
+      const r = CNBConfig.validate(cfg);
+      return { errors: r.errors.filter(e => e.startsWith("ledgers.")), warnings: r.warnings.filter(w => w.startsWith("ledgers.")) };
+    };
+    const custom = { thickness: 0.15, color: "#1a1a1a", length: 2.5, join: false };
+    for (const ok of [{ reveal: "group" }, { reveal: "line" }, { floating: "next-group" }, { floating: "wait" },
+      { gapLedgersHold: true }, { gapLedgersHold: false }, { lineStyle: "staff" }, { lineStyle: "ledgers" }, { lineStyle: custom }]) {
+      deepEq(check(ok), { errors: [], warnings: [] }, `${JSON.stringify(ok)} is accepted, without a warning`);
+    }
+    for (const [bad, field] of [
+      [{ reveal: "groups" }, "ledgers.reveal"], [{ floating: "next" }, "ledgers.floating"],
+      [{ gapLedgersHold: "yes" }, "ledgers.gapLedgersHold"], [{ lineStyle: "dashed" }, "ledgers.lineStyle"],
+      [{ lineStyle: null }, "ledgers.lineStyle"],
+      [{ lineStyle: { ...custom, thickness: 0 } }, "ledgers.lineStyle.thickness"],
+      [{ lineStyle: { ...custom, length: "2" } }, "ledgers.lineStyle.length"],
+      [{ lineStyle: { ...custom, color: "black" } }, "ledgers.lineStyle.color"],
+      [{ lineStyle: { thickness: 0.1, color: "#000000", length: 2 } }, "ledgers.lineStyle.join"],
+    ]) {
+      const { errors } = check(bad);
+      const value = Object.values(bad)[0];
+      const named = field.includes(".lineStyle.") ? value[field.split(".").pop()] : value;
+      assert(errors.length === 1 && errors[0].startsWith(field) && errors[0].includes(JSON.stringify(named) ?? "undefined"),
+        `${JSON.stringify(bad)}: one error naming ${field}: ${JSON.stringify(errors)}`);
+    }
+  }},
+
+  { name: "validate: a custom line style outside 0.05–0.5 staff spaces or 1–4 notehead widths warns, as do settings kept while the staff extensions are off (session 94)", fn: () => {
+    const warnings = (ledgers) => {
+      const cfg = CNBConfig.createDefault();
+      Object.assign(cfg.ledgers, ledgers);
+      const r = CNBConfig.validate(cfg);
+      assert(!r.errors.some(e => e.startsWith("ledgers.")), `no error: ${JSON.stringify(r.errors)}`);
+      return r.warnings.filter(w => w.startsWith("ledgers."));
+    };
+    const style = (thickness, length) => ({ beyondStaff: "octave-pattern", lineStyle: { thickness, color: "#000000", length, join: true } });
+    assert(warnings(style(0.6, 2)).some(w => w.includes("thickness") && w.includes("0.05–0.5")), "too thick");
+    assert(warnings(style(0.1, 0.5)).some(w => w.includes("length") && w.includes("1–4")), "too short");
+    deepEq(warnings(style(0.05, 4)), [], "the bounds are allowed");
+    const off = warnings({ reveal: "line", lineStyle: "ledgers" });
+    assert(off.length === 1 && off[0].includes("ledgers.reveal") && off[0].includes("ledgers.lineStyle") &&
+      off[0].includes("not read"), `kept and not read: ${JSON.stringify(off)}`);
+    assert(warnings({ beyondStaff: "ledgers", floating: "wait" }).length === 1, "under \"ledgers\" too");
+  }},
+
+  { name: "validate: ledgers.beyondStaff \"octave-pattern\" under an enabled pitch axis warns it is not applied (session 94)", fn: () => {
     const cfg = CNBConfig.createDefault();
-    cfg.ledgers.beyondStaff = "octave-groups";
+    cfg.ledgers.beyondStaff = "octave-pattern";
     const warned = c => CNBConfig.validate(c).warnings.filter(w => w.includes("beyondStaff"));
     deepEq(warned(cfg), [], "no warning on a linear staff");
     cfg.pitchAxis = {
