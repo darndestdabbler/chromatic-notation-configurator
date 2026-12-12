@@ -562,7 +562,9 @@ solid and hollow by turns and black. The staff has lines at ±3, 5, 7 and 9
 semitones from the middle, two semitones apart. At this height a minor third
 stacks in one column, so every triad does. The head is an odd number of
 semitones tall, so its pitch sits 2/3 of the way up it (the shape's
-reference point) rather than in its middle. In the gap in the middle of the
+reference point) rather than in its middle: the operator's
+[pitch point](docs/planning/pitch-point.md), which a staff line then crosses
+at 1/3 or 2/3 of the head's height. In the gap in the middle of the
 staff, C takes B's ledger and C♯ its own, set with the Staff step's own
 ledger rules. The [investigation](docs/planning/oval-4-3579-investigation.md)
 records how it was designed.

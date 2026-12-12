@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.1 (unreleased)
+## 1.3.0 (unreleased)
 
 - **Kite 4-369 has no ledger line.** The reference notation had one ledger
   template, at C, drawn for C, C♯ and D; 4-369 needs no ledger lines, for

@@ -109,6 +109,17 @@ it, 23 and 25 above it).
 
 ## The operator's decisions after the mock-ups
 
+> **Note (2026-12-12, session 92).** Two of these decisions were changed
+> the next day, after a follow-up consult and a mock-up that drew the lines
+> joined: [`ledger-models-consult-2.md`](ledger-models-consult-2.md).
+> **Decision 3 is reversed**: beyond the staff the lines are joined between
+> neighbouring notes that need them, as thin as a staff line, by default.
+> **Decision 1's strictly-nearer reveal is replaced**: a note in a gap takes
+> the whole next group (the default) or the next line once its head floats
+> clear of the last line, or it is at least as close to the next line. The
+> rest of decision 1 and decisions 2, 4 and 5 stand. The text below is
+> left as the record of session 91.
+
 The operator looked at the mock-ups
 ([`ledger-models-mockups/`](ledger-models-mockups/), its `shots/`) and
 decided on 2026-12-11 (session 91):

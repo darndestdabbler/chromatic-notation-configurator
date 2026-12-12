@@ -339,7 +339,9 @@ The operator, 2026-11-29:
    No new engineering is needed for the pitch point. Since session 60 a
    shape's reference point (`shapes[name].reference`) sets the height that
    sits on the pitch, in the preview and the export (LY spec §4.1e). For the
-   oval, the point is half a semitone above its centre.
+   oval, the point is half a semitone above its centre. The principle, the
+   project's term for it and the operator's examples in one figure are
+   recorded in [`pitch-point.md`](pitch-point.md) (session 92).
 2. **The rotation is 45°, with the mockup's oval, axes 1.42 : 1**: the
    mockup's first system.
 3. **The ledgers are as drawn.** The solid note with a ledger is C, which
