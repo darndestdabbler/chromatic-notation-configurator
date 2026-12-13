@@ -107,7 +107,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 93 | Designing the lines beyond the staff, with mock-ups | no | 2026-12-12 |
 | 94 | The staff extensions' rule and schema | no | 2026-12-12 |
 | 95 | The Core staff and Staff extensions steps | no | 2026-12-12 |
-| 96 | The staff extensions reach LilyPond | — | not declared |
+| 96 | The staff extensions reach LilyPond | no | 2026-12-13 |
 | 97 | The changelog and version 1.3.0 | — | not declared |
 | 98 | Release 1.3.0 (release: 1.3.0) | — | not declared |
 
@@ -959,3 +959,14 @@ Build the editor for the lines beyond the staff as the operator decided it in se
 - 2026-12-12 — step 'extension-controls': its files: On Oval-3-48 the pictures' note names run together: CNBPassage spaces named notes at least 40 px apart (claude-code (anthropic, claude-opus-5-5))
 - 2026-12-12 — step 'strip': its files: The strip is drawn at the canvas's pxPerSemi, which only the page knows: index.html passes the canvas's Size to the editor and re-mounts it when the Size changes (claude-code (anthropic, claude-opus-5-5))
 - 2026-12-12 — step 'browser-uat': its files: The UAT found step 4's longer name widening the sidebar past its 200 px at 1280 px, so Kite's canvas took two rows: sidebar labels now wrap (claude-code (anthropic, claude-opus-5-5))
+
+### Session 96 — The staff extensions reach LilyPond
+
+**Releasable: no.**
+
+Export the staff extensions to engine 1.11.0 (released 2026-12-12; its handoff is lilypond-chromatic-notation-base/docs/session-sets/048-continued-lines/configurator-handoff.md) and hold the engraving to the preview. With ledgers.beyondStaff "octave-pattern" on a linear staff and ledgers.lineStyle "staff" or a custom style, cnb/src/cnb-lilypond.js splits each pitch's lines over engine semitones -39 to 48: cnb:continued-lines-by-semitone gets the continued lines (CNBLedgerSet.lines(...).continued) and cnb:ledgers-by-semitone the gap ledgers alone; a custom style also writes cnb:continued-line-thickness and -color, -length when not 2 and -join when off (design section 6.2). lineStyle "ledgers" keeps session 94's one table, and every config without the staff extensions exports byte for byte as before. A key signature's mark keeps its lines as ledgers: the engine reads cnb:ledgers-by-semitone for signature heads, so where a mark's entry would differ from a note's at the same semitone the notes read a table of their own through the export's cnb:ledgers-of, written only then. The four reference fixtures' baselines are regenerated; the default, sized and Twinline baselines and every gallery file are unchanged. cnb/tests/engine-probe.js learns to read the engine's continued lines beside the ledgers, and an engine round trip holds, on the four notations, every note from -39 to 48, chords, runs and the handoff's breaks and non-breaks, each line's height, thickness and length and each joined run's ends, to the preview (the cards and CNBPassage's runs) within 0.001 staff spaces, at cnb:default-magnify 1, 7/4 and 5/2 and under \magnifyStaff above 1 (below 1 LilyPond does not thin staff lines, the known divergence LY spec section 5.6a records). The LY spec gains 1.3.28, section 5.7's continued lines (1.3.27 is session 94's), and the architecture plan's sections 4.4 and 9 follow. No change to the rule or the editor, and no version bump.
+
+**Amended after acceptance:**
+
+- 2026-12-13 — step 'export-tables': its files: The Kite 4-369 and Oval-4-369 export probes of the key-signature styles baseline, and the inline hash of the Kite acc-sized export in cnb-key-signature-tests.js, pin exports this step changes (the split tables); every other probe matched its hash. (claude-code (anthropic, claude-opus-5-5))
+- 2026-12-13 — step 'engine-round-trip': its files: The round trip found the step-4 passage cutting back unjoined neighbouring lines to 0.3 staff spaces, where engine 1.11.0 cuts them to 0.1 of the unmagnified staff space and keeps a quarter head beyond each head; the passage follows the engine, with its test. (claude-code (anthropic, claude-opus-5-5))

@@ -535,9 +535,17 @@ const LEDGER_ENTRIES_PER_LINE = 6;
  * The staff extensions (session 94, LY spec §5.7; session 90's interim
  * "octave-groups" before it): with ledgers.beyondStaff "octave-pattern" on a
  * linear staff the table also covers the piano's range, engine semitones −39
- * (A0) to 48 (C8), and every entry is CNBLedgerSet.noteLedgers, the pitch's
- * continued lines and gap ledgers together, as ledgers (session 96 splits
- * them into their own table). Beyond that range the engine's rule still
+ * (A0) to 48 (C8). With ledgers.lineStyle "ledgers" every entry is
+ * CNBLedgerSet.noteLedgers, the pitch's continued lines and gap ledgers
+ * together, as ledgers, which engine 1.10.0 engraves. Like the staff lines
+ * or custom (session 96, LY spec 1.3.28 §5.7, design §6) the lines split:
+ * cnb:ledgers-by-semitone keeps the gap ledgers and
+ * cnb:continued-lines-by-semitone the continued lines, which engine 1.11.0
+ * draws (custom also writes its cnb:continued-line-* settings). A key
+ * signature's mark keeps its continued lines as ledgers in its entry, since
+ * the engine reads that table for signature heads; where that entry differs
+ * from a note's at the same semitone, the notes read a table of their own,
+ * cnb:note-ledgers-by-semitone. Beyond the range the engine's rule still
  * applies. Without the setting, or under a pitch axis, the table is as
  * before.
  */
@@ -552,23 +560,90 @@ function ledgerLines(config, axis) {
   // Only a head takes ledgers: a sign (session 51) and a symbol (a base whose
   // shape has ledgers false, session 55) add no entry.
   const ledgered = m => !m.mark.sign && (m.symbols.length === 0 || m.symbols[0].kind === "head");
-  for (const entry of markTable(config)) for (const m of entry.sig.marks) if (ledgered(m)) semis.add(m.semi);
+  const markSemis = new Set();
+  const table = markTable(config);
+  for (const entry of table) for (const m of entry.sig.marks) if (ledgered(m)) markSemis.add(m.semi);
+  markSemis.forEach(s => semis.add(s));
   // With the staff extensions (session 94) the table covers the piano's
-  // range, each pitch taking its continued lines and its gap ledgers, all as
-  // ledgers (CNBLedgerSet.noteLedgers), as the preview draws them.
-  const extended = !axis.enabled && (config.ledgers || {}).beyondStaff === "octave-pattern";
-  if (extended) for (let e = PIANO_SEMIS.min; e <= PIANO_SEMIS.max; e++) semis.add(e + shift);
-  const entries = [];
-  for (const s of [...semis].sort((a, b) => a - b)) {
-    const ledgers = (extended
-      ? CNBLedgerSet.noteLedgers(config, s)
-      : CNBLedgerSet.ledgersFor(config, [s], { minSemi: s - 12, maxSemi: s + 12 }, axis))
-      .map(l => fmtNum(CNBStaff.lilypondPosition(config, l), "ledger position (ledgers.templates)"));
-    entries.push(`(${fmtNum(s - shift, "staff.midpoint")} . (${ledgers.join(" ")}))`);
+  // range, each pitch taking its continued lines and its gap ledgers, as the
+  // preview draws them: all as ledgers (CNBLedgerSet.noteLedgers) like
+  // ledgers, else split into two tables (session 96).
+  const led = config.ledgers || {};
+  const extended = !axis.enabled && led.beyondStaff === "octave-pattern";
+  const lineStyle = led.lineStyle === undefined ? "staff" : led.lineStyle;
+  const split = extended && lineStyle !== "ledgers";
+  // Split, a scale-stack signature's heads read their entries too (engine
+  // 1.4.1), so they keep their lines as ledgers as the mark table's do.
+  const keys = config.keys || {};
+  if (split && keys.enabled && (keys.keySignature || {}).enabled && table.length === 0) {
+    for (const { def } of CNBKeySignature.keys(config)) {
+      const sig = CNBKeySignature.marks(config, def);
+      if (sig) for (const m of sig.marks) if (ledgered(m)) markSemis.add(m.semi);
+    }
   }
-  const rows = [];
-  for (let i = 0; i < entries.length; i += LEDGER_ENTRIES_PER_LINE) {
-    rows.push("     " + entries.slice(i, i + LEDGER_ENTRIES_PER_LINE).join(" "));
+  if (extended) for (let e = PIANO_SEMIS.min; e <= PIANO_SEMIS.max; e++) semis.add(e + shift);
+  const positions = list => list.map(l => fmtNum(CNBStaff.lilypondPosition(config, l), "ledger position (ledgers.templates)"));
+  const entry = (s, list) => `(${fmtNum(s - shift, "staff.midpoint")} . (${list.join(" ")}))`;
+  const rowsOf = entries => {
+    const rows = [];
+    for (let i = 0; i < entries.length; i += LEDGER_ENTRIES_PER_LINE) {
+      rows.push("     " + entries.slice(i, i + LEDGER_ENTRIES_PER_LINE).join(" "));
+    }
+    return rows;
+  };
+  const sorted = [...semis].sort((a, b) => a - b);
+  const entries = [], noteEntries = [], continuedEntries = [];
+  let marksDiffer = false;
+  for (const s of sorted) {
+    if (split) {
+      const lines = CNBLedgerSet.lines(config, s);
+      const gap = positions(lines.gapLedgers);
+      const own = markSemis.has(s) ? positions(CNBLedgerSet.noteLedgers(config, s)) : gap;
+      if (own.join(" ") !== gap.join(" ")) marksDiffer = true;
+      entries.push(entry(s, own));
+      noteEntries.push(entry(s, gap));
+      continuedEntries.push(entry(s, positions(lines.continued)));
+      continue;
+    }
+    entries.push(entry(s, positions(extended
+      ? CNBLedgerSet.noteLedgers(config, s)
+      : CNBLedgerSet.ledgersFor(config, [s], { minSemi: s - 12, maxSemi: s + 12 }, axis))));
+  }
+  const rows = rowsOf(entries);
+  if (split) {
+    const notesTable = marksDiffer ? "cnb:note-ledgers-by-semitone" : "cnb:ledgers-by-semitone";
+    const out = [
+      "%% Ledger lines — each notehead the preview draws gets the gap ledgers",
+      "%% drawn there, over the piano's range (A0 to C8): engine semitone",
+      "%% (middle C = 0) → ledger staff positions. Any other pitch keeps the",
+      "%% engine's ledger rule.",
+    ];
+    if (marksDiffer) {
+      out.push(
+        "%% The key signature's marks take the staff's continued lines as",
+        "%% ledgers, so the engine reads their entries here; the notes read",
+        "%% cnb:note-ledgers-by-semitone below.",
+      );
+    }
+    out.push("#(define cnb:ledgers-by-semitone", "   '(" + rows.join("\n").trimStart(), "     ))");
+    if (marksDiffer) {
+      out.push("#(define cnb:note-ledgers-by-semitone",
+        "   '(" + rowsOf(noteEntries).join("\n").trimStart(), "     ))");
+    }
+    out.push(
+      "%% Lines beyond the staff: the staff's line groups continued, drawn by",
+      "%% the engine (1.11.0) — engine semitone → continued-line staff positions.",
+      "#(set! cnb:continued-lines-by-semitone",
+      "   '(" + rowsOf(continuedEntries).join("\n").trimStart(),
+      "     ))",
+    );
+    if (lineStyle && typeof lineStyle === "object") {
+      out.push(`#(set! cnb:continued-line-thickness ${fmtNum(lineStyle.thickness, "ledgers.lineStyle.thickness")})`);
+      out.push(`#(set! cnb:continued-line-color ${hexString(lineStyle.color, "ledgers.lineStyle.color")})`);
+      if (lineStyle.length !== 2) out.push(`#(set! cnb:continued-line-length ${fmtNum(lineStyle.length, "ledgers.lineStyle.length")})`);
+      if (lineStyle.join === false) out.push("#(set! cnb:continued-line-join #f)");
+    }
+    return [...out, ...ledgerLayout(notesTable)];
   }
   const heading = extended ? [
     "%% Ledger lines — each notehead the preview draws gets the ledgers drawn",
@@ -585,9 +660,16 @@ function ledgerLines(config, axis) {
     "#(define cnb:ledgers-by-semitone",
     "   '(" + rows.join("\n").trimStart(),
     "     ))",
+    ...ledgerLayout("cnb:ledgers-by-semitone"),
+  ];
+}
+
+/** Each notehead's ledgers from its pitch's entry in the named table (§5.7). */
+function ledgerLayout(table) {
+  return [
     "#(define (cnb:ledgers-of grob)",
     "   (assv (ly:pitch-semitones (ly:event-property (event-cause grob) 'pitch))",
-    "         cnb:ledgers-by-semitone))",
+    `         ${table}))`,
     "\\layout {",
     "  \\context {",
     "    \\Voice",

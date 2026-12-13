@@ -15,7 +15,8 @@
  *     the config's ledgers.lineStyle (CNBLedgerSet.continuedStyle); where the
  *     style joins ("staff", or a custom style with join true) neighbouring
  *     notes' lines at one height are one run, as the engraving joins them;
- *     otherwise each note has its own;
+ *     otherwise each note has its own, cut back where neighbours would
+ *     touch as engine 1.11.0 cuts them (session 96);
  *   - each note's notehead as a crotchet with no key, placed by its shape's
  *     reference point as the cards place it, and its stem; with
  *     opts.beamPairs the notes are eighths, beamed in pairs;
@@ -33,6 +34,7 @@ import { CNBLedgerSet } from "../src/cnb-ledger-set.js";
 import { CNBNotehead } from "../src/cnb-notehead.js";
 import { CNBStem } from "../src/cnb-stem.js";
 import { CNBMusic } from "../src/cnb-music.js";
+import { CNBScheme } from "../src/cnb-scheme.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const STAFF_LINE = 0.1;      // staff spaces, as the engine engraves a staff line
@@ -41,6 +43,13 @@ const LEDGER_LENGTH = 1.5;   // notehead widths
 const BEAM = 0.48;           // staff spaces, LilyPond's beam thickness
 const NAME_HEIGHT = 18;      // px under the staff for a note's name
 const NAME_SPACING = 40;     // px, the least distance between named notes
+const MIN_LENGTH_FRACTION = 0.25; // notehead widths a cut-back line keeps beyond its head
+
+/** The staff's magnification, engine.defaultMagnify (7/4 unless set). */
+function magnification(config) {
+  const r = CNBScheme.parseRatio((config.engine || {}).defaultMagnify ?? "7/4");
+  return r && r.num > 0 ? r.num / (r.den ?? 1) : 7 / 4;
+}
 
 function svgEl(tag, attrs, parent) {
   const e = document.createElementNS(NS, tag);
@@ -145,13 +154,20 @@ export const CNBPassage = {
         if (join && last && last.i === i - 1) { last.x2 = c.x + hw / 2 + over; last.i = i; return; }
         segs.push({ i, x1: c.x - hw / 2 - over, x2: c.x + hw / 2 + over });
       });
-      // Separate lines that would touch are each shortened, so they read apart.
-      const gap = 0.3 * ss;
-      for (let k = 1; k < segs.length; k++) {
-        if (segs[k].x1 < segs[k - 1].x2 + gap) {
-          const mid = (segs[k].x1 + segs[k - 1].x2) / 2;
-          segs[k - 1].x2 = mid - gap / 2;
-          segs[k].x1 = mid + gap / 2;
+      // Not joined, neighbours' lines that would come closer than the gap
+      // are cut back to it about the middle between their heads, but never
+      // to less than a quarter head beyond a head, as engine 1.11.0 cuts
+      // them (as LilyPond shortens neighbouring ledgers): its gap is 0.1 of
+      // the unmagnified staff space, so 0.1 ÷ the magnification of this one.
+      if (!join) {
+        const gap = 0.1 / magnification(cfg) * ss;
+        for (let k = 1; k < segs.length; k++) {
+          if (segs[k].x1 - segs[k - 1].x2 < gap) {
+            const left = cols[segs[k - 1].i].x + hw / 2, right = cols[segs[k].i].x - hw / 2;
+            const mid = (left + right) / 2;
+            segs[k - 1].x2 = Math.max(mid - gap / 2, left + MIN_LENGTH_FRACTION * hw);
+            segs[k].x1 = Math.min(mid + gap / 2, right - MIN_LENGTH_FRACTION * hw);
+          }
         }
       }
       for (const s of segs) drawLine(h, s.x1, s.x2);

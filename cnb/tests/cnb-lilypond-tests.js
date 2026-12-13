@@ -14,7 +14,7 @@
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from "fs";
 import { execFile } from "child_process";
 import { createHash } from "crypto";
-import { findEngine, measureNoteheads, engraveNoteheads, measureClef, measureKeySignature, measureKeySignatureMarks, measureStaffPositions, measureLedgers, measureSpacing, NO_PAGES } from "./engine-probe.js";
+import { findEngine, measureNoteheads, engraveNoteheads, measureClef, measureKeySignature, measureKeySignatureMarks, measureStaffPositions, measureLedgers, measureContinuedLines, continuedLines, measureSpacing, NO_PAGES } from "./engine-probe.js";
 import { CNBClef } from "../src/cnb-clef.js";
 import { CNBBuiltinClefs } from "../ui/builtin-clefs.js";
 import { CNBClefEditor } from "../ui/clef-editor.js";
@@ -119,6 +119,104 @@ function staffConfig(pattern, sps) {
   cfg.staff.semitonePattern = pattern;
   cfg.staff.semitonesPerStaffSpace = sps;
   return cfg;
+}
+
+/**
+ * The preview's notehead width at a (preview) semitone, in staff spaces: in
+ * repeat mode a repeated group's whole width (CNBCard.repeatLayout), which
+ * the cards size a note's lines from, as the engine sizes them from its one
+ * NoteHead grob.
+ */
+function previewHeadWidth(config, semi, duration = "crotchet") {
+  const resolved = CNBConfig.resolveNotehead(config, CNBMusic.pitchClass(semi), duration, null);
+  const layout = CNBCard.repeatLayout(config, { pxPerSemi: 1, axis: null }, config.shapes[resolved.shape], duration, resolved);
+  return layout.groupWidth / layout.staffSpacePx;
+}
+
+/**
+ * The continued lines the preview draws for the engraved noteheads (session
+ * 96): each time step a column (every voice's heads; a new system starts a
+ * new one), taking its heads' continued lines (CNBLedgerSet.lines). Joined,
+ * a run at one height is the neighbouring columns that take it, broken
+ * where a case says (breaks, time steps in whole notes), at a system break,
+ * or at every step (everyStep); it reaches (length − 1)/2 of the preview's
+ * head widths beyond its end columns' heads, as CNBPassage draws it. Not
+ * joined, each column its own line, neighbours that would come closer than
+ * the gap (0.1 of the unmagnified staff space, so 0.1 ÷ space, the staff's
+ * space in those units) cut back about the middle between their heads, but
+ * not to less than a quarter head beyond a head, as CNBPassage cuts them.
+ */
+function expectedContinuedLines(config, heads, { breaks = [], everyStep = false, duration = "crotchet", space = 7 / 4 } = {}) {
+  const shift = config.staff.midpoint - 12;
+  const lineStyle = config.ledgers.lineStyle ?? "staff";
+  const style = CNBLedgerSet.continuedStyle(lineStyle);
+  const join = typeof lineStyle === "object" ? lineStyle.join === true : lineStyle === "staff";
+  const near = (a, b) => Math.abs(a - b) < 1e-9;
+  const cols = [];
+  for (const h of [...heads].sort((a, b) => a.system - b.system || a.when - b.when)) {
+    const takes = CNBLedgerSet.lines(config, h.semi + shift).continued.map(l => CNBStaff.lilypondPosition(config, l));
+    const hw = previewHeadWidth(config, h.semi + shift, duration);
+    const last = cols[cols.length - 1];
+    if (last && last.system === h.system && near(last.when, h.when)) {
+      last.left = Math.min(last.left, h.left);
+      last.right = Math.max(last.right, h.right);
+      last.hw = Math.max(last.hw, hw);
+      takes.forEach(t => last.takes.add(t));
+      continue;
+    }
+    cols.push({ system: h.system, when: h.when, left: h.left, right: h.right, hw, takes: new Set(takes),
+      brk: everyStep || !join || !last || last.system !== h.system || breaks.some(b => near(b, h.when)) });
+  }
+  const over = (style.length - 1) / 2;
+  const gap = 0.1 / space;
+  const lines = [];
+  for (const position of [...new Set(cols.flatMap(c => [...c.takes]))].sort((a, b) => a - b)) {
+    let run = null;
+    const at = [];
+    for (const c of cols) {
+      if (!c.takes.has(position)) { run = null; continue; }
+      if (run && !c.brk) { run.right = c.right + over * c.hw; run.last = c; continue; }
+      run = { system: c.system, position, left: c.left - over * c.hw, right: c.right + over * c.hw, first: c, last: c };
+      at.push(run);
+    }
+    if (!join) {
+      for (let k = 1; k < at.length; k++) {
+        const prev = at[k - 1], next = at[k];
+        if (prev.system !== next.system || next.left - prev.right >= gap) continue;
+        const mid = (prev.last.right + next.first.left) / 2;
+        prev.right = Math.max(mid - gap / 2, prev.last.right + prev.last.hw / 4);
+        next.left = Math.min(mid + gap / 2, next.first.left - next.first.hw / 4);
+      }
+    }
+    lines.push(...at.map(({ first, last, ...l }) => l));
+  }
+  return lines.map(l => ({ ...l, thickness: style.thickness, color: style.color }));
+}
+
+/** Each engraved continued line beside the preview's, within 0.001 staff spaces. */
+function compareContinuedLines(label, config, got, want, failures) {
+  const order = (a, b) => a.system - b.system || a.position - b.position || a.left - b.left;
+  got = [...got].sort(order);
+  want = [...want].sort(order);
+  if (got.length !== want.length) {
+    failures.push(`${label}: ${got.length} continued lines engraved, the preview ${want.length}`);
+    return;
+  }
+  const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+  got.forEach((g, i) => {
+    const w = want[i];
+    const fmt = l => `${l.position} from ${l.left.toFixed(4)} to ${l.right.toFixed(4)}, ${l.thickness.toFixed(4)} thick`;
+    // Positions are half staff spaces: the bound is 0.001 staff spaces.
+    if (g.system !== w.system || Math.abs(g.position - w.position) / 2 > 1e-3 || Math.abs(g.left - w.left) > 1e-3 ||
+        Math.abs(g.right - w.right) > 1e-3 || Math.abs(g.thickness - w.thickness) > 1e-3) {
+      failures.push(`${label}: engraved ${fmt(g)}, the preview ${fmt(w)}`);
+    }
+    // The staff line's colour when none is set (black, drawn without one).
+    const colour = g.color || [0, 0, 0];
+    if (rgb(w.color).some((v, j) => Math.abs(v - colour[j]) > 2e-3)) {
+      failures.push(`${label}: line ${g.position} engraved in ${JSON.stringify(colour)}, the preview ${w.color}`);
+    }
+  });
 }
 
 export const tests = [
@@ -290,7 +388,7 @@ export const tests = [
       contains(CNBLilypond.sectionB(twin), "'((0 . ", "an axis config keys by its own semitones");
     }},
 
-  { name: "ledgers: with beyondStaff \"octave-pattern\" the table runs over the piano's range, A0 to C8, each pitch's continued lines and gap ledgers as ledgers (session 94)", fn: () => {
+  { name: "ledgers: with beyondStaff \"octave-pattern\" like ledgers the table runs over the piano's range, A0 to C8, each pitch's continued lines and gap ledgers as ledgers (session 94)", fn: () => {
       const table = ly => new Map([...ly.split("#(define cnb:ledgers-by-semitone")[1].split("#(define (cnb:ledgers-of")[0]
         .matchAll(/\((-?\d+) \. \(([^)]*)\)\)/g)].map(m => [Number(m[1]), m[2].trim()]));
       const kite = JSON.parse(readFileSync(path.join(CNB_DIR, "fixtures", "kite-4-369-config.json"), "utf8"));
@@ -300,7 +398,9 @@ export const tests = [
       kite.ledgers.beyondStaff = "ledgers";
       eq(CNBLilypond.generate(kite).replace(/^%% Date: .*$/m, ""), plain.replace(/^%% Date: .*$/m, ""), "\"ledgers\" exports as no setting");
       kite.ledgers.beyondStaff = "octave-pattern";
+      kite.ledgers.lineStyle = "ledgers";
       const ly = CNBLilypond.generate(kite);
+      lacks(ly, "cnb:continued-line", "like ledgers: no table of continued lines, no style setting");
       const after = table(ly);
       eq(JSON.stringify([...after.keys()]), JSON.stringify([...Array(88).keys()].map(i => i - 39)), "engine semitones −39 … 48");
       for (let s = -39; s <= 48; s++) {
@@ -311,6 +411,66 @@ export const tests = [
       eq(after.get(24), "10 12 14", "C at 24: the group above");
       eq(after.get(-13), "-22 -20 -18 -14 -12 -10", "B at −13: the next group whole");
       contains(ly, "%% there, and over the piano's range (A0 to C8) the staff's own lines", "the table's comment says so");
+    }},
+
+  { name: "ledgers: like the staff lines, cnb:ledgers-by-semitone keeps each pitch's gap ledgers and cnb:continued-lines-by-semitone its continued lines, A0 to C8 (session 96)", fn: () => {
+      const tableOf = (ly, name) => new Map([...ly.split(name)[1].split("     ))")[0]
+        .matchAll(/\((-?\d+) \. \(([^)]*)\)\)/g)].map(m => [Number(m[1]), m[2].trim()]));
+      const oval = JSON.parse(readFileSync(path.join(CNB_DIR, "fixtures", "oval-3-48-config.json"), "utf8"));
+      eq(oval.ledgers.lineStyle, "staff", "the fixture's lines are like the staff lines");
+      const ly = CNBLilypond.generate(oval);
+      const pos = list => list.map(l => CNBStaff.lilypondPosition(oval, l)).join(" ");
+      const gap = tableOf(ly, "#(define cnb:ledgers-by-semitone");
+      const continued = tableOf(ly, "#(set! cnb:continued-lines-by-semitone");
+      const range = [...Array(88).keys()].map(i => i - 39);
+      eq(JSON.stringify([...gap.keys()]), JSON.stringify(range), "the gap ledgers: engine semitones −39 … 48");
+      eq(JSON.stringify([...continued.keys()]), JSON.stringify(range), "the continued lines: the same");
+      for (const s of range) {
+        const lines = CNBLedgerSet.lines(oval, s);
+        eq(gap.get(s), pos(lines.gapLedgers), `semitone ${s}: its gap ledgers`);
+        eq(continued.get(s), pos(lines.continued), `semitone ${s}: its continued lines`);
+      }
+      eq(gap.get(0), "-6", "C at 0: its C ledger, a gap ledger");
+      eq(continued.get(-2), "-10 -8", "A♯ at −2: the continued lines at −4 and −8");
+      lacks(ly, "cnb:note-ledgers-by-semitone", "no key signature: one ledger table");
+      contains(ly, "(event-cause grob) 'pitch))\n         cnb:ledgers-by-semitone))", "the notes read it");
+      lacks(ly, "cnb:continued-line-", "like the staff lines: no style setting, the engine's live link");
+      delete oval.ledgers.lineStyle;
+      eq(CNBLilypond.generate(oval).replace(/^%% Date: .*$/m, ""), ly.replace(/^%% Date: .*$/m, ""), "no lineStyle is like the staff lines");
+    }},
+
+  { name: "ledgers: a custom line style writes its thickness and colour, and its length and join when not the engine's defaults (session 96)", fn: () => {
+      const kite = JSON.parse(readFileSync(path.join(CNB_DIR, "fixtures", "kite-4-369-config.json"), "utf8"));
+      kite.ledgers.lineStyle = { thickness: 0.15, color: "#1a1a1a", length: 2.5, join: false };
+      const b = CNBLilypond.sectionB(kite);
+      contains(b, "#(set! cnb:continued-line-thickness 0.15)", "the thickness, staff spaces");
+      contains(b, "#(set! cnb:continued-line-color \"#1a1a1a\")", "the colour");
+      contains(b, "#(set! cnb:continued-line-length 2.5)", "the length, notehead widths");
+      contains(b, "#(set! cnb:continued-line-join #f)", "join off");
+      contains(b, "#(set! cnb:continued-lines-by-semitone", "the table");
+      kite.ledgers.lineStyle = { thickness: 0.1, color: "#000000", length: 2, join: true };
+      const d = CNBLilypond.sectionB(kite);
+      contains(d, "#(set! cnb:continued-line-thickness 0.1)", "a custom thickness is always written");
+      contains(d, "#(set! cnb:continued-line-color \"#000000\")", "so is a custom colour");
+      lacks(d, "cnb:continued-line-length", "a length of 2 is the engine's default");
+      lacks(d, "cnb:continued-line-join", "join on is the engine's default");
+    }},
+
+  { name: "ledgers: a key signature's marks keep their continued lines as ledgers, and the notes then read a table of their own (session 96)", fn: () => {
+      const kite = CNBConfigIO.loadFromText(readFileSync(path.join(CNB_DIR, "fixtures", "kite-4-369-config.json"), "utf8")).config;
+      kite.keys.enabled = true;
+      kite.keys.keySignature.enabled = true;
+      const ly = CNBLilypond.generate(kite);
+      const tableOf = name => new Map([...ly.split(name)[1].split("     ))")[0]
+        .matchAll(/\((-?\d+) \. \(([^)]*)\)\)/g)].map(m => [Number(m[1]), m[2].trim()]));
+      const marks = tableOf("#(define cnb:ledgers-by-semitone");
+      const notes = tableOf("#(define cnb:note-ledgers-by-semitone");
+      eq(marks.get(24), "10 12 14", "the scale stack's C at 24 takes its continued lines as ledgers");
+      eq(notes.get(24), "", "a note at 24 takes none: its lines are the engine's continued lines");
+      eq(tableOf("#(set! cnb:continued-lines-by-semitone").get(24), "10 12 14", "which the continued table gives");
+      contains(ly, "(event-cause grob) 'pitch))\n         cnb:note-ledgers-by-semitone))", "the notes read their own table");
+      kite.keys.keySignature.enabled = false;
+      lacks(CNBLilypond.generate(kite), "cnb:note-ledgers-by-semitone", "the signature off: one table");
     }},
 
   { name: "ledgers: beyondStaff \"octave-pattern\" keys by engine semitone on a moved staff and changes nothing under a pitch axis (session 94)", fn: () => {
@@ -354,18 +514,25 @@ export const tests = [
         const cards = [...Array(13).keys()].map(pc => withDomStub(container => {
           const svg = CNBCard.render(container, grid, config, { pc, duration: "crotchet" }).children[1];
           const rects = svg.children.find(c => c.getAttribute("class") === "cnb-ledger-set").children;
-          return [...new Set(rects.map(r => Math.round(
-            (middleY - Number(r.getAttribute("y")) - Number(r.getAttribute("height")) / 2) / half * 1e4) / 1e4))]
+          // The continued lines (session 96) are the engine's own, apart
+          // from LilyPond's ledgers.
+          const at = continued => [...new Set(rects
+            .filter(r => (r.getAttribute("class") === "cnb-continued-line") === continued)
+            .map(r => Math.round(
+              (middleY - Number(r.getAttribute("y")) - Number(r.getAttribute("height")) / 2) / half * 1e4) / 1e4))]
             .sort((a, b) => a - b);
+          return { ledgers: at(false), continued: at(true) };
         }));
         const music = [...Array(13).keys()].map(pc => `<${pitch(pc - shift)} ${pitch(pc + 12 - shift)}>4 r4`).join(" ");
         const { chords, error } = await measureLedgers(engine, CNBLilypond.generate(config), music);
         if (error) { failures.push(`${name}: ${error.slice(0, 400)}`); continue; }
         if (chords.length !== 13) { failures.push(`${name}: ${chords.length} chords engraved`); continue; }
+        const same = (got, want) => got.length === want.length && got.every((p, i) => Math.abs(p - want[i]) <= 2e-3);
         cards.forEach((want, pc) => {
-          const got = chords[pc].ledgers;
-          if (got.length !== want.length || got.some((p, i) => Math.abs(p - want[i]) > 2e-3)) {
-            failures.push(`${name} pc ${pc}: engraved ledgers at ${JSON.stringify(got)}, preview ${JSON.stringify(want)}`);
+          for (const kind of ["ledgers", "continued"]) {
+            if (!same(chords[pc][kind], want[kind])) {
+              failures.push(`${name} pc ${pc}: engraved ${kind} at ${JSON.stringify(chords[pc][kind])}, preview ${JSON.stringify(want[kind])}`);
+            }
           }
         });
       }
@@ -374,9 +541,10 @@ export const tests = [
 
   // Engine round trip (sessions 90 and 94, LY spec §5.7): the four reference
   // notations set ledgers.beyondStaff "octave-pattern", so a single note on
-  // every key of the piano, A0 to C8, engraves its continued lines and gap
-  // ledgers (CNBLedgerSet.noteLedgers), as ledgers until session 96. Skips
-  // with the reason logged without LilyPond or the engine.
+  // every key of the piano, A0 to C8, engraves its continued lines (engine
+  // 1.11.0's, since session 96) and its gap ledgers (LilyPond's), each as
+  // CNBLedgerSet.lines gives them. Skips with the reason logged without
+  // LilyPond or the engine.
   { name: "ledgers (engine): the four reference notations engrave the staff extensions and gap ledgers over the piano's range", fn: async () => {
       const engine = findEngine();
       if (engine.skip) { console.log(`      (skipped: ${engine.skip})`); return; }
@@ -397,16 +565,154 @@ export const tests = [
         if (error) { failures.push(`${f}: ${error.slice(0, 400)}`); continue; }
         if (chords.length !== engineSemis.length) { failures.push(`${f}: ${chords.length} notes engraved`); continue; }
         engineSemis.forEach((e, i) => {
-          const semis = CNBLedgerSet.noteLedgers(config, e + shift);
-          const want = semis.map(l => CNBStaff.lilypondPosition(config, l)).sort((a, b) => a - b);
-          const got = chords[i].ledgers;
-          if (chords[i].semitones[0] !== e) failures.push(`${f}: note ${i} engraved at ${chords[i].semitones}, written ${e}`);
-          else if (got.length !== want.length || got.some((p, j) => Math.abs(p - want[j]) > 2e-3)) {
-            failures.push(`${f} semitone ${e}: engraved ledgers at ${JSON.stringify(got)}, the rule ${JSON.stringify(want)}`);
+          const lines = CNBLedgerSet.lines(config, e + shift);
+          if (chords[i].semitones[0] !== e) { failures.push(`${f}: note ${i} engraved at ${chords[i].semitones}, written ${e}`); return; }
+          for (const [kind, semis] of [["ledgers", lines.gapLedgers], ["continued", lines.continued]]) {
+            const want = semis.map(l => CNBStaff.lilypondPosition(config, l)).sort((a, b) => a - b);
+            const got = chords[i][kind];
+            if (got.length !== want.length || got.some((p, j) => Math.abs(p - want[j]) > 2e-3)) {
+              failures.push(`${f} semitone ${e}: engraved ${kind} at ${JSON.stringify(got)}, the rule ${JSON.stringify(want)}`);
+            }
           }
         });
       }
       if (failures.length > 0) throw new Error(failures.join("\n    "));
+    }},
+
+  // Engine round trip (session 96, LY spec 1.3.28 §5.7): engine 1.11.0 draws
+  // the continued lines as the preview does. On the four reference
+  // notations, every note A0 to C8, chords and runs, and the engine's breaks
+  // and non-breaks (its handoff, §2), at cnb:default-magnify 1, 7/4 and 5/2
+  // and under \magnifyStaff; and a custom style. Skips with the reason logged
+  // without LilyPond or the engine.
+  // The probe's reading of a box (session 96): LilyPond prints a
+  // round-filled-box with its left and bottom extents negated. Boxes of
+  // known extent, printed by LilyPond itself (one coloured, as a custom
+  // style's lines are), read back through continuedLines as their ends,
+  // middle and thickness. Skips with the reason logged without LilyPond.
+  { name: "the probe reads LilyPond's round-filled-box: known boxes come back as their ends, staff position and thickness", fn: async () => {
+      const engine = findEngine();
+      if (engine.skip) { console.log(`      (skipped: ${engine.skip})`); return; }
+      const BOXES = [
+        { x: [-1, 3], y: [0.5, 0.7], color: null },          // above the middle, left of the origin
+        { x: [2, 5], y: [-1.05, -0.95], color: [0.8, 0, 0] }, // below it, right of the origin, coloured
+        { x: [-4, -2.5], y: [-3.1, -2.9], color: null },     // wholly left and below
+      ];
+      const scheme = BOXES.map(({ x, y, color }) => {
+        const box = `(ly:round-filled-box (cons ${x[0]} ${x[1]}) (cons ${y[0]} ${y[1]}) 0)`;
+        const s = color ? `(stencil-with-color ${box} '(${color.join(" ")}))` : box;
+        return `#(begin (display "CNB-BOX ") (write (ly:stencil-expr ${s})) (newline))`;
+      }).join("\n");
+      const dir = mkdtempSync(path.join(os.tmpdir(), "cnb-box-"));
+      try {
+        writeFileSync(path.join(dir, "box.ly"), `\\version "2.24.2"\n${scheme}\n`, "utf8");
+        const output = await new Promise(resolve => execFile(engine.lilypond, [...NO_PAGES, "-o", path.join(dir, "out"), "box.ly"],
+          { cwd: dir, timeout: 120000, windowsHide: true }, (error, stdout, stderr) => resolve(`${stdout}\n${stderr}`)));
+        const printed = [...output.matchAll(/^CNB-BOX (.*)$/gm)].map(m => m[1]);
+        eq(printed.length, BOXES.length, `LilyPond printed every box:\n${output}`);
+        assert(/^\(round-filled-box 1\.0 3\.0 -0\.5 0\.7 0\.0\)$/.test(printed[0].trim()),
+          `x −1…3, y 0.5…0.7 prints its left and bottom negated: ${printed[0]}`);
+        const x0 = 10, space = 2;
+        BOXES.forEach((b, i) => {
+          const lines = continuedLines(printed[i], x0, space);
+          eq(lines.length, 1, `box ${i}: one line read from ${printed[i]}`);
+          const [l] = lines;
+          const near = (a, e, what) => assert(Math.abs(a - e) < 1e-9, `box ${i} ${what}: ${a}, expected ${e} (${printed[i]})`);
+          near(l.left, x0 + b.x[0], "left end");
+          near(l.right, x0 + b.x[1], "right end");
+          near(l.position, (b.y[0] + b.y[1]) / space, "staff position (half staff spaces)");
+          near(l.thickness, (b.y[1] - b.y[0]) / space, "thickness (staff spaces)");
+          if (b.color) b.color.forEach((v, j) => near(l.color[j], v, `colour ${j}`));
+          else eq(l.color, null, `box ${i}: no colour`);
+        });
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    }},
+
+  { name: "continued lines (engine): every line's height, thickness and length and every joined run's ends are the preview's, within 0.001 staff spaces", fn: async () => {
+      const engine = findEngine();
+      if (engine.skip) { console.log(`      (skipped: ${engine.skip})`); return; }
+      const load = f => CNBConfigIO.loadFromText(readFileSync(path.join(CNB_DIR, "fixtures", f), "utf8")).config;
+      const names = ["c", "cis", "d", "dis", "e", "f", "fis", "g", "gis", "a", "ais", "b"];
+      const pitch = e => {
+        const octave = Math.floor(e / 12);
+        return names[((e % 12) + 12) % 12] + (octave >= 0 ? "'".repeat(octave + 1) : ",".repeat(-octave - 1));
+      };
+      // Each case: its music, and the time steps (whole notes) before which
+      // a run breaks for something other than a note without the line: a
+      // rest in every voice, a clef or key change, a double or final bar. A
+      // system break is read from the engraving.
+      const CASES = {
+        "a chord of a second, and another chord": { music: "<c' d'>4 r <b d'>4 r", breaks: [0.5] },
+        "a run of eighths": { music: "c'8 b a g f e d c", breaks: [] },
+        "a run of sixteenths": { music: "c'16 b a g c' b a g c'4", breaks: [] },
+        // Minims: in repeat mode a line reaches beyond the repeated group.
+        "an ordinary bar line and accidentals": { music: "c'2 bes | a ais", breaks: [], duration: "minim" },
+        "a note that takes no line": { music: "c'4 e' c' r", breaks: [] },
+        "a rest in every voice": { music: "c'4 r c' b", breaks: [0.5] },
+        "a rest in one voice": { music: "<< { c'4 r c' r } \\\\ { r b r b } >>", breaks: [] },
+        "a clef change": { music: "c'4 b \\set Staff.forceClef = ##t \\clef treble c' b", breaks: [0.5] },
+        "a key change": { music: "c'4 b \\key g \\major c' b", breaks: [0.5] },
+        "double and final bars": { music: "c'4 b \\bar \"||\" c' b \\bar \"|.\" c' b", breaks: [0.5, 1] },
+        "a system break": { music: "c'4 b \\break c' b", breaks: [] },
+        "two notes far apart": { music: "\\override Score.SpacingSpanner.spacing-increment = #12 c'4 c'", breaks: [] },
+      };
+      const FOUR = ["kite-4-369-config.json", "oval-4-369-config.json", "oval-3-3579-config.json", "oval-3-48-config.json"];
+      // Every key of the piano, each note on its own.
+      CASES["every note A0 to C8"] = { music: [...Array(88).keys()].map(i => `${pitch(i - 39)}4 r4`).join(" "), everyStep: true };
+      // Each case on each notation at every size: cnb:default-magnify 1, 7/4
+      // and 5/2, and a staff of its own magnified 3/2 (at 7/4).
+      const SIZES = [
+        { label: "magnify 1", magnify: "1" },
+        { label: "magnify 7/4", magnify: "7/4" },
+        { label: "magnify 5/2", magnify: "5/2" },
+        { label: "\\magnifyStaff #3/2", magnify: "7/4", staffWith: "\\magnifyStaff #3/2" },
+      ];
+      const jobs = [];
+      for (const f of FOUR) {
+        for (const size of SIZES) {
+          for (const [name, c] of Object.entries(CASES)) {
+            const config = load(f);
+            config.engine.defaultMagnify = size.magnify;
+            jobs.push({ label: `${f}, ${size.label}, ${name}`, config, staffWith: size.staffWith, ...c });
+          }
+        }
+      }
+      // A custom style: its thickness, colour and length, each note its own line.
+      const custom = load("kite-4-369-config.json");
+      custom.ledgers.lineStyle = { thickness: 0.15, color: "#1a1a1a", length: 2.5, join: false };
+      jobs.push({ label: "kite-4-369-config.json, custom, join off", config: custom, music: "c'4 r c' b r a", breaks: [] });
+      // Eighths close enough that neighbours' lines are cut back, at two sizes.
+      jobs.push({ label: "kite-4-369-config.json, custom, join off, eighths", config: custom, ...CASES["a run of eighths"] });
+      const small = load("kite-4-369-config.json");
+      small.ledgers.lineStyle = custom.ledgers.lineStyle;
+      small.engine.defaultMagnify = "1";
+      jobs.push({ label: "kite-4-369-config.json, custom, join off, eighths, magnify 1", config: small, ...CASES["a run of eighths"] });
+      const joined = load("oval-3-48-config.json");
+      joined.ledgers.lineStyle = { thickness: 0.2, color: "#cc0000", length: 3, join: true };
+      jobs.push({ label: "oval-3-48-config.json, custom, joined", config: joined, ...CASES["a run of eighths"] });
+
+      const failures = [];
+      const engraved = new Map();
+      for (let i = 0; i < jobs.length; i += 6) {
+        const batch = jobs.slice(i, i + 6);
+        const results = await Promise.all(batch.map(j =>
+          measureContinuedLines(engine, CNBLilypond.generate(j.config), j.music, j.staffWith)));
+        batch.forEach((job, k) => {
+          const { heads, lines, space, error } = results[k];
+          if (error) { failures.push(`${job.label}: ${error.slice(0, 400)}`); return; }
+          compareContinuedLines(job.label, job.config, lines, expectedContinuedLines(job.config, heads, { ...job, space }), failures);
+          // Each notation at each size must engrave lines to compare.
+          const key = job.label.split(", ").slice(0, 2).join(", ");
+          engraved.set(key, (engraved.get(key) || 0) + lines.length);
+        });
+      }
+      for (const f of FOUR) for (const size of SIZES) {
+        const n = engraved.get(`${f}, ${size.label}`) || 0;
+        if (n < 50) failures.push(`${f}, ${size.label}: only ${n} continued lines engraved`);
+      }
+      if (failures.length > 0) throw new Error(failures.slice(0, 40).join("\n    "));
     }},
 
   // ── Key-scoped notehead rules (session 34, LY spec 1.3.9 §6.4) ────────────

@@ -401,19 +401,23 @@ export function measureLines(engine, ly, music) {
 /**
  * Compile an exported config (.ly text) under a score of the given music
  * and report, for each note or chord in order, the staff positions of the
- * ledger lines engraved for it: { chords: [{ semitones, ledgers }] }, with
- * semitones the engine's (middle C = 0) and ledgers in half staff spaces
- * from the middle line, sorted. Or { error } with LilyPond's output when it
- * fails or prints no notehead.
+ * ledger lines engraved for it: { chords: [{ semitones, ledgers, continued }],
+ * lines }, with semitones the engine's (middle C = 0), and ledgers and the
+ * continued lines engine 1.11.0 draws under them (session 96) in half staff
+ * spaces from the middle line, sorted; lines is every continued line
+ * (continuedLines). Or { error } with LilyPond's output when it fails or
+ * prints no notehead.
  *
  * The score is kept on one system, whose one LedgerLineSpanner draws every
- * ledger; each is matched to the chord whose noteheads it is centred nearest
- * to, so the music should keep its chords apart (rests between them).
+ * ledger and continued line; each ledger is matched to the chord whose
+ * noteheads it is centred nearest to, so the music should keep its chords
+ * apart (rests between them), and a chord takes each continued line that
+ * spans its centre.
  *
  * @param {{lilypond:string, dir:string}} engine  from findEngine()
  * @param {string} ly  the exported config
  * @param {string} music  LilyPond music for the score's one staff
- * @returns {Promise<{chords?:{semitones:number[], ledgers:number[]}[], error?:string}>}
+ * @returns {Promise<{chords?:{semitones:number[], ledgers:number[], continued:number[]}[], lines?:object[], error?:string}>}
  */
 export function measureLedgers(engine, ly, music) {
   const score = `\\version "2.24.2"
@@ -449,21 +453,134 @@ export function measureLedgers(engine, ly, music) {
       if (last && Math.abs(last.x - h.x) < 0.05) last.semitones.push(h.semi);
       else chords.push({ x: h.x, semitones: [h.semi], ledgers: [] });
     }
+    const lines = [];
     const span = output.match(/^CNB-LSPAN (\S+) (\S+) (.*)$/m);
     if (span) {
       const [, spanX, space, expr] = span;
       // (translate-stencil (dx . 0.0) …(translate-stencil (0.0 . y)
       // (round-filled-box -left right -bottom top blot))…).
-      const dx = Number((expr.match(/^\(translate-stencil \((\S+) \. \S+\)/) || [, 0])[1]);
-      for (const [, y, l, r] of expr.matchAll(/\(translate-stencil \(0\.0 \. (\S+)\) \(round-filled-box (\S+) (\S+) \S+ \S+ \S+\)\)/g)) {
+      // Since engine 1.11.0 LilyPond's own ledgers may sit beside the
+      // continued lines in a (combine-stencil …), their translation inside it.
+      const dx = Number((expr.match(/\(translate-stencil \((\S+) \. 0\.0\) \((?:combine-stencil|translate-stencil \(0\.0 \.)/) || [, 0])[1]);
+      const ledger = /\(translate-stencil \(0\.0 \. (\S+)\) \(round-filled-box (\S+) (\S+) \S+ \S+ \S+\)\)/g;
+      for (const [, y, l, r] of expr.matchAll(ledger)) {
         const x = Number(spanX) + dx + (Number(r) - Number(l)) / 2;
         const nearest = chords.reduce((a, c) => (Math.abs(c.x - x) < Math.abs(a.x - x) ? c : a));
         nearest.ledgers.push(Math.round(2 * Number(y) / Number(space) * 1e4) / 1e4);
       }
+      // Engine 1.11.0's continued lines (cnb/continued-lines.ly): the boxes
+      // left once the ledgers are taken out, each placed by its own extents.
+      lines.push(...continuedLines(expr.replace(ledger, ""), Number(spanX), Number(space)));
+      for (const c of chords) {
+        c.continued = lines.filter(l => l.left <= c.x && c.x <= l.right).map(l => l.position);
+      }
     }
     return {
-      chords: chords.map(c => ({ semitones: c.semitones.sort((a, b) => a - b), ledgers: [...new Set(c.ledgers)].sort((a, b) => a - b) })),
+      chords: chords.map(c => ({
+        semitones: c.semitones.sort((a, b) => a - b),
+        ledgers: [...new Set(c.ledgers)].sort((a, b) => a - b),
+        continued: [...new Set(c.continued || [])].sort((a, b) => a - b),
+      })),
+      lines,
     };
+  });
+}
+
+/**
+ * The continued lines in a LedgerLineSpanner stencil expression, the
+ * ledgers taken out: each (round-filled-box -left right -bottom top blot),
+ * perhaps coloured, as { position, left, right, thickness }: its staff
+ * position (half staff spaces from the middle line), its ends along the
+ * system (the units of the heads' x) and its thickness in staff spaces.
+ *
+ * The numbers are LilyPond's (Lookup::round_filled_box, ly:round-filled-box):
+ * the left and bottom EXTENTS negated, then the right and top. A box from
+ * x −1 to 3 and y 0.5 to 0.7 prints (round-filled-box 1.0 3.0 -0.5 0.7 0.0),
+ * so with l r b t the four printed numbers its left end is −l, its right r,
+ * its bottom −b, its top t: its thickness t + b and its middle (t − b)/2,
+ * which in half staff spaces is (t − b)/space. The test "the probe reads
+ * LilyPond's round-filled-box" in cnb-lilypond-tests.js has LilyPond print
+ * such boxes and holds this to them.
+ *
+ * @param {string} expr
+ * @param {number} x0  the spanner's x along the system
+ * @param {number} space  the staff space
+ * @returns {{position:number, left:number, right:number, thickness:number}[]}
+ */
+export function continuedLines(expr, x0, space) {
+  const round = v => Math.round(v * 1e4) / 1e4;
+  return [...expr.matchAll(/(?:\(color \(([^)]*)\) )?\(round-filled-box (\S+) (\S+) (\S+) (\S+) \S+\)/g)]
+    .map(([, color, l, r, b, t]) => ({
+      position: round((Number(t) - Number(b)) / space),
+      left: x0 - Number(l),
+      right: x0 + Number(r),
+      thickness: (Number(t) + Number(b)) / space,
+      color: color ? color.trim().split(/\s+/).slice(0, 3).map(Number) : null,
+    }));
+}
+
+/**
+ * Compile an exported config (.ly text) under a score of the given music on
+ * one staff and report its noteheads and the continued lines engine 1.11.0
+ * draws (session 96, LY spec 1.3.28 §5.7): { space, heads, lines }, heads
+ * each { system, semi, when, left, right } (the engine's semitone, its time
+ * step, its X extent) and lines each { system, position, left, right,
+ * thickness, color } (continuedLines: staff position, ends, thickness, and
+ * its colour as RGB 0–1 when one is set), every length in the staff's own
+ * staff spaces along its system; system tells the systems apart. Or
+ * { error } with LilyPond's output when it fails or prints no notehead.
+ * The music may break the line; staffWith goes in the staff's \with block
+ * (\magnifyStaff, say).
+ *
+ * @param {{lilypond:string, dir:string}} engine  from findEngine()
+ * @param {string} ly  the exported config
+ * @param {string} music  LilyPond music for the staff
+ * @param {string} [staffWith]
+ * @returns {Promise<{space?:number, heads?:object[], lines?:object[], error?:string}>}
+ */
+export function measureContinuedLines(engine, ly, music, staffWith = "") {
+  const score = `\\version "2.24.2"
+\\include "config.ly"
+\\new Staff \\with {
+  ${staffWith}
+  \\override NoteHead.after-line-breaking = #(lambda (grob)
+    (let* ((sys (ly:grob-system grob))
+           (ext (ly:grob-extent grob sys X)))
+      (format #t "CNB-CHEAD ~a ~a ~a ~a ~a\\n"
+        (car (ly:grob-spanned-column-rank-interval sys))
+        (ly:pitch-semitones (ly:event-property (event-cause grob) 'pitch))
+        (exact->inexact (ly:moment-main (ly:grob-property (ly:item-get-column grob) 'when)))
+        (exact->inexact (car ext)) (exact->inexact (cdr ext)))))
+  \\override LedgerLineSpanner.after-line-breaking = #(lambda (grob)
+    (let ((stil (ly:grob-property grob 'stencil))
+          (sys (ly:grob-system grob)))
+      (if (ly:stencil? stil)
+        (format #t "CNB-CSPAN ~a ~a ~a ~s\\n"
+          (car (ly:grob-spanned-column-rank-interval sys))
+          (exact->inexact (ly:grob-relative-coordinate grob sys X))
+          (exact->inexact (ly:staff-symbol-staff-space grob))
+          (ly:stencil-expr stil)))))
+} {
+  ${music}
+}
+`;
+  return compile(engine, ly, score).then(({ error, output }) => {
+    const spans = [...output.matchAll(/^CNB-CSPAN (\S+) (\S+) (\S+) (.*)$/gm)];
+    const raw = [...output.matchAll(/^CNB-CHEAD (\S+) (-?\d+) (\S+) (\S+) (\S+)$/gm)];
+    if (error || raw.length === 0 || spans.length === 0) {
+      return { error: `${error ? error.message : "no notehead or ledger spanner was measured"}\n${output}` };
+    }
+    const space = Number(spans[0][3]);
+    const heads = raw.map(([, system, semi, when, left, right]) => ({
+      system: Number(system), semi: Number(semi), when: Number(when),
+      left: Number(left) / space, right: Number(right) / space,
+    }));
+    const ledger = /\(translate-stencil \(0\.0 \. (\S+)\) \(round-filled-box (\S+) (\S+) \S+ \S+ \S+\)\)/g;
+    const lines = spans.flatMap(([, system, x0, sp, expr]) =>
+      continuedLines(expr.replace(ledger, ""), Number(x0), Number(sp)).map(l => ({
+        ...l, system: Number(system), left: l.left / Number(sp), right: l.right / Number(sp),
+      })));
+    return { space, heads, lines };
   });
 }
 

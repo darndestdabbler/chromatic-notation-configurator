@@ -84,7 +84,10 @@ const STYLES_BASELINE = path.join(FIXTURES, "key-signature-styles-baseline.json"
 // files, drawn and exported, when the fixtures took the staff extensions
 // (ledgers.beyondStaff "octave-pattern"): the cards draw each note's
 // continued lines, the row's grid grows to hold them, and a mark beyond the
-// staff takes its continued lines as ledgers.
+// staff takes its continued lines as ledgers. In session 96 the Kite 4-369
+// and Oval-4-369 export probes of key-signature-styles-baseline.json were
+// re-captured, when the export split the staff extensions into the gap
+// ledgers and engine 1.11.0's continued lines; every other probe matched.
 
 /** The keys each probe draws: name, pitch classes and tonic. */
 const SIGNATURE_KEYS = [
@@ -1099,8 +1102,9 @@ export const tests = [
         // and in session 72, when it began writing cnb:multinote-stem-on-head and Kite's minim
         // attachments were centred; and in session 89, when the fixture lost its ledger line;
         // and in session 90, when it took the octave-groups ledgers beyond the staff; and in
-        // session 94, when it took the staff extensions in their place.
-        ["kite", "acc-sized", "27b9c1ad5f5106e7d8d0bea34d24b71fee8cae34def5b6ae82388522d672f0b1"],
+        // session 94, when it took the staff extensions in their place; and in session 96,
+        // when they split into the gap ledgers and engine 1.11.0's continued lines.
+        ["kite", "acc-sized", "b401acffa092d10d1a762dd7b4831b5b4e3330382d10acd9778300ff096ed4bb"],
         ["twinline", "acc-middle", "fa94ec1d0bcf3f208225d7c7fa0fc31cc5fc6e11e3653fa6dbca8c027e10f8e0"],
       ]) {
         const ly = CNBLilypond.generate(saved(source, variant)).replace(/^%% Date: .*$/m, "");

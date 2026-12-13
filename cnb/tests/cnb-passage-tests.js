@@ -100,6 +100,28 @@ export const tests = [
     },
   },
   {
+    name: "render: not joined, neighbours' lines that would touch are cut back as engine 1.11.0 cuts them (session 96)",
+    fn: () => {
+      const style = { thickness: 0.15, color: "#1a1a1a", length: 2.5, join: false };
+      for (const magnify of ["7/4", "1"]) {
+        const config = fixture("kite-4-369", { lineStyle: style });
+        config.engine.defaultMagnify = magnify;
+        const d = draw(config, [-1, 0], { pxPerSemi: 6 });
+        const ss = 3 * 6, hw = 4 / 3 * ss;               // Kite: 3 semitones a staff space, heads 4/3 wide
+        const [a, b] = d.r.notes.map(n => n.x);
+        const gap = 0.1 / (magnify === "1" ? 1 : 7 / 4) * ss;
+        const mid = (a + hw / 2 + b - hw / 2) / 2;
+        const at = d.lines.filter(l => Math.abs(l.y - d.y(-3)) < 1e-6).sort((p, q) => p.x - q.x);
+        eq(at.length, 2, `magnify ${magnify}: each note its own line`);
+        assert(Math.abs(at[0].x + at[0].width - Math.max(mid - gap / 2, a + hw / 2 + hw / 4)) < 1e-6, `magnify ${magnify}: the first cut back to the gap`);
+        assert(Math.abs(at[1].x - Math.min(mid + gap / 2, b - hw / 2 - hw / 4)) < 1e-6, `magnify ${magnify}: the second likewise`);
+        assert(Math.abs(at[0].x - (a - hw / 2 - 0.75 * hw)) < 1e-6, `magnify ${magnify}: the far end keeps its 2.5 widths`);
+      }
+      const joined = draw(fixture("kite-4-369", { lineStyle: { ...style, join: true } }), [-1, 0], { pxPerSemi: 6 });
+      eq(joined.lines.filter(l => Math.abs(l.y - joined.y(-3)) < 1e-6).length, 1, "joined: one run, nothing cut");
+    },
+  },
+  {
     name: "render: a config without beyondStaff draws its notes' ordinary ledgers and no continued line",
     fn: () => {
       const config = CNBConfig.createDefault();

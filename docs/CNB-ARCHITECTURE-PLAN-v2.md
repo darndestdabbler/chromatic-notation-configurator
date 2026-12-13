@@ -389,11 +389,18 @@ ledgers: {
   continued lines in `lineStyle` (like the staff lines by default: 0.1 staff
   spaces, 2 notehead widths, black, square ends) and the rows' grid grows to
   hold them (`CNBCollection.gridRange`); a key signature's marks take them
-  as ledgers (design §6.1). The export writes each pitch's continued lines
-  and gap ledgers together (`CNBLedgerSet.noteLedgers`), as ledgers, to its
-  table over the piano's range, engine semitones −39 (A0) to 48 (C8);
-  session 96 gives them a table of their own, engraved like the staff
-  (engine 1.11.0). Nothing applies under an enabled pitch axis (validation
+  as ledgers (design §6.1). The export writes them over the piano's range,
+  engine semitones −39 (A0) to 48 (C8) (session 96, LY spec 1.3.28 §5.7):
+  drawn like the staff lines or in a custom style, each pitch's gap ledgers
+  to `cnb:ledgers-by-semitone` and its continued lines to
+  `cnb:continued-lines-by-semitone`, which engine 1.11.0 draws as the cards
+  and the step 4 passage do, one line across the neighbouring notes that
+  take it, with a custom style's `cnb:continued-line-thickness`, `-color`,
+  `-length` and `-join`; a key signature's marks keep their continued
+  lines as ledgers, and where their entries differ from the notes' the notes
+  read `cnb:note-ledgers-by-semitone`. Under `lineStyle "ledgers"` both go,
+  together (`CNBLedgerSet.noteLedgers`), to `cnb:ledgers-by-semitone`, as in
+  session 94. Nothing applies under an enabled pitch axis (validation
   warns). **The editor (session 95, design §5.2–§5.3):** step 4, *Staff
   extensions and gap ledgers* (step 2 is *Core staff*), has two sections.
   *Gap ledgers*: None, Regular spacing (the automatic rule) or Custom… (the
@@ -2441,7 +2448,9 @@ This table maps every LilyPond export element (from CNB-LY-EXPORT-SPEC-v1.2) to 
 | `cnb:indent` | `0` | `engine.indent` | If changed |
 | `cnb:collision-threshold` | `2` | `engine.collisionThreshold` | If changed |
 | `cnb:default-staff-line-thickness`, `-color`, `cnb:stem-thickness` | — | none: the preview draws the engine's lines and stems (session 34) | Never (LY spec §5.2a) |
-| `cnb:ledgers-by-semitone` + `NoteHead.ledger-positions` / `no-ledgers` | — (the engine's own ledger rule) | `ledgers` resolved for semitones 0–24 and the mark table's marks (`CNBLedgerSet.ledgersFor`); with `ledgers.beyondStaff` `"octave-pattern"` on a linear staff, engine semitones −39 to 48, each pitch's continued lines and gap ledgers (`CNBLedgerSet.noteLedgers`) | Always (LY spec 1.3.9 §5.7, 1.3.16; 1.3.27) |
+| `cnb:ledgers-by-semitone` + `NoteHead.ledger-positions` / `no-ledgers` | — (the engine's own ledger rule) | `ledgers` resolved for semitones 0–24 and the mark table's marks (`CNBLedgerSet.ledgersFor`); with `ledgers.beyondStaff` `"octave-pattern"` on a linear staff, engine semitones −39 to 48, each pitch's gap ledgers (`CNBLedgerSet.lines`), or with `lineStyle "ledgers"` its continued lines too (`CNBLedgerSet.noteLedgers`) | Always (LY spec 1.3.9 §5.7, 1.3.16; 1.3.27, 1.3.28) |
+| `cnb:continued-lines-by-semitone`, `cnb:note-ledgers-by-semitone` | `'()`, — | `ledgers.beyondStaff` `"octave-pattern"` on a linear staff, not `lineStyle "ledgers"`: each pitch's continued lines (`CNBLedgerSet.lines`), engine semitones −39 to 48; the notes' gap ledgers where a key signature's marks' entries differ | With the setting (LY spec 1.3.28 §5.7), engine 1.11.0; the notes' table only where they differ |
+| `cnb:continued-line-thickness` / `-color` / `-length` / `-join` | `#f` / `#f` (the staff line's) / `2` / `#t` | a custom `ledgers.lineStyle` | Thickness and colour always, length when not 2, join when off (LY spec 1.3.28 §5.7) |
 | `cnb:file-suffix` | `""` | `meta.fileSuffix` | Always |
 | `cnb:notation-label` | `""` | `meta.notationLabel` | Always |
 | `cnb:notation-footnote` | `""` | `meta.notationFootnote` | If non-empty |

@@ -1,7 +1,7 @@
 # CNB LilyPond Export Format Specification — v1.3 (Pitch Axis)
 
-**Version:** 1.3.27 (Pitch axis / I2 relaxation; engine-handoff reconciliation; path units; preview-only settings; sized shape variants; the staff's range follows its middle; engine behaviours under an axis; the clef and the key signature; stem attachment units; ledger lines and key-scoped rules; colours on the noteheads; stems where the notehead's SVG puts them; the breve as tied semibreves; clefs to choose from; the breve's tie below the noteheads; the key signature's mark table; the signature's ledgers; sharps and flats; sharps and flats sized in semitones; the key signature's placed, coloured and layered symbols; the repeated heads' overlap and the breve's tie between its groups; clefs sized about an anchor; noteheads placed by their shape's reference point; a repeated minim's stem on one of its noteheads; the breve in shape mode, a double notehead or two tied semibreves; the preview's clef where the engine engraves it; the 4-369 ledgers beyond the staff; the staff extensions)
-**Date:** December 12, 2026 (1.3.27); December 11, 2026 (1.3.26); November 18, 2026 (1.3.25); November 17, 2026 (1.3.24); November 15, 2026 (1.3.23); November 13, 2026 (1.3.20, 1.3.21, 1.3.22); November 12, 2026 (1.3.19); November 11, 2026 (1.3.14, 1.3.15, 1.3.16, 1.3.17, 1.3.18); November 10, 2026 (1.3.12, 1.3.13); November 9, 2026 (1.3.11); November 8, 2026 (1.3.10); November 7, 2026 (1.3.5, 1.3.6, 1.3.7, 1.3.8, 1.3.9); November 6, 2026 (1.3.4); November 3, 2026 (1.3.2, 1.3.3); October 31, 2026 (1.3.1); July 12, 2026 (1.3 adopted; drafted July 10, 2026)
+**Version:** 1.3.28 (Pitch axis / I2 relaxation; engine-handoff reconciliation; path units; preview-only settings; sized shape variants; the staff's range follows its middle; engine behaviours under an axis; the clef and the key signature; stem attachment units; ledger lines and key-scoped rules; colours on the noteheads; stems where the notehead's SVG puts them; the breve as tied semibreves; clefs to choose from; the breve's tie below the noteheads; the key signature's mark table; the signature's ledgers; sharps and flats; sharps and flats sized in semitones; the key signature's placed, coloured and layered symbols; the repeated heads' overlap and the breve's tie between its groups; clefs sized about an anchor; noteheads placed by their shape's reference point; a repeated minim's stem on one of its noteheads; the breve in shape mode, a double notehead or two tied semibreves; the preview's clef where the engine engraves it; the 4-369 ledgers beyond the staff; the staff extensions; the staff extensions' continued lines)
+**Date:** December 13, 2026 (1.3.28); December 12, 2026 (1.3.27); December 11, 2026 (1.3.26); November 18, 2026 (1.3.25); November 17, 2026 (1.3.24); November 15, 2026 (1.3.23); November 13, 2026 (1.3.20, 1.3.21, 1.3.22); November 12, 2026 (1.3.19); November 11, 2026 (1.3.14, 1.3.15, 1.3.16, 1.3.17, 1.3.18); November 10, 2026 (1.3.12, 1.3.13); November 9, 2026 (1.3.11); November 8, 2026 (1.3.10); November 7, 2026 (1.3.5, 1.3.6, 1.3.7, 1.3.8, 1.3.9); November 6, 2026 (1.3.4); November 3, 2026 (1.3.2, 1.3.3); October 31, 2026 (1.3.1); July 12, 2026 (1.3 adopted; drafted July 10, 2026)
 **Status:** **CANONICAL.** Drafted by
 `docs/session-sets/013-pitch-axis-engine-discovery/` session 2 as
 `docs/planning/CNB-LY-EXPORT-SPEC-v1_3-draft.md`; adopted (renamed into
@@ -117,7 +117,14 @@ baselines are byte-identical. 1.3.27, for both: the staff extensions, §5.7.
 continued beyond it, written as ledgers to the same table over the same
 range; no engine change is needed. The four reference notations set it, so
 the Kite 4-369, Oval-4-369, Oval-3-3579 and Oval-3-48 baselines change; the
-default, sized and Twinline baselines are byte-identical.)*
+default, sized and Twinline baselines are byte-identical. 1.3.28, for both:
+the staff extensions' continued lines, §5.7. With `"octave-pattern"` drawn
+like the staff lines or in a custom style, the export splits each pitch's
+lines: the gap ledgers stay in `cnb:ledgers-by-semitone` and the continued
+lines go to `cnb:continued-lines-by-semitone`, with a custom style's
+`cnb:continued-line-*` settings, which needs engine 1.11.0. The four
+reference baselines change again; the default, sized and Twinline
+baselines are byte-identical.)*
 
 Summary of additions:
 
@@ -144,6 +151,7 @@ Summary of additions:
 | The breve in shape mode (1.3.24, linear and axis alike) | one head | as `durations.breveStyle` says: two heads overlapping, or two heads 1 staff space apart, tied; `cnb:breve-style 'double` (with `cnb:multinote-overlap`) or `'tied`, as engine 1.10.0 engraves it (§4.1d) |
 | The 4-369 ledgers beyond the staff (1.3.26, linear staves) | the table for the cards' pitches, 0–24; LilyPond's ledger every staff space beyond them | with `ledgers.beyondStaff` `"octave-groups"`, the table over the piano's range, engine semitones −39 to 48, the ledgers beyond the staff where the octave groups' lines would be (§5.7); replaced in 1.3.27 |
 | The staff extensions (1.3.27, linear staves) | `"octave-groups"`, the interim rule | with `ledgers.beyondStaff` `"octave-pattern"`, the table over the piano's range, every pitch its staff extensions and gap ledgers (`CNBLedgerSet.noteLedgers`), as ledgers (§5.7) |
+| The continued lines (1.3.28, linear staves) | the staff extensions as LilyPond's ledgers | like the staff lines or custom: the gap ledgers in `cnb:ledgers-by-semitone`, the continued lines in `cnb:continued-lines-by-semitone`, joined across neighbouring notes as engine 1.11.0 draws them, with a custom style's `cnb:continued-line-*`; a key signature's marks keep theirs as ledgers, the notes then reading `cnb:note-ledgers-by-semitone` (§5.7) |
 | Validation | v1.2.1 §8 | pitch-axis checks + the fail-loud gate (§8a) |
 
 ---
@@ -1628,10 +1636,10 @@ staff and beyond it. On 4-369, below the staff:
 
 and above it likewise: C to B, 24 … 35, 27 30 33, and C at 36 27 30 33 39
 42 45. The lines are LilyPond's ordinary ledgers, through the same table,
-so nothing changes in the engine; the preview's cards draw the continued
-lines like the staff lines (`ledgers.lineStyle`, `"staff"` by default),
-which the engraving matches in session 96 with a table of its own (engine
-1.11.0). Until then the export writes them as ledgers.
+so nothing changes in the engine. *(1.3.28: drawn like the staff lines or
+in a custom style, the continued lines are the engine's, in a table of
+their own; written as ledgers only with `ledgers.lineStyle` `"ledgers"`.
+See* The continued lines *below.)*
 
 - **Linear staves only.** Under a pitch axis the setting is not applied,
   and validation warns.
@@ -1650,6 +1658,104 @@ which the engraving matches in session 96 with a table of its own (engine
 measured through `cnb/tests/engine-probe.js`): on the four reference
 notations, a single note on every engine semitone from −39 to 48 engraves
 exactly `CNBLedgerSet.noteLedgers`, within 0.002 half staff spaces.
+
+**The continued lines (1.3.28, session 96).** The preview draws the
+continued lines as the staff itself shown where it is needed: like the
+staff lines by default (`ledgers.lineStyle` `"staff"`, or no `lineStyle`),
+0.1 staff spaces thick, black, square ends, 2 notehead widths long, and one
+line across the neighbouring notes that take it; or in a custom style
+(`{ thickness, color, length, join }`). Since engine 1.11.0 (engine
+session 48, its handoff in
+`docs/session-sets/048-continued-lines/configurator-handoff.md`; released by
+engine session 49) the engine draws them so, and with `"octave-pattern"`
+and either of those styles the export splits each pitch's lines in two
+tables over the same range, engine semitones −39 to 48 (design §6):
+
+```lilypond
+%% Ledger lines — each notehead the preview draws gets the gap ledgers
+%% drawn there, over the piano's range (A0 to C8): …
+#(define cnb:ledgers-by-semitone
+   '((-39 . ()) … (0 . ()) …))
+%% Lines beyond the staff: the staff's line groups continued, drawn by
+%% the engine (1.11.0) — engine semitone → continued-line staff positions.
+#(set! cnb:continued-lines-by-semitone
+   '((-39 . (-38 -36 -34 … -14 -12 -10)) … (0 . (-14 -12 -10)) …
+     (24 . (10 12 14)) …))                  ; Kite 4-369
+#(set! cnb:continued-line-thickness 0.15)   ; custom only
+#(set! cnb:continued-line-color "#1a1a1a")  ; custom only
+#(set! cnb:continued-line-length 2.5)       ; custom, when not 2
+#(set! cnb:continued-line-join #f)          ; custom, when off
+```
+
+- **`cnb:ledgers-by-semitone`** keeps each pitch's gap ledgers
+  (`CNBLedgerSet.lines(config, semi).gapLedgers`), which LilyPond draws as
+  ledgers; an empty entry still turns a head's ledgers off, so LilyPond's
+  rule adds nothing beyond the staff.
+- **`cnb:continued-lines-by-semitone`** holds the continued lines
+  (`.continued`), as staff positions, keyed as the ledgers' table is. The
+  engine draws exactly these, at each height one line across each run of
+  neighbouring note columns that take it, from (length − 1)/2 head widths
+  before the first head to as far after the last, broken by a rest in every
+  voice, a column that does not take the line, a clef or key change, a
+  double or final bar and a system break; not by an ordinary bar line, an
+  accidental, another voice or any distance.
+- **The style.** Like the staff lines writes the table alone: the engine's
+  defaults, `#f` thickness and colour, are the staff line's own, read live
+  from the staff, so `StaffSymbol.thickness` and `\magnifyStaff` follow.
+  Custom also writes `cnb:continued-line-thickness` (staff spaces) and
+  `cnb:continued-line-color` (`"#RRGGBB"`), `cnb:continued-line-length`
+  (notehead widths) when not 2, and `cnb:continued-line-join #f` when join
+  is off: each column its own line, neighbours that would come closer than
+  0.1 of the unmagnified staff space cut back about the middle between
+  their heads, but never to less than a quarter head beyond a head, as
+  LilyPond shortens neighbouring ledgers. The step 4 passage cuts them back
+  the same way.
+- **`ledgers.lineStyle` `"ledgers"`** writes one table, as in 1.3.27, every
+  entry `CNBLedgerSet.noteLedgers`; it needs only engine 1.10.0.
+- **A key signature's marks keep their lines as ledgers.** The engine reads
+  `cnb:ledgers-by-semitone` for a signature's heads (the mark table's marks
+  and a scale stack's, §5.6a), and a signature is not a run of note
+  columns, so a mark's entry is `CNBLedgerSet.noteLedgers`, its continued
+  lines included, as the canvas draws it (design §6.1). Where some mark's
+  entry then differs from a note's at the same semitone, the notes read a
+  table of their own, **`cnb:note-ledgers-by-semitone`**, the gap ledgers,
+  through the export's `cnb:ledgers-of`; without a signature, or when the
+  entries agree, there is one table.
+- **Repeated heads.** In repeat mode a note's head is its whole group, one
+  NoteHead grob, so a line reaches beyond the group: a repeated minim's line
+  is 2 group widths long. The cards size it from the group too.
+- **It needs engine 1.11.0**: on an earlier engine the variables are
+  unbound and LilyPond stops.
+- **Which exports change:** the four reference notations, which draw their
+  continued lines like the staff lines: the Kite 4-369, Oval-4-369,
+  Oval-3-3579 and Oval-3-48 baselines, and the Kite 4-369 and Oval-4-369
+  export probes of the key-signature styles baseline. A config without
+  `"octave-pattern"`, or with `"ledgers"`, exports as in 1.3.27: the
+  default, sized and Twinline baselines and every gallery file are
+  unchanged.
+
+**Verified** by engine round trips (`cnb/tests/cnb-lilypond-tests.js`,
+through `cnb/tests/engine-probe.js`'s `measureLedgers` and
+`measureContinuedLines`), against engine 1.11.0. On the four reference
+notations, a single note on every engine semitone from −39 to 48 engraves
+exactly its gap ledgers and its continued lines, and every card the lines it
+draws. Every continued line's height, thickness and length and every joined
+run's ends are the preview's within 0.001 staff spaces, on the four
+notations, for every note A0 to C8, chords of a second, runs of eighths and
+sixteenths, repeated minims, and each break and non-break above (a rest in
+every voice and in one, a note without the line, clef and key changes,
+double and final bars, a system break, bar lines, accidentals, two voices,
+two notes far apart); at `cnb:default-magnify` 1, 7/4 and 5/2 and under
+`\magnifyStaff #3/2`; and in custom styles, joined and not, their
+thickness, colour and length, the cut-back included.
+
+**Known divergence: `\magnifyStaff` below 1.** LilyPond does not thin
+staff lines below a staff magnification of 1, so under `\magnifyStaff
+#2/3` a staff line, and a continued line like it, is 0.15 of that staff's
+space, not 0.1 (engine handoff 048 §4). The staff lines themselves engrave
+so (§5.6a: LilyPond keeps them at their unmagnified size on a small staff),
+and the preview, which draws every line in the staff's own spaces, does not
+follow it.
 
 ## 6. SECTION C — ADDITIONS
 
@@ -1810,6 +1916,11 @@ engine round-trip test as evidence.
 | `cnb:multinote-overlap` | `#f` or number (a share of the head's width) | `#f` | In repeat mode (§4.1d) — **new 1.3.20**, engine 1.7.0; with `cnb:breve-style 'double` — **1.3.24** |
 | `cnb:breve-style` | `'single` \| `'double` \| `'tied` | `'single` | In shape mode, when `durations.breveStyle` is `"double"` or `"tied"` (§4.1d) — **new 1.3.24**, engine 1.10.0 |
 | `cnb:multinote-stem-on-head` | boolean | `#f` | `#t` in repeat mode (§4.4c) — **new 1.3.23**, engine 1.9.0 |
+| `cnb:continued-lines-by-semitone` | list of (semitone . staff positions) | `'()` | With `ledgers.beyondStaff` `"octave-pattern"` drawn like the staff lines or custom (§5.7) — **new 1.3.28**, engine 1.11.0 |
+| `cnb:continued-line-thickness` | `#f` or number (staff spaces) | `#f`, the staff line's | Custom line style (§5.7) — **new 1.3.28** |
+| `cnb:continued-line-color` | `#f` or `"#RRGGBB"` | `#f`, the staff line's | Custom line style (§5.7) — **new 1.3.28** |
+| `cnb:continued-line-length` | number (notehead widths) | `2` | Custom line style, when not 2 (§5.7) — **new 1.3.28** |
+| `cnb:continued-line-join` | boolean | `#t` | Custom line style, when off (§5.7) — **new 1.3.28** |
 | `cnb:semitones-per-staff-space` | Integer | `2` | Always; `pitchAxis.axisUnitsPerStaffSpace` under an axis (§5.4a) — **clarified 1.3.1** |
 
 ### Procedure Return Alist
@@ -1824,7 +1935,8 @@ engine round-trip test as evidence.
 
 | Version | Date | Changes |
 |---------|------|---------|
-| **1.3.27** | **Dec 12, 2026** | **The staff extensions (session 94): §5.7. `ledgers.beyondStaff` `"octave-pattern"` replaces `"octave-groups"`, which validation refuses: beyond the engraved staff the staff's own lines continue in their line groups, a note taking every line between it and the staff, the one it is on, and the next group once its nominal head reaches it or floats (`reveal`, `floating`, `gapLedgersHold`, `lineStyle` on `ledgers`). The export writes each pitch's continued lines and gap ledgers (`CNBLedgerSet.noteLedgers`) as ledgers to `cnb:ledgers-by-semitone` over engine semitones −39 to 48; session 96 gives them a table of their own. The four reference notations set it, and an engine round trip holds every note A0 to C8 on each to the rule. Output changes only for a config with the setting: the Kite 4-369, Oval-4-369, Oval-3-3579 and Oval-3-48 baselines; the default, sized and Twinline baselines are byte-identical. No engine change.** |
+| **1.3.28** | **Dec 13, 2026** | **The staff extensions' continued lines (session 96, engine sessions 48 and 49): §5.7. With `ledgers.beyondStaff` `"octave-pattern"` drawn like the staff lines or in a custom style, the export splits each pitch's lines over engine semitones −39 to 48: the gap ledgers in `cnb:ledgers-by-semitone`, LilyPond's, and the continued lines in `cnb:continued-lines-by-semitone`, which engine 1.11.0 draws joined across neighbouring notes in the staff line's style; a custom style also writes `cnb:continued-line-thickness` and `-color`, `-length` when not 2 and `-join #f` when off. `"ledgers"` keeps 1.3.27's one table. A key signature's marks keep their continued lines as ledgers, and where their entries differ from the notes' the notes read `cnb:note-ledgers-by-semitone`. Engine round trips hold every line's height, thickness and length and every joined run's ends to the preview within 0.001 staff spaces, at magnifications 1, 7/4 and 5/2 and under `\magnifyStaff`; below a staff magnification of 1 LilyPond keeps the staff line's thickness, a known divergence. Output changes only for a config with the setting drawn like the staff lines or custom: the Kite 4-369, Oval-4-369, Oval-3-3579 and Oval-3-48 baselines; the default, sized and Twinline baselines are byte-identical. Needs engine 1.11.0.** |
+| 1.3.27 | Dec 12, 2026 | The staff extensions (session 94): §5.7. `ledgers.beyondStaff` `"octave-pattern"` replaces `"octave-groups"`, which validation refuses: beyond the engraved staff the staff's own lines continue in their line groups, a note taking every line between it and the staff, the one it is on, and the next group once its nominal head reaches it or floats (`reveal`, `floating`, `gapLedgersHold`, `lineStyle` on `ledgers`). The export writes each pitch's continued lines and gap ledgers (`CNBLedgerSet.noteLedgers`) as ledgers to `cnb:ledgers-by-semitone` over engine semitones −39 to 48; session 96 gives them a table of their own. The four reference notations set it, and an engine round trip holds every note A0 to C8 on each to the rule. Output changes only for a config with the setting: the Kite 4-369, Oval-4-369, Oval-3-3579 and Oval-3-48 baselines; the default, sized and Twinline baselines are byte-identical. No engine change. |
 | 1.3.26 | Dec 11, 2026 | The 4-369 ledgers beyond the staff (session 90): §5.7. A config may set `ledgers.beyondStaff`: `"ledgers"` (the default, LilyPond's ledger every staff space beyond the staff) or `"octave-groups"`, which writes the ledger table over the piano's range, engine semitones −39 (A0) to 48 (C8), each pitch beyond the cards' taking `CNBLedgerSet.octaveGroupLedgers`: every line of the staff's octave groups it passes, the one it is on, the next one beyond it in a group, the nearest one beyond it in a gap when strictly nearer, and its own rules' ledgers. Linear staves only. Kite 4-369 and Oval-4-369 set it; an engine round trip holds every note A0 to C8 on both to the rule. Output changes only for a config with the setting: the Kite 4-369 and Oval-4-369 baselines; the default, sized and Twinline baselines are byte-identical. No engine change. |
 | 1.3.25 | Nov 18, 2026 | The preview's clef where the engine engraves it (session 79): §5.5 *Gutter* and §5.6a. The preview draws the clef 0.75 staff spaces after the staff's start, as engine 1.10.0 engraves every clef, and its gutter on its right only, as the engine adds it; the marks after a glyph clef are spaced from its origin, its path's x = 0, as LilyPond spaces them. Engine round trips hold the clef's left edge and the marks after treble, dozenal, bass and text clefs to the preview within 0.005 staff spaces at magnifications 1, 7/4 and 5/2. Documentation and preview only: export output is unchanged, and the five export baselines are byte-identical. |
 | 1.3.24 | Nov 17, 2026 | The breve in shape mode (session 76, engine 1.10.0): §4.1d. A shape-mode breve whose `durations.breveStyle` is `"double"` is two heads overlapping as a repeated minim's, and `"tied"` two heads 1 staff space apart, tied below them from centre to centre; the export writes `cnb:breve-style 'double` (with `cnb:multinote-overlap`) or `'tied` among the engine settings, and the preview draws the same. An engine round trip holds every card's breve, double and tied, to the preview within 0.001 staff spaces on the default notehead and the tutorial's diamond, at overlaps 1/3 and 0.25. Output changes only for a shape-mode config with such a `breveStyle`; the five export baselines are byte-identical. Needs engine 1.10.0. |

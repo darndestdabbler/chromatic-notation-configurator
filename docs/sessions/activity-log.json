@@ -1634,6 +1634,29 @@
       "what": "step 'browser-uat': its files",
       "reason": "The UAT found step 4's longer name widening the sidebar past its 200 px at 1280 px, so Kite's canvas took two rows: sidebar labels now wrap",
       "by": "claude-code (anthropic, claude-opus-5-5)"
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 96,
+      "dateTime": "2026-12-13T02:57:35.496000-05:00",
+      "task": "Export the staff extensions to engine 1.11.0 (released 2026-12-12; its handoff is lilypond-chromatic-notation-base/docs/session-sets/048-continued-lines/configurator-handoff.md) and hold the engraving to the preview. With ledgers.beyondStaff \"octave-pattern\" on a linear staff and ledgers.lineStyle \"staff\" or a custom style, cnb/src/cnb-lilypond.js splits each pitch's lines over engine semitones -39 to 48: cnb:continued-lines-by-semitone gets the continued lines (CNBLedgerSet.lines(...).continued) and cnb:ledgers-by-semitone the gap ledgers alone; a custom style also writes cnb:continued-line-thickness and -color, -length when not 2 and -join when off (design section 6.2). lineStyle \"ledgers\" keeps session 94's one table, and every config without the staff extensions exports byte for byte as before. A key signature's mark keeps its lines as ledgers: the engine reads cnb:ledgers-by-semitone for signature heads, so where a mark's entry would differ from a note's at the same semitone the notes read a table of their own through the export's cnb:ledgers-of, written only then. The four reference fixtures' baselines are regenerated; the default, sized and Twinline baselines and every gallery file are unchanged. cnb/tests/engine-probe.js learns to read the engine's continued lines beside the ledgers, and an engine round trip holds, on the four notations, every note from -39 to 48, chords, runs and the handoff's breaks and non-breaks, each line's height, thickness and length and each joined run's ends, to the preview (the cards and CNBPassage's runs) within 0.001 staff spaces, at cnb:default-magnify 1, 7/4 and 5/2 and under \\magnifyStaff above 1 (below 1 LilyPond does not thin staff lines, the known divergence LY spec section 5.6a records). The LY spec gains 1.3.28, section 5.7's continued lines (1.3.27 is session 94's), and the architecture plan's sections 4.4 and 9 follow. No change to the rule or the editor, and no version bump.",
+      "releasable": false
+    },
+    {
+      "kind": "amendment",
+      "sessionNumber": 96,
+      "dateTime": "2026-12-13T03:05:23.704000-05:00",
+      "what": "step 'export-tables': its files",
+      "reason": "The Kite 4-369 and Oval-4-369 export probes of the key-signature styles baseline, and the inline hash of the Kite acc-sized export in cnb-key-signature-tests.js, pin exports this step changes (the split tables); every other probe matched its hash.",
+      "by": "claude-code (anthropic, claude-opus-5-5)"
+    },
+    {
+      "kind": "amendment",
+      "sessionNumber": 96,
+      "dateTime": "2026-12-13T03:20:41.520000-05:00",
+      "what": "step 'engine-round-trip': its files",
+      "reason": "The round trip found the step-4 passage cutting back unjoined neighbouring lines to 0.3 staff spaces, where engine 1.11.0 cuts them to 0.1 of the unmagnified staff space and keeps a quarter head beyond each head; the passage follows the engine, with its test.",
+      "by": "claude-code (anthropic, claude-opus-5-5)"
     }
   ]
 }
