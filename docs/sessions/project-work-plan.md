@@ -108,7 +108,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 94 | The staff extensions' rule and schema | no | 2026-12-12 |
 | 95 | The Core staff and Staff extensions steps | no | 2026-12-12 |
 | 96 | The staff extensions reach LilyPond | no | 2026-12-13 |
-| 97 | The changelog and version 1.3.0 | — | not declared |
+| 97 | The changelog and version 1.3.0 | no | 2026-12-13 |
 | 98 | Release 1.3.0 (release: 1.3.0) | — | not declared |
 
 ### Session 2 — Consumer rethread (P3)
@@ -970,3 +970,9 @@ Export the staff extensions to engine 1.11.0 (released 2026-12-12; its handoff i
 
 - 2026-12-13 — step 'export-tables': its files: The Kite 4-369 and Oval-4-369 export probes of the key-signature styles baseline, and the inline hash of the Kite acc-sized export in cnb-key-signature-tests.js, pin exports this step changes (the split tables); every other probe matched its hash. (claude-code (anthropic, claude-opus-5-5))
 - 2026-12-13 — step 'engine-round-trip': its files: The round trip found the step-4 passage cutting back unjoined neighbouring lines to 0.3 staff spaces, where engine 1.11.0 cuts them to 0.1 of the unmagnified staff space and keeps a quarter head beyond each head; the passage follows the engine, with its test. (claude-code (anthropic, claude-opus-5-5))
+
+### Session 97 — The changelog and version 1.3.0
+
+**Releasable: no.**
+
+Set the trunk to version 1.3.0 for the release the next session publishes. CHANGELOG.md's 1.3.0 entry loses "(unreleased)" and is dated, opens with a sentence saying what the release is, as 1.2.0's does, gains a Before you upgrade section (the four reference notations' exports need engine 1.11.0, checked against their export baselines and the round trips' engine requirement), and covers sessions 94-96: its staff-extensions entry is brought up to date (session 95's Core staff and Staff extensions and gap ledgers steps give the settings their controls, and session 96's export writes the continued lines to their own table, which engine 1.11.0 draws joined across neighbouring notes in the staff line's or a custom style). version.json, the product version (package.json is dev tooling and carries none, and the page shows none), reads 1.3.0; the project plan's releases line follows it. The README's Current Status says 1.3.0 is the latest release and what it brings, its engine requirement says 1.11.0, and its reference notations say the continued lines are engraved by the engine rather than as ledgers; the tutorial's step 4, which already names the staff extensions, says they engrave with engine 1.11.0. No code, fixture or export changes; no tag or deploy.

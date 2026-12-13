@@ -487,10 +487,11 @@ config:
 
 then run `lilypond -dbackend=svg my-score.ly` with LilyPond 2.24.x or
 2.26.x (the engine supports 2.26 from its 1.1.0; other versions are
-untested). Use engine 1.10.0 or later: it engraves everything the
+untested). Use engine 1.11.0 or later: it engraves everything the
 Configurator exports, and an export that uses a newer feature (repeated
-heads' overlap, a sized dozenal clef, a Hollows breve) stops an older
-engine with an unbound variable. See the
+heads' overlap, a sized dozenal clef, a Hollows breve, the staff
+extensions' continued lines) stops an older engine with an unbound
+variable. See the
 engine README for engine installation, options, and its test tooling.
 
 ### A worked example, checked in
@@ -502,7 +503,8 @@ no ledger lines on the staff. All four continue their staff beyond it
 (`ledgers.beyondStaff` `"octave-pattern"`, from A0 to C8, the design in
 `docs/planning/lines-beyond-the-staff-design.md`): a note beyond the staff
 takes the staff's own lines, a whole group of them at a time, drawn like
-the staff lines on the cards and engraved as ledgers for now; on 4-369 the
+the staff lines on the cards and engraved so by the engine, one line
+across the neighbouring notes that take it; on 4-369 the
 C just below the staff takes the group at A, F♯ and D♯. Oval-3-3579
 uses the 3-5-7-9 staff and Oval-3-48 the 4-8 staff, below. Any config exports headlessly with
 `node cnb/fixtures/export-config.mjs <config.json> [out.ly]`.
@@ -893,9 +895,11 @@ The same JSON config drives both the live preview and the LilyPond export.
 
 ## Current Status
 
-Version 1.2.0 is the latest release, and the site runs it. It brings ovals
-at five angles under More ovals, two more reference notations (Oval-3-3579
-and Oval-3-48), and 45deg-369 renamed Oval-4-369.
+Version 1.3.0 is the latest release, and the site runs it. It brings the
+staff extensions: beyond the core staff a note takes the staff's own lines,
+in their groups, chosen and previewed in step 4, Staff extensions and gap
+ledgers, and engraved by the engine as the cards draw them. Kite 4-369 no
+longer has a ledger line.
 All rendering, export and UI modules are built and covered by the unit suite
 and the browser UAT, and engine round trips hold the engraving of the
 reference notations and the tutorial's notation to the preview. What changed

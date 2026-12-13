@@ -1,6 +1,27 @@
 # Changelog
 
-## 1.3.0 (unreleased)
+## 1.3.0 (2026-12-13)
+
+Beyond the core staff the staff can continue: a note above or below it
+takes the staff's own lines, in their groups, chosen and previewed in step
+4, and the engine engraves them as the cards draw them. Kite 4-369 loses
+its one ledger line. A config saved in 1.2.0 opens as before.
+
+### Before you upgrade
+
+- **The reference notations' exports need engine 1.11.0 or later.** Kite
+  4-369, Oval-4-369, Oval-3-3579 and Oval-3-48 continue their staff, drawn
+  like the staff lines, so their exports write
+  `cnb:continued-lines-by-semitone`, which engine 1.11.0 reads; on an
+  earlier engine LilyPond stops on the unbound variable. So does any
+  notation exported with Staff extensions, unless its line style is Like
+  ledger lines, which needs only engine 1.10.0.
+- **Nothing else changes in an export.** A config without
+  `ledgers.beyondStaff`, or with Ordinary ledger lines, exports as in
+  1.2.0: the default, sized and Twinline baselines and every gallery file
+  are byte for byte the same.
+
+### The staff extensions
 
 - **Kite 4-369 has no ledger line.** The reference notation had one ledger
   template, at C, drawn for C, C♯ and D; 4-369 needs no ledger lines, for
@@ -18,13 +39,37 @@
   staff takes the staff's own lines continued, in their groups: every line
   between it and the staff, the one it is on, and the next group whole once
   the note reaches it or floats touching no line. On 4-369 C at 0 takes the
-  group at −9, −6 and −3, and B at −13 the group below it too. The cards
-  draw the lines like the staff lines, and the export writes them, with the
-  notation's own ledgers, to its ledger table over the piano's range, A0 to
-  C8 (LY spec §5.7). Its settings, `reveal`, `floating`, `gapLedgersHold`
-  and `lineStyle`, are kept on `ledgers`; there is no control for them yet.
-  All four reference notations set it. A config without it means
-  `"ledgers"`, LilyPond's rule, and is unchanged.
+  group at −9, −6 and −3, and B at −13 the group below it too. Its
+  settings, `reveal`, `floating`, `gapLedgersHold` and `lineStyle`, are kept
+  on `ledgers`. All four reference notations set it. A config without it
+  means `"ledgers"`, LilyPond's rule, and is unchanged.
+- **Step 4, Staff extensions and gap ledgers.** Step 2 is now
+  **Core staff**, and step 4 has two sections. **Gap ledgers**: None, Regular
+  spacing or Custom…, the ledgers in the staff's gaps. **Above and below
+  the core staff**: Ordinary ledger lines, or Staff extensions, with
+  **Show** (the next group whole or its nearest line), **A note floating in
+  the gap**, **A gap ledger the notehead touches** (when the notation has
+  gap ledgers) and **Line style** (Like the staff lines, Like ledger lines,
+  or Custom… with its thickness, colour, length and join). Each choice is a
+  row of picture cards, the notes it changes drawn under each option, and a
+  strip beneath shows a rising and a falling run of beamed eighths through
+  the next line group, the lines joined across neighbouring notes as the
+  engraving joins them. Under a pitch axis only Ordinary ledger lines is
+  offered.
+- **The engine engraves the continued lines.** The export writes each
+  pitch's lines over the piano's range, A0 to C8, in two tables: its gap
+  ledgers, which LilyPond draws as ledgers, in `cnb:ledgers-by-semitone`,
+  and its continued lines in `cnb:continued-lines-by-semitone`, which engine
+  1.11.0 draws like the staff lines, one line across the neighbouring notes
+  that take it, broken by a rest in every voice, a note without the line, a clef or key
+  change, a double or final bar or a system break (LY spec 1.3.28 §5.7). A
+  custom style also writes `cnb:continued-line-thickness` and `-color`,
+  `-length` when not 2 and `-join #f` when off; Like ledger lines writes
+  every line to the ledger table, as ledgers. A key signature's marks keep
+  their continued lines as ledgers. Engine round trips hold every line and
+  every joined run to the preview within 0.001 staff spaces, for every note
+  A0 to C8 on the four reference notations, at magnifications 1, 7/4 and
+  5/2.
 
 ## 1.2.0
 
