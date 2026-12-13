@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 085 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 085 transcript</h1>
+<p class="stamp">Rendered 2026-11-29T21:30:04.361Z by dabbler-ai-router 3.40.0 at 675b984328449bdd01e673301368a702ac83ce62.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-11-29T16:10:06.004-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 85: Oval-3-48, a fourth reference notation</h3>
+<p><strong>Why.</strong> The operator's reference drawings (session 84, step 5) show 3-semitone ovals on the 4-8 staff, the pitch 2/3 of the way up the head, as Oval-3-3579 has it. The operator asked for it as another reference notation (2026-11-29). Release version proposed: with 1.2.0, a minor version, since it adds a reference notation and breaks no config.</p>
+<ol><li>Register.</li><li>The operator confirms from the drawings:</li></ol>
+<ul><li>the angle, 45° or 60°;</li><li>the ledgers on the 4-8 staff, as drawn or the Automatic ones;</li><li>solid and hollow by turns, and the clef.</li></ul>
+<ol><li>Oval-3-48 as a checked-in, test-gated fixture as Oval-3-3579 is (the SVG, the config with the pitch point as the shape's reference point, the export baseline and the engine round trip), with the README and the 1.2.0 <code>CHANGELOG.md</code> entry following.</li></ol>
+<p>---</p>
+<h2>Work Plan</h2>
+<p>Check in Oval-3-48, a fourth reference notation, from the operator's reference drawings (docs/planning/oval-4-3579-mockups/45DegNoteheads.svg and 60DegNoteheads.svg, the '3 - 48, 2/3 pitch point' system). The operator confirmed from the drawings, during planning on 2026-11-29: the oval is turned 45 degrees (Oval-3-3579's oval, axes 1.42 : 1, 3 semitones tall) with its pitch 2/3 of the way up the head; the ledgers are as drawn, read with that pitch point as an octave from D-sharp to D-sharp, so B, C, C-sharp and D take the C ledger in the staff's middle gap (one override ledger template at C for pitch classes 11, 0, 1 and 2), not the Automatic ledgers, which give D none; solid and hollow by turns as drawn, C hollow (odd pitch classes solid); and the dozenal clef. The decisions are recorded in the investigation document and the decisions log. Then the fixture is checked in as Oval-3-3579 is: its notehead SVG in the Music Glyph Toolkit's format (the same oval, with stem rects 0.13 staff spaces wide for the 4-8 staff's 4 semitones a staff space, centred, their ends on the hole's edge), its config (4-8 staff, the drawn ledgers, the fills, the dozenal clef, repeat mode as Oval-3-3579, the pitch point as the shape's reference point), its export baseline and a Joy to the World round-trip score; tests hold the SVG as imported equal to the config's shape, the export byte-identical to its baseline, its pitch point and drawn ledgers, its stems and ledgers in the engine round trips against the preview, and the score engraving through the engine. The README's worked-example section and the 1.2.0 CHANGELOG entry follow.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-configurator/commit/28cb04808d1ee290d3fb5607782fa1cc40952d1d"><code>28cb04808d1ee290d3fb5607782fa1cc40952d1d</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Record decisions</td><td><p>Record the operator's confirmations from the drawings (2026-11-29, given during this session's planning) in docs/planning/oval-4-3579-investigation.md, as a short section on Oval-3-48 after the Decisions: what the '3 - 48, 2/3 pitch point' system shows when measured (heads 3 semitones tall on the 4-8 staff, read with the pitch 2/3 of the way up as an octave from D-sharp to D-sharp, the C ledger under or over B, C, C-sharp and D, odd pitch classes solid, no clef drawn) and the decisions: 45 degrees with the 2/3 pitch point; the ledgers as drawn, through one override template at C for pitch classes 11, 0, 1 and 2, rather than the Automatic ones, which give D none; solid and hollow by turns as drawn, C hollow; the dozenal clef. Also log them with <code>dabbler session decision --decider operator --headline ... --body ...</code> (which appends to docs/sessions/decisions-log.md).</p></td><td><span class="mono">docs/planning/oval-4-3579-investigation.md</span></td><td><code>node -e const fs=require('fs'); const t=fs.readFileSync('docs/planning/oval-4-3579-investigation.md','utf8'); const d=fs.readFileSync('docs/sessions/decisions-log.md','utf8'); for (const [n,s] of [['investigation',t],['decisions log',d]]) { if (!s.includes('Oval-3-48')) { console.error(n+' does not name Oval-3-48'); process.exit(1); } }</code></td><td>yes</td></tr>
+<tr><td>Fixture</td><td><p>Check in the Oval-3-48 fixture in cnb/fixtures/. oval-3-48.svg: the Oval-3-3579 notehead and hollow (the same 45-degree oval, 3 semitones tall, data-lilypond-* paths in semitones), in the toolkit's format, its stem rects 52 SVG units wide (0.13 staff spaces at 4 semitones a staff space), centred on x 0, their ends on the hole's edge at y -/+81.484, with a comment saying what it is. oval-3-48-config.json: the shape as CNBSvgImporter builds it from that SVG, named oval-3-48, with reference { x: 0, y: -50 } (the pitch 2/3 of the way up); the 4-8 staff (pattern [4, 8], midpoint 12, 4 semitones a staff space); ledgers as drawn, one override template at semitone 0 for pitch classes [11, 0, 1, 2]; a Default rule (oval-3-48, solid, black) and a rule making pitch classes 0, 2, 4, 6, 8 and 10 hollow; the dozenal clef, repeat mode and the other settings as oval-3-3579-config.json has them; meta named Oval-3-48 (suffix -Oval-3-48, label, footnote and description saying what it is). oval-3-48-export-baseline.ly: its export, written with node cnb/fixtures/export-config.mjs. joy-to-the-world-oval-3-48.ly: joy-to-the-world-oval-3-3579.ly's score including this baseline.</p></td><td><span class="mono">cnb/fixtures/oval-3-48.svg</span><br><span class="mono">cnb/fixtures/oval-3-48-config.json</span><br><span class="mono">cnb/fixtures/oval-3-48-export-baseline.ly</span><br><span class="mono">cnb/fixtures/joy-to-the-world-oval-3-48.ly</span></td><td><code>node --input-type=module -e import fs from 'fs'; import { pathToFileURL } from 'url'; import path from 'path'; const imp = p =&gt; import(pathToFileURL(path.resolve(p)).href); const { CNBConfig } = await imp('cnb/src/cnb-config.js'); const { CNBLilypond } = await imp('cnb/src/cnb-lilypond.js'); const c = JSON.parse(fs.readFileSync('cnb/fixtures/oval-3-48-config.json','utf8')); const v = CNBConfig.validate(c); if (!v.valid) { console.error(v.errors); process.exit(1); } const n = s =&gt; s.replace(/\r\n/g,'\n'); if (n(CNBLilypond.generate(c)) !== n(fs.readFileSync('cnb/fixtures/oval-3-48-export-baseline.ly','utf8'))) { console.error('baseline is not the export'); process.exit(2); } for (const f of ['oval-3-48.svg','joy-to-the-world-oval-3-48.ly']) if (!fs.existsSync('cnb/fixtures/'+f)) process.exit(3); if (!fs.readFileSync('cnb/fixtures/joy-to-the-world-oval-3-48.ly','utf8').includes('oval-3-48-export-baseline.ly')) process.exit(4);</code></td><td>yes</td></tr>
+<tr><td>Tests</td><td><p>Hold the fixture with tests beside Oval-3-3579's: in cnb/tests/cnb-svg-importer-tests.js, oval-3-48.svg imports to exactly the config's shape once the pitch point is set, and measures 3 semitones tall; in cnb/tests/cnb-lilypond-tests.js, the export is byte-identical to oval-3-48-export-baseline.ly, it names oval-3-48-ref (the pitch point) and the ledgers are as drawn (CNBLedgerSet.ledgersFor gives B, C, C-sharp and D at 11-14 the ledger at 12, D-sharp at 15 none, D at 2 the ledger at 0), Oval-3-48 joins the ledgers engine round trip, and joy-to-the-world-oval-3-48.ly engraves through the engine as the Oval-3-3579 score's test does; in cnb/tests/cnb-card-tests.js, Oval-3-48 joins the stem engine round trip (every card's stem at the preview's direction, x, thickness and ends). If an engine figure disagrees, report the step blocked with the measurements rather than loosening a tolerance.</p></td><td><span class="mono">cnb/tests/cnb-svg-importer-tests.js</span><br><span class="mono">cnb/tests/cnb-lilypond-tests.js</span><br><span class="mono">cnb/tests/cnb-card-tests.js</span></td><td><code>node cnb/tests/run-tests.js</code></td><td>yes</td></tr>
+<tr><td>Docs</td><td><p>The README's worked-example section says four reference notations are checked in and gains an Oval-3-48 paragraph after Oval-3-3579's (3-semitone ovals tilted 45 degrees on the 4-8 staff, the pitch 2/3 of the way up, solid and hollow by turns with C hollow, B, C, C-sharp and D on the C ledger set with the Staff step's own ledger rules, the dozenal clef, from the operator's reference drawings) with its four files. The 1.2.0 entry of CHANGELOG.md gains 'A fourth reference notation, Oval-3-48', its files and tests, as Oval-3-3579's entry has.</p></td><td><span class="mono">README.md</span><br><span class="mono">CHANGELOG.md</span></td><td><code>node -e const fs=require('fs'); const r=fs.readFileSync('README.md','utf8'); const c=fs.readFileSync('CHANGELOG.md','utf8'); const u=c.split(/^## /m)[1]||''; for (const f of ['oval-3-48.svg','oval-3-48-config.json','oval-3-48-export-baseline.ly','joy-to-the-world-oval-3-48.ly']) { if (!r.includes(f)) { console.error('README lacks '+f); process.exit(1); } } if (!u.startsWith('1.2.0') || !u.includes('Oval-3-48')) { console.error('CHANGELOG 1.2.0 lacks Oval-3-48'); process.exit(2); } if (!/[Ff]our reference notations/.test(r)) process.exit(3);</code></td><td>yes</td></tr>
+</table>
+<p>Non-goals:</p>
+<ul><li>No change to the exporter, the engine, the preview or the Automatic ledger rule: Oval-3-48 is built from what the Configurator already does (a shape's reference point, the Staff step's own ledger rules).</li><li>No 60-degree variant and no new built-in shape: the oval is a fixture's notehead, not added to the notehead panel or More ovals.</li><li>No change to the other reference notations (Kite 4-369, Oval-4-369, Oval-3-3579) or their baselines.</li><li>No release: version.json is not changed and nothing is published; 1.2.0 is released by its own session.</li></ul>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[21:10:06]</span> <span class="muted">run-started</span> session=085 mode=pull</div>
+<div class="line"><span class="at">[21:10:06]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[21:18:27]</span> <span class="muted">run-resumed</span> session=085 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[21:18:27]</span> <span class="muted">answer-taken</span> steps=4</div>
+<div class="line"><span class="at">[21:18:27]</span> <span class="muted">plan-accepted</span> steps=[&quot;record-decisions&quot;,&quot;fixture&quot;,&quot;tests&quot;,&quot;docs&quot;] non_goals=4</div>
+<div class="line"><span class="at">[21:18:27]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[21:18:27]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=record-decisions</div>
+<div class="line"><span class="at">[21:18:49]</span> <span class="muted">run-resumed</span> session=085 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[21:18:49]</span> <span class="muted">answer-taken</span> seq=2 step=record-decisions status=done notes=Oval-3-48 section added to the investigation (measured reading of the 3-48 system and the operator's four decisions); decision D4 logged as the operator's.</div>
+<div class="line"><span class="at">[21:18:49]</span> <span class="muted">report-rejected</span> seq=2 step=record-decisions rejection=1 reasons=[&quot;[files-changed-unchanged] files_changed names 'docs/sessions/decisions-log.md', which the tree did not change since the last accepted step&quot;]</div>
+<div class="line"><span class="at">[21:18:49]</span> <span class="muted">instruction-issued</span> seq=3 kind=rejection step=record-decisions reasons=1</div>
+<div class="line"><span class="at">[21:18:56]</span> <span class="muted">run-resumed</span> session=085 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[21:18:56]</span> <span class="muted">answer-taken</span> seq=3 step=record-decisions status=done notes=Oval-3-48 section added to the investigation (measured reading of the 3-48 system and the operator's four decisions); decision D4 logged through dabbler session decision, which the framework records itself.</div>
+<div class="line"><span class="at">[21:18:56]</span> <span class="muted">step-file-unchanged</span> step=record-decisions file=docs/sessions/decisions-log.md</div>
+<div class="line"><span class="at">[21:18:56]</span> <span class="muted">check-started</span> step=record-decisions argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs'); const t=fs.readFileSync('docs/planning/oval-4-3579-investigation.md','utf8'); const d=fs.readFileSync('docs/sessions/decisions-log.md','utf8'); for (const [n,s] of [['investigation',t],['decisions log',d]]) { if (!s.includes('Oval-3-48')) { console.error(n+' does not name Oval-3-48'); process.exit(1); } }&quot;]</div>
+<div class="line"><span class="at">[21:18:57]</span> <span class="muted">check-ended</span> step=record-decisions argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs'); const t=fs.readFileSync('docs/planning/oval-4-3579-investigation.md','utf8'); const d=fs.readFileSync('docs/sessions/decisions-log.md','utf8'); for (const [n,s] of [['investigation',t],['decisions log',d]]) { if (!s.includes('Oval-3-48')) { console.error(n+' does not name Oval-3-48'); process.exit(1); } }&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[21:18:57]</span> <span class="muted">report-accepted</span> seq=3 step=record-decisions files=[&quot;docs/planning/oval-4-3579-investigation.md&quot;] notes=Oval-3-48 section added to the investigation (measured reading of the 3-48 system and the operator's four decisions); decision D4 logged through dabbler session decision, which the framework records itself.</div>
+<div class="line"><span class="at">[21:18:57]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=fixture</div>
+<div class="line"><span class="at">[21:19:38]</span> <span class="muted">run-resumed</span> session=085 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[21:19:38]</span> <span class="muted">answer-taken</span> seq=4 step=fixture status=done notes=Oval-3-48 fixture: the Oval-3-3579 oval SVG with 4-8 stem rects, its config (shape as imported plus reference 0,-50; 4-8 staff; override ledger at C for pcs 11,0,1,2; even pcs hollow; dozenal clef, repeat mode), the export baseline and the Joy to the World score.</div>
+<div class="line"><span class="at">[21:19:38]</span> <span class="muted">check-started</span> step=fixture argv=[&quot;node&quot;,&quot;--input-type=module&quot;,&quot;-e&quot;,&quot;import fs from 'fs'; import { pathToFileURL } from 'url'; import path from 'path'; const imp = p =&gt; import(pathToFileURL(path.resolve(p)).href); const { CNBConfig } = await imp('cnb/src/cnb-config.js'); const { CNBLilypond } = await imp('cnb/src/cnb-lilypond.js'); const c = JSON.parse(fs.readFileSync('cnb/fixtures/oval-3-48-config.json','utf8')); const v = CNBConfig.validate(c); if (!v.valid) { console.error(v.errors); process.exit(1); } const n = s =&gt; s.replace(/\\r\\n/g,'\\n'); if (n(CNBLilypond.generate(c)) !== n(fs.readFileSync('cnb/fixtures/oval-3-48-export-baseline.ly','utf8'))) { console.error('baseline is not the export'); process.exit(2); } for (const f of ['oval-3-48.svg','joy-to-the-world-oval-3-48.ly']) if (!fs.existsSync('cnb/fixtures/'+f)) process.exit(3); if (!fs.readFileSync('cnb/fixtures/joy-to-the-world-oval-3-48.ly','utf8').includes('oval-3-48-export-baseline.ly')) process.exit(4);&quot;]</div>
+<div class="line"><span class="at">[21:19:38]</span> <span class="muted">check-ended</span> step=fixture argv=[&quot;node&quot;,&quot;--input-type=module&quot;,&quot;-e&quot;,&quot;import fs from 'fs'; import { pathToFileURL } from 'url'; import path from 'path'; const imp = p =&gt; import(pathToFileURL(path.resolve(p)).href); const { CNBConfig } = await imp('cnb/src/cnb-config.js'); const { CNBLilypond } = await imp('cnb/src/cnb-lilypond.js'); const c = JSON.parse(fs.readFileSync('cnb/fixtures/oval-3-48-config.json','utf8')); const v = CNBConfig.validate(c); if (!v.valid) { console.error(v.errors); process.exit(1); } const n = s =&gt; s.replace(/\\r\\n/g,'\\n'); if (n(CNBLilypond.generate(c)) !== n(fs.readFileSync('cnb/fixtures/oval-3-48-export-baseline.ly','utf8'))) { console.error('baseline is not the export'); process.exit(2); } for (const f of ['oval-3-48.svg','joy-to-the-world-oval-3-48.ly']) if (!fs.existsSync('cnb/fixtures/'+f)) process.exit(3); if (!fs.readFileSync('cnb/fixtures/joy-to-the-world-oval-3-48.ly','utf8').includes('oval-3-48-export-baseline.ly')) process.exit(4);&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[21:19:38]</span> <span class="muted">report-accepted</span> seq=4 step=fixture files=[&quot;cnb/fixtures/oval-3-48.svg&quot;,&quot;cnb/fixtures/oval-3-48-config.json&quot;,&quot;cnb/fixtures/oval-3-48-export-baseline.ly&quot;,&quot;cnb/fixtures/joy-to-the-world-oval-3-48.ly&quot;] notes=Oval-3-48 fixture: the Oval-3-3579 oval SVG with 4-8 stem rects, its config (shape as imported plus reference 0,-50; 4-8 staff; override ledger at C for pcs 11,0,1,2; even pcs hollow; dozenal clef, repeat mode), the export baseline and the Joy to the World score.</div>
+<div class="line"><span class="at">[21:19:38]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=tests</div>
+<div class="line"><span class="at">[21:22:57]</span> <span class="muted">run-resumed</span> session=085 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[21:22:57]</span> <span class="muted">answer-taken</span> seq=5 step=tests status=done notes=Oval-3-48 tests: SVG imports to the config's shape and measures 3x3 with stems at the hole; export byte-identical, -ref and ledgers as drawn; joins the stem and ledger engine round trips; the Joy to the World score engraves. 1532 passed.</div>
+<div class="line"><span class="at">[21:22:57]</span> <span class="muted">check-started</span> step=tests argv=[&quot;node&quot;,&quot;cnb/tests/run-tests.js&quot;]</div>
+<div class="line"><span class="at">[21:25:10]</span> <span class="muted">check-ended</span> step=tests argv=[&quot;node&quot;,&quot;cnb/tests/run-tests.js&quot;] outcome=<span class="good">passed</span> seconds=133</div>
+<div class="line"><span class="at">[21:25:10]</span> <span class="muted">report-accepted</span> seq=5 step=tests files=[&quot;cnb/tests/cnb-svg-importer-tests.js&quot;,&quot;cnb/tests/cnb-lilypond-tests.js&quot;,&quot;cnb/tests/cnb-card-tests.js&quot;] notes=Oval-3-48 tests: SVG imports to the config's shape and measures 3x3 with stems at the hole; export byte-identical, -ref and ledgers as drawn; joins the stem and ledger engine round trips; the Joy to the World score engraves. 1532 passed.</div>
+<div class="line"><span class="at">[21:25:10]</span> <span class="muted">instruction-issued</span> seq=6 kind=step step=docs</div>
+<div class="line"><span class="at">[21:25:37]</span> <span class="muted">run-resumed</span> session=085 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[21:25:37]</span> <span class="muted">answer-taken</span> seq=6 step=docs status=done notes=README: four reference notations and an Oval-3-48 paragraph with its four files; CHANGELOG 1.2.0: 'A fourth reference notation, Oval-3-48'.</div>
+<div class="line"><span class="at">[21:25:37]</span> <span class="muted">check-started</span> step=docs argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs'); const r=fs.readFileSync('README.md','utf8'); const c=fs.readFileSync('CHANGELOG.md','utf8'); const u=c.split(/^## /m)[1]||''; for (const f of ['oval-3-48.svg','oval-3-48-config.json','oval-3-48-export-baseline.ly','joy-to-the-world-oval-3-48.ly']) { if (!r.includes(f)) { console.error('README lacks '+f); process.exit(1); } } if (!u.startsWith('1.2.0') || !u.includes('Oval-3-48')) { console.error('CHANGELOG 1.2.0 lacks Oval-3-48'); process.exit(2); } if (!/[Ff]our reference notations/.test(r)) process.exit(3);&quot;]</div>
+<div class="line"><span class="at">[21:25:37]</span> <span class="muted">check-ended</span> step=docs argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs'); const r=fs.readFileSync('README.md','utf8'); const c=fs.readFileSync('CHANGELOG.md','utf8'); const u=c.split(/^## /m)[1]||''; for (const f of ['oval-3-48.svg','oval-3-48-config.json','oval-3-48-export-baseline.ly','joy-to-the-world-oval-3-48.ly']) { if (!r.includes(f)) { console.error('README lacks '+f); process.exit(1); } } if (!u.startsWith('1.2.0') || !u.includes('Oval-3-48')) { console.error('CHANGELOG 1.2.0 lacks Oval-3-48'); process.exit(2); } if (!/[Ff]our reference notations/.test(r)) process.exit(3);&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[21:25:37]</span> <span class="muted">report-accepted</span> seq=6 step=docs files=[&quot;README.md&quot;,&quot;CHANGELOG.md&quot;] notes=README: four reference notations and an Oval-3-48 paragraph with its four files; CHANGELOG 1.2.0: 'A fourth reference notation, Oval-3-48'.</div>
+<div class="line"><span class="at">[21:25:37]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[21:25:37]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[21:25:38]</span> <span class="muted">job-started</span> name=verification pid=17236 log=.dabbler/runs/s85/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[21:26:11]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s85/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[21:26:11]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[21:26:11]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[21:26:12]</span> <span class="muted">run-of-record</span> suite=cnb-unit stage=final-full why=cnb-unit declares whole_at_close command=node cnb/tests/run-tests.js</div>
+<div class="line"><span class="at">[21:26:12]</span> <span class="muted">job-started</span> name=run of record: cnb-unit pid=37628 log=.dabbler/runs/s85/driver/jobs/run-of-record-cnb-unit.log</div>
+<div class="line"><span class="at">[21:28:29]</span> <span class="muted">job-finished</span> name=run of record: cnb-unit exit=<span class="good">0</span> log=.dabbler/runs/s85/driver/jobs/run-of-record-cnb-unit.log</div>
+<div class="line"><span class="at">[21:28:29]</span> <span class="muted">run-of-record</span> suite=cnb-uat stage=final-full why=cnb-uat declares whole_at_close command=npm run uat</div>
+<div class="line"><span class="at">[21:28:30]</span> <span class="muted">job-started</span> name=run of record: cnb-uat pid=41056 log=.dabbler/runs/s85/driver/jobs/run-of-record-cnb-uat.log</div>
+<div class="line"><span class="at">[21:29:55]</span> <span class="muted">job-finished</span> name=run of record: cnb-uat exit=<span class="good">0</span> log=.dabbler/runs/s85/driver/jobs/run-of-record-cnb-uat.log</div>
+<div class="line"><span class="at">[21:29:55]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[21:29:56]</span> <span class="muted">committing</span> subject=Session 85: Oval-3-48, a fourth reference notation</div>
+<div class="line"><span class="at">[21:29:56]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[21:29:59]</span> <span class="muted">landed</span> commit=28cb04808d1ee290d3fb5607782fa1cc40952d1d</div>
+<div class="line"><span class="at">[21:29:59]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[21:29:59]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[21:29:59]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[21:29:59]</span> <span class="muted">job-started</span> name=close pid=49428 log=.dabbler/runs/s85/driver/jobs/close.log</div>
+<div class="line"><span class="at">[21:30:04]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s85/driver/jobs/close.log</div>
+<div class="line"><span class="at">[21:30:04]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[21:30:04]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gpt-5.6-terra</td><td>openai</td><td>api</td><td>0</td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>cnb-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>137s</td><td></td><td></td><td></td><td><span class="mono">node cnb/tests/run-tests.js</span></td></tr>
+<tr><td>cnb-uat</td><td>final-full</td><td><span class="good">passed</span></td><td>85s</td><td></td><td></td><td></td><td><span class="mono">npm run uat</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-cnb-uat</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-cnb-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
