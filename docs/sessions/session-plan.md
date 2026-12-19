@@ -3536,9 +3536,17 @@ that the Trainer can build a pack from it. No release.
    (`crotchet-minim`, `conventional-crotchet`, `conventional-semibreve`,
    `conventional-breve`) are left out, as the other reference fixtures
    carry one shape each, and because the Trainer's loader refuses a shape
-   whose `anchors` is null. The staff, the ledgers (the C ledger for B, C
-   and C♯, ordinary ledgers beyond the staff), the notehead rules, the
-   clef and the key signature stay as the operator set them.
+   whose `anchors` is null. The staff, the gap ledger (the C ledger for
+   B, C and C♯), the notehead rules, the clef and the key signature stay
+   as the operator set them, and the file carries the staff extensions as
+   the other four fixtures do (the operator, 2026-12-19):
+   `beyondStaff: "octave-pattern"`, `reveal: "group"`,
+   `floating: "next-group"`, `gapLedgersHold: true`, `lineStyle: "staff"`.
+   `cnb/fixtures/lines-beyond-the-staff.mjs` and
+   `cnb/fixtures/lines-beyond-the-staff.json`, the Trainer's fixture,
+   gain Oval-4-48 as a fifth notation, its nominal head and its lines for
+   every combination of settings and every semitone from −39 to 48, and
+   the test that pins the fixture to `CNBLedgerSet` takes it.
 3. `cnb/fixtures/oval-4-48-export-baseline.ly`, written by
    `cnb/fixtures/export-config.mjs`, with a baseline test beside the other
    four's in `cnb-lilypond-tests.js`, which also asserts the 4-8 staff,
@@ -3551,15 +3559,15 @@ that the Trainer can build a pack from it. No release.
    `cnb-lilypond-tests.js`) take the fifth, and the README's reference
    notations and `CHANGELOG.md`'s "1.4.0 (unreleased)" name it.
 
-**Non-goals.** No staff extensions for Oval-4-48: it keeps the ordinary
-ledgers the operator designed, so `cnb/fixtures/lines-beyond-the-staff.json`
-stays at four notations. The operator may ask for them before the session
-starts, and the fixture then takes `beyondStaff: "octave-pattern"` and a
-fifth entry there. No change to the other four fixtures. No version bump.
+**Non-goals.** No change to the staff extensions' rule or to the other
+four fixtures, whose entries in `lines-beyond-the-staff.json` stay byte
+for byte. No version bump.
 
-**Tests.** `cnb-lilypond-tests.js` (the baseline, the round trip on the
-fixture), `cnb-card-tests.js`, `cnb-config-tests.js` (the fixture is
-valid); suites `cnb-unit` and `cnb-uat`, whole.
+**Tests.** `cnb-lilypond-tests.js` (the baseline, the continued-lines
+table in it, the round trip on the fixture with a run beyond the staff),
+`cnb-ledger-set-tests.js` and the fixture test (the fifth notation),
+`cnb-card-tests.js`, `cnb-config-tests.js` (the fixture is valid); suites
+`cnb-unit` and `cnb-uat`, whole.
 
 ### Session 102: The changelog and version 1.4.0
 
