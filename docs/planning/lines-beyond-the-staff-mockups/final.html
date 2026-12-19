@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lines beyond the staff: the final steps</title>
+<link rel="stylesheet" href="../../../cnb/assets/fonts/oswald.css">
+<link rel="stylesheet" href="../../../cnb/ui/app.css">
+<style>
+  /* The steps as the operator decided them (design §5), each the page's width: shot at 1440 and 1280 px. */
+  body { background: var(--bg, #f4f3ef); margin: 0; }
+  .sheet { display: block; width: 100%; }
+  .mock-app .shell { min-height: 0; }
+  .mock-app .topbar { position: static; }
+  .mock-app .sidebar-inner { position: static; }
+  .mock-canvas { padding: var(--space-3); overflow: hidden; }
+  .mock-canvas svg { display: block; max-width: 100%; height: auto; }
+  .mock-h { font-size: 16px; margin: 0 0 var(--space-3); }
+  .mock-beyond { border-top: 1px solid var(--line); padding-top: var(--space-4); margin-top: var(--space-4); }
+  .mock-beyond.first { border-top: 0; padding-top: 0; margin-top: 0; }
+  .mock-field .segmented { margin: 4px 0; }
+  .mock-custom { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); align-items: center; margin-top: var(--space-2); }
+  .mock-num { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .mock-num input[type=number] { width: 70px; }
+  .mock-unit { color: var(--ink-2); font-size: 13px; }
+  .mock-check { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .mock-strip-row { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-2); }
+  .mock-strip-row svg { border: 1px solid var(--line); border-radius: var(--radius-s); max-width: 100%; height: auto; }
+  .pic-choice { display: flex; gap: var(--space-3); flex-wrap: wrap; margin: 4px 0; }
+  .pic { border: 1px solid var(--line, #ddd); border-radius: 8px; padding: 6px 8px; background: #fff; cursor: pointer; }
+  .pic.on { border: 2px solid var(--accent, #2f5bd3); padding: 5px 7px; }
+  .pic-label { font-size: 13px; margin-bottom: 4px; }
+  .pic.on .pic-label { color: var(--accent, #2f5bd3); font-weight: 600; }
+</style>
+</head>
+<body>
+<section class="sheet" id="final-core"></section>
+<section class="sheet" id="final-extensions-kite-4-369"></section>
+<section class="sheet" id="final-extensions-oval-3-48"></section>
+<script type="module" src="final.js"></script>
+</body>
+</html>
