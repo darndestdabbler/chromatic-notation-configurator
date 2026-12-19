@@ -3402,19 +3402,23 @@ dozenal clef and the key signature. Joy to the World was engraved in it
 and the operator asked for two things before it joins the reference
 notations: white-filled (false) hollows, a setting the Configurator has,
 and each stem drawn behind its notehead, which neither the Configurator
-nor the engine could set. The operator's config, its export and the
-trial engraving are in `docs/planning/oval-4-48/`
-(`oval-4-48.cnb.json`, `oval-4-48.ly`, `joy-to-the-world-trial.png`; the
-trial set the stem's layer in the score by hand). Release version
-proposed: **1.4.0**, a minor version, since a setting and a reference
-notation are added and no released config breaks. The published schemas,
+nor the engine could set. Comparing the trial with Clairnote's scores,
+the operator then asked for the time signature's size and placement on
+the staff to be configurable as well. The operator's config, its export
+and the trial engravings are in `docs/planning/oval-4-48/`
+(`oval-4-48.cnb.json`, `oval-4-48.ly`, `joy-to-the-world-trial.png`,
+`time-signature-trial.png`; the trials set the stem's layer and the time
+signature in the score by hand). Release version proposed: **1.4.0**, a
+minor version, since settings and a reference notation are added and no
+released config breaks. The published schemas,
 proposed for 1.4.0 until now, follow as 1.5.0.
 
 **The engine's session and release** come first, in
 `lilypond-chromatic-notation-base`: its session 50 adds
-`cnb:stems-behind-heads` and its session 51 releases engine **1.12.0**.
-Session 99 waits for that release. The Trainer's session 133 builds its
-fifth pack from this release and waits for session 102.
+`cnb:stems-behind-heads`, its session 51 the time signature's size and
+placement, and its session 52 releases engine **1.12.0**. Sessions 99 and
+100 wait for that release. The Trainer's session 133 builds its fifth
+pack from this release and waits for session 103.
 
 ### Session 99: Stems behind the noteheads
 
@@ -3448,7 +3452,7 @@ engine 1.12.0. Waits for the engine's 1.12.0 release. No release.
    head in the engraved drawing order when on and after it when off.
 
 **Non-goals.** No change to where a stem attaches, its length or its
-thickness. No fixture sets the field yet (session 100). No version bump.
+thickness. No fixture sets the field yet (session 101). No version bump.
 
 **Tests.** `cnb-config-tests.js` and `cnb-config-io-tests.js` (the field,
 its default, its refusal), `cnb-common-props-editor-tests.js` (the
@@ -3457,19 +3461,78 @@ checkbox, the badge), `cnb-card-tests.js` (the drawing order),
 the browser UAT at 1440 and 1280 px; suites `cnb-unit` and `cnb-uat`,
 whole.
 
-### Session 100: Oval-4-48, the fifth reference notation
+### Session 100: The time signature's size and placement
+
+**Why.** The operator, 2026-12-19, comparing the trial with Clairnote's
+scores (`https://clairnote.org/`, the Blue Danube excerpt): LilyPond's
+own time signature fills the staff from its lowest line to its highest,
+centred on the middle, and is heavy on Oval-4-48; Clairnote's stands
+about two thirds of the staff high and sits low, in the lower octave
+(`clairnote.ly` moves it with a `Y-offset` and leaves its size, on a
+staff compressed to three quarters). A designer sets the time
+signature's size and its placement on the staff, as the clef's size is
+set. The consultation's second trial,
+`docs/planning/oval-4-48/time-signature-trial.png`, shows a signature at
+two thirds of its size moved down. Engine 1.12.0 takes both settings
+(its session 51). Waits for the engine's 1.12.0 release. No release.
+
+1. Register.
+2. A `timeSignature` section of the config: `sizeSemis`, the height of
+   the whole signature, both digits, in semitones, and `centreSemis`, the
+   height of its centre above the staff's midpoint in semitones, negative
+   below; each `null` by default, the engine's own size and placement.
+   `CNBConfig.createDefault()` gives the section with both `null`,
+   `CNBConfig.validate` refuses a value that is neither a number nor
+   `null` and a size that is not positive, and warns when the signature
+   would stand wholly outside the staff; a config without the section
+   loads as the default.
+3. The editor: in the step that holds the clef, under it, **Time
+   signature** with *Size* and *Placement*, each "As LilyPond sets it" or
+   a number of semitones, and a picture of the staff's opening (clef, key
+   signature where enabled, a 2/4 and a 6/8 signature, a first note) that
+   follows the fields. The layout is mocked up and shown to the operator
+   before it is built, as layout changes are.
+4. The preview draws the time signature where the notation's opening is
+   shown, at the size and placement set, with the engine's digits'
+   proportions (`cnb/tests/engine-probe.js` measures them once, and the
+   figures are pinned in a test).
+5. The export writes `#(set! cnb:time-signature-size-semitones …)` and
+   `#(set! cnb:time-signature-centre-semitones …)` with the other engine
+   settings, each only when set: every existing baseline and gallery file
+   exports byte for byte as before. The LY spec gains the section
+   (1.3.29) and the architecture plan names the fields.
+6. An engine round trip: 2/4, 3/4 and 6/8 engraved on the 4-8 and the
+   3-6-9 staves with a size, a centre and both, the signature's height
+   and centre within 0.001 staff spaces of the preview, at
+   `cnb:default-magnify` 1, 7/4 and 5/2.
+
+**Non-goals.** No new digits, signs or fonts, no horizontal placement,
+no change to the clef or the key signature. No fixture sets the fields
+yet (session 101). No version bump.
+
+**Tests.** `cnb-config-tests.js` and `cnb-config-io-tests.js` (the
+section, its defaults, its refusals), the clef step's editor tests (each
+field writes its value, the picture follows), `cnb-lilypond-tests.js`
+(the export lines, the baselines, the round trip); the browser UAT at
+1440 and 1280 px; suites `cnb-unit` and `cnb-uat`, whole.
+
+### Session 101: Oval-4-48, the fifth reference notation
 
 **Why.** The operator's Oval-4-48 joins Kite 4-369, Oval-4-369,
-Oval-3-3579 and Oval-3-48 as a reference notation, with false hollows and
-stems behind the noteheads, so that the Trainer can build a pack from it.
-No release.
+Oval-3-3579 and Oval-3-48 as a reference notation, with false hollows,
+stems behind the noteheads and its time signature sized and placed, so
+that the Trainer can build a pack from it. No release.
 
 1. Register.
 2. `cnb/fixtures/oval-4-48-config.json`, from
    `docs/planning/oval-4-48/oval-4-48.cnb.json`: `engine.falseHollow` true
    as the operator's file has it, `engine.stemsBehindHeads` true, the name
-   Oval-4-48 in `meta` as given. It keeps the one shape its notehead rules
-   name, `oval-hollow-half`; the four unused built-in shapes
+   Oval-4-48 in `meta` as given, and the `timeSignature` the operator sets
+   in the Configurator once session 100 has landed and saves over that
+   file before this session starts; if the file has no `timeSignature`,
+   the session asks the operator and does not choose one. It keeps the
+   one shape its notehead rules name, `oval-hollow-half`; the four
+   unused built-in shapes
    (`crotchet-minim`, `conventional-crotchet`, `conventional-semibreve`,
    `conventional-breve`) are left out, as the other reference fixtures
    carry one shape each, and because the Trainer's loader refuses a shape
@@ -3498,21 +3561,21 @@ fifth entry there. No change to the other four fixtures. No version bump.
 fixture), `cnb-card-tests.js`, `cnb-config-tests.js` (the fixture is
 valid); suites `cnb-unit` and `cnb-uat`, whole.
 
-### Session 101: The changelog and version 1.4.0
+### Session 102: The changelog and version 1.4.0
 
-**Why.** 1.4.0 is complete once session 100 lands. No release: the next
+**Why.** 1.4.0 is complete once session 101 lands. No release: the next
 session publishes.
 
 1. Register.
-2. `CHANGELOG.md`'s "1.4.0 (unreleased)" gains sessions 99 and 100 and is
+2. `CHANGELOG.md`'s "1.4.0 (unreleased)" gains sessions 99 to 101 and is
    dated; `package.json` and the page's version say 1.4.0; the README and
-   the tutorial name five reference notations and the new setting.
+   the tutorial name five reference notations and the new settings.
 
 **Non-goals.** No feature work.
 
 **Tests.** Suites `cnb-unit` and `cnb-uat`, whole, as before a release.
 
-### Session 102: Release 1.4.0 (release: 1.4.0)
+### Session 103: Release 1.4.0 (release: 1.4.0)
 
 The framework packs and publishes what is on the trunk.
 
