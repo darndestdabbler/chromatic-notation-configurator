@@ -3395,8 +3395,134 @@ The framework packs and publishes what is on the trunk.
 
 ## Toward 1.4.0
 
-Planned with the operator on 2026-11-08, then for 1.2.0, and until
-2026-12-12 for 1.3.0. Release version proposed: 1.4.0, a minor version,
+Written in the operator's consultation of 2026-12-19 (in the Trainer). The
+operator designed a new notation, Oval-4-48: 4-semitone tilted ovals in
+three colours, solid and hollow by turns, on the 4-8 staff, with the
+dozenal clef and the key signature. Joy to the World was engraved in it
+and the operator asked for two things before it joins the reference
+notations: white-filled (false) hollows, a setting the Configurator has,
+and each stem drawn behind its notehead, which neither the Configurator
+nor the engine could set. The operator's config, its export and the
+trial engraving are in `docs/planning/oval-4-48/`
+(`oval-4-48.cnb.json`, `oval-4-48.ly`, `joy-to-the-world-trial.png`; the
+trial set the stem's layer in the score by hand). Release version
+proposed: **1.4.0**, a minor version, since a setting and a reference
+notation are added and no released config breaks. The published schemas,
+proposed for 1.4.0 until now, follow as 1.5.0.
+
+**The engine's session and release** come first, in
+`lilypond-chromatic-notation-base`: its session 50 adds
+`cnb:stems-behind-heads` and its session 51 releases engine **1.12.0**.
+Session 99 waits for that release. The Trainer's session 133 builds its
+fifth pack from this release and waits for session 102.
+
+### Session 99: Stems behind the noteheads
+
+**Why.** A designer chooses whether a stem is drawn over its notehead, as
+today, or behind it; the preview shows it and the export hands it to
+engine 1.12.0. Waits for the engine's 1.12.0 release. No release.
+
+1. Register.
+2. `engine.stemsBehindHeads`, a boolean, `false` in
+   `CNBConfig.createDefault()` beside `falseHollow`. `CNBConfig.validate`
+   and `CNBConfigIO.mergeLoaded` refuse a value that is not a boolean in
+   the words they use for `falseHollow`; a config without the field loads
+   as `false`.
+3. The common properties editor (`cnb/ui/common-props-editor.js`) gains a
+   checkbox under *False hollow*, **Stems behind noteheads**, with a line
+   saying that a stem anchored at a notehead's centre is then hidden by
+   the notehead. It writes the field and shows the badge the other rows
+   show when a value is not the default.
+4. The preview's cards (`CNBCard`) draw a note's stem before its notehead
+   when the field is set, and after it as today otherwise, so the preview
+   draws what the engine engraves.
+5. The export (`CNBLilypond`) writes `#(set! cnb:stems-behind-heads #t)`
+   with the other engine settings when the field is set, and nothing when
+   it is not: every existing baseline and gallery file exports byte for
+   byte as before.
+6. The LY spec gains the setting among the engine settings (1.3.28), and
+   the architecture plan's engine section names the field.
+7. An engine round trip (`cnb/tests/engine-probe.js`): a stemmed solid
+   head and a stemmed hollow head, in true-hollow and false-hollow mode,
+   engraved with the setting on and off; the stem is found before the
+   head in the engraved drawing order when on and after it when off.
+
+**Non-goals.** No change to where a stem attaches, its length or its
+thickness. No fixture sets the field yet (session 100). No version bump.
+
+**Tests.** `cnb-config-tests.js` and `cnb-config-io-tests.js` (the field,
+its default, its refusal), `cnb-common-props-editor-tests.js` (the
+checkbox, the badge), `cnb-card-tests.js` (the drawing order),
+`cnb-lilypond-tests.js` (the export line, the baselines, the round trip);
+the browser UAT at 1440 and 1280 px; suites `cnb-unit` and `cnb-uat`,
+whole.
+
+### Session 100: Oval-4-48, the fifth reference notation
+
+**Why.** The operator's Oval-4-48 joins Kite 4-369, Oval-4-369,
+Oval-3-3579 and Oval-3-48 as a reference notation, with false hollows and
+stems behind the noteheads, so that the Trainer can build a pack from it.
+No release.
+
+1. Register.
+2. `cnb/fixtures/oval-4-48-config.json`, from
+   `docs/planning/oval-4-48/oval-4-48.cnb.json`: `engine.falseHollow` true
+   as the operator's file has it, `engine.stemsBehindHeads` true, the name
+   Oval-4-48 in `meta` as given. It keeps the one shape its notehead rules
+   name, `oval-hollow-half`; the four unused built-in shapes
+   (`crotchet-minim`, `conventional-crotchet`, `conventional-semibreve`,
+   `conventional-breve`) are left out, as the other reference fixtures
+   carry one shape each, and because the Trainer's loader refuses a shape
+   whose `anchors` is null. The staff, the ledgers (the C ledger for B, C
+   and C♯, ordinary ledgers beyond the staff), the notehead rules, the
+   clef and the key signature stay as the operator set them.
+3. `cnb/fixtures/oval-4-48-export-baseline.ly`, written by
+   `cnb/fixtures/export-config.mjs`, with a baseline test beside the other
+   four's in `cnb-lilypond-tests.js`, which also asserts the 4-8 staff,
+   `cnb:false-hollow` and `cnb:stems-behind-heads` in it.
+4. `cnb/fixtures/joy-to-the-world-oval-4-48.ly`, as the other reference
+   notations have, engraved on engine 1.12.0 and looked at beside
+   `docs/planning/oval-4-48/joy-to-the-world-trial.png`: the hollows
+   white, no line showing through them, every stem behind its head.
+5. The tests that walk the reference notations (`cnb-card-tests.js`,
+   `cnb-lilypond-tests.js`) take the fifth, and the README's reference
+   notations and `CHANGELOG.md`'s "1.4.0 (unreleased)" name it.
+
+**Non-goals.** No staff extensions for Oval-4-48: it keeps the ordinary
+ledgers the operator designed, so `cnb/fixtures/lines-beyond-the-staff.json`
+stays at four notations. The operator may ask for them before the session
+starts, and the fixture then takes `beyondStaff: "octave-pattern"` and a
+fifth entry there. No change to the other four fixtures. No version bump.
+
+**Tests.** `cnb-lilypond-tests.js` (the baseline, the round trip on the
+fixture), `cnb-card-tests.js`, `cnb-config-tests.js` (the fixture is
+valid); suites `cnb-unit` and `cnb-uat`, whole.
+
+### Session 101: The changelog and version 1.4.0
+
+**Why.** 1.4.0 is complete once session 100 lands. No release: the next
+session publishes.
+
+1. Register.
+2. `CHANGELOG.md`'s "1.4.0 (unreleased)" gains sessions 99 and 100 and is
+   dated; `package.json` and the page's version say 1.4.0; the README and
+   the tutorial name five reference notations and the new setting.
+
+**Non-goals.** No feature work.
+
+**Tests.** Suites `cnb-unit` and `cnb-uat`, whole, as before a release.
+
+### Session 102: Release 1.4.0 (release: 1.4.0)
+
+The framework packs and publishes what is on the trunk.
+
+---
+
+## Toward 1.5.0
+
+Planned with the operator on 2026-11-08, then for 1.2.0, until 2026-12-12
+for 1.3.0, and until 2026-12-19 for 1.4.0, which went to Oval-4-48 and the
+stems behind the noteheads. Release version proposed: 1.5.0, a minor version,
 since the item adds a feature and breaks no config. 1.2.0 went to the
 reference notations and the ovals, which the Trainer waits for (sessions 87
 and 88, 2026-12-06), and 1.3.0 goes to the lines beyond the staff (operator,
