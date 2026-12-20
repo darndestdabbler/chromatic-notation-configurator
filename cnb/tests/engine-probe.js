@@ -618,16 +618,18 @@ export function measureContinuedLines(engine, ly, music, staffWith = "") {
 /**
  * Compile an exported config (.ly text) under a score of the given music
  * (e.g. "\\key g \\major c'4") and report where the staff starts and the
- * clef, the key signature and the first notehead lie across it:
- * { staffStart, clef, keySignature, firstNote }, each but staffStart a
- * { left, right } extent (null when not engraved), all in staff spaces
- * along the system. Or { error } with LilyPond's output when it fails.
+ * clef, the key signature, the time signature (session 100) and the first
+ * notehead lie across it: { staffStart, clef, keySignature, timeSignature,
+ * firstNote }, each but staffStart a { left, right } extent (null when not
+ * engraved; the leftmost of each), all in staff spaces along the system.
+ * Or { error } with LilyPond's output when it fails.
  *
  * @param {{lilypond:string, dir:string}} engine  from findEngine()
  * @param {string} ly  the exported config
  * @param {string} music  LilyPond music for the score's one staff
  * @returns {Promise<{staffStart?:number, clef?:{left:number,right:number}|null,
- *   keySignature?:{left:number,right:number}|null, firstNote?:{left:number,right:number}|null, error?:string}>}
+ *   keySignature?:{left:number,right:number}|null, timeSignature?:{left:number,right:number}|null,
+ *   firstNote?:{left:number,right:number}|null, error?:string}>}
  */
 export function measureSpacing(engine, ly, music) {
   const report = (grob, tag) => `\\override ${grob}.after-line-breaking = #(lambda (g)
@@ -640,6 +642,7 @@ export function measureSpacing(engine, ly, music) {
   ${report("Staff.StaffSymbol", "staff")}
   ${report("Staff.Clef", "clef")}
   ${report("Staff.KeySignature", "keysig")}
+  ${report("Staff.TimeSignature", "time")}
   ${report("NoteHead", "head")}
   ${music}
 }
@@ -649,10 +652,85 @@ export function measureSpacing(engine, ly, music) {
     const found = {};
     for (const [, tag, l, r] of output.matchAll(/^CNB-X (\w+) (\S+) (\S+)$/gm)) {
       const e = { left: Number(l), right: Number(r) };
-      if (!found[tag] || e.left < found[tag].left) found[tag] = e;   // the first notehead is the leftmost
+      if (!found[tag] || e.left < found[tag].left) found[tag] = e;   // the first of each is the leftmost
     }
     if (!found.staff) return { error: `no staff was measured\n${output}` };
-    return { staffStart: found.staff.left, clef: found.clef || null, keySignature: found.keysig || null, firstNote: found.head || null };
+    return { staffStart: found.staff.left, clef: found.clef || null, keySignature: found.keysig || null,
+      timeSignature: found.time || null, firstNote: found.head || null };
+  });
+}
+
+/**
+ * Compile an exported config (.ly text) under music that sets time
+ * signatures (e.g. "\\time 2/4 c'4 \\time 6/8 c'4") and report each engraved
+ * one, in order (session 100): { signatures: [{ fraction: [n, d], font,
+ * origin, x: [left, right], y: [bottom, top], digits: [{ glyph, x, y }] }] },
+ * all in its staff's staff spaces. origin is the stencil's origin above the
+ * staff's middle; x and y its extents about that origin, as LilyPond
+ * measures the stencil; each digit the font glyph LilyPond draws ("two") and
+ * where its origin goes about the stencil's, found by walking the stencil's
+ * expression; font the Emmentaler optical size drawn ("Emmentaler-26").
+ * { error } with LilyPond's output when it fails or engraves none.
+ *
+ * @param {{lilypond:string, dir:string}} engine  from findEngine()
+ * @param {string} ly  the exported config
+ * @param {string} music  the notes, with their \\time commands
+ * @returns {Promise<{signatures?:object[], error?:string}>}
+ */
+export function measureTimeSignatures(engine, ly, music) {
+  const score = `\\version "2.24.2"
+\\include "config.ly"
+#(define (cnb-probe-glyphs expr x y space)
+   (cond
+     ((not (pair? expr)) #f)
+     ((eq? (car expr) 'translate-stencil)
+      (cnb-probe-glyphs (caddr expr) (+ x (car (cadr expr))) (+ y (cdr (cadr expr))) space))
+     ((eq? (car expr) 'glyph-string)
+      (for-each (lambda (g)
+                  (format #t "CNB-TS-GLYPH ~a ~a ~a ~a\\n" (list-ref expr 2) (list-ref g 4)
+                    (exact->inexact (/ (+ x (list-ref g 2)) space))
+                    (exact->inexact (/ (+ y (list-ref g 3)) space))))
+                (list-ref expr 5)))
+     ((list? expr) (for-each (lambda (e) (cnb-probe-glyphs e x y space)) (cdr expr)))))
+{
+  \\override Staff.TimeSignature.after-line-breaking = #(lambda (grob)
+    (let ((stil (ly:grob-property grob 'stencil)))
+      (if (and (ly:stencil? stil) (not (ly:stencil-empty? stil)))
+        (let* ((staff (ly:grob-object grob 'staff-symbol))
+               (common (ly:grob-common-refpoint grob staff Y))
+               (origin (- (ly:grob-relative-coordinate grob common Y)
+                          (ly:grob-relative-coordinate staff common Y)))
+               (space (ly:staff-symbol-staff-space grob))
+               (fraction (ly:grob-property grob 'fraction))
+               (sx (ly:stencil-extent stil X))
+               (sy (ly:stencil-extent stil Y)))
+          (format #t "CNB-TS ~a ~a ~a ~a ~a ~a ~a\\n" (car fraction) (cdr fraction)
+            (exact->inexact (/ origin space))
+            (exact->inexact (/ (car sx) space)) (exact->inexact (/ (cdr sx) space))
+            (exact->inexact (/ (car sy) space)) (exact->inexact (/ (cdr sy) space)))
+          (cnb-probe-glyphs (ly:stencil-expr stil) 0 0 space)))))
+  ${music}
+}
+`;
+  return compile(engine, ly, score).then(({ error, output }) => {
+    if (error) return { error: `${error.message}\n${output}` };
+    const signatures = [];
+    for (const line of output.split(/\r?\n/)) {
+      const ts = line.match(/^CNB-TS (\d+) (\d+) (\S+) (\S+) (\S+) (\S+) (\S+)$/);
+      if (ts) {
+        const [n, d, origin, l, r, b, t] = ts.slice(1).map(Number);
+        signatures.push({ fraction: [n, d], font: null, origin, x: [l, r], y: [b, t], digits: [] });
+        continue;
+      }
+      const g = line.match(/^CNB-TS-GLYPH (\S+) (\S+) (\S+) (\S+)$/);
+      if (g && signatures.length > 0) {
+        const sig = signatures[signatures.length - 1];
+        sig.font = g[1];
+        sig.digits.push({ glyph: g[2], x: Number(g[3]), y: Number(g[4]) });
+      }
+    }
+    if (signatures.length === 0) return { error: `no time signature was measured\n${output}` };
+    return { signatures };
   });
 }
 

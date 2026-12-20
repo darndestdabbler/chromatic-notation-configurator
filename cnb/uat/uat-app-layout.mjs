@@ -234,8 +234,10 @@ const OPEN_BY_DEFAULT = SECTIONS.filter(id => !GREYED.includes(id));
 const OWN_CANVAS = ["ks-symbol-type", "ks-custom-symbols", "ks-designer", "ks-preview", "clef-symbol", "clef-placement"];
 const canvasShown = (page) => page.$eval("#canvas-card", e => !e.hidden && e.getBoundingClientRect().height > 0);
 
+// A step may have more than one card (step 10's clef and time signature,
+// session 100): each step's shown panels are listed once.
 const visiblePanels = (page) => page.$$eval(".panel", els =>
-  els.filter(e => !e.hidden).map(e => e.dataset.panel));
+  [...new Set(els.filter(e => !e.hidden).map(e => e.dataset.panel))]);
 
 // Since session 34 a column is as wide as the engine's ledger, 1.5 notehead
 // widths (it was 2), so both configs fit one row at both widths.
@@ -269,8 +271,9 @@ for (const [width, height] of [[1440, 900], [1280, 800]]) {
   wantSidebar.push("—", "Advanced");
   check(`${width}: the sidebar shows the static group headings, then each step's number and short label`,
     JSON.stringify(sidebar) === JSON.stringify(wantSidebar), JSON.stringify(sidebar));
-  check(`${width}: each panel is headed by its step's full title`,
-    JSON.stringify(await page.$$eval(".panel", els => els.filter(e => e.dataset.panel !== "advanced")
+  check(`${width}: each step's first panel is headed by its step's full title`,
+    JSON.stringify(await page.$$eval(".panel", els => els.filter((e, i) => e.dataset.panel !== "advanced" &&
+        !(i > 0 && els[i - 1].dataset.panel === e.dataset.panel))
       .map(e => [e.dataset.panel, e.querySelector("h2").textContent]))) ===
     JSON.stringify(CNBSteps.map(s => [s.id, s.title])));
   const greyed = await page.$$eval('.section-link[aria-disabled="true"]', els =>
@@ -408,6 +411,27 @@ for (const [width, height] of [[1440, 900], [1280, 800]]) {
     (await partial("clef-preview-host")) === "0,1,2", await partial("clef-preview-host"));
   check(`${width}: the Key signature panel shows a partial staff of C, C♯ and D`,
     (await partial("key-signature-preview-host")) === "0,1,2", await partial("key-signature-preview-host"));
+  // Step 10's Time signature card (session 100): under the clef's, its two
+  // pictures inside the card, and the page not scrolling sideways.
+  const timeSig = await page.evaluate(() => {
+    const host = document.getElementById("time-signature-host");
+    const card = host.closest(".panel");
+    const clefCard = document.getElementById("clef-preview-host").closest(".panel");
+    const c = card.getBoundingClientRect();
+    const pictures = [...host.querySelectorAll(".cnb-tse-picture")].map(p => p.getBoundingClientRect());
+    return {
+      shown: !card.hidden && card.offsetParent !== null,
+      below: clefCard.getBoundingClientRect().bottom <= c.top + 0.5,
+      pictures: pictures.length,
+      inside: pictures.every(r => r.left >= c.left - 0.5 && r.right <= c.right + 0.5 && r.width > 0),
+      signatures: host.querySelectorAll("g.cnb-time-signature").length,
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+    };
+  });
+  check(`${width}: step 10 shows the Time signature card under the clef's, its two pictures inside it, a signature in each, and no sideways scroll`,
+    timeSig.shown && timeSig.below && timeSig.pictures === 2 && timeSig.inside && timeSig.signatures === 2 &&
+    timeSig.overflow <= 0, JSON.stringify(timeSig));
+  await page.locator("#time-signature-host").screenshot({ path: path.join(SHOT_DIR, `panel-time-signature-${width}.png`) });
   // The partial staffs draw the duration the canvas shows (Show, session 75):
   // conventional minims are hollow, drawn with a white cut-out.
   // Since session 79 the canvas is hidden in the Clef steps, so its Show is

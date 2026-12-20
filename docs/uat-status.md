@@ -21,6 +21,41 @@ suite does not install its prerequisites (`npm install`,
 installer, Node.js 20+, an installed Microsoft Edge). On
 a machine without them a driver exits 2 and names what is missing.
 
+## The time signature's size and placement — 2026-12-20 (session 100)
+
+Picked in session 100, on 2026-12-20, from the mock-up in
+`docs/planning/time-signature-mockups/` (`shots/step-10-1440.png`,
+`shots/step-10-1280.png`): the operator kept the Time signature card under
+the clef's in step 10, its fields on the left and the staff's opening
+(clef, key signature, a 2/4 and a 6/8, a first note) on the right, and the
+words *Size* and "As LilyPond sets it", in American spelling. Placement is
+by an anchor point, as the clef's is: *Anchor* Bottom (the default),
+Middle or Top, and *Sits on*, As LilyPond sets it, one of the canvas's
+pitches or a semitone of the designer's own. Anchors marked in an imported
+SVG, as stem attachments are, are planned for a later session.
+
+**Browser UAT (session 100): passed.** `node cnb/uat/uat-clef-editor.mjs`,
+70/70, 8 of them new: step 10 shows the Time signature card under the
+clef's, Size and Sits on at "As LilyPond sets it" and the anchor Bottom,
+and the config's section at its defaults; its 2/4 is drawn at LilyPond's
+own size, 4.0159 staff spaces, centered on the middle, read from the page
+against `CNBTimeSignature.measure` within 0.02 staff spaces, and the export
+writes neither setting; a height of my own, 10, with the bottom on E
+(semitone 4) writes `{ sizeSemis: 10, anchor: "bottom", anchorSemi: 4 }`,
+the picture follows (2.5 staff spaces high, its center 0.75 below the
+middle, its bottom on the lowest line) and the export gains
+`cnb:time-signature-size-semitones 10` and
+`cnb:time-signature-centre-semitones -3`, equal to `CNBLilypond.generate`;
+the top on G♯ (20) draws its center 0.75 above the middle; "As LilyPond
+sets it" clears both, the picture returns to LilyPond's own and the export
+loses the lines (screenshot `uat-100-time-signature.png`).
+`node cnb/uat/uat-app-layout.mjs`, 133/133, at 1440 and 1280: step 10
+shows the card under the clef's, its two pictures inside it, a signature in
+each, and the page does not scroll sideways (screenshots
+`panel-time-signature-1440.png`, `panel-time-signature-1280.png`). Its
+one-panel-per-step checks now count a step's cards once, since step 10 has
+two.
+
 ## Stems behind the noteheads — 2026-12-19 (session 99)
 
 Session 99 added `engine.stemsBehindHeads`, engine 1.12.0's

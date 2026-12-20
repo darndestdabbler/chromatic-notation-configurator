@@ -239,6 +239,19 @@ function buildDefault() {
       gutter: { paddingH: 12 },
     },
 
+    // The time signature's size and placement (session 100, engine
+    // 1.12.0's cnb:time-signature-size-semitones and -centre-semitones):
+    // sizeSemis the height of a two-digit signature, both digits, in
+    // semitones (axis units under a pitch axis), null LilyPond's own; anchor
+    // the point of the signature that sits on a pitch, "bottom", "middle" or
+    // "top"; anchorSemi the semitone it sits on, null LilyPond's placement,
+    // centered on the staff's middle (the operator's pick, 2026-12-20).
+    timeSignature: {
+      sizeSemis: null,
+      anchor: "bottom",
+      anchorSemi: null,
+    },
+
     engine: {
       lilypondVersion: "2.24.2",
       falseHollow: false,
@@ -336,6 +349,53 @@ function ruleMatches(rule, pc, duration, key) {
   const durMatch = m.durations    === "all" || (Array.isArray(m.durations)    && m.durations.includes(duration));
   const keyMatch = m.keys         === "all" || (Array.isArray(m.keys)         && m.keys.includes(key));
   return pcMatch && durMatch && keyMatch;
+}
+
+/** A number as validation messages write it: up to 4 decimals. */
+function fmt(n) {
+  return String(Math.round(n * 10000) / 10000);
+}
+
+/**
+ * The time signature's span and the engraved staff's lines (session 100),
+ * in semitones about the staff's middle (axis units under an enabled pitch
+ * axis), the units the engine reads timeSignature in: { bottom, top,
+ * lines } with lines ascending, or null when the staff (or axis) cannot be
+ * read. The height is sizeSemis, or LilyPond's own, a two-digit signature
+ * about 4 staff spaces high; its anchor on anchorSemi, or its center on the
+ * middle (CNBTimeSignature.center draws and exports it exactly). The
+ * engraved staff is the pattern over midpoint − 12 ≤ S < midpoint + 12
+ * (LY spec §5.1a).
+ */
+function timeSignatureSpan(config) {
+  const staff = config.staff || {};
+  const pattern = staff.semitonePattern;
+  const mid = staff.midpoint;
+  if (!Array.isArray(pattern) || pattern.length === 0 || !pattern.every(Number.isInteger) ||
+      !Number.isInteger(mid)) return null;
+  const axis = config.pitchAxis && config.pitchAxis.enabled ? config.pitchAxis : null;
+  let sps = staff.semitonesPerStaffSpace;
+  let position = s => s;
+  if (axis) {
+    const map = new Map((Array.isArray(axis.pitchClasses) ? axis.pitchClasses : [])
+      .filter(e => e && Number.isFinite(e.position)).map(e => [e.pc, e.position]));
+    if (map.size !== 12 || !Number.isFinite(axis.octaveStride)) return null;
+    sps = axis.axisUnitsPerStaffSpace;
+    position = s => map.get(((s % 12) + 12) % 12) + Math.floor(s / 12) * axis.octaveStride;
+  }
+  if (!Number.isFinite(sps) || sps <= 0) return null;
+  const lines = [];
+  for (let s = mid - 12; s < mid + 12; s++) {
+    if (pattern.some(p => ((s - p) % 12 + 12) % 12 === 0)) lines.push(position(s) - position(mid));
+  }
+  if (lines.length === 0) return null;
+  lines.sort((a, b) => a - b);
+  const ts = config.timeSignature || {};
+  const height = typeof ts.sizeSemis === "number" ? ts.sizeSemis : 4 * sps;
+  const offset = { bottom: height / 2, middle: 0, top: -height / 2 }[ts.anchor ?? "bottom"] ?? 0;
+  const center = typeof ts.anchorSemi === "number"
+    ? position(ts.anchorSemi) - position(mid) + offset : 0;
+  return { bottom: center - height / 2, top: center + height / 2, lines };
 }
 
 /** Returns true if str is a valid #RRGGBB hex color (case-insensitive). */
@@ -1018,6 +1078,33 @@ export const CNBConfig = {
     const breveStyle = (config.durations || {}).breveStyle;
     if (breveStyle !== undefined && !["single", "double", "tied"].includes(breveStyle)) {
       errors.push(`durations.breveStyle must be "single", "double" or "tied" (got ${JSON.stringify(breveStyle)})`);
+    }
+
+    // The time signature (session 100): the size and the anchor's semitone
+    // null or a number, the size above 0, the anchor bottom, middle or top.
+    // A warning when the signature would stand wholly above the engraved
+    // staff's highest line or below its lowest.
+    const timeSig = isPlainObject(config.timeSignature) ? config.timeSignature : {};
+    let timeSigOk = true;
+    if (present(timeSig.anchor) && !["bottom", "middle", "top"].includes(timeSig.anchor)) {
+      errors.push(`timeSignature.anchor must be "bottom", "middle" or "top" (got ${JSON.stringify(timeSig.anchor)})`);
+      timeSigOk = false;
+    }
+    for (const key of ["sizeSemis", "anchorSemi"]) {
+      if (present(timeSig[key]) && !CNBScheme.isNumber(timeSig[key])) {
+        errors.push(`timeSignature.${key} must be null or a finite number (got ${JSON.stringify(timeSig[key])})`);
+        timeSigOk = false;
+      }
+    }
+    if (CNBScheme.isNumber(timeSig.sizeSemis) && !(timeSig.sizeSemis > 0)) {
+      errors.push(`timeSignature.sizeSemis must be above 0 (got ${JSON.stringify(timeSig.sizeSemis)})`);
+      timeSigOk = false;
+    }
+    if (timeSigOk) {
+      const span = timeSignatureSpan(config);
+      if (span && (span.bottom > span.lines[span.lines.length - 1] || span.top < span.lines[0])) {
+        warnings.push(`The time signature stands wholly ${span.bottom > span.lines[span.lines.length - 1] ? "above" : "below"} the staff (from ${fmt(span.bottom)} to ${fmt(span.top)} semitones about its middle, its lines from ${fmt(span.lines[0])} to ${fmt(span.lines[span.lines.length - 1])})`);
+      }
     }
 
     const staffSec = isPlainObject(config.staff) ? config.staff : {};

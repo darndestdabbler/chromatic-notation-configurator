@@ -763,6 +763,30 @@ export const tests = [
     },
   },
   {
+    name: "mergeLoaded: timeSignature (session 100) loads as the default when absent, keeps its values, and refuses a wrong kind",
+    fn: () => {
+      const absent = IO.mergeLoaded({ engine: { falseHollow: true } });
+      assert(JSON.stringify(absent.config.timeSignature) ===
+        JSON.stringify({ sizeSemis: null, anchor: "bottom", anchorSemi: null }),
+        "absent loads as the default");
+      assert(absent.validation.valid, "and is valid");
+      const set = IO.mergeLoaded({ timeSignature: { sizeSemis: 10, anchor: "top", anchorSemi: 4 } });
+      assert(set.config.timeSignature.sizeSemis === 10 && set.config.timeSignature.anchor === "top" &&
+        set.config.timeSignature.anchorSemi === 4, "values kept");
+      const one = IO.mergeLoaded({ timeSignature: { anchorSemi: 4 } });
+      assert(one.config.timeSignature.sizeSemis === null && one.config.timeSignature.anchor === "bottom" &&
+        one.config.timeSignature.anchorSemi === 4, "a missing field loads as its default");
+      assertThrows(() => IO.mergeLoaded({ timeSignature: { anchor: 2 } }),
+        "timeSignature.anchor", "the anchor's kind");
+      assertThrows(() => IO.mergeLoaded({ timeSignature: 10 }),
+        '"timeSignature" should be an object', "the section's kind");
+      const wrong = IO.mergeLoaded({ timeSignature: { sizeSemis: "big" } });
+      assert(!wrong.validation.valid &&
+        wrong.validation.errors.includes('timeSignature.sizeSemis must be null or a finite number (got "big")'),
+        "a field of the wrong type is refused by validation");
+    },
+  },
+  {
     name: "mergeLoaded: kind check leaves user map keys, extra keys and null-default fields alone",
     fn: () => {
       const cfg = customConfig();

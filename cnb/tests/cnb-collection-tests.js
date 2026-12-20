@@ -17,6 +17,8 @@ import { CNBStaff } from "../src/cnb-staff.js";
 import { CNBCard } from "../src/cnb-card.js";
 import { CNBCollection } from "../src/cnb-collection.js";
 import { CNBKeySignature } from "../src/cnb-key-signature.js";
+import { CNBTimeSignature } from "../src/cnb-time-signature.js";
+import { CNBClef } from "../src/cnb-clef.js";
 import { CNBConfigIO } from "../ui/config-io.js";
 import { withDomStub } from "./svg-stub.js";
 
@@ -669,6 +671,85 @@ export const tests = [
           eq(row.children[0].className, "cnb-duration-caption", "caption first");
           eq(fluidSystems(row).length, 2, "two systems");
         }
+      });
+    }},
+
+  { name: "render (session 100): without the timeSignature option, or with a fraction the preview does not draw, nothing changes", fn: () => {
+      for (const config of [CNBConfig.createDefault(), keySigDefault()]) {
+        const plain = renderHash(config, { keys: ["C"] });
+        eq(renderHash(config, { keys: ["C"], timeSignature: null }).sha256, plain.sha256, "null");
+        eq(renderHash(config, { keys: ["C"], timeSignature: [5, 4] }).sha256, plain.sha256, "5/4");
+        assert(renderHash(config, { keys: ["C"], timeSignature: [2, 4] }).sha256 !== plain.sha256, "2/4 draws");
+      }
+    }},
+
+  { name: "render (session 100): after a key signature the time signature starts 1.15 staff spaces after its ink, the first head centered 2 after it", fn: () => {
+      const config = keySigDefault();
+      const px = config.display.pxPerSemi;
+      const space = 4 * px;
+      const pcs = [0, 1, 2];
+      const grid = CNBGrid.create(config, CNBCollection.gridRange(pcs, config, ["crotchet"], "C"));
+      const head = CNBCard.headCenterX(config, grid, { pc: 0, duration: "crotchet" });
+      const full = CNBKeySignature.gutterWidth(config, px, "C", head);
+      // The key signature's own spacing puts the first head 3.15 + a 4/4's
+      // width (1.7135 in emmentaler-26) after its ink.
+      const inkEnd = full + head - (3.15 + 1.7135) * space;
+      withDomStub(container => {
+        const row = CNBCollection.render(container, config, { pitchClasses: pcs, keys: ["C"], timeSignature: [2, 4] }).children[0];
+        const { columns, bg } = dissectRow(row);
+        eq(columns.children.map(c => c.className).slice(0, 2).join(" "), "keysig-col timesig-col", "after the key signature");
+        const key = columns.children[0];
+        const time = columns.children[1];
+        const keyWidth = Number(key.style.width.replace("px", ""));
+        const timeWidth = Number(time.style.width.replace("px", ""));
+        approx(keyWidth, inkEnd + 1.15 * space, "the key's column ends 1.15 after its ink", 1e-6);
+        const g = time.children[1].children[0];
+        eq(g.getAttribute("class"), "cnb-time-signature", "the signature drawn");
+        const x = Number(/^translate\(([^,]+),/.exec(g.getAttribute("transform"))[1]);
+        approx(x, 0, "its left edge at the column's start");
+        const m = CNBTimeSignature.measure(config, [2, 4]);
+        approx(keyWidth + timeWidth + head - (keyWidth + m.width * space), 2 * space,
+          "the first head's center 2 after its right edge", 1e-6);
+        const cards = columns.children.slice(2).reduce((s, c) => s + Number(c.style.width.replace("px", "")), 0);
+        approx(Number(bg.getAttribute("width")), keyWidth + timeWidth + cards, "the staff spans it", 1e-6);
+      });
+    }},
+
+  { name: "render (session 100): after a clef alone 4.2 − 1/m after its origin, and 0.95 staff spaces in at the staff's start", fn: () => {
+      const space = 64;
+      const clefConfig = CNBConfig.createDefault();
+      clefConfig.clef = { enabled: true, active: "dozenal", gutter: { paddingH: 12 },
+        glyphs: { dozenal: { displayName: "Dozenal", kind: "dozenal", semitoneHeight: null } } };
+      for (const [config, expected] of [
+        [clefConfig, () => CNBClef.left(clefConfig, 16) + CNBClef.origin(clefConfig, 16) + (4.2 - 4 / 7) * space -
+          CNBClef.gutterWidth(clefConfig, 16)],
+        [CNBConfig.createDefault(), () => 0.95 * space],
+      ]) {
+        withDomStub(container => {
+          const { columns } = dissectRow(CNBCollection.render(container, config,
+            { pitchClasses: [0], timeSignature: [6, 8] }).children[0]);
+          const time = columns.children.find(c => c.className === "timesig-col");
+          assert(time, "a time signature column");
+          eq(columns.children.indexOf(time), config.clef.enabled ? 1 : 0, "after the clef, or first");
+          const g = time.children[1].children[0];
+          const x = Number(/^translate\(([^,]+),/.exec(g.getAttribute("transform"))[1]);
+          approx(x, expected(), `${config.clef.enabled ? "after the clef" : "at the start"}: its left edge`, 1e-6);
+        });
+      }
+    }},
+
+  { name: "render (session 100): the row's grid holds a signature placed below the cards' pitches, and the engraved staff", fn: () => {
+      const config = CNBConfig.createDefault();
+      config.timeSignature = { sizeSemis: 10, anchor: "top", anchorSemi: -6 };
+      withDomStub(container => {
+        const { bg } = dissectRow(CNBCollection.render(container, config, { pitchClasses: [0], timeSignature: [2, 4] }).children[0]);
+        const plain = CNBGrid.create(config, CNBCollection.gridRange([0], config, ["crotchet"]));
+        eq(plain.minSemi, -4, "the card alone reaches -4");
+        eq(plain.maxSemi, 16, "and 16");
+        // Its bottom at semitone -16 and the engraved staff's top line at 20:
+        // the grid reaches a semitone past each.
+        eq(Number(bg.getAttribute("height")), (21 - -17) * config.display.pxPerSemi,
+          "the grid grows to hold it and the staff");
       });
     }},
 

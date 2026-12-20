@@ -3516,6 +3516,29 @@ field writes its value, the picture follows), `cnb-lilypond-tests.js`
 (the export lines, the baselines, the round trip); the browser UAT at
 1440 and 1280 px; suites `cnb-unit` and `cnb-uat`, whole.
 
+*(Amended during session 100, 2026-12-20: from the mock-up in
+`docs/planning/time-signature-mockups/` (`shots/step-10-1440.png`,
+`shots/step-10-1280.png`) the operator kept the layout, the Time
+signature card under the clef's in step 10 with the picture beside its
+fields, and the words *Size* and "As LilyPond sets it", in American
+spelling ("center", not "centre", in everything the Configurator writes;
+the engine's released `cnb:time-signature-centre-semitones` keeps its
+name). Placement is set as the clef's is, by an anchor point:
+`timeSignature` is `{ sizeSemis, anchor, anchorSemi }`, `anchor` the
+point of the signature that sits on the pitch, `"bottom"` (the default),
+`"middle"` or `"top"`, and `anchorSemi` the semitone it sits on, `null`
+for LilyPond's placement, centered on the middle. `centreSemis` goes
+before it is released. The editor gives *Anchor* (Bottom, Middle, Top)
+and *Sits on* (As LilyPond sets it, the canvas's pitches, or a semitone
+of the designer's own), and the export writes the center the engine
+reads, the anchor's semitone above the staff's middle less the anchor's
+distance from the center (half the height for the bottom). The trial,
+10 semitones high with its bottom on the 4-8 staff's lowest line
+(semitone 4), exports a center of −3. Step 2's fields change in the
+editor step. Anchor points marked in an imported SVG, as its stem
+attachments are, are planned for later (Toward 1.5.0, *Anchor points
+marked in the SVG*).)*
+
 ### Session 101: Oval-4-48, the fifth reference notation
 
 **Why.** The operator's Oval-4-48 joins Kite 4-369, Oval-4-369,
@@ -3623,6 +3646,27 @@ have an AI write that part and import it (operator, 2026-11-08).
 5. *(Added in session 61, design §9.4.)* `node cnb/cli/cnb.mjs` with
    `validate`, `export` and `render` (to an image, through the UAT's server
    and Chromium), for an agent working in the repository.
+
+### Anchor points marked in the SVG
+
+**Why.** The operator, 2026-12-20, reviewing session 100's mock-up: a
+clef's or a time signature's anchor point, the point that sits on its
+pitch, is better set where the symbol is drawn, in Inkscape, as its stem
+attachments are, than picked in the Configurator. The operator will mark
+the anchors of every built-in clef and time signature.
+
+1. Register.
+2. The music-glyph-toolkit's Inkscape extension marks an anchor point
+   with a crosshair (a plus sign) whose `id` is `anchor`, as it marks the
+   stem attachments; a task in that repository's plan.
+3. The importer (`cnb/ui/svg-importer.js`) reads it for a clef and any
+   imported symbol, as the symbol's reference point, at its crosshair's
+   center, through the element's transforms. Without one an imported
+   clef's anchor is the bottom of its box (today its center), and a
+   time signature's the bottom, as session 100 sets it.
+4. The built-in clefs' and the digits' SVGs carry the operator's marked
+   anchors, and the preview and the export follow, with an engine round
+   trip.
 
 ---
 

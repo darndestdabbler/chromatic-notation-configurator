@@ -690,6 +690,24 @@ button.cnb-kse-spelled-note:hover { border-color: var(--line); }
 .cnb-cle-import-button { font-size: 13px; }
 .cnb-cle-sits-fixed { font-size: 13px; }
 .cnb-cle-space-note { margin-top: var(--space-2); }
+/* The time signature (session 100): its fields on the left and the staff's
+   opening on the right, one above the other when narrow, as the Clef steps. */
+.cnb-tse-editor { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-4); }
+.cnb-tse-options { flex: 1 1 300px; min-width: 0; }
+.cnb-tse-pictures { flex: 2 1 340px; min-width: 0; display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-end; }
+.cnb-tse-section { margin-bottom: var(--space-4); }
+.cnb-tse-fields { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.cnb-tse-field-label { width: 72px; flex: none; font-size: 13px; color: var(--ink-2); }
+.cnb-tse-select { max-width: 100%; font-size: 13px; }
+.cnb-tse-number { width: 72px; }
+.cnb-tse-unit { font-size: 13px; color: var(--ink-2); }
+.cnb-tse-hint { font-size: 12px; color: var(--ink-2); margin: 2px 0 0 80px; }
+.cnb-tse-refused { font-size: 12px; color: var(--warn); margin: 2px 0 0 80px; }
+.cnb-tse-refused:empty { display: none; }
+.cnb-tse-validation { display: none; }
+.cnb-tse-picture { max-width: 100%; overflow-x: auto; background: #fff; border: 1px solid var(--line, #e2e0da); border-radius: 6px; padding: 4px; box-sizing: border-box; }
+.cnb-tse-picture-caption { font-size: 12px; color: var(--ink-2); text-align: center; }
+
 /* Its anchor marked, its pitch name highlighted, and its drags. */
 .cnb-pvd-partial .cnb-clef-anchor { stroke: var(--accent); }
 .cnb-pvd-partial .cnb-clef-resize { fill: var(--accent); }

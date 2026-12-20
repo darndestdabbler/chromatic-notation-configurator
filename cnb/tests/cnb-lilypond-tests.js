@@ -14,7 +14,8 @@
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from "fs";
 import { execFile } from "child_process";
 import { createHash } from "crypto";
-import { findEngine, measureNoteheads, engraveNoteheads, measureClef, measureKeySignature, measureKeySignatureMarks, measureStaffPositions, measureLedgers, measureContinuedLines, continuedLines, measureSpacing, measureDrawingOrder, NO_PAGES } from "./engine-probe.js";
+import { findEngine, measureNoteheads, engraveNoteheads, measureClef, measureKeySignature, measureKeySignatureMarks, measureStaffPositions, measureLedgers, measureContinuedLines, continuedLines, measureSpacing, measureDrawingOrder, measureTimeSignatures, NO_PAGES } from "./engine-probe.js";
+import { CNBTimeSignature } from "../src/cnb-time-signature.js";
 import { CNBClef } from "../src/cnb-clef.js";
 import { CNBBuiltinClefs } from "../ui/builtin-clefs.js";
 import { CNBClefEditor } from "../ui/clef-editor.js";
@@ -1262,6 +1263,138 @@ export const tests = [
       const lines = out.split("\n");
       eq(lines.indexOf("#(set! cnb:stems-behind-heads #t)"), lines.indexOf("#(set! cnb:false-hollow #t)") + 1,
         "right after the false hollow");
+    }},
+
+  { name: "sectionB writes the time signature's size and its center, each only when set, the center from its anchor (session 100)", fn: () => {
+      const SIZE = "cnb:time-signature-size-semitones";
+      const CENTER = "cnb:time-signature-centre-semitones";
+      const timeLines = (ts) => {
+        const cfg = CNBConfig.createDefault();
+        if (ts === undefined) delete cfg.timeSignature;
+        else cfg.timeSignature = ts;
+        return CNBLilypond.sectionB(cfg).split("\n").filter(l => l.includes("time-signature"));
+      };
+      deepEqArr(timeLines({ sizeSemis: null, anchor: "bottom", anchorSemi: null }), [], "none at the defaults");
+      deepEqArr(timeLines(undefined), [], "none without the section");
+      lacks(CNBLilypond.generate(CNBConfig.createDefault()), "time-signature");
+      deepEqArr(timeLines({ sizeSemis: 10, anchor: "bottom", anchorSemi: null }),
+        [`#(set! ${SIZE} 10)`], "the size alone");
+      // The 4-8 staff's middle is semitone 12. LilyPond's own height is its
+      // 2/4's, 16.0632 semitones, so a bottom on 4 puts the center 0.0316 up.
+      deepEqArr(timeLines({ sizeSemis: null, anchor: "bottom", anchorSemi: 4 }),
+        [`#(set! ${CENTER} 0.0316)`], "the placement alone, by LilyPond's height");
+      deepEqArr(timeLines({ sizeSemis: 10, anchor: "bottom", anchorSemi: 4 }),
+        [`#(set! ${SIZE} 10)`, `#(set! ${CENTER} -3)`], "both: the trial");
+      deepEqArr(timeLines({ sizeSemis: 10, anchor: "top", anchorSemi: 20 }),
+        [`#(set! ${SIZE} 10)`, `#(set! ${CENTER} 3)`], "its top on the highest line");
+      deepEqArr(timeLines({ sizeSemis: 10.25, anchor: "middle", anchorSemi: 12 }),
+        [`#(set! ${SIZE} 10.25)`, `#(set! ${CENTER} 0)`], "a center of 0 is written");
+      // Under a pitch axis the center is in axis units: Twinline's G (axis 4)
+      // is the middle, D (axis 1) 3 below it.
+      const axis = CNBConfig.createDefault();
+      axis.staff = { semitonePattern: [2, 5, 8], midpoint: 7, semitonesPerStaffSpace: 3 };
+      axis.pitchAxis = { enabled: true, kind: "pitch-class-map-v1", octaveStride: 7, axisUnitsPerStaffSpace: 2,
+        pitchClasses: [0, 0, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6].map((position, pc) => ({ pc, position })) };
+      axis.timeSignature = { sizeSemis: 4, anchor: "bottom", anchorSemi: 2 };
+      contains(CNBLilypond.sectionB(axis), `#(set! ${CENTER} -1)`);
+      const out = CNBLilypond.sectionB((() => {
+        const c = CNBConfig.createDefault();
+        c.timeSignature = { sizeSemis: 10, anchor: "bottom", anchorSemi: 4 };
+        return c;
+      })()).split("\n");
+      const at = out.indexOf("%% Engine settings (non-default)");
+      assert(at >= 0 && out.indexOf(`#(set! ${SIZE} 10)`) > at, "among the engine settings");
+    }},
+
+  { name: "time signature size and placement (engine): 2/4, 3/4 and 6/8 on the 4-8 and 3-6-9 staves, sized, placed and both, engrave the preview's height and center (session 100, engine 1.12.0)", fn: async () => {
+      const engine = findEngine();
+      if (engine.skip) { console.log(`      (skipped: ${engine.skip})`); return; }
+      const staff48 = CNBConfig.createDefault();
+      const kite = CNBConfigIO.loadFromText(readFileSync(path.join(CNB_DIR, "fixtures", "kite-4-369-config.json"), "utf8")).config;
+      // The 4-8 staff's lines are 4 8 16 20, Kite's 3 6 9 15 18 21, each
+      // about a middle at 12: a size, a placement by each anchor, and both.
+      const cases = [
+        ["4-8", staff48, { sizeSemis: 10, anchor: "bottom", anchorSemi: null }],
+        ["4-8", staff48, { sizeSemis: null, anchor: "middle", anchorSemi: 9 }],
+        ["4-8", staff48, { sizeSemis: 10, anchor: "bottom", anchorSemi: 4 }],
+        ["3-6-9", kite, { sizeSemis: 10, anchor: "bottom", anchorSemi: null }],
+        ["3-6-9", kite, { sizeSemis: null, anchor: "bottom", anchorSemi: 3 }],
+        ["3-6-9", kite, { sizeSemis: 9, anchor: "top", anchorSemi: 21 }],
+      ];
+      const failures = [];
+      let measured = 0;
+      for (const magnify of ["1", "7/4", "5/2"]) {
+        await Promise.all(cases.map(async ([staff, base, timeSignature]) => {
+          const config = CNBConfig.clone(base);
+          config.engine.defaultMagnify = magnify;
+          config.timeSignature = timeSignature;
+          const label = `${staff} ${JSON.stringify(timeSignature)} at ${magnify}`;
+          const r = await measureTimeSignatures(engine, CNBLilypond.generate(config),
+            "\\time 2/4 c'2 \\time 3/4 c'2. \\time 6/8 c'2.");
+          if (r.error) { failures.push(`${label}: ${r.error.slice(0, 300)}`); return; }
+          if (r.signatures.length !== 3) failures.push(`${label}: ${r.signatures.length} signatures engraved`);
+          for (const sig of r.signatures) {
+            const m = CNBTimeSignature.measure(config, sig.fraction);
+            const height = sig.y[1] - sig.y[0];
+            const center = sig.origin + (sig.y[0] + sig.y[1]) / 2;
+            if (!(Math.abs(height - m.height) <= 0.001)) failures.push(`${label} ${sig.fraction.join("/")}: height engraved ${height}, preview ${m.height}`);
+            if (!(Math.abs(center - m.center) <= 0.001)) failures.push(`${label} ${sig.fraction.join("/")}: center engraved ${center}, preview ${m.center}`);
+            measured++;
+          }
+        }));
+      }
+      assert(failures.length === 0, failures.join("\n"));
+      eq(measured, 3 * cases.length * 3, "every signature measured");
+    }},
+
+  { name: "time signature spacing (engine): at the staff's start, after a key signature and after a clef, and the first note after it, as the preview spaces it (session 100)", fn: async () => {
+      const engine = findEngine();
+      if (engine.skip) { console.log(`      (skipped: ${engine.skip})`); return; }
+      const failures = [];
+      const variants = [
+        { name: "the staff's start", clef: false, key: false },
+        { name: "a key signature", clef: false, key: true },
+        { name: "a treble clef", clef: true, key: false },
+        { name: "a clef and a key signature", clef: true, key: true },
+        { name: "a key signature, sized and placed", clef: false, key: true,
+          timeSignature: { sizeSemis: 10, anchor: "bottom", anchorSemi: 4 } },
+      ];
+      for (const magnify of ["1", "7/4", "5/2"]) {
+        await Promise.all(variants.map(async (v) => {
+          const config = CNBConfig.createDefault();
+          config.engine.defaultMagnify = magnify;
+          if (v.clef) {
+            config.clef = { enabled: true, active: "treble", gutter: { paddingH: 12 },
+              glyphs: { treble: CNBBuiltinClefs.definition(config, "treble") } };
+          }
+          if (v.key) {
+            config.keys.enabled = true;
+            config.keys.keySignature.enabled = true;
+          }
+          if (v.timeSignature) config.timeSignature = v.timeSignature;
+          const label = `after ${v.name} at ${magnify}`;
+          const r = await measureSpacing(engine, CNBLilypond.generate(config),
+            `${v.key ? "\\key g \\major " : ""}\\time 2/4 c'2`);
+          if (r.error || !r.timeSignature || !r.firstNote) { failures.push(`${label}: ${(r.error || "not engraved").slice(0, 300)}`); return; }
+          const sp = CNBTimeSignature.spacing(config);
+          const px = config.display.pxPerSemi;
+          const space = CNBClef.staffSpacePx(config, px);
+          const near = (a, b, what) => { if (!(Math.abs(a - b) <= 0.005)) failures.push(`${label} ${what}: engraved ${a}, preview ${b}`); };
+          const left = r.timeSignature.left;
+          if (v.key) near(left - r.keySignature.right, sp.afterKey, "after the key signature's ink");
+          else if (v.clef) near(left - r.staffStart, (CNBClef.left(config, px) + CNBClef.origin(config, px)) / space + sp.afterClef, "from the staff's start, after the clef's origin");
+          else near(left - r.staffStart, sp.atStart, "from the staff's start");
+          // Across the staff LilyPond rounds the digits' positions, so away
+          // from the optical size's own design size its width moves by up to
+          // 0.016 staff spaces (1.5608 at 7/4 against 1.5717 at 1.26), less
+          // than a pixel on the canvas: a known divergence (LY spec §5.8).
+          const width = r.timeSignature.right - left;
+          const drawn = CNBTimeSignature.measure(config, [2, 4]).width;
+          if (!(Math.abs(width - drawn) <= 0.02)) failures.push(`${label} its width: engraved ${width}, preview ${drawn}`);
+          near((r.firstNote.left + r.firstNote.right) / 2 - r.timeSignature.right, sp.firstNote, "the first note's center after it");
+        }));
+      }
+      assert(failures.length === 0, failures.join("\n"));
     }},
 
   { name: "stems behind noteheads (engine): with the setting each stem is engraved before its noteheads, without it after, true and false hollow (session 99, engine 1.12.0)", fn: async () => {

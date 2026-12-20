@@ -1301,6 +1301,90 @@ export const tests = [
         `${JSON.stringify(v)}: error worded, got ${JSON.stringify(errors)}`);
     }
   }},
+  { name: "timeSignature (session 100): LilyPond's size and placement by default, its anchor the bottom, valid with no warning", fn: () => {
+    const cfg = CNBConfig.createDefault();
+    deepEq(cfg.timeSignature, { sizeSemis: null, anchor: "bottom", anchorSemi: null }, "default section");
+    const keys = Object.keys(cfg);
+    assert(keys.indexOf("timeSignature") === keys.indexOf("clef") + 1 &&
+      keys.indexOf("engine") === keys.indexOf("timeSignature") + 1, "between clef and engine");
+    const { valid, warnings } = CNBConfig.validate(cfg);
+    assert(valid, "default valid");
+    assert(!warnings.some(w => w.includes("time signature")), `no warning, got ${JSON.stringify(warnings)}`);
+    delete cfg.timeSignature;
+    assert(CNBConfig.validate(cfg).valid, "absent valid");
+  }},
+  { name: "timeSignature (session 100): a value neither null nor a number, a size not above 0 and an unknown anchor are errors", fn: () => {
+    for (const key of ["sizeSemis", "anchorSemi"]) {
+      for (const v of ["10", true, [], {}, Infinity]) {
+        const cfg = CNBConfig.createDefault();
+        cfg.timeSignature[key] = v;
+        const { valid, errors } = CNBConfig.validate(cfg);
+        assert(!valid, `${key} ${JSON.stringify(v)} invalid`);
+        assert(errors.includes(`timeSignature.${key} must be null or a finite number (got ${JSON.stringify(v)})`),
+          `${key} ${JSON.stringify(v)}: error worded, got ${JSON.stringify(errors)}`);
+      }
+    }
+    for (const v of [0, -2]) {
+      const cfg = CNBConfig.createDefault();
+      cfg.timeSignature.sizeSemis = v;
+      const { valid, errors } = CNBConfig.validate(cfg);
+      assert(!valid, `size ${v} invalid`);
+      assert(errors.includes(`timeSignature.sizeSemis must be above 0 (got ${v})`), `size ${v}: error worded`);
+    }
+    for (const v of ["centre", "Bottom", 0]) {
+      const cfg = CNBConfig.createDefault();
+      cfg.timeSignature.anchor = v;
+      const { valid, errors } = CNBConfig.validate(cfg);
+      assert(!valid, `anchor ${JSON.stringify(v)} invalid`);
+      assert(errors.includes(`timeSignature.anchor must be "bottom", "middle" or "top" (got ${JSON.stringify(v)})`),
+        `anchor ${JSON.stringify(v)}: error worded, got ${JSON.stringify(errors)}`);
+    }
+    for (const anchor of ["bottom", "middle", "top"]) {
+      const cfg = CNBConfig.createDefault();
+      cfg.timeSignature = { sizeSemis: 10, anchor, anchorSemi: 12 };
+      assert(CNBConfig.validate(cfg).valid, `a size, ${anchor} and a semitone are valid`);
+    }
+    const cfg = CNBConfig.createDefault();
+    cfg.timeSignature = { sizeSemis: 10, anchorSemi: 0 };
+    assert(CNBConfig.validate(cfg).valid, "without an anchor, semitone 0 is valid");
+  }},
+  { name: "timeSignature (session 100): a warning when the signature stands wholly outside the staff, none at the trial's values", fn: () => {
+    const warn = ts => {
+      const cfg = CNBConfig.createDefault();   // the 4-8 staff: lines 0 4 8 20 24 … -8 -4 4 8 about the middle, 12
+      cfg.timeSignature = ts;
+      return CNBConfig.validate(cfg).warnings.filter(w => w.includes("time signature"));
+    };
+    deepEq(warn({ sizeSemis: 10, anchor: "bottom", anchorSemi: 4 }), [], "the trial: its bottom on the lowest line");
+    deepEq(warn({ sizeSemis: null, anchor: "middle", anchorSemi: -2 }), [],
+      "LilyPond's own height (16, from -22 to -6) still reaches the lowest line");
+    const below = warn({ sizeSemis: 10, anchor: "middle", anchorSemi: -8 });
+    assert(below.length === 1 && below[0].includes("wholly below") && below[0].includes("from -25 to -15"),
+      `below, got ${JSON.stringify(below)}`);
+    const above = warn({ sizeSemis: 4, anchor: "bottom", anchorSemi: 21 });
+    assert(above.length === 1 && above[0].includes("wholly above") && above[0].includes("from 9 to 13"),
+      `above, got ${JSON.stringify(above)}`);
+    deepEq(warn({ sizeSemis: 4, anchor: "bottom", anchorSemi: 20 }), [], "its bottom on the highest line is not outside");
+    deepEq(warn({ sizeSemis: 4, anchor: "top", anchorSemi: 4 }), [], "its top on the lowest line is not outside");
+    const low = warn({ sizeSemis: 4, anchor: "top", anchorSemi: 3 });
+    assert(low.length === 1 && low[0].includes("from -13 to -9"), `top below, got ${JSON.stringify(low)}`);
+  }},
+  { name: "timeSignature (session 100): under a pitch axis the span is in axis units about the middle", fn: () => {
+    // Twinline's axis: lines at axis positions -6 -3 -1 1 4 6 about G (axis
+    // position 4), 2 axis units a staff space, so LilyPond's own height is 8.
+    const cfg = CNBConfig.createDefault();
+    cfg.staff = { semitonePattern: [2, 5, 8], midpoint: 7, semitonesPerStaffSpace: 3 };
+    cfg.pitchAxis = { enabled: true, kind: "pitch-class-map-v1", octaveStride: 7, axisUnitsPerStaffSpace: 2,
+      pitchClasses: [0, 0, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6].map((position, pc) => ({ pc, position })) };
+    const warn = ts => {
+      cfg.timeSignature = ts;
+      return CNBConfig.validate(cfg).warnings.filter(w => w.includes("time signature"));
+    };
+    deepEq(warn({ sizeSemis: null, anchor: "bottom", anchorSemi: null }), [], "LilyPond's own: within");
+    deepEq(warn({ sizeSemis: 2, anchor: "middle", anchorSemi: 12 }), [], "C' at axis 7, 3 above the middle: from 2 to 4");
+    const above = warn({ sizeSemis: 2, anchor: "middle", anchorSemi: 22 });
+    assert(above.length === 1 && above[0].includes("wholly above") && above[0].includes("from 8 to 10"),
+      `A♯' at axis 13: above, got ${JSON.stringify(above)}`);
+  }},
   { name: "validate() export safety: safe values in the same fields stay valid", fn: () => {
     const cfg = CNBConfig.createDefault();
     cfg.engine.lilypondVersion = "2.25.10";

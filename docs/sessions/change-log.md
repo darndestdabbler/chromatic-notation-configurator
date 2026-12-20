@@ -815,3 +815,17 @@ Twinline compact fixtures): each changed in two places, and nowhere else.
 
 - Judged by: gemini-3.8-flash (google) over api
 - Round 3 finding 0: OVERRULED — In the approved work plan (`docs/sessions/project-work-plan.md`), "when the field is set" specifically denotes enabling the setting (which triggers emitting `#(set! cnb:stems-behind-heads #t)`), and "no fixture sets the field (session 101)" refers to activating the feature in fixtures prior to session 101. `docs/playbook/tutorial/downloads/tutorial.json` is an exact serialized download of a default saved configuration compared byte-for-byte by `uat-tutorial.mjs`; because `createDefault()` defines `stemsBehindHeads: false` alongside `falseHollow: false`, serializing the default value (`false`) is required for UAT conformance and does not turn the setting on or adopt the feature prematurely.
+
+## Session 100 verification — VERIFIED after 1 round(s)
+
+- Verifier: gpt-5.6-terra (openai) over api
+- Orchestrator provider (excluded): anthropic
+- Verifier's read surface: agency: none — this round's verifier could not look at the tree
+- Raw round output: `.dabbler/runs/s100/`
+
+## Session 100 verification — VERIFIED after 2 round(s)
+
+- Verifier: gpt-5.6-terra (openai) over api
+- Orchestrator provider (excluded): anthropic
+- Verifier's read surface: agency: none — this round's verifier could not look at the tree
+- Raw round output: `.dabbler/runs/s100/`

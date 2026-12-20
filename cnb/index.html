@@ -139,6 +139,12 @@
           </div>
         </section>
 
+        <!-- The time signature's size and placement (session 100), in step 10 under the clef. -->
+        <section class="card panel" data-panel="clef-symbol" hidden>
+          <div class="card-head"><h2>Time signature</h2><span class="sub">Its size and its place on the staff</span></div>
+          <div class="card-body"><div id="time-signature-host"></div></div>
+        </section>
+
         <section class="card panel" data-panel="clef-placement" hidden>
           <div class="card-head"><h2>Clef semitone/staff assignment</h2><span class="sub">The semitone the clef sits on</span></div>
           <div class="card-body clef-step">
@@ -207,6 +213,7 @@
     import { CNBNoteheadRuleEditor } from "./ui/notehead-rule-editor.js";
     import { CNBCommonPropsEditor } from "./ui/common-props-editor.js";
     import { CNBClefEditor } from "./ui/clef-editor.js";
+    import { CNBTimeSignatureEditor } from "./ui/time-signature-editor.js";
     import { CNBClef } from "./src/cnb-clef.js";
     import { CNBKeySignatureEditor } from "./ui/key-signature-editor.js";
     import { CNBPitchAxisEditor } from "./ui/pitch-axis-editor.js";
@@ -570,6 +577,10 @@
       ["symbol", "clef-symbol-host"],
       ["placement", "clef-placement-host"],
     ];
+    // The time signature's editor (session 100), in step 10 under the clef,
+    // and which of its own-value fields are open, kept across re-mounts.
+    let timeSignatureApi = null;
+    const timeSignatureView = {};
     // Whether "A semitone of my own" is open in the clef's Sits on, kept
     // across re-mounts (session 79).
     const clefView = {};
@@ -606,6 +617,9 @@
         CNBPreviewDisplay.renderPartial(host, appConfig,
           { part, size, duration, key, onClefDrag: part === "clef" ? dragClef : null });
       }
+      // The time signature's pictures draw the clef, the key signature and
+      // the key picked (session 100).
+      if (timeSignatureApi) timeSignatureApi.redrawPictures();
     }
 
     // ── Pitch (design §3, §4) ────────────────────────────────────────────
@@ -918,6 +932,8 @@
 
       mountClefEditor();
 
+      mountTimeSignatureEditor();
+
       mountKeySignatureEditor();
 
       mountPitchAxisEditor();
@@ -1020,6 +1036,23 @@
           },
         });
       }
+    }
+
+    /** The time signature's size and placement (session 100): its section
+     *  of the config, and pictures of the staff's opening that the canvas's
+     *  key and every change redraw (refreshSectionPreviews). */
+    function mountTimeSignatureEditor() {
+      byId("time-signature-host").textContent = "";
+      timeSignatureApi = CNBTimeSignatureEditor.render(byId("time-signature-host"), {
+        config: appConfig,
+        getConfig: () => appConfig,
+        getKey: () => (previewApi ? previewApi.getState().key : null),
+        view: timeSignatureView,
+        onChange: (slices) => {
+          appConfig.timeSignature = slices.timeSignature;
+          refreshShared();
+        },
+      });
     }
 
     function mountPropsEditor() {

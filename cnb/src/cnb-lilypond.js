@@ -28,6 +28,7 @@ import { CNBStem } from "./cnb-stem.js";
 import { CNBLedgerSet } from "./cnb-ledger-set.js";
 import { CNBKeySignature } from "./cnb-key-signature.js";
 import { CNBNotehead } from "./cnb-notehead.js";
+import { CNBTimeSignature } from "./cnb-time-signature.js";
 
 // ─── Engine defaults (LY spec §5.2 / Appendix A) ─────────────────────────────
 // Values the CNB engine assumes when a setting is not emitted. Section B
@@ -1226,6 +1227,20 @@ export const CNBLilypond = {
     }
     if (engine.collisionThreshold !== undefined && engine.collisionThreshold !== d.collisionThreshold) {
       changed.push(`#(set! cnb:collision-threshold ${fmtNum(engine.collisionThreshold, "engine.collisionThreshold")})`);
+    }
+    // The time signature's size and placement (session 100, LY spec 1.3.30
+    // §5.8): engine 1.12.0's cnb:time-signature-size-semitones, the size
+    // when it is a number, and cnb:time-signature-centre-semitones, the
+    // height of its center above the staff's middle (CNBTimeSignature.center:
+    // its anchor on its semitone), when it sits on one, 0 included; nothing
+    // for LilyPond's own size or placement.
+    const timeSignature = config.timeSignature || {};
+    if (typeof timeSignature.sizeSemis === "number" && Number.isFinite(timeSignature.sizeSemis)) {
+      changed.push(`#(set! cnb:time-signature-size-semitones ${fmtNum(timeSignature.sizeSemis, "timeSignature.sizeSemis")})`);
+    }
+    const timeSignatureCenter = CNBTimeSignature.center(config);
+    if (timeSignatureCenter !== null) {
+      changed.push(`#(set! cnb:time-signature-centre-semitones ${fmtNum(timeSignatureCenter + 0, "timeSignature.anchorSemi")})`);
     }
 
     // Staff-line colour and thickness are never emitted: the engine reads

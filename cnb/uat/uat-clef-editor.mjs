@@ -67,6 +67,7 @@ import { CNBGrid } from "../src/cnb-grid.js";
 import { CNBCollection } from "../src/cnb-collection.js";
 import { CNBBuiltinClefs } from "../ui/builtin-clefs.js";
 import { CNBNotehead } from "../src/cnb-notehead.js";
+import { CNBTimeSignature } from "../src/cnb-time-signature.js";
 import { findEngine, measureClef } from "../tests/engine-probe.js";
 import { useCanvasSize, useDownloads, canvasConfig, openSection } from "./app-page.mjs";
 
@@ -693,6 +694,100 @@ if (engine.skip) {
     Math.abs(engraved.bottom / 2 - (bottom - mid) / sps) < 0.001,
     engraveError || JSON.stringify(engraved && { top: engraved.top / 2, bottom: engraved.bottom / 2 }));
 }
+
+// ── STEP 8b: the time signature (session 100) ───────────────────────────────
+// Step 10's Time signature card, under the clef's: Size, Anchor and Sits on,
+// each "As LilyPond sets it" by default, and a 2/4 and a 6/8 at the staff's
+// opening that follow them.
+await openSection(page, "clef-symbol");
+const tsOrder = await page.evaluate(() => {
+  const host = document.getElementById("time-signature-host");
+  const card = host && host.closest(".panel");
+  const clefCard = document.querySelector(".cnb-clef-editor")?.closest(".panel");
+  return {
+    shown: !!card && !card.hidden && card.offsetParent !== null,
+    after: !!card && !!clefCard && card !== clefCard &&
+      !!(clefCard.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING),
+    size: host?.querySelector(".cnb-tse-size-select")?.value,
+    anchor: host?.querySelector(".cnb-tse-anchor-select")?.value,
+    sits: host?.querySelector(".cnb-tse-sits-select")?.value,
+    pictures: host ? host.querySelectorAll(".cnb-tse-picture g.cnb-time-signature").length : 0,
+  };
+});
+cfg = await fullConfig();
+check("TIME SIGNATURE: step 10 shows its card under the clef's, Size and Sits on 'As LilyPond sets it' and the anchor Bottom, two signatures drawn, the config's section at its defaults",
+  tsOrder.shown && tsOrder.after && tsOrder.size === "lilypond" && tsOrder.sits === "lilypond" &&
+  tsOrder.anchor === "bottom" && tsOrder.pictures === 2 &&
+  JSON.stringify(cfg.timeSignature) === JSON.stringify({ sizeSemis: null, anchor: "bottom", anchorSemi: null }),
+  JSON.stringify({ tsOrder, ts: cfg.timeSignature }));
+
+// The first picture's signature, in staff spaces about the staff's middle,
+// read from the drawn page: its staff lines' heights give the staff space
+// and the middle. The 4-8 staff's lines are 4 8 16 20 (and the picture's
+// grid may show one more of the pattern beyond them): the staff space is
+// the narrow gap, and the middle, 12, the middle of the wide gap from 8 to
+// 16, the one with a narrow gap on each side.
+const drawnSignature = () => page.evaluate(() => {
+  const picture = document.querySelector("#time-signature-host .cnb-tse-picture");
+  const ys = [...picture.querySelectorAll("svg.staff-lines-bg .cnb-staff > *")]
+    .map(el => { const r = el.getBoundingClientRect(); return (r.top + r.bottom) / 2; })
+    .sort((a, b) => a - b);
+  const gaps = ys.slice(1).map((y, i) => y - ys[i]);
+  const space = Math.min(...gaps);
+  const wide = gaps.map((g, i) => i).filter(i => gaps[i] > 1.5 * space &&
+    gaps[i - 1] < 1.5 * space && gaps[i + 1] < 1.5 * space);
+  const middle = wide.length === 1 ? (ys[wide[0]] + ys[wide[0] + 1]) / 2 : NaN;
+  const sig = picture.querySelector("g.cnb-time-signature").getBoundingClientRect();
+  return { lines: ys.length, height: sig.height / space, center: (middle - (sig.top + sig.bottom) / 2) / space };
+});
+const tsNear = (drawn, m) => Math.abs(drawn.height - m.height) <= 0.02 &&
+  Math.abs(drawn.center - (m.y[0] + m.y[1]) / 2) <= 0.02;
+let drawnTs = await drawnSignature();
+check("TIME SIGNATURE: the 2/4 is drawn at LilyPond's own size, centered on the middle (CNBTimeSignature.measure, within 0.02 staff spaces)",
+  drawnTs.lines >= 4 && tsNear(drawnTs, CNBTimeSignature.measure(cfg, [2, 4])), JSON.stringify(drawnTs));
+ly = await downloadLy();
+check("TIME SIGNATURE: the export writes neither setting by default",
+  !ly.includes("time-signature"), ly.split("\n").filter(l => l.includes("time-signature")).join(" | "));
+
+await page.selectOption("#time-signature-host .cnb-tse-size-select", "own");
+await page.fill("#time-signature-host .cnb-tse-size-input", "10");
+await page.selectOption("#time-signature-host .cnb-tse-sits-select", "4");
+await page.waitForTimeout(200);
+cfg = await fullConfig();
+drawnTs = await drawnSignature();
+check("TIME SIGNATURE: a height of my own, 10, and the bottom on E (semitone 4) write the config",
+  JSON.stringify(cfg.timeSignature) === JSON.stringify({ sizeSemis: 10, anchor: "bottom", anchorSemi: 4 }),
+  JSON.stringify(cfg.timeSignature));
+check("TIME SIGNATURE: the picture follows: 2.5 staff spaces high, its center 0.75 below the middle, its bottom on the lowest line",
+  tsNear(drawnTs, CNBTimeSignature.measure(cfg, [2, 4])) &&
+  Math.abs(drawnTs.height - 2.5) <= 0.02 && Math.abs(drawnTs.center - -0.75) <= 0.02, JSON.stringify(drawnTs));
+await page.screenshot({ path: path.join(SHOT_DIR, "uat-100-time-signature.png"), fullPage: true });
+ly = await downloadLy();
+check("TIME SIGNATURE: the export gains the two lines, size 10 and center -3, and equals CNBLilypond.generate",
+  ly.includes("#(set! cnb:time-signature-size-semitones 10)") &&
+  ly.includes("#(set! cnb:time-signature-centre-semitones -3)") && ly === CNBLilypond.generate(cfg),
+  ly.split("\n").filter(l => l.includes("time-signature")).join(" | "));
+
+await page.selectOption("#time-signature-host .cnb-tse-anchor-select", "top");
+await page.selectOption("#time-signature-host .cnb-tse-sits-select", "20");
+await page.waitForTimeout(200);
+cfg = await fullConfig();
+drawnTs = await drawnSignature();
+check("TIME SIGNATURE: its top on the highest line (G♯, semitone 20) draws its center 0.75 above the middle",
+  cfg.timeSignature.anchor === "top" && cfg.timeSignature.anchorSemi === 20 &&
+  Math.abs(drawnTs.center - 0.75) <= 0.02, JSON.stringify({ ts: cfg.timeSignature, drawnTs }));
+
+await page.selectOption("#time-signature-host .cnb-tse-size-select", "lilypond");
+await page.selectOption("#time-signature-host .cnb-tse-sits-select", "lilypond");
+await page.selectOption("#time-signature-host .cnb-tse-anchor-select", "bottom");
+await page.waitForTimeout(200);
+cfg = await fullConfig();
+drawnTs = await drawnSignature();
+ly = await downloadLy();
+check("TIME SIGNATURE: 'As LilyPond sets it' clears both, the picture returns to LilyPond's own and the export loses the lines",
+  JSON.stringify(cfg.timeSignature) === JSON.stringify({ sizeSemis: null, anchor: "bottom", anchorSemi: null }) &&
+  tsNear(drawnTs, CNBTimeSignature.measure(cfg, [2, 4])) && !ly.includes("time-signature"),
+  JSON.stringify({ ts: cfg.timeSignature, drawnTs }));
 
 // ── STEP 9: no errors ────────────────────────────────────────────────────────
 check("NO console or page errors across the whole clef flow", consoleErrors.length === 0,

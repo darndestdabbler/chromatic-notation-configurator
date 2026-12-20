@@ -121,6 +121,8 @@ The system is being rebuilt from a 3,057-line monolithic HTML file into a modula
 | **22** | Key Signature Renderer | Rendering | Renders the selected key's signature marks on the semitone grid in a staff-start gutter, after the clef *(added set 010)* |
 | **23** | Key Signature Editor | UI | keys master gate, key definitions (name/pitch classes/tonic), signature enable, mark style, placement, separator/gutter controls *(added set 010)* |
 | **24** | Pitch Axis | Foundation | `CNBPitchAxis` — the axis gatekeeper: sole owner of the pitch→grid-position mapping (many-to-one pitch-class map, I2 relaxation); linear degeneracy when disabled *(added set 014)* |
+| **25** | Time Signature Renderer | Rendering | `CNBTimeSignature` (`cnb-time-signature.js`): LilyPond's digits for a fraction in the optical size the staff is drawn with, at `timeSignature`'s size and center, and LilyPond's spacing around it *(added session 100)* |
+| **26** | Time Signature Editor | UI | `CNBTimeSignatureEditor` (`ui/time-signature-editor.js`): step 10's Size, Anchor and Sits on, with a 2/4 and a 6/8 at the staff's opening *(added session 100)* |
 
 ---
 
@@ -142,6 +144,7 @@ The config is a single JSON object that defines a notation system. It does NOT c
   durations: { ... },        // Duration definitions and representation mode
   keys: { ... },             // Key definitions + key signature (set 010 — see §4.9)
   clef: { ... },             // Custom clef (set 009 — see §4.12)
+  timeSignature: { ... },    // The time signature's size and placement (session 100 — see §4.14)
   engine: { ... },           // LilyPond engine settings
   meta: { ... }              // Metadata
 }
@@ -1261,6 +1264,52 @@ pitchAxis: {
   014 session 3 (spec 1.3.1), once the engine's set-008 handoff recorded
   E13-1/E13-2 as shipped and an engine round-trip confirmed preview parity.
 
+### 4.14 The Time Signature (added session 100)
+
+> **Addendum (session 100, December 2026).** LilyPond's time signature, its
+> two digits 4 staff spaces high, is heavy on a chromatic staff of 3 or 4
+> semitones to the staff space (the operator's Oval-4-48 trial). Engine
+> 1.12.0 sizes and places it; the Configurator edits, previews and exports
+> the two settings. In the config OBJECT the section sits between `clef`
+> and `engine` (see §4.1).
+
+```javascript
+timeSignature: {
+  sizeSemis: null,     // the height of a two-digit signature, both digits,
+                       //   in semitones (axis units under a pitch axis);
+                       //   null = LilyPond's own (4.0158 staff spaces for 2/4)
+  anchor: "bottom",    // the point that sits on a pitch: "bottom" | "middle" | "top"
+  anchorSemi: null     // the semitone the anchor sits on; null = LilyPond's
+                       //   own placement, centered on the staff's middle
+}
+```
+
+**Design notes:**
+- **An anchor, as the clef's** (the operator's pick, 2026-12-20, from the
+  mock-up in `docs/planning/time-signature-mockups/`): placement is the
+  semitone the anchor sits on, bottom by default. The engine reads a
+  center, so the export converts (`CNBTimeSignature.center`): the anchor's
+  position less the middle's, plus half the height for the bottom or less
+  it for the top, the height being `sizeSemis` or LilyPond's own.
+- **Validation:** `sizeSemis` null or a finite number above 0; `anchor`
+  one of the three; `anchorSemi` null or a finite number; a warning when
+  the signature stands wholly above or below the staff's lines.
+- **No time signature is configured as such:** the fraction is the
+  score's. The preview draws a 2/4 and a 6/8 as examples (principle 1).
+- **Step 10's editor** (Module 26) sets it beside the clef: Size (As
+  LilyPond sets it, or a height of my own), Anchor (Bottom, Middle, Top)
+  and Sits on (As LilyPond sets it, one of the canvas's pitches, or a
+  semitone of my own), with the staff's opening drawn beside them.
+- **Planned:** anchor points marked in an imported SVG (a crosshair whose
+  id is `anchor`), for clefs and symbols, are listed under "Toward 1.5.0"
+  in `docs/sessions/session-plan.md`.
+
+**↔ LY Spec mapping (LY spec 1.3.30 §5.8):**
+| Config field | LY Section | LY construct |
+|---|---|---|
+| `timeSignature.sizeSemis`, when a number | B2 | `#(set! cnb:time-signature-size-semitones N)` |
+| `timeSignature.anchor` and `anchorSemi`, when `anchorSemi` is a number | B2 | `#(set! cnb:time-signature-centre-semitones C)`, C the center above the staff's middle, 0 included |
+
 ---
 
 ## 5. Module Specifications
@@ -1869,6 +1918,9 @@ CNBCollection.render(container, config, {
   pitchClasses: number[],       // e.g., [0,1,2,...,12] for full chromatic
   durations: string[],          // which duration rows to show
   keys: string[] | null,        // which key rows to show (future)
+  timeSignature: [number, number] | null,  // session 100: a fraction drawn
+                                // after the key signature, as LilyPond
+                                // spaces it (fixed layout only)
 }) → HTMLDivElement
 ```
 
@@ -2253,6 +2305,34 @@ mapping there. Dependencies: Module A, Module B. Unit tests:
 
 ---
 
+### Modules 25–26: The Time Signature (added session 100)
+
+**Module 25 — Time Signature Renderer** (`cnb-time-signature.js`,
+Rendering): the `timeSignature` section (§4.14). API: `figures(config,
+fraction)` (LilyPond's layout of a fraction's digits in the optical size
+drawn, pinned for 2/4, 3/4 and 6/8 from engine renders), `height(config)`,
+`center(config)` (null without a pitch; the export's value),
+`measure(config, fraction)` (its box in staff spaces about the staff's
+middle, at the size and center), `spacing(config)` (LilyPond's spaces:
+0.95 at the staff's start, 1.15 after a key signature, 4.2 − 1/m after a
+clef's origin, the first note 2 after it) and `render(svgParent,
+gridContext, config, fraction, x)`. Emmentaler's digits, SIL OFL 1.1.
+Module 10 draws it in a `div.timesig-col` after the key signature when
+`options.timeSignature` is given, its grid holding it and the engraved
+staff. Unit tests: `cnb-time-signature-tests.js`. Dependencies: Modules
+A, 1, 3, 24.
+
+**Module 26 — Time Signature Editor** (`ui/time-signature-editor.js`, UI):
+step 10's Time signature card, under the clef's: Size, Anchor and Sits on
+(the pitches through `CNBClefEditor.pitchOptions`), a size of 0 or less
+refused with a note, and a 2/4 and a 6/8 at the staff's opening
+(`renderPicture`), redrawn with the canvas. Same editor contract as the
+others: pure `stateFromConfig` / `buildTimeSignature` /
+`applyToConfig`, Module A validation pass-through, `onChange({
+timeSignature }, state)`. Unit tests: `cnb-time-signature-editor-tests.js`.
+
+---
+
 ## 6. Build Order
 
 ### Phase 1: Foundation (Sessions 8–9)
@@ -2358,6 +2438,7 @@ cnb/
 │   ├── cnb-key-signature.js    Module 22 (set 010)
 │   ├── cnb-accidental-glyphs.js the signature's sharp and flat (session 51)
 │   ├── cnb-pitch-axis.js       Module 24 (set 014)
+│   ├── cnb-time-signature.js   Module 25 (session 100)
 │   └── cnb-lilypond.js         Module 11
 │
 ├── tests/
@@ -2376,6 +2457,8 @@ cnb/
 │   ├── cnb-key-signature-tests.js (set 010)
 │   ├── cnb-key-signature-editor-tests.js (set 010)
 │   ├── cnb-pitch-axis-tests.js (set 014)
+│   ├── cnb-time-signature-tests.js (session 100)
+│   ├── cnb-time-signature-editor-tests.js (session 100)
 │   ├── cnb-passage-tests.js    (session 95)
 │   └── cnb-lilypond-tests.js
 │
@@ -2399,6 +2482,7 @@ cnb/
 │   ├── common-props-editor.js
 │   ├── clef-editor.js          Module 21 (set 009)
 │   ├── key-signature-editor.js Module 23 (set 010)
+│   ├── time-signature-editor.js Module 26 (session 100)
 │   ├── svg-importer.js
 │   ├── config-io.js
 │   ├── preview-display.js
@@ -2451,6 +2535,8 @@ This table maps every LilyPond export element (from CNB-LY-EXPORT-SPEC-v1.2) to 
 | `cnb:staff-line-positions` | `'(-4 -2 0 2 4)` | Computed from `staff.semitonePattern` + `staff.midpoint` | Always |
 | `cnb:false-hollow` | `#f` | `engine.falseHollow` | If changed |
 | `cnb:stems-behind-heads` | `#f` | `engine.stemsBehindHeads` (session 99) | `#t` when set (LY spec 1.3.29 §4.4d), engine 1.12.0 |
+| `cnb:time-signature-size-semitones` | `#f` | `timeSignature.sizeSemis` (session 100) | When a number (LY spec 1.3.30 §5.8), engine 1.12.0 |
+| `cnb:time-signature-centre-semitones` | `#f` | `timeSignature.anchor`, `.anchorSemi` through `CNBTimeSignature.center` (session 100) | When `anchorSemi` is a number, 0 included (LY spec 1.3.30 §5.8), engine 1.12.0 |
 | `cnb:multinote-overlap` | `#f` (the engine's `cnb:multinote-padding`, never written) | `durations.repeatOverlap` (session 58) | In repeat mode (LY spec 1.3.20 §4.1d), engine 1.7.0 |
 | `cnb:multinote-stem-on-head` | `#f` | `durations.representationMode` (session 72) | `#t` in repeat mode (LY spec 1.3.23 §4.4c), engine 1.9.0 |
 | `cnb:breve-style` | `'single` | `durations.breveStyle` (session 76) | `'double` or `'tied` in shape mode, `'double` with `cnb:multinote-overlap` (LY spec 1.3.24 §4.1d), engine 1.10.0 |

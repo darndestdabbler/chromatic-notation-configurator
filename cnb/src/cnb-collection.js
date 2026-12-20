@@ -37,7 +37,11 @@
  * (div.label-col) first in each fluid system, outside the staff, with one
  * pitch-class label per semitone level with the spot it names.
  *
- * Dependencies: Modules A, B, 1, 3, 9.
+ * Session 100: the timeSignature option, a fraction [n, d], draws the time
+ * signature (Module 25) in a div.timesig-col after the key signature, in
+ * the fixed layout, spaced as LilyPond spaces it (CNBTimeSignature.spacing).
+ *
+ * Dependencies: Modules A, B, 1, 3, 9, 25.
  */
 
 import { CNBGrid } from "./cnb-grid.js";
@@ -46,6 +50,8 @@ import { CNBCard } from "./cnb-card.js";
 import { CNBLedgerSet } from "./cnb-ledger-set.js";
 import { CNBClef } from "./cnb-clef.js";
 import { CNBKeySignature } from "./cnb-key-signature.js";
+import { CNBTimeSignature } from "./cnb-time-signature.js";
+import { CNBPitchAxis } from "./cnb-pitch-axis.js";
 import { CNBMusic } from "./cnb-music.js";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -381,9 +387,58 @@ function durationCaption(config, duration) {
   return caption;
 }
 
+/**
+ * The time signature's column in a fixed row (session 100), or null without
+ * one: { keyWidth, lead, width, measured }, keyWidth the key signature's
+ * column narrowed to end 1.15 staff spaces after its ink, lead the
+ * signature's left edge in its own column, width that column's, so that
+ * the first card's head is centered 2 staff spaces after the signature, as
+ * LilyPond spaces them (CNBTimeSignature.spacing).
+ */
+function timeSignatureColumn(config, grid, fraction, { clefWidth, keyWidth, head }) {
+  const measured = Array.isArray(fraction) ? CNBTimeSignature.measure(config, fraction) : null;
+  if (!measured) return null;
+  const space = CNBStaff.staffSpacePx(config, grid);
+  const sp = CNBTimeSignature.spacing(config);
+  const inset = head ?? 0;
+  let lead;
+  let keyCol = keyWidth;
+  if (keyWidth > 0) {
+    // The key signature's column puts the first head (3.15 + a 4/4's width)
+    // after its ink: end it 1.15 after the ink instead.
+    keyCol = Math.max(0, keyWidth + inset - (sp.firstNote + sp.fourFour) * space);
+    lead = 0;
+  } else if (clefWidth > 0) {
+    lead = Math.max(0, CNBClef.left(config, grid.pxPerSemi) + CNBClef.origin(config, grid.pxPerSemi) +
+      sp.afterClef * space - clefWidth);
+  } else {
+    lead = sp.atStart * space;
+  }
+  const signature = measured.width * space;
+  return {
+    keyWidth: keyCol,
+    lead,
+    width: Math.max(lead + signature, lead + signature + sp.firstNote * space - inset),
+    measured,
+  };
+}
+
 /** One duration row: background staff SVG + flex row of cards. */
-function renderRow(config, { pitchClasses, duration, key, showCaption }) {
-  const grid = CNBGrid.create(config, CNBCollection.gridRange(pitchClasses, config, [duration], key));
+function renderRow(config, { pitchClasses, duration, key, showCaption, timeSignature = null }) {
+  const range = CNBCollection.gridRange(pitchClasses, config, [duration], key);
+  const timeSigMeasured = Array.isArray(timeSignature) ? CNBTimeSignature.measure(config, timeSignature) : null;
+  if (timeSigMeasured && !CNBPitchAxis.create(config).enabled) {
+    // Hold the signature and the engraved staff's lines, which it is placed
+    // against, a semitone clear (on a linear staff).
+    const sps = config.staff?.semitonesPerStaffSpace ?? 4;
+    const mid = config.staff?.midpoint ?? 12;
+    const lines = CNBStaff.lilypondPositions(config).map(p => mid + p * sps / 2);
+    const low = Math.min(mid + timeSigMeasured.y[0] * sps, ...lines);
+    const high = Math.max(mid + timeSigMeasured.y[1] * sps, ...lines);
+    range.minSemi = Math.min(range.minSemi, Math.floor(low) - 1);
+    range.maxSemi = Math.max(range.maxSemi, Math.ceil(high) + 1);
+  }
+  const grid = CNBGrid.create(config, range);
 
   const row = document.createElement("div");
   row.className = "cnb-duration-row";
@@ -404,10 +459,14 @@ function renderRow(config, { pitchClasses, duration, key, showCaption }) {
   // keys.keySignature.enabled, and the selected key resolves. Composes
   // after the clef, left to right (binding rule 3). The first card's
   // notehead sets its right padding (session 34).
-  const keySigGutterWidth = CNBKeySignature.gutterWidth(config, grid.pxPerSemi, key,
-    firstHeadCenter(config, grid, pitchClasses, duration));
+  const head = firstHeadCenter(config, grid, pitchClasses, duration);
+  const fullKeySigWidth = CNBKeySignature.gutterWidth(config, grid.pxPerSemi, key, head);
+  const timeSig = timeSignatureColumn(config, grid, timeSignature,
+    { clefWidth: clefGutterWidth, keyWidth: fullKeySigWidth, head });
+  const keySigGutterWidth = timeSig ? timeSig.keyWidth : fullKeySigWidth;
+  const timeSigWidth = timeSig ? timeSig.width : 0;
 
-  const totalWidth = clefGutterWidth + keySigGutterWidth + pitchClasses.reduce(
+  const totalWidth = clefGutterWidth + keySigGutterWidth + timeSigWidth + pitchClasses.reduce(
     (sum, pc) => sum + CNBCard.columnWidth(config, grid, { pc, duration }),
     0
   );
@@ -449,6 +508,15 @@ function renderRow(config, { pitchClasses, duration, key, showCaption }) {
       sliceClass: "keysig-slice",
       width: keySigGutterWidth,
       renderInto: svg => CNBKeySignature.render(svg, grid, config, key),
+    }));
+  }
+
+  if (timeSig) {
+    columns.appendChild(gutterColumn(grid, {
+      className: "timesig-col",
+      sliceClass: "timesig-slice",
+      width: timeSigWidth,
+      renderInto: svg => CNBTimeSignature.render(svg, grid, config, timeSignature, timeSig.lead),
     }));
   }
 
@@ -558,7 +626,8 @@ export const CNBCollection = {
    * @param {HTMLElement} container
    * @param {object} config
    * @param {{pitchClasses?:number[], durations?:string[], keys?:string[]|null,
-   *          fluid?:boolean, rows?:1|2, ledgerSpots?:boolean, labelStrip?:boolean}} [options]
+   *          fluid?:boolean, rows?:1|2, ledgerSpots?:boolean, labelStrip?:boolean,
+   *          timeSignature?:number[]}} [options]
    *        pitchClasses defaults to the full chromatic row 0–12;
    *        durations defaults to ["crotchet"], one row per entry;
    *        keys[0] selects the key shown in the key-signature gutter
@@ -573,7 +642,13 @@ export const CNBCollection = {
    *        (fluid only, session 28, design §4.2) puts div.label-col first in
    *        each system: one pitch-class label per semitone level with its
    *        spot and the middle of the staff marked, outside the staff. With
-   *        fluid off the layout is the fixed one, unchanged.
+   *        fluid off the layout is the fixed one, unchanged. timeSignature
+   *        (fixed layout only, session 100), a fraction [n, d] the preview
+   *        draws (CNBTimeSignature.FRACTIONS), draws it in a div.timesig-col
+   *        after the key signature's column (after the clef, or at the
+   *        staff's start, without one), at the config's size and placement,
+   *        spaced as LilyPond spaces it, the staff spanning it; without it,
+   *        or for another fraction, nothing changes.
    * @returns {HTMLDivElement} the div.cnb-preview element
    */
   render(container, config, options = {}) {
@@ -610,6 +685,7 @@ export const CNBCollection = {
         duration,
         key,
         showCaption: durations.length > 1,
+        timeSignature: options.timeSignature ?? null,
       }));
     }
 
