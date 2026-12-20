@@ -6,7 +6,9 @@
  *
  *   div.pc-col
  *   ├── div.label-top        (material-card pitch label)
- *   ├── svg.note-slice       (ledger lines, stem, noteheads)
+ *   ├── svg.note-slice       (ledger lines, noteheads, stem over them; the
+ *   │                         stem before the noteheads, under them, with
+ *   │                         engine.stemsBehindHeads, session 99)
  *   └── div.label-bottom     (material-card pitch label)
  *
  * Staff lines are deliberately NOT drawn here — Module 10 (collection) draws
@@ -442,15 +444,19 @@ export const CNBCard = {
     // Ledger lines section can tint them (session 26, design §6).
     if (fluid) col.setAttribute("data-ledgers", String(ledgerGroup.children.length));
 
-    // 2. Stem (under the noteheads)
+    // 2. Stem, drawn where the engine layers it (session 99): over the
+    // noteheads, after them, as LilyPond engraves it; under them, before
+    // them, with engine.stemsBehindHeads (engine 1.12.0's
+    // cnb:stems-behind-heads).
     const durationDef = (config.durations?.definitions || []).find(d => d.name === duration);
+    let stemGeometry = null;
     if (!durationDef || durationDef.hasStem !== false) {
       const direction = CNBStem.direction(
         [lowerSemi, upperSemi],
         config.staff?.midpoint ?? 12,
         gridContext.axis
       );
-      const geometry = CNBStem.geometry(config, {
+      stemGeometry = CNBStem.geometry(config, {
         gridContext,
         shape,
         scaleFactor: measured.scaleFactor,
@@ -461,10 +467,11 @@ export const CNBCard = {
         duration,
         headOffsets: repeat.offsets,
       });
-      CNBStem.render(svg, geometry);
     }
+    const stemsBehind = config.engine?.stemsBehindHeads === true;
+    if (stemsBehind) CNBStem.render(svg, stemGeometry);
 
-    // 3. Octave pair of noteheads (top layer), once per repeated copy
+    // 3. Octave pair of noteheads, once per repeated copy
     const size = { heightSemis: resolved.heightSemis, widthSemis: resolved.widthSemis };
     for (const dx of repeat.offsets) {
       CNBDoubleNotehead.render(svg, gridContext, {
@@ -478,6 +485,7 @@ export const CNBCard = {
         upperOffsetPx: offsetPx + dx,
       });
     }
+    if (!stemsBehind) CNBStem.render(svg, stemGeometry);
 
     // 4. A breve's tie (sessions 44 and 46), below the heads of each notehead
     for (const semi of [lowerSemi, upperSemi]) {

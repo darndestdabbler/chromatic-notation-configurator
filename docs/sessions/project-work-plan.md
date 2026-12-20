@@ -110,6 +110,11 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 96 | The staff extensions reach LilyPond | no | 2026-12-13 |
 | 97 | The changelog and version 1.3.0 | no | 2026-12-13 |
 | 98 | Release 1.3.0 (release: 1.3.0) | yes | 2026-12-13 |
+| 99 | Stems behind the noteheads | no | 2026-12-19 |
+| 100 | The time signature's size and placement | — | not declared |
+| 101 | Oval-4-48, the fifth reference notation | — | not declared |
+| 102 | The changelog and version 1.4.0 | — | not declared |
+| 103 | Release 1.4.0 (release: 1.4.0) | — | not declared |
 
 ### Session 2 — Consumer rethread (P3)
 
@@ -982,3 +987,18 @@ Set the trunk to version 1.3.0 for the release the next session publishes. CHANG
 **Releasable: yes.**
 
 Release 1.3.0: the framework packs and publishes what is on the trunk.
+
+### Session 99 — Stems behind the noteheads
+
+**Releasable: no.**
+
+Stems behind the noteheads, exported for engine 1.12.0 (released; its handoff is the engine repository's docs/session-sets/050-stems-behind-heads/configurator-handoff.md). A config gains engine.stemsBehindHeads, a boolean, false by default beside falseHollow; validation and loading refuse a value that is not a boolean, and a config without the field loads as false. The common properties editor gains a Stems behind noteheads checkbox under False hollow, with a line saying a stem anchored at a notehead's centre is then hidden by the notehead, and the badge the other rows show. The preview draws what the engine engraves: the engine draws each stem over its noteheads (Stem.layer 1000 against 999) unless the setting is on (997, under them). Today the cards (cnb/src/cnb-card.js) and step 4's passage (cnb/ui/passage.js) draw the stem BEFORE the noteheads, under them, which is not what the engine engraves without the setting (the session plan's 'after it as today' mistakes today's order), so the default becomes the stem drawn after its noteheads and the setting draws it before them; the preview baseline (cnb/fixtures/preview-baseline.json) is re-captured for that intentional change. The export writes #(set! cnb:stems-behind-heads #t) among the engine settings when the field is set and nothing otherwise, so every export baseline and gallery file is byte for byte as before. The LY spec records the setting as 1.3.29 (the spec is at 1.3.28; each addition has taken its own number) and the architecture plan's engine section names the field. An engine round trip, through a new drawing-order probe in cnb/tests/engine-probe.js, engraves a stemmed solid head and a stemmed hollow head, true and false hollow, with the setting on and off, and finds the stem before the head in the engraved SVG when on and after when off. The browser UAT covers the checkbox and the drawing order at 1440 and 1280 px. No change to a stem's attachment, length or thickness; no fixture sets the field (session 101); no version bump.
+
+**Amended after acceptance:**
+
+- 2026-12-19 — step 'config-field': its files: The common properties editor's defaults and builders drop an engine field they do not know, so four of its tests fail once createDefault has stemsBehindHeads; the editor must carry the field through (ENGINE_DEFAULTS, buildEngine) for this step's whole-suite check to pass. The checkbox stays in step editor-checkbox. (claude-code (anthropic, claude-opus-5-5))
+- 2026-12-19 — step 'config-field': its files: Two editor tests pin the engine slice and its defaults; with the field carried through they must name it, so the editor's test file changes in this step too. The checkbox and its tests stay in step editor-checkbox. (claude-code (anthropic, claude-opus-5-5))
+- 2026-12-19 — step 'preview-order': its files: The key-signature tests also hash CNBCollection renders with stemmed cards: key-signature-baseline.json, the drawn probes of key-signature-styles-baseline.json and eight inline sha256 in cnb-key-signature-tests.js change with the stem's drawing order and are re-captured here; their exports are unchanged. (claude-code (anthropic, claude-opus-5-5))
+- 2026-12-19 — step 'preview-order': its checks: The whole unit suite (about 12 minutes, nearly all of it LilyPond compiles) as every step's check repeats the run of record, which still runs cnb-unit and cnb-uat whole at close; the step is proved by every test file with the engine round trips skipped (about a minute). (claude-code (anthropic, claude-opus-5-5))
+- 2026-12-19 — step 'export-line': its checks: The whole unit suite (about 12 minutes, nearly all of it LilyPond compiles) as every step's check repeats the run of record, which still runs cnb-unit and cnb-uat whole at close; the step is proved by every test file with the engine round trips skipped (about a minute), with the step's export check kept. (claude-code (anthropic, claude-opus-5-5))
+- 2026-12-19 — step 'engine-roundtrip': its checks: The whole unit suite (about 12 minutes, nearly all of it LilyPond compiles) as every step's check repeats the run of record, which still runs cnb-unit and cnb-uat whole at close; the step is proved by every test file with the engine round trips skipped (about a minute), and the step's own engine round trip run with the engine, failing if it skips. (claude-code (anthropic, claude-opus-5-5))

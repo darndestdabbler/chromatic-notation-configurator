@@ -14,7 +14,7 @@
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from "fs";
 import { execFile } from "child_process";
 import { createHash } from "crypto";
-import { findEngine, measureNoteheads, engraveNoteheads, measureClef, measureKeySignature, measureKeySignatureMarks, measureStaffPositions, measureLedgers, measureContinuedLines, continuedLines, measureSpacing, NO_PAGES } from "./engine-probe.js";
+import { findEngine, measureNoteheads, engraveNoteheads, measureClef, measureKeySignature, measureKeySignatureMarks, measureStaffPositions, measureLedgers, measureContinuedLines, continuedLines, measureSpacing, measureDrawingOrder, NO_PAGES } from "./engine-probe.js";
 import { CNBClef } from "../src/cnb-clef.js";
 import { CNBBuiltinClefs } from "../ui/builtin-clefs.js";
 import { CNBClefEditor } from "../ui/clef-editor.js";
@@ -1246,6 +1246,52 @@ export const tests = [
       contains(out, "#(set! cnb:default-magnify 3/2)");
       contains(out, "#(set! cnb:indent 5)");
       contains(out, "#(set! cnb:collision-threshold 3)");
+    }},
+
+  { name: "sectionB writes cnb:stems-behind-heads #t after the false hollow only when engine.stemsBehindHeads is set (session 99)", fn: () => {
+      const cfg = CNBConfig.createDefault();
+      lacks(CNBLilypond.generate(cfg), "cnb:stems-behind-heads");
+      cfg.engine.stemsBehindHeads = false;
+      lacks(CNBLilypond.generate(cfg), "cnb:stems-behind-heads");
+      delete cfg.engine.stemsBehindHeads;
+      lacks(CNBLilypond.generate(cfg), "cnb:stems-behind-heads");
+      cfg.engine.stemsBehindHeads = true;
+      cfg.engine.falseHollow = true;
+      const out = CNBLilypond.sectionB(cfg);
+      contains(out, "#(set! cnb:stems-behind-heads #t)");
+      const lines = out.split("\n");
+      eq(lines.indexOf("#(set! cnb:stems-behind-heads #t)"), lines.indexOf("#(set! cnb:false-hollow #t)") + 1,
+        "right after the false hollow");
+    }},
+
+  { name: "stems behind noteheads (engine): with the setting each stem is engraved before its noteheads, without it after, true and false hollow (session 99, engine 1.12.0)", fn: async () => {
+      // The default notation's C is solid and its C♯ hollow; each is engraved
+      // stem up and stem down. The engine layers every Stem at 997 with the
+      // setting, under the noteheads (999), and at 1000 without it, so the
+      // SVG draws every stem before every head, or after them: the order the
+      // cards draw them in (cnb-card-tests.js).
+      const engine = findEngine();
+      if (engine.skip) { console.log(`      (skipped: ${engine.skip})`); return; }
+      const runs = [];
+      for (const falseHollow of [false, true]) {
+        for (const behind of [false, true]) {
+          const cfg = CNBConfig.createDefault();
+          cfg.engine.falseHollow = falseHollow;
+          cfg.engine.stemsBehindHeads = behind;
+          runs.push(measureDrawingOrder(engine, CNBLilypond.generate(cfg), "\\stemUp c'4 cis'4 \\stemDown c''4 cis''4")
+            .then(r => ({ falseHollow, behind, ...r })));
+        }
+      }
+      for (const { falseHollow, behind, order, error } of await Promise.all(runs)) {
+        const label = `falseHollow ${falseHollow}, stems behind ${behind}`;
+        assert(!error, `${label}: the export must engrave: ${error}`);
+        const stems = order.flatMap((g, i) => (g === "stem" ? [i] : []));
+        const heads = order.flatMap((g, i) => (g === "head" ? [i] : []));
+        eq(stems.length, 4, `${label}: four stems`);
+        eq(heads.length, 4, `${label}: four noteheads`);
+        assert(behind ? Math.max(...stems) < Math.min(...heads) : Math.min(...stems) > Math.max(...heads),
+          `${label}: every stem ${behind ? "before" : "after"} every notehead, got ${order.join(" ")}`);
+      }
     }},
 
   { name: "sectionB writes cnb:breve-style in shape mode for a double or tied breve, with the overlap for a double one; never for single, none or repeat mode (session 76, engine 1.10.0)", fn: () => {

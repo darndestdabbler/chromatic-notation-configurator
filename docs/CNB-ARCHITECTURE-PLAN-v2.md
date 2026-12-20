@@ -975,6 +975,7 @@ Settings that map to LilyPond engine variables but aren't part of the visual pre
 engine: {
   lilypondVersion: "2.24.2",
   falseHollow: false,                // cnb:false-hollow
+  stemsBehindHeads: false,           // cnb:stems-behind-heads (session 99, engine 1.12.0)
   defaultMagnify: "7/4",             // cnb:default-magnify (string to preserve fraction)
   indent: 0,                         // cnb:indent
   collisionThreshold: 2              // cnb:collision-threshold
@@ -988,8 +989,16 @@ config that carries the field still loads, and it is not read.
 is `durations.repeatOverlap` (§4.8), so `cnb:multinote-padding` is never
 set, and a config that carries the field still loads without it being read.
 
+`stemsBehindHeads` (session 99, LY spec 1.3.29 §4.4d) draws each stem under
+its noteheads rather than over them: the cards and step 4's passage draw
+the stem before the noteheads with it and after them without it, as engine
+1.12.0 layers the Stem (997 or 1000, the noteheads at 999). It is a
+boolean, `false` by default; validation and loading refuse any other value.
+A stem anchored at a notehead's centre is then hidden by the notehead, which
+the common properties editor's *Stems behind noteheads* checkbox says.
+
 **↔ LY Spec mapping:**
-Each field maps directly to its `cnb:` variable. Fields at default values are omitted from the export (emit-if-changed pattern per LY spec §5.2).
+Each field maps directly to its `cnb:` variable. Fields at default values are omitted from the export (emit-if-changed pattern per LY spec §5.2); `stemsBehindHeads` writes `#(set! cnb:stems-behind-heads #t)` only when it is set.
 
 ### 4.11 Metadata
 
@@ -1832,13 +1841,13 @@ CNBCard.resolveNotehead(config, pc, duration, key) → { shape, hollow, color, o
 ```
 div.pc-col
 ├── div.label-top        (Oswald font, material card overlay)
-├── svg.note-slice       (ledger lines, stem, noteheads)
+├── svg.note-slice       (ledger lines, noteheads, stem; the stem before the noteheads with engine.stemsBehindHeads)
 └── div.label-bottom     (Oswald font, material card overlay)
 ```
 
 **Design notes:**
 - The card creates its own `<svg>` for the note-slice. Staff lines are NOT drawn here — they're in the background (Module 10).
-- The card renders: ledger lines (Module 5), stem (Module 8), noteheads (Module 7).
+- The card renders: ledger lines (Module 5), noteheads (Module 7), then the stem (Module 8) over them, as the engine layers it; with `engine.stemsBehindHeads` the stem comes before the noteheads, under them (session 99, §4.10).
 - Labels use material card styling that masks staff lines extending into label area.
 
 **Dependencies:** Module 1, 5, 7, 8, B, A
@@ -2441,6 +2450,7 @@ This table maps every LilyPond export element (from CNB-LY-EXPORT-SPEC-v1.2) to 
 | `cnb:semitones-per-staff-space` | 2 | `staff.semitonesPerStaffSpace` | Always |
 | `cnb:staff-line-positions` | `'(-4 -2 0 2 4)` | Computed from `staff.semitonePattern` + `staff.midpoint` | Always |
 | `cnb:false-hollow` | `#f` | `engine.falseHollow` | If changed |
+| `cnb:stems-behind-heads` | `#f` | `engine.stemsBehindHeads` (session 99) | `#t` when set (LY spec 1.3.29 §4.4d), engine 1.12.0 |
 | `cnb:multinote-overlap` | `#f` (the engine's `cnb:multinote-padding`, never written) | `durations.repeatOverlap` (session 58) | In repeat mode (LY spec 1.3.20 §4.1d), engine 1.7.0 |
 | `cnb:multinote-stem-on-head` | `#f` | `durations.representationMode` (session 72) | `#t` in repeat mode (LY spec 1.3.23 §4.4c), engine 1.9.0 |
 | `cnb:breve-style` | `'single` | `durations.breveStyle` (session 76) | `'double` or `'tied` in shape mode, `'double` with `cnb:multinote-overlap` (LY spec 1.3.24 §4.1d), engine 1.10.0 |
@@ -2685,6 +2695,7 @@ Complete default config for development and testing.
   engine: {
     lilypondVersion: "2.24.2",
     falseHollow: false,
+    stemsBehindHeads: false,
     defaultMagnify: "7/4",
     indent: 0,
     collisionThreshold: 2

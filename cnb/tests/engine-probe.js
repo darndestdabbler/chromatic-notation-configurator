@@ -8,7 +8,7 @@
  */
 
 import { execFile, spawnSync } from "child_process";
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
 import os from "os";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -295,6 +295,37 @@ export function measureStems(engine, ly, music) {
       return { error: `${error ? error.message : "no stem was measured"}\n${output}` };
     }
     return { stems };
+  });
+}
+
+/**
+ * Compile an exported config (.ly text) under a score of the given music,
+ * print the page as SVG with every Stem and NoteHead grob tagged through
+ * output-attributes, and report the engraved drawing order (session 99):
+ * { order: ["head", "stem", …] }, the grobs in the order the SVG draws
+ * them, later ones over earlier ones. Or { error } with LilyPond's output
+ * when it fails or draws no stem or head.
+ *
+ * @param {{lilypond:string, dir:string}} engine  from findEngine()
+ * @param {string} ly  the exported config
+ * @param {string} music  LilyPond music for the score's one staff
+ * @returns {Promise<{order?:("head"|"stem")[], error?:string}>}
+ */
+export function measureDrawingOrder(engine, ly, music) {
+  const score = `\\version "2.24.2"
+\\include "config.ly"
+{
+  \\override NoteHead.output-attributes = #'((class . "cnb-probe-head"))
+  \\override Stem.output-attributes = #'((class . "cnb-probe-stem"))
+  ${music}
+}
+`;
+  return compile(engine, ly, score, 1, { svg: true }).then(({ error, output, svg }) => {
+    const order = [...(svg || "").matchAll(/class="cnb-probe-(head|stem)"/g)].map(m => m[1]);
+    if (error || !order.includes("head") || !order.includes("stem")) {
+      return { error: `${error ? error.message : "no stem or notehead was drawn"}\n${output}` };
+    }
+    return { order };
   });
 }
 
@@ -900,25 +931,31 @@ export const NO_PAGES = ["-dno-print-pages"];
  * compile is run once more; a failure that prints anything, as every error in
  * the score or the engine does, is returned as it is. The error then says how
  * the process ended, so a repeat can be told apart.
+ *
+ * With opts.svg (session 99) the pages are printed as SVG instead, and the
+ * result carries the page's text as svg (null when there is none).
  */
-function compile(engine, ly, score, attempt = 1) {
+function compile(engine, ly, score, attempt = 1, opts = {}) {
   const dir = mkdtempSync(path.join(os.tmpdir(), "cnb-probe-"));
   writeFileSync(path.join(dir, "config.ly"), ly, "utf8");
   writeFileSync(path.join(dir, "score.ly"), score, "utf8");
+  const pages = opts.svg ? ["-dbackend=svg", "-dno-point-and-click"] : NO_PAGES;
   return new Promise((resolve) => {
-    execFile(engine.lilypond, [...NO_PAGES, "-I", engine.dir, "-o", path.join(dir, "out"), "score.ly"],
+    execFile(engine.lilypond, [...pages, "-I", engine.dir, "-o", path.join(dir, "out"), "score.ly"],
       { cwd: dir, timeout: 120000, windowsHide: true },
       (error, stdout, stderr) => {
+        const svgFile = path.join(dir, "out.svg");
+        const svg = opts.svg && existsSync(svgFile) ? readFileSync(svgFile, "utf8") : null;
         rmSync(dir, { recursive: true, force: true });
         const silent = `${stdout}${stderr}`.trim() === "";
         if (error && silent && attempt === 1) {
-          resolve(compile(engine, ly, score, 2));
+          resolve(compile(engine, ly, score, 2, opts));
           return;
         }
         if (error) {
           error.message += ` [exit code ${error.code}, signal ${error.signal}, killed ${error.killed}, attempt ${attempt}]`;
         }
-        resolve({ error, output: `${stdout}\n${stderr}` });
+        resolve({ error, output: `${stdout}\n${stderr}`, svg });
       });
   });
 }

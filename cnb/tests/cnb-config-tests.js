@@ -1284,6 +1284,23 @@ export const tests = [
       assert(errors.some(e => e.includes(field)), `${field}: an error names the field, got ${JSON.stringify(errors)}`);
     }
   }},
+  { name: "engine.stemsBehindHeads (session 99): false by default; true and false valid; a non-boolean is an error", fn: () => {
+    const cfg = CNBConfig.createDefault();
+    assert(cfg.engine.stemsBehindHeads === false, "default false");
+    for (const v of [true, false]) {
+      cfg.engine.stemsBehindHeads = v;
+      deepEq(CNBConfig.validate(cfg).errors, [], `${v} valid`);
+    }
+    delete cfg.engine.stemsBehindHeads;
+    deepEq(CNBConfig.validate(cfg).errors, [], "absent valid");
+    for (const v of ["yes", 1, null]) {
+      cfg.engine.stemsBehindHeads = v;
+      const { valid, errors } = CNBConfig.validate(cfg);
+      assert(!valid, `${JSON.stringify(v)} invalid`);
+      assert(errors.includes(`engine.stemsBehindHeads must be a boolean (got ${JSON.stringify(v)})`),
+        `${JSON.stringify(v)}: error worded, got ${JSON.stringify(errors)}`);
+    }
+  }},
   { name: "validate() export safety: safe values in the same fields stay valid", fn: () => {
     const cfg = CNBConfig.createDefault();
     cfg.engine.lilypondVersion = "2.25.10";

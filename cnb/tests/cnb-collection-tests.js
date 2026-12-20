@@ -38,7 +38,9 @@ const PREVIEW_BASELINE = path.join(FIXTURES, "preview-baseline.json");
 // once more in session 55, for Clairnote's own signatures, dots with tails;
 // and in session 79 the gallery files with a clef, drawn 0.75 staff spaces
 // after the staff's start with its padding on its right only; and in session
-// 89 the Kite 4-369 probe, when the fixture lost its ledger line.
+// 89 the Kite 4-369 probe, when the fixture lost its ledger line; and in
+// session 99 every probe, when the cards came to draw each stem over its
+// noteheads, after them, as the engine layers it.
 
 /** The 013 Twinline-like map (design §1.1) — five shared pairs. */
 export const TWINLINE_PITCH_AXIS = {

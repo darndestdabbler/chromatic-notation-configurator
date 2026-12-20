@@ -97,6 +97,7 @@ export const tests = [
       assertEqual(E.ENGINE_DEFAULTS, {
         lilypondVersion: "2.24.2",
         falseHollow: false,
+        stemsBehindHeads: false,
         defaultMagnify: "7/4",
         indent: 0,
         collisionThreshold: 2,
@@ -279,6 +280,20 @@ export const tests = [
       assert(!("useAccessibleColors" in out), "not built");
     },
   },
+  {
+    name: "buildEngine and stateFromConfig: stemsBehindHeads coerces to a boolean and is carried (session 99)",
+    fn: () => {
+      const s = defaultState();
+      assert(E.buildEngine(s).stemsBehindHeads === false, "default false");
+      s.engine.stemsBehindHeads = 1;
+      assert(E.buildEngine(s).stemsBehindHeads === true, "coerced");
+      const cfg = CNBConfig.createDefault();
+      cfg.engine.stemsBehindHeads = true;
+      assert(E.stateFromConfig(cfg).engine.stemsBehindHeads === true, "read from the config");
+      delete cfg.engine.stemsBehindHeads;
+      assert(E.stateFromConfig(cfg).engine.stemsBehindHeads === false, "absent reads as the default");
+    },
+  },
 
   // ── applyToConfig ──
   {
@@ -328,6 +343,7 @@ export const tests = [
       s.engine = {
         lilypondVersion: "2.25.0",
         falseHollow: true,
+        stemsBehindHeads: true,
         defaultMagnify: "3/2",
         indent: 5,
         collisionThreshold: 1,
@@ -389,7 +405,7 @@ export const tests = [
       for (const cls of ["cnb-cpe-repeats", "cnb-cpe-repeat-row", "cnb-cpe-repeat-count"]) {
         assert(findAll(root, cls).length === 0, `no ${cls}: the engine's counts are fixed`);
       }
-      assert(findAll(root, "cnb-cpe-engine-row").length === 5, "5 engine rows (§4.10 fields but the stem thickness, session 34, accessible colours, session 37, and multinote padding, session 58)");
+      assert(findAll(root, "cnb-cpe-engine-row").length === 6, "6 engine rows (§4.10 fields but the stem thickness, session 34, accessible colours, session 37, and multinote padding, session 58; stems behind noteheads, session 99)");
       assert(findAll(root, "cnb-cpe-row-multinote").length === 0, "no Multinote padding: the overlap is set on the canvas (session 58)");
       assert(findAll(root, "cnb-cpe-valid").length === 1, "validation valid");
     }),
@@ -416,6 +432,27 @@ export const tests = [
       assert(badge() === "engine default — omitted at export", "default badge");
       findAll(handle.root, "cnb-cpe-false-hollow")[0].onchange({ target: { checked: true } });
       assert(last.engine.falseHollow === true, "slice");
+      assert(badge() === "non-default — will be emitted", "changed badge");
+    }),
+  },
+  {
+    name: "render: Stems behind noteheads sits under False hollow with its hint, writes the field and flips its badge (session 99)",
+    fn: () => withDomStub((container) => {
+      let last = null;
+      const handle = E.render(container, { onChange: (slices) => { last = slices; } });
+      const rows = findAll(handle.root, "cnb-cpe-engine-row");
+      const at = (cls) => rows.findIndex(r => r.className.split(" ").includes(cls));
+      assert(at("cnb-cpe-row-stems-behind-heads") === at("cnb-cpe-row-false-hollow") + 1, "under False hollow");
+      const row = () => findAll(handle.root, "cnb-cpe-row-stems-behind-heads")[0];
+      assert(findAll(row(), "cnb-cpe-engine-label")[0].textContent === "Stems behind noteheads", "label");
+      const hint = findAll(handle.root, "cnb-cpe-stems-behind-heads-hint");
+      assert(hint.length === 1 && /anchored at a notehead's centre is then hidden by the notehead/.test(hint[0].textContent),
+        "hint says a centre-anchored stem is hidden");
+      const badge = () => findAll(row(), "cnb-cpe-badge")[0].textContent;
+      assert(badge() === "engine default — omitted at export", "default badge");
+      findAll(handle.root, "cnb-cpe-stems-behind-heads")[0].onchange({ target: { checked: true } });
+      assert(last.engine.stemsBehindHeads === true, "slice");
+      assert(handle.getEngine().stemsBehindHeads === true, "state");
       assert(badge() === "non-default — will be emitted", "changed badge");
     }),
   },

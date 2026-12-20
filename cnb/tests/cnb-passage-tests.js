@@ -144,4 +144,27 @@ export const tests = [
       eq(beamed.beams.length, 2, "two pairs, two beams");
     },
   },
+  {
+    name: "render: stems are drawn after the noteheads, or before them with engine.stemsBehindHeads; beams stay under the heads (session 99)",
+    fn: () => {
+      for (const beamPairs of [false, true]) {
+        for (const behind of [false, true]) {
+          const config = fixture("kite-4-369");
+          config.engine.stemsBehindHeads = behind;
+          const { r } = draw(config, [-1, 0, 1, 2], { beamPairs });
+          const kids = r.svg.children;
+          const at = (pred) => kids.map((k, i) => (pred(k) ? i : -1)).filter(i => i >= 0);
+          const stems = at(k => k.tag === "line" && k.attrs.x1 === k.attrs.x2 && k.attrs.y1 !== k.attrs.y2);
+          const heads = at(k => k.tag === "g");
+          const beams = at(k => String(k.attrs.class || "") === "cnb-passage-beam");
+          const label = `beamPairs ${beamPairs}, behind ${behind}`;
+          eq(stems.length, 4, `${label}: four stems`);
+          eq(heads.length, 4, `${label}: four noteheads`);
+          assert(behind ? Math.max(...stems) < Math.min(...heads) : Math.min(...stems) > Math.max(...heads),
+            `${label}: stems ${behind ? "before" : "after"} the noteheads (stems ${stems}, heads ${heads})`);
+          assert(beams.every(b => b < Math.min(...heads)), `${label}: beams under the noteheads`);
+        }
+      }
+    },
+  },
 ];

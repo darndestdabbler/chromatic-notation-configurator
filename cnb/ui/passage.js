@@ -173,7 +173,11 @@ export const CNBPassage = {
       for (const s of segs) drawLine(h, s.x1, s.x2);
     }
 
-    // Stems: each note's own, or a pair's, beamed.
+    // Stems: each note's own, or a pair's, beamed. The beams are drawn here,
+    // under the noteheads; the stems over the noteheads, after them, or
+    // under them with engine.stemsBehindHeads, as the engine layers them
+    // (session 99; engine 1.12.0 moves only the Stem's layer).
+    const stemDraws = [];
     const groups = opts.beamPairs
       ? cols.reduce((g, c, i) => (i % 2 === 0 ? g.push([c]) : g[g.length - 1].push(c), g), [])
       : cols.map(c => [c]);
@@ -186,16 +190,18 @@ export const CNBPassage = {
       if (stems.length === 0) continue;
       if (group.length > 1 && stems.length === group.length) {
         const end = dir === "up" ? Math.min(...stems.map(s => s.y2)) : Math.max(...stems.map(s => s.y2));
-        for (const s of stems) CNBStem.render(svg, { ...s, y2: end });
+        for (const s of stems) stemDraws.push({ ...s, y2: end });
         const x1 = stems[0].x - stems[0].thickness / 2, x2 = stems[stems.length - 1].x + stems[0].thickness / 2;
         svgEl("rect", { class: "cnb-passage-beam", x: x1, y: dir === "up" ? end : end - BEAM * ss,
           width: x2 - x1, height: BEAM * ss, fill: "#000000" }, svg);
       } else {
-        for (const s of stems) CNBStem.render(svg, s);
+        stemDraws.push(...stems);
       }
     }
+    const stemsBehind = cfg.engine?.stemsBehindHeads === true;
+    if (stemsBehind) for (const s of stemDraws) CNBStem.render(svg, s);
 
-    // Noteheads, on top, and their names.
+    // Noteheads and their names.
     for (const c of cols) {
       CNBNotehead.render(svg, {
         shape: c.shape, x: c.x, y: grid.semiToY(c.semi) + CNBNotehead.referenceShift(c.shape, c.m.scaleY),
@@ -208,6 +214,7 @@ export const CNBPassage = {
         t.textContent = noteName(c.semi);
       }
     }
+    if (!stemsBehind) for (const s of stemDraws) CNBStem.render(svg, s);
 
     host.appendChild(svg);
     return { svg, gridContext: grid, notes: cols.map(c => ({ semi: c.semi, x: c.x, continued: c.continued, gapLedgers: c.gapLedgers })) };

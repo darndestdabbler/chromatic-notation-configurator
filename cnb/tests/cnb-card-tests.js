@@ -249,17 +249,54 @@ export const tests = [
       });
     }},
 
-  { name: "render: draw order is ledgers, stem, then two noteheads on top", fn: () => {
+  { name: "render: draw order is ledgers, two noteheads, then the stem over them, as the engine layers it (session 99)", fn: () => {
       const { config, grid } = fixture();
       withDomStub(container => {
         const col = CNBCard.render(container, grid, config, { pc: 0, duration: "crotchet" });
         const { svg, ledgerG, stem, noteheads } = dissect(col);
-        eq(svg.children.length, 4, "ledger group + stem + 2 notehead groups");
+        eq(svg.children.length, 4, "ledger group + 2 notehead groups + stem");
         assert(svg.children[0] === ledgerG, "ledgers first");
-        assert(svg.children[1] === stem, "stem second");
         eq(noteheads.length, 2, "two notehead groups");
-        assert(svg.children[2] === noteheads[0] && svg.children[3] === noteheads[1], "noteheads last");
+        assert(svg.children[1] === noteheads[0] && svg.children[2] === noteheads[1], "noteheads next");
+        assert(svg.children[3] === stem, "stem last");
       });
+    }},
+
+  { name: "render: engine.stemsBehindHeads draws each stem before its noteheads, off after them, solid and hollow, true and false hollow (session 99)", fn: () => {
+      for (const falseHollow of [false, true]) {
+        for (const pc of [0, 1]) {           // 0 solid, 1 hollow (the default's sharps)
+          for (const duration of ["crotchet", "minim"]) {
+            for (const behind of [false, true]) {
+              const { config, grid } = fixture();
+              config.engine.falseHollow = falseHollow;
+              config.engine.stemsBehindHeads = behind;
+              withDomStub(container => {
+                const col = CNBCard.render(container, grid, config, { pc, duration });
+                const { svg, stem, noteheads } = dissect(col);
+                const label = `falseHollow ${falseHollow}, pc ${pc}, ${duration}, behind ${behind}`;
+                assert(stem && noteheads.length > 0, `${label}: a stem and noteheads`);
+                const s = svg.children.indexOf(stem);
+                const heads = noteheads.map(h => svg.children.indexOf(h));
+                assert(behind ? heads.every(i => s < i) : heads.every(i => s > i),
+                  `${label}: stem ${behind ? "before" : "after"} every notehead (stem ${s}, heads ${heads})`);
+              });
+            }
+          }
+        }
+      }
+    }},
+
+  { name: "render: a stemless semibreve draws no stem with engine.stemsBehindHeads on or off (session 99)", fn: () => {
+      for (const behind of [false, true]) {
+        const { config, grid } = fixture();
+        config.engine.stemsBehindHeads = behind;
+        withDomStub(container => {
+          const col = CNBCard.render(container, grid, config, { pc: 0, duration: "semibreve" });
+          const { stem, noteheads } = dissect(col);
+          assert(!stem, `behind ${behind}: no stem`);
+          eq(noteheads.length, 2, `behind ${behind}: two notehead groups`);
+        });
+      }
     }},
 
   // ── render: labels ─────────────────────────────────────────────────────────

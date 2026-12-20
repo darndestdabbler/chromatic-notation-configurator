@@ -67,7 +67,7 @@
  *     definitions:        [...],                    // read-only passthrough
  *     representationMode: "shape" | "repeat",       // passthrough (session 36)
  *     repeatOverlap:      number | undefined,        // passthrough (session 58)
- *     engine:             { lilypondVersion, falseHollow,
+ *     engine:             { lilypondVersion, falseHollow, stemsBehindHeads,
  *                           defaultMagnify, indent, collisionThreshold }
  *   }
  *
@@ -100,6 +100,7 @@ import { CNBCard } from "../src/cnb-card.js";
 const ENGINE_DEFAULTS = {
   lilypondVersion: "2.24.2",
   falseHollow: false,
+  stemsBehindHeads: false,
   defaultMagnify: "7/4",
   indent: 0,
   collisionThreshold: 2,
@@ -167,6 +168,7 @@ export const CNBCommonPropsEditor = {
     return {
       lilypondVersion: e.lilypondVersion,
       falseHollow: !!e.falseHollow,
+      stemsBehindHeads: !!e.stemsBehindHeads,
       defaultMagnify: e.defaultMagnify,
       indent: e.indent,
       collisionThreshold: e.collisionThreshold,
@@ -347,6 +349,16 @@ export const CNBCommonPropsEditor = {
           state.engine.falseHollow = v; changed();
         }),
         emitBadge("falseHollow")));
+
+      // Session 99: engine 1.12.0's cnb:stems-behind-heads.
+      wrap.appendChild(engineRow("Stems behind noteheads", "cnb-cpe-row-stems-behind-heads",
+        boolInput("cnb-cpe-stems-behind-heads", !!state.engine.stemsBehindHeads, (v) => {
+          state.engine.stemsBehindHeads = v; changed();
+        }),
+        emitBadge("stemsBehindHeads")));
+      wrap.appendChild(el("div", "cnb-cpe-hint cnb-cpe-stems-behind-heads-hint",
+        "Each stem is drawn under its notehead instead of over it, so a stem " +
+        "anchored at a notehead's centre is then hidden by the notehead."));
 
       wrap.appendChild(engineRow("Default magnify", "cnb-cpe-row-magnify",
         textInput("cnb-cpe-default-magnify", state.engine.defaultMagnify, (v) => {

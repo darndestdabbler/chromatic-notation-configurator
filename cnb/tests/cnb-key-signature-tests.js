@@ -88,6 +88,9 @@ const STYLES_BASELINE = path.join(FIXTURES, "key-signature-styles-baseline.json"
 // and Oval-4-369 export probes of key-signature-styles-baseline.json were
 // re-captured, when the export split the staff extensions into the gap
 // ledgers and engine 1.11.0's continued lines; every other probe matched.
+// In session 99 every drawn probe of both files was re-captured, when the
+// cards came to draw each stem over its noteheads, after them, as the engine
+// layers it; the export probes matched their hashes.
 
 /** The keys each probe draws: name, pitch classes and tonic. */
 const SIGNATURE_KEYS = [
@@ -1079,17 +1082,19 @@ export const tests = [
         return CNBConfigIO.loadFromText(JSON.stringify(cfg)).config;
       };
       const sha = text => createHash("sha256").update(text).digest("hex");
+      // Every drawn hash re-captured in session 99, when the cards came to draw
+      // each stem over its noteheads, after them, as the engine layers it.
       for (const [source, variant, key, hash] of [
-        ["default", "acc-middle", "D major", "8d100b51fcc9315619aa8c7aa9eaee76dbac232c9a2c4b785a03581db702b1f7"],
-        ["default", "acc-every", "B♭ major", "3a2aa5e3ed332468a479ca867992d0c837a744625c87057ba8d9a3b3b51b7ceb"],
-        ["default", "acc-octave", "C♯ major", "12774c73295731309ac4722720208b067a653345ab39be4660dbde386395a8cc"],
+        ["default", "acc-middle", "D major", "917fe73ab120762f9211cbaae4ffa8d4d8efe83a2d07eec243cfc0648ab3011e"],
+        ["default", "acc-every", "B♭ major", "0d09b490e05f6f920eaeb141ae7861fa2a2656be882441fb1f78e1fb99768dde"],
+        ["default", "acc-octave", "C♯ major", "b51b9c51e4ccc609637bd8702d954acc4710c3776bbaf6151897b40317362459"],
         // Kite's re-captured in session 89, when the fixture lost its ledger line, and in
         // session 94, when it took the staff extensions (ledgers.beyondStaff "octave-pattern").
-        ["kite", "acc-bottom", "C♯ major", "2da9df2c23503963068595785605b30a88b31671ee234d9db9f81ce4c588c5b3"],
-        ["kite", "acc-sized", "E♭ minor", "b3dca5b376f24e8c8310a5b4039c3c20d0cb4cc7bc24c0ac190b05998be0ddc2"],
-        ["twinline", "acc-middle", "D major", "bb1d3fc52bde38d909fc38ed24b59240558bced487e2d8602695a11e6249f792"],
-        ["clairnote-dn", "acc-every", "B♭ major", "e74ff00417287f16804ab5cd70c71ef950e0f86fd8752d3c314a8a88eb22510d"],
-        ["default", "chords-looks", "D major", "fa243a5ca7de3bdde6e4e843444d1cf9c97b791a92a09f0fb0f9ff80ad3e379b"],
+        ["kite", "acc-bottom", "C♯ major", "7836c07ad1eef1c2e4224fa7522ecaac67dc6bedf5442ab92a4320021fe9e4da"],
+        ["kite", "acc-sized", "E♭ minor", "16f511746e76dc34011eba0d71a2421cf87216c2b8408f201b2d7a139855799f"],
+        ["twinline", "acc-middle", "D major", "54b368cc88fca5b1768ef98961b14920a6bfe4f57221dcba2b5bcf8d8f9c2904"],
+        ["clairnote-dn", "acc-every", "B♭ major", "381f228d0741fb93beea47651b9a03bbc242226ca2d55670d16f8018ab025142"],
+        ["default", "chords-looks", "D major", "3dfc43b5fa29bb2c68a20bf74a6656852a8b37dc1b0186884b9528804b209dc8"],
       ]) {
         const config = saved(source, variant);
         assert(!("style" in config.keys.keySignature), `${source} ${variant}: no style after load`);

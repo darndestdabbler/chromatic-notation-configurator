@@ -21,6 +21,32 @@ suite does not install its prerequisites (`npm install`,
 installer, Node.js 20+, an installed Microsoft Edge). On
 a machine without them a driver exits 2 and names what is missing.
 
+## Stems behind the noteheads — 2026-12-19 (session 99)
+
+Session 99 added `engine.stemsBehindHeads`, engine 1.12.0's
+`cnb:stems-behind-heads` (LY spec 1.3.29 §4.4d): the common properties
+editor's **Stems behind noteheads** checkbox, under False hollow, with a
+line saying a stem anchored at a notehead's centre is then hidden. The
+cards and step 4's passage now draw each stem after its noteheads, over
+them, as the engine layers it, and before them with the setting; until now
+they drew it under the noteheads.
+
+`uat-common-props-editor.mjs` (the module's test page) has six engine rows:
+the new row sits under False hollow, unticked, its badge "engine default —
+omitted at export" and its hint shown; Section B leaves the setting out;
+each card's stem follows its noteheads; ticked, the JSON reads `true`, the
+badge flips, Section B writes `#(set! cnb:stems-behind-heads #t)` and each
+card's stem comes before its noteheads. `uat-app-layout.mjs`, at 1440 and
+1280 px: Advanced › Durations and engine shows the checkbox under False
+hollow, unticked; the canvas draws C's stem after its noteheads; ticked,
+the config's `engine.stemsBehindHeads` is `true` and the stem comes before
+them; unticked, after again. It saves `app-stems-behind-<w>.png`.
+
+**The two drivers** (2026-12-19): `uat-common-props-editor.mjs` passed 23 of
+23 checks and `uat-app-layout.mjs` 131 of 131, with no console or page
+errors. The full browser UAT runs whole as the `cnb-uat` suite at the
+session's close.
+
 ## The Core staff and Staff extensions steps — 2026-12-12 (session 95)
 
 Session 95 renamed step 2 **Core staff** and step 4 **Staff extensions and

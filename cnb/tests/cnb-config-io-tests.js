@@ -752,6 +752,17 @@ export const tests = [
     },
   },
   {
+    name: "mergeLoaded: engine.stemsBehindHeads (session 99) is refused unless a boolean, and loads as false when absent",
+    fn: () => {
+      assertThrows(() => IO.mergeLoaded({ engine: { stemsBehindHeads: "yes" } }),
+        '"engine.stemsBehindHeads" should be a boolean', "boolean field");
+      assert(IO.mergeLoaded({ engine: { falseHollow: true } }).config.engine.stemsBehindHeads === false,
+        "absent loads as false");
+      assert(IO.mergeLoaded({ engine: { stemsBehindHeads: true } }).config.engine.stemsBehindHeads === true,
+        "true kept");
+    },
+  },
+  {
     name: "mergeLoaded: kind check leaves user map keys, extra keys and null-default fields alone",
     fn: () => {
       const cfg = customConfig();
