@@ -496,17 +496,17 @@ engine README for engine installation, options, and its test tooling.
 
 ### A worked example, checked in
 
-Four reference notations are checked in. Kite 4-369 and Oval-4-369 use
+Five reference notations are checked in. Kite 4-369 and Oval-4-369 use
 the 3-6-9 staff with 3 semitones per staff space, 4-semitone noteheads, a
 three-colour cycle, solid and hollow heads in alternation and
-no ledger lines on the staff. All four continue their staff beyond it
+no ledger lines on the staff. All five continue their staff beyond it
 (`ledgers.beyondStaff` `"octave-pattern"`, from A0 to C8, the design in
 `docs/planning/lines-beyond-the-staff-design.md`): a note beyond the staff
 takes the staff's own lines, a whole group of them at a time, drawn like
 the staff lines on the cards and engraved so by the engine, one line
 across the neighbouring notes that take it; on 4-369 the
 C just below the staff takes the group at A, F♯ and D♯. Oval-3-3579
-uses the 3-5-7-9 staff and Oval-3-48 the 4-8 staff, below. Any config exports headlessly with
+uses the 3-5-7-9 staff, and Oval-3-48 and Oval-4-48 the 4-8 staff, below. Any config exports headlessly with
 `node cnb/fixtures/export-config.mjs <config.json> [out.ly]`.
 
 **Kite 4-369, the golden one.** This is the system reproduction used for
@@ -609,6 +609,22 @@ operator's choices.
   byte-identical
 - `cnb/fixtures/joy-to-the-world-oval-3-48.ly` — the same score through
   this export; a test engraves it with the engine (1.9.0 or later)
+
+**Oval-4-48, the fifth.** The operator's own design: ovals 4 semitones tall
+and tilted, in a three-colour cycle (black, sky blue, puce), solid and
+hollow by turns, C solid, on the 4-8 staff. Its hollows are false hollows,
+filled white so no line shows through them, and its stems are drawn behind
+the noteheads. B, C and C♯ take the C ledger in the gap in the middle of the
+staff. It uses the dozenal clef, and its time signature is 10 semitones
+high with its bottom on the staff's lowest line. Its exports need engine
+1.12.0 or later.
+
+- `cnb/fixtures/oval-4-48-config.json` — the complete design as a loadable
+  config
+- `cnb/fixtures/oval-4-48-export-baseline.ly` — its export; tests keep it
+  byte-identical
+- `cnb/fixtures/joy-to-the-world-oval-4-48.ly` — the same score through
+  this export; a test engraves it with the engine (1.12.0 or later)
 
 ## Designing a Notation System
 

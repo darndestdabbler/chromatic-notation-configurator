@@ -1526,6 +1526,25 @@ export const tests = [
     assert(!CNBConfig.validate(cfg).errors.some(e => e.includes("beyondStaff")), "a warning, not an error");
   }},
 
+  // The fifth reference notation (session 101): the operator's Oval-4-48,
+  // its one shape, false hollows, stems behind the noteheads, the staff
+  // extensions and the trial's time signature.
+  { name: "the Oval-4-48 fixture (session 101) validates, with its one shape, false hollows, stems behind the noteheads, the staff extensions and the trial's time signature", fn: () => {
+    const cfg = JSON.parse(readFileSync(new URL("../fixtures/oval-4-48-config.json", import.meta.url), "utf8"));
+    const { valid, errors } = CNBConfig.validate(cfg);
+    assert(valid, `valid: ${errors.join("; ")}`);
+    deepEq(Object.keys(cfg.shapes), ["oval-hollow-half"], "the one shape its rules name");
+    eq(cfg.engine.falseHollow, true, "false hollows");
+    eq(cfg.engine.stemsBehindHeads, true, "stems behind the noteheads");
+    deepEq(cfg.timeSignature, { sizeSemis: 10, anchor: "bottom", anchorSemi: 4 }, "the trial's time signature");
+    deepEq(cfg.staff.semitonePattern, [4, 8], "the 4-8 staff");
+    const { beyondStaff, reveal, floating, gapLedgersHold, lineStyle } = cfg.ledgers;
+    deepEq({ beyondStaff, reveal, floating, gapLedgersHold, lineStyle },
+      { beyondStaff: "octave-pattern", reveal: "group", floating: "next-group", gapLedgersHold: true, lineStyle: "staff" },
+      "the staff extensions, as the other four carry them");
+    eq(cfg.meta.configName, "Oval-4-48", "its name");
+  }},
+
 ];
 
 // ── Clef test helpers (set 009) ───────────────────────────────────────────────

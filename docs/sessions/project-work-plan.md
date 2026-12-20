@@ -112,7 +112,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 98 | Release 1.3.0 (release: 1.3.0) | yes | 2026-12-13 |
 | 99 | Stems behind the noteheads | no | 2026-12-19 |
 | 100 | The time signature's size and placement | no | 2026-12-19 |
-| 101 | Oval-4-48, the fifth reference notation | — | not declared |
+| 101 | Oval-4-48, the fifth reference notation | no | 2026-12-20 |
 | 102 | The changelog and version 1.4.0 | — | not declared |
 | 103 | Release 1.4.0 (release: 1.4.0) | — | not declared |
 
@@ -1015,3 +1015,9 @@ The time signature's size and placement, for engine 1.12.0 (released by engine s
 - 2026-12-20 — step 'export-lines': its checks: Operator pick (2026-12-20): centreSemis is replaced by anchor and anchorSemi; the check now writes the trial as its bottom anchor on semitone 4, which exports the same center, -3 (claude-code (anthropic, claude-opus-5-5))
 - 2026-12-20 — step 'docs': its checks: Operator pick (2026-12-20): the architecture plan names anchorSemi, not centreSemis, which is replaced before release (claude-code (anthropic, claude-opus-5-5))
 - 2026-12-20 — accepted step 'config-section': its checks: Operator renamed centreSemis to an anchor (anchor, anchorSemi) on 2026-12-20; the check now tests the renamed default (claude-code (anthropic, claude-opus-5-5))
+
+### Session 101 — Oval-4-48, the fifth reference notation
+
+**Releasable: no.**
+
+Oval-4-48 becomes the fifth reference notation, beside Kite 4-369, Oval-4-369, Oval-3-3579 and Oval-3-48, so the Trainer can build a pack from it. cnb/fixtures/oval-4-48-config.json is the operator's docs/planning/oval-4-48/oval-4-48.cnb.json with only the shape its rules name (oval-hollow-half; the four unused built-in shapes left out), engine.falseHollow true as given, engine.stemsBehindHeads true, meta as given, the staff extensions as the other four carry them (octave-pattern, group, next-group, gap ledgers hold, like the staff lines), and the time signature the operator chose in this session, the trial's: { sizeSemis: 10, anchor: "bottom", anchorSemi: 4 } (the operator's file had none; asked 2026-12-20). The staff, the C ledger for B, C and C♯, the notehead rules, the dozenal clef and the key signature stay as the operator set them. lines-beyond-the-staff.mjs and its JSON, the Trainer's fixture, gain Oval-4-48 as a fifth notation, the other four entries byte for byte as before, and the ledger-set test holds it to CNBLedgerSet. Its export baseline is written by export-config.mjs and pinned by a test that also asserts the 4-8 staff, cnb:false-hollow, cnb:stems-behind-heads and the time signature's lines. joy-to-the-world-oval-4-48.ly engraves the round-trip score through engine 1.12.0, looked at beside the trial engraving, with a test that engraves it. The engine round trips that walk the reference notations (the cards' stems, the cards' ledgers, the piano-range ledgers and the continued lines) take the fifth, and the README's reference notations and a new CHANGELOG "1.4.0 (unreleased)" section name it. No change to the staff extensions' rule or the other four fixtures; no version bump.

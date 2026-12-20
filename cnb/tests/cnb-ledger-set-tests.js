@@ -488,9 +488,9 @@ export const tests = [
 
   // ── The staff extensions (session 94, lines-beyond-the-staff design §1) ──
 
-  { name: "nominalHead: −2 to 2 on Kite 4-369 and Oval-4-369, −2 to 1 on the 3-semitone ovals (their pitch point above the centre)", fn: () => {
+  { name: "nominalHead: −2 to 2 on Kite 4-369, Oval-4-369 and Oval-4-48, −2 to 1 on the 3-semitone ovals (their pitch point above the centre)", fn: () => {
       for (const [fixture, bottom, top] of [
-        ["kite-4-369", -2, 2], ["oval-4-369", -2, 2], ["oval-3-3579", -2, 1], ["oval-3-48", -2, 1],
+        ["kite-4-369", -2, 2], ["oval-4-369", -2, 2], ["oval-3-3579", -2, 1], ["oval-3-48", -2, 1], ["oval-4-48", -2, 2],
       ]) {
         const head = CNBLedgerSet.nominalHead(extended(fixture));
         near(head.bottom, bottom, `${fixture}: bottom`);
@@ -512,7 +512,10 @@ export const tests = [
   { name: "lines: every row of the design's §1.5 tables, the whole group (D), line by line (B) and the gap ledgers, −24 to 48", fn: () => {
       const tables = designTables();
       deepEq(Object.keys(tables), ["Kite 4-369", "Oval-4-369", "Oval-3-3579", "Oval-3-48"], "the four notations");
-      for (const [name, { fixture }] of Object.entries(NOTATIONS)) {
+      // The design's tables list the first four; Oval-4-48 (session 101) is
+      // held by the fixture test below.
+      for (const name of Object.keys(tables)) {
+        const { fixture } = NOTATIONS[name];
         const group = extended(fixture), line = extended(fixture, { reveal: "line" });
         const rows = tables[name];
         let covered = 0;
@@ -650,7 +653,7 @@ export const tests = [
   { name: "lines-beyond-the-staff.json: every notation's nominal head and, for every setting and semitone −39 … 48, its continued lines and gap ledgers are CNBLedgerSet's", fn: () => {
       const fixture = JSON.parse(readFileSync(path.join(ROOT, "cnb", "fixtures", "lines-beyond-the-staff.json"), "utf8"));
       deepEq(fixture.semitones, { from: -39, to: 48 }, "the range");
-      deepEq(fixture.notations.map(n => n.name), Object.keys(NOTATIONS), "the four notations, in order");
+      deepEq(fixture.notations.map(n => n.name), Object.keys(NOTATIONS), "the five notations, in order");
       const combinations = [];
       for (const reveal of ["group", "line"]) {
         for (const floating of ["next-group", "wait"]) {
@@ -691,6 +694,7 @@ const NOTATIONS = {
   "Oval-4-369": { fixture: "oval-4-369" },
   "Oval-3-3579": { fixture: "oval-3-3579" },
   "Oval-3-48": { fixture: "oval-3-48" },
+  "Oval-4-48": { fixture: "oval-4-48" },
 };
 
 /** A reference fixture, loaded as the app loads it, with the staff extensions on and the given settings. */

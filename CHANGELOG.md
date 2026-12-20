@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.4.0 (unreleased)
+
+### Reference notations
+
+- **Oval-4-48, the fifth reference notation.** The operator's ovals, 4
+  semitones tall, in three colours, solid and hollow by turns, on the 4-8
+  staff, with false hollows, stems behind the noteheads and a time
+  signature 10 semitones high on the staff's lowest line, join Kite 4-369,
+  Oval-4-369, Oval-3-3579 and Oval-3-48:
+  `cnb/fixtures/oval-4-48-config.json`, its export baseline and its Joy to
+  the World score. It continues its staff as the other four do, and
+  `cnb/fixtures/lines-beyond-the-staff.json`, the Trainer's fixture, gains
+  it as a fifth notation; the other four's entries are unchanged. Its
+  export needs engine 1.12.0.
+
 ## 1.3.0 (2026-12-13)
 
 Beyond the core staff the staff can continue: a note above or below it

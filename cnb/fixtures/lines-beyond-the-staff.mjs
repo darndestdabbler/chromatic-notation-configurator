@@ -3,7 +3,7 @@
  * (session 94; docs/planning/lines-beyond-the-staff-design.md §7).
  *
  * The fixture the Chromatic Notation Trainer pins its own drawing to: for each
- * of the four reference notations, its nominal head, and for every
+ * of the five reference notations, its nominal head, and for every
  * combination of ledgers.reveal, ledgers.floating and ledgers.gapLedgersHold
  * and every semitone from −39 (A0) to 48 (C8), the staff extensions
  * (continued lines) and the gap ledgers CNBLedgerSet.lines gives, in
@@ -25,12 +25,13 @@ const load = (...p) => import(pathToFileURL(join(here, "..", ...p)).href);
 const { CNBLedgerSet } = await load("src", "cnb-ledger-set.js");
 const { CNBConfigIO } = await load("ui", "config-io.js");
 
-/** The four reference notations, by name and fixture config. */
+/** The five reference notations, by name and fixture config. */
 export const NOTATIONS = [
   ["Kite 4-369", "kite-4-369-config.json"],
   ["Oval-4-369", "oval-4-369-config.json"],
   ["Oval-3-3579", "oval-3-3579-config.json"],
   ["Oval-3-48", "oval-3-48-config.json"],
+  ["Oval-4-48", "oval-4-48-config.json"],
 ];
 
 /** The settings combined, in the order the fixture lists them. */
@@ -45,7 +46,7 @@ export const FROM = -39;
 export const TO = 48;
 
 const DESCRIPTION =
-  "The lines beyond the staff of the four reference notations (session 94, " +
+  "The lines beyond the staff of the five reference notations (sessions 94 and 101, " +
   "docs/planning/lines-beyond-the-staff-design.md §1 and §7), written by " +
   "cnb/fixtures/lines-beyond-the-staff.mjs from CNBLedgerSet and held to it by " +
   "cnb/tests/cnb-ledger-set-tests.js. For each notation: its fixture config, " +
