@@ -2110,9 +2110,9 @@
     {
       "number": 99,
       "title": "Stems behind the noteheads",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-19T12:24:05.977000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-19T19:01:32.937000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
