@@ -2186,23 +2186,29 @@
         "identityProvenance": "direct"
       },
       "verificationVerdict": "VERIFIED",
-      "startCommit": "90a91482c19f6c4a59e1c68d0507074fd986c8b2",
-      "frameworkVersion": "3.44.1",
       "verification": {
         "rounds": 3,
         "verifierModel": "gemini-3.8-flash",
         "verifierProvider": "google",
         "transport": "api"
-      }
+      },
+      "frameworkVersion": "3.44.1",
+      "startCommit": "90a91482c19f6c4a59e1c68d0507074fd986c8b2"
     },
     {
       "number": 103,
       "title": "Release 1.4.0 (release: 1.4.0)",
-      "status": "not-started",
-      "startedAt": null,
-      "completedAt": null,
-      "orchestrator": null,
-      "verificationVerdict": null
+      "status": "complete",
+      "startedAt": "2026-12-20T12:05:13.552000-05:00",
+      "completedAt": "2026-12-20T12:08:22.390000-05:00",
+      "orchestrator": {
+        "engine": "framework",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": null,
+      "startCommit": "4be136daa89781049103bba8658f3a46ee30ad61",
+      "frameworkVersion": "3.44.1",
+      "noChange": true
     }
   ]
 }
