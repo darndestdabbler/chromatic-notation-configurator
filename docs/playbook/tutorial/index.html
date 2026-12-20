@@ -340,6 +340,11 @@
     <img src="shots/05-noteheads.png" alt="Step 5, kept: rows of solid diamond crotchets and hollow diamond minims and semibreves, and breves of two hollow diamonds tied, red on C-sharp, D-sharp, F-sharp, G-sharp and A-sharp, with the notehead panel open on the five red noteheads and the step's Your own notehead card picked">
     <figcaption>Your own notehead, duration by hollows.</figcaption>
   </figure>
+  <p>The diamond's stems run through its middle, so each stem is drawn over
+  its notehead, as LilyPond draws it. <strong>Stems behind noteheads</strong>,
+  under Advanced › Durations and engine, draws each stem under its notehead
+  instead, for a notehead whose stem is at its edge; here it stays off, since
+  the diamonds would hide their stems.</p>
 </section>
 
 <section id="step-ks-symbol-type">
@@ -426,6 +431,10 @@
     <img src="shots/10-clef-symbol.png" alt="Step 10: the Clef dropdown on the imported C clef, Anchor on Middle and Height 8 on the left, and on the right the clef's preview, the C clef at the start of the staff with its anchor marked">
     <figcaption>The C clef at 8 semitones.</figcaption>
   </figure>
+  <p>Under the clef's card, the <strong>Time signature</strong> card sets
+  the time signature's <strong>Size</strong>, its <strong>Anchor</strong>
+  and the pitch it <strong>Sits on</strong>, with a 2/4 and a 6/8 drawn at
+  the staff's opening. The tutorial leaves it as LilyPond sets it.</p>
 </section>
 
 <section id="step-clef-placement">
@@ -533,8 +542,12 @@
   <code>lilypond tutorial-score.ly</code> (or
   <code>lilypond -dbackend=svg tutorial-score.ly</code> for an SVG). The
   engraving has the staff, ledger lines, diamonds, colours, key signature and
-  clef the canvas shows. The engine's README covers installing it and its
-  options.</p>
+  clef the canvas shows. Use engine 1.12.0 or later; the engine's README
+  covers installing it and its options.</p>
+  <p>Five complete designs, the reference notations Kite 4-369, Oval-4-369,
+  Oval-3-3579, Oval-3-48 and Oval-4-48, are in the Configurator's repository
+  under <code>cnb/fixtures/</code> (each <code>…-config.json</code>), to
+  open with <strong>Open…</strong> and look through step by step.</p>
 </section>
 
 </div>

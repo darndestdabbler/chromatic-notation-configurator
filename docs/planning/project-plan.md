@@ -55,8 +55,8 @@ That is no longer the case:
   sessions 19–28): Staff, Noteheads, Pitch, Ledger lines, Clef, Key
   signature, Advanced and Export, around a canvas that previews the
   notation. SVG import from the toolkit is in the notehead panel.
-- **Releases.** 1.0.0, 1.0.1, 1.1.0 and 1.2.0 are released; the next
-  release, 1.3.0, is planned in
+- **Releases.** 1.0.0, 1.0.1, 1.1.0, 1.2.0 and 1.3.0 are released; the
+  next release, 1.4.0, is planned in
   [`docs/sessions/session-plan.md`](../sessions/session-plan.md).
 - **Workflow.** Work runs as numbered Dabbler sessions under
   `docs/sessions/`. The baton/checklist files (`docs/batons/`,

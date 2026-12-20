@@ -487,11 +487,11 @@ config:
 
 then run `lilypond -dbackend=svg my-score.ly` with LilyPond 2.24.x or
 2.26.x (the engine supports 2.26 from its 1.1.0; other versions are
-untested). Use engine 1.11.0 or later: it engraves everything the
+untested). Use engine 1.12.0 or later: it engraves everything the
 Configurator exports, and an export that uses a newer feature (repeated
 heads' overlap, a sized dozenal clef, a Hollows breve, the staff
-extensions' continued lines) stops an older engine with an unbound
-variable. See the
+extensions' continued lines, stems behind the noteheads, a sized or placed
+time signature) stops an older engine with an unbound variable. See the
 engine README for engine installation, options, and its test tooling.
 
 ### A worked example, checked in
@@ -911,11 +911,11 @@ The same JSON config drives both the live preview and the LilyPond export.
 
 ## Current Status
 
-Version 1.3.0 is the latest release, and the site runs it. It brings the
-staff extensions: beyond the core staff a note takes the staff's own lines,
-in their groups, chosen and previewed in step 4, Staff extensions and gap
-ledgers, and engraved by the engine as the cards draw them. Kite 4-369 no
-longer has a ledger line.
+Version 1.4.0 is the latest release, and the site runs it. It brings stems
+drawn behind the noteheads (Advanced › Durations and engine), the time
+signature's size and its place on the staff (step 10's Time signature
+card), and Oval-4-48, the fifth reference notation, which uses both. Its
+exports need engine 1.12.0.
 All rendering, export and UI modules are built and covered by the unit suite
 and the browser UAT, and engine round trips hold the engraving of the
 reference notations and the tutorial's notation to the preview. What changed

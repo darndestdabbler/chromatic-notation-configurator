@@ -1,6 +1,58 @@
 # Changelog
 
-## 1.4.0 (unreleased)
+## 1.4.0 (2026-12-20)
+
+A stem can be drawn behind its notehead, the time signature can be sized
+and placed on a pitch, and Oval-4-48, which uses both, is the fifth
+reference notation. A config saved in 1.3.0 opens as before.
+
+### Before you upgrade
+
+- **An export that uses the new settings needs engine 1.12.0 or later.**
+  Stems behind the noteheads write `cnb:stems-behind-heads`, and a time
+  signature's size or pitch writes `cnb:time-signature-size-semitones` or
+  `cnb:time-signature-centre-semitones`, which engine 1.12.0 reads; on an
+  earlier engine LilyPond stops on the unbound variable. Oval-4-48 sets
+  all three.
+- **Nothing else changes in an export.** A config that sets neither exports
+  as in 1.3.0: the default, sized and Twinline baselines, the other four
+  reference notations' and every gallery file are byte for byte the same.
+
+### Stems behind the noteheads
+
+- **Advanced › Durations and engine › Stems behind noteheads**
+  (`engine.stemsBehindHeads`, off by default) draws each stem under its
+  noteheads instead of over them, for a notehead whose stem is anchored at
+  its edge, such as a tilted oval with a false hollow. A stem anchored at a
+  notehead's centre is then hidden by the notehead, which the setting's
+  note says. The export writes `#(set! cnb:stems-behind-heads #t)` (LY spec
+  1.3.29 §4.4d), and the engine layers every stem under its noteheads and a
+  false hollow's white overlay.
+- **The preview layers the stem as the engine does.** The cards and step
+  4's passage drew the stem under the noteheads whatever the setting,
+  unlike the engraving; they now draw it over them, and under them with the
+  setting. An engine round trip holds the engraved drawing order to the
+  preview's, solid and hollow, true and false hollow.
+
+### The time signature
+
+- **Its size and its place on the staff.** LilyPond's time signature is 4
+  staff spaces high, 12 to 16 semitones on a chromatic staff. The new
+  `timeSignature` section sets its height, `sizeSemis`, the height of a
+  two-digit signature in semitones, and the point that sits on a pitch,
+  `anchor` (`"bottom"`, the default, `"middle"` or `"top"`) on
+  `anchorSemi`; `null` keeps LilyPond's own size or placement, and a
+  config without the section is unchanged.
+- **Step 10's Time signature card**, under the clef's, sets them: Size (As
+  LilyPond sets it, or a height of my own), Anchor and Sits on (As LilyPond
+  sets it, one of the canvas's pitches, or a semitone of my own), with a
+  2/4 and a 6/8 drawn at the staff's opening, in LilyPond's digits and
+  spacing.
+- **The export** writes `cnb:time-signature-size-semitones` when a size is
+  set and `cnb:time-signature-centre-semitones`, the signature's center
+  above the staff's middle worked out from the anchor, when a pitch is set
+  (LY spec 1.3.30 §5.8). Engine round trips hold every engraved height and
+  center to the preview within 0.001 staff spaces.
 
 ### Reference notations
 
