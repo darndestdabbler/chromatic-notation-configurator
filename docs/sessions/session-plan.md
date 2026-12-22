@@ -3610,13 +3610,287 @@ session publishes.
 
 The framework packs and publishes what is on the trunk.
 
+### Session 104: Two stem places in one shape
+
+**Why.** The operator's consultation of 2026-12-21 and 2026-12-22 (in
+the Trainer, with Sol's and Argon's advice) rebuilt the sample notations'
+noteheads on new outlines and settled that a stem's place, in the middle
+of the notehead or at its side, is a choice within a notation and not a
+notation of its own: nine sample notations, each offering both, in place
+of one for each place. The Inkscape toolkit names the stems it places
+(`stem-up-side`, `stem-down-side`, `stem-up-middle`, `stem-down-middle`)
+and warns, renaming nothing, when a name and a stem's position disagree.
+This session gives a shape room for both sets and reads them. Waits for
+the toolkit's release that writes the four names. Sessions 104 to 109
+make 1.5.0; release version proposed: **1.5.0**, a minor version, since
+fields are added and a config written before loads unchanged. No
+release.
+
+1. Register.
+2. **The schema** (`CNBConfig`, `CNBConfigIO`). A shape keeps `anchors`
+   and `lilypondAnchors`, the set its stems are drawn from, and may carry
+   `anchorsPlace`, `"middle"` or `"side"`, naming where that set is, and
+   `otherAnchors` with `lilypondOtherAnchors`, the same points at the
+   other place. A shape with `anchors` alone validates and loads as
+   today. Validation refuses, naming the shape and the field, an
+   `anchorsPlace` that is neither word, an `otherAnchors` without an
+   `anchorsPlace`, and an `otherAnchors` missing `crotchetUp` or
+   `crotchetDown`. In either set `minimUp` and `minimDown` may be left
+   out and are then read as the crotchet points, in the preview
+   (`CNBStem`) and the export (`CNBLilypond`), which today reads a
+   missing point as the origin.
+3. **The importer** (`cnb/ui/svg-importer.js`) reads the four named
+   rects by the rule it reads `stem-up` and `stem-down` by, into a side
+   set and a middle set; a file with both gives a shape with `anchors`
+   the middle set, `anchorsPlace` `"middle"` and `otherAnchors` the side
+   set, and a file with one named pair a shape with that set and its
+   place. A file with `stem-up` and `stem-down`, as every file before
+   this, imports as today, with no place. A named pair with one rect
+   missing, or a file with both named and unnamed stems, is refused in
+   the importer's words for a missing stem. The optional
+   `stem-minim-up` and `stem-minim-down` belong to the unnamed pair
+   only.
+4. **The notehead panel** (`cnb/ui/notehead-panel.js`) shows, for a shape
+   with two sets, both stems on the enlarged shape and which is in use,
+   and for a shape with one set and a place, the place.
+5. The architecture plan's shape section and the README's import section
+   name the fields and the four ids.
+
+**Non-goals.** No choice of place yet (session 105). No change to the
+export (session 106). No place inferred from a stem's position: the
+names say it, and an unnamed pair has none. No built-in shape gains a
+second set.
+
+**Tests.** `cnb-config-tests.js` and `cnb-config-io-tests.js` (the
+fields, each refusal, a config without them unchanged),
+`cnb-svg-importer-tests.js` (both pairs, one pair, the unnamed pair,
+each refusal), `cnb-stem-tests.js` (the minim points' fallback),
+`cnb-notehead-panel-tests.js`; suites `cnb-unit` and `cnb-uat`, whole.
+
+### Session 105: The stem's place chosen, every stem behind its notehead and clipped to it
+
+**Why.** The same consultation. A designer chooses the notation's stem
+place where every shape in use has both; the preview draws what engine
+1.13.0 engraves: every stem behind its notehead, with no setting, and
+clipped to the outside of every notehead it passes, so no stem shows
+inside a hollow, true or false; and a false hollow filled with the
+colour of the surface it is on, not always white. Session 99's
+`engine.stemsBehindHeads` goes. Waits for the engine's 1.13.0 release
+(its sessions 53 to 55), since the suite's engine round trips hold the
+engraved stems to the preview's. No release.
+
+1. Register.
+2. **The choice** (`cnb/ui/common-props-editor.js`): where every shape a
+   notehead rule names has two sets, a control, **Stem**, *Middle* or
+   *Side*, beside *False hollow*; elsewhere the row is not shown.
+   Choosing a place swaps `anchors` with `otherAnchors` (and their
+   LilyPond pairs, and `anchorsPlace`) on every shape with two sets
+   whose `anchors` is at the other place, in one undoable change, so
+   `anchors` is always the set in use and a reader that knows only
+   `anchors` draws the designer's choice. The control's place among the
+   common properties is mocked up and approved before it is built.
+3. **The stems' order.** `engine.stemsBehindHeads` is retired:
+   `CNBConfig.createDefault()` no longer writes it, a config that has it,
+   `true` or `false`, loads with it dropped and no warning, and the
+   checkbox *Stems behind noteheads* is removed. The cards (`CNBCard`)
+   and the passage (`cnb/ui/passage.js`) draw every stem before its
+   notehead.
+4. **Clipped.** Each stem is drawn clipped to the outside of the outline
+   of every notehead on it: its own, a chord's, a repeated minim's
+   group. Its attachment, length and thickness are unchanged.
+5. **The false hollow's colour.** A false hollow (`CNBNotehead`) is filled
+   with the colour of the card or the passage it is drawn on; and
+   `engine.falseHollowColor`, a colour, `"#ffffff"` by default, is what
+   the export hands the engine for the engraved page, set beside *False
+   hollow* and shown only while that is on. Validation refuses a value
+   that is not a colour in the words it uses for a notehead colour.
+6. The preview baseline (`cnb/fixtures/preview-baseline.json`) is
+   regenerated and the report says what changed: the stems' order and
+   their clipped shapes, and no notehead, stem end or line moved.
+   Session 99's engine round trip (`cnb/tests/engine-probe.js`) runs on
+   engine 1.13.0 and holds the stem before its head in the engraved
+   drawing order for every config, with the old field `true`, `false`
+   or absent.
+
+**Non-goals.** No change to what the export writes for the stem's place
+or the hollow's colour (session 106); the retired field's line is no
+longer written, and `oval-4-48-export-baseline.ly` loses it here. No
+place for a
+single shape apart from the notation's. No setting to draw a stem over
+its notehead.
+
+**Tests.** `cnb-common-props-editor-tests.js` (the control shown and
+hidden, the swap, undo, the checkbox gone, the colour),
+`cnb-config-tests.js` and `cnb-config-io-tests.js` (the retired field
+dropped, the colour), `cnb-card-tests.js` and `cnb-passage-tests.js`
+(the order, the clip, the hollow's fill), `cnb-notehead-tests.js`; the
+browser UAT at 1440 and 1280 px; suites `cnb-unit` and `cnb-uat`, whole.
+
+### Session 106: Both stem places and the hollow's colour reach LilyPond
+
+**Why.** The operator, 2026-12-21: the export carries both stem places
+where a notation has both, so one exported file serves either. Waits for
+the engine's 1.13.0 release (its sessions 53 to 55). No release.
+
+1. Register.
+2. **The attachment records** (`CNBLilypond`). A shape with a place
+   writes `(cons 'place 'middle)` or `'side` in its
+   `cnb:register-attachment!` record, and a shape with two sets also
+   `(cons 'other …)`, the other place's points in the same form; a shape
+   without a place writes its record as today. A minim point left out of
+   the config is left out of the record, which engine 1.13.0 reads as
+   the crotchet point.
+3. **The settings.** Where the notation offers the choice, the export
+   writes `#(set! cnb:stem-place 'middle)` or `'side`, the place in use,
+   with the other engine settings, and a comment above it naming the
+   other value. `cnb:stems-behind-heads` is never written.
+   `#(set! cnb:false-hollow-color "…")` is written after
+   `cnb:false-hollow` when the colour is not white.
+4. The LY spec (1.3.31; session 105 writes 1.3.30, the retired setting):
+   the record's keys, the two settings, and that every stem is engraved behind its noteheads and
+   clipped to them from engine 1.13.0. The export's header names engine
+   1.13.0 as the least it needs.
+5. **Engine round trips** (`cnb/tests/engine-probe.js`) on engine 1.13.0:
+   a shape with two sets engraved at each place, stems up and down,
+   crotchet and minim, each attachment within 0.001 staff spaces of the
+   preview's; a chord of solid and hollow heads, in true-hollow and
+   false-hollow mode, the stem's drawn pieces outside every head as the
+   preview clips them; the hollow's colour.
+6. **The baselines.** Every export baseline changes where it named engine
+   1.12.0. The report lists each baseline's changed lines.
+
+**Non-goals.** No new reference notation (sessions 107 and 108). No
+export of one place only.
+
+**Tests.** `cnb-lilypond-tests.js` (the records, the settings, the
+baselines, the round trips), `cnb-config-export-tests.js`; suites
+`cnb-unit` and `cnb-uat`, whole.
+
+### Session 107: The six oval reference notations on the new notehead
+
+**Why.** The operator's ovals are one outline now, 3.19 semitones tall so
+that two a minor third apart just touch, in four colours by pitch class
+from C, repeating every 4 semitones (`#000000`, `#50b4e9`, `#cc79a7`,
+`#725def`), by three fills, repeating every 3 (solid, split hollow,
+backslash hollow), with false hollows and both stem places. Oval-4-369,
+Oval-3-3579, Oval-3-48 and Oval-4-48 are rebuilt on it and Oval-3-369
+and Oval-2-3579 are new. The Trainer builds its packs from these
+(its session 134). No release.
+
+1. Register.
+2. **The operator's files.** Before this session the operator imports the
+   heads (the toolkit's SVGs, each with its four named stems) and saves
+   each notation from the Configurator to
+   `docs/planning/sample-notations/<id>.cnb.json`: `oval-4-369`,
+   `oval-3-369`, `oval-2-3579`, `oval-3-3579`, `oval-3-48`, `oval-4-48`.
+   Oval-4-369 and Oval-4-48 take the head at 4⁄3 of its size, so that two
+   a major third apart just touch, and Oval-2-3579 at 2⁄3, a whole tone;
+   Oval-4-369 and Oval-3-3579 take the head narrowed until it is as wide
+   as it is tall. A file that is missing, or whose shapes lack either
+   stem place, stops the session with the question: it chooses no head,
+   size, colour or staff of its own.
+3. **The fixtures.** `cnb/fixtures/<id>-config.json` for the six, each
+   with the shapes its notehead rules name and no other, `anchorsPlace`
+   and `otherAnchors` on each, `engine.falseHollow` true, and the staff,
+   ledgers, staff extensions, clef, key signature and time signature as
+   the operator's file has them. `cnb/fixtures/lines-beyond-the-staff.mjs`
+   and `.json` gain Oval-3-369 and Oval-2-3579 and take the four others'
+   new nominal heads; the report says which of their entries changed.
+4. **The baselines and the scores.** `cnb/fixtures/<id>-export-baseline.ly`
+   for the six, by `cnb/fixtures/export-config.mjs`, and
+   `cnb/fixtures/joy-to-the-world-<id>.ly`, each engraved on engine
+   1.13.0 at both stem places and looked at beside the consultation's
+   mock-ups: the hollows filled, no stem inside a head, the heads of each
+   notation's own interval just touching in a chord.
+5. The tests that walk the reference notations take the six; the README's
+   reference notations and `CHANGELOG.md`'s "1.5.0 (unreleased)" name
+   them and say what changed in the four rebuilt.
+
+**Non-goals.** No Kite, heart or parallelogram (session 108). No change
+to the staff extensions' rule. The old oval SVGs in `cnb/fixtures` stay
+until nothing reads them.
+
+**Tests.** `cnb-lilypond-tests.js` (the six baselines, each round trip at
+both places), `cnb-ledger-set-tests.js` and the fixture test,
+`cnb-card-tests.js`, `cnb-config-tests.js` (each fixture valid and
+offering the choice); suites `cnb-unit` and `cnb-uat`, whole.
+
+### Session 108: Kite with both stem places, Heart-4-369 and Para-3-3579
+
+**Why.** The operator, 2026-12-22: a heart and a parallelogram join Kite
+as sample noteheads that are not ovals, so Kite is not alone in that.
+Heart-4-369 is the heart 4 semitones tall on the 3-6-9 staff, and
+Para-3-3579 the parallelogram 3 semitones tall, narrowed until it is as
+wide as it is tall, on the 3-5-7-9 staff; both take the ovals' four
+colours by three fills (solid and the head's two hollows: the left half
+and the right half for the heart, split and backslash for the
+parallelogram). Two hearts a major third apart do not touch: they leave
+a gap of about half a semitone, the upper heart's point dropping into
+the lower one's cleft, and the operator keeps it. Kite 4-369 keeps its
+three colours, two fills and two orientations and gains its side stems.
+With session 107's six this makes nine, listed with the ovals first and
+Kite, Heart and Para last. No release.
+
+1. Register.
+2. **The operator's files**, as in session 107:
+   `docs/planning/sample-notations/kite-4-369.cnb.json`,
+   `heart-4-369.cnb.json` and `para-3-3579.cnb.json`, each shape with
+   both stem places. A file missing, or a shape lacking either place,
+   stops the session with the question.
+3. **The fixtures, baselines and scores**, as session 107's steps 3 and 4
+   give them for the ovals: `cnb/fixtures/<id>-config.json`,
+   `<id>-export-baseline.ly` and `joy-to-the-world-<id>.ly` for the
+   three, `lines-beyond-the-staff` gaining Heart-4-369 and Para-3-3579
+   and taking Kite's entries unchanged unless its head changed, which
+   the report says. The engraving of Heart-4-369 is looked at for the
+   gap the operator chose, not held to touching.
+4. **The order.** Wherever the Configurator lists its reference notations
+   (the README, the tests that walk them, the site's examples) the order
+   is Oval-4-369, Oval-3-369, Oval-2-3579, Oval-3-3579, Oval-3-48,
+   Oval-4-48, Kite 4-369, Heart-4-369, Para-3-3579.
+5. The README's reference notations and `CHANGELOG.md`'s "1.5.0
+   (unreleased)" name the nine.
+
+**Non-goals.** No built-in heart shape in the shape list unless the
+operator's file brings one. No change to the built-in parallelogram
+shape. No size for the heart that closes its gap.
+
+**Tests.** `cnb-lilypond-tests.js` (the three baselines, each round trip
+at both places), `cnb-ledger-set-tests.js` and the fixture test,
+`cnb-card-tests.js`, `cnb-config-tests.js`; suites `cnb-unit` and
+`cnb-uat`, whole.
+
+### Session 109: The changelog and version 1.5.0
+
+**Why.** 1.5.0 is complete once session 108 lands. No release: the next
+session publishes.
+
+1. Register.
+2. `CHANGELOG.md`'s "1.5.0 (unreleased)" gains sessions 104 to 108 and
+   is dated; `package.json` and the page's version say 1.5.0; the README
+   and the tutorial name nine reference notations, the stem's place, the
+   four stem names the toolkit writes, and that every stem is drawn
+   behind its notehead. The changelog says, for whoever reads the
+   configs, that `engine.stemsBehindHeads` is gone and what `anchorsPlace`
+   and `otherAnchors` are.
+
+**Non-goals.** No feature work.
+
+**Tests.** Suites `cnb-unit` and `cnb-uat`, whole, as before a release.
+
+### Session 110: Release 1.5.0 (release: 1.5.0)
+
+The framework packs and publishes what is on the trunk.
+
 ---
 
-## Toward 1.5.0
+## Toward 1.6.0
 
 Planned with the operator on 2026-11-08, then for 1.2.0, until 2026-12-12
-for 1.3.0, and until 2026-12-19 for 1.4.0, which went to Oval-4-48 and the
-stems behind the noteheads. Release version proposed: 1.5.0, a minor version,
+for 1.3.0, until 2026-12-19 for 1.4.0, which went to Oval-4-48 and the
+stems behind the noteheads, and until 2026-12-22 for 1.5.0, which goes to
+the stem's place and the nine sample notations (sessions 104 to 110).
+Release version proposed: 1.6.0, a minor version,
 since the item adds a feature and breaks no config. 1.2.0 went to the
 reference notations and the ovals, which the Trainer waits for (sessions 87
 and 88, 2026-12-06), and 1.3.0 goes to the lines beyond the staff (operator,
@@ -3697,6 +3971,12 @@ full-gallery goal (`docs/research/gallery-survey/reproduction-report.md`,
   reads the height from the head, and the importer
   (`cnb/ui/svg-importer.js`) joins them. The built-in breve uses the
   operator's workaround meanwhile.
+- **Conventional noteheads as one choice** (operator, 2026-12-21): an
+  option that takes LilyPond's conventional noteheads and stem positions
+  whole, the designer still setting size, pitch point and colour but not
+  shape or hollowness. Sol and Argon advised keeping it apart from the
+  minim stem points, which stay, as optional (session 104). Needs its
+  own design.
 - **Off-key marking** (architecture §11 question 4; sets 005, 010): draw
   the mark in the preview and export it. The engine already takes it
   (`cnb:register-off-key-mark!`, the `off-key-mark` field). Key rows in
