@@ -3711,6 +3711,10 @@ engraved stems to the preview's. No release.
    engine 1.13.0 and holds the stem before its head in the engraved
    drawing order for every config, with the old field `true`, `false`
    or absent.
+7. The LY spec (1.3.30) says that `engine.stemsBehindHeads` and its
+   line are retired and that the preview draws every stem behind its
+   noteheads and clipped to them, as engine 1.13.0 engraves it; the
+   architecture plan's engine section drops the field.
 
 **Non-goals.** No change to what the export writes for the stem's place
 or the hollow's colour (session 106); the retired field's line is no
