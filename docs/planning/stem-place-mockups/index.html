@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stem place mock-ups</title>
+<link rel="stylesheet" href="../../../cnb/assets/fonts/oswald.css">
+<link rel="stylesheet" href="../../../cnb/ui/app.css">
+<style>
+  .intro { padding: 24px 32px 8px; max-width: 1100px; }
+  .intro h1 { font-size: 22px; margin: 0 0 6px; }
+  .intro p { margin: 0 0 10px; color: var(--ink-2); }
+  .mock { padding: 8px 32px 32px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .mock h2 { font-size: 16px; margin: 8px 0 0; }
+  .mock .wide { grid-column: 1 / -1; }
+  .state { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); padding: 16px; min-width: 0; }
+  .state h3 { font-size: 13px; margin: 0 0 8px; color: var(--ink-2); font-weight: 600; }
+  .note { font-size: 12px; color: var(--ink-2); }
+  .pictures { display: flex; gap: 24px; flex-wrap: wrap; }
+  .picture { border: 1px solid var(--line); border-radius: var(--radius-s); padding: 8px; }
+  .picture p { margin: 0 0 4px; font-size: 13px; }
+  .mock-buttons { display: flex; gap: var(--space-1); }
+  .mock-buttons .cnb-cpe-mode-option { margin: 0; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>The stem's place, and the false hollow's colour</h1>
+  <p>Session 105, for the operator's review before it is built. <b>Advanced › Durations and engine</b>,
+    the LilyPond engine settings, with <b>Stems behind noteheads</b> gone. A <b>Stem</b> row sits right
+    above <b>False hollow</b> where every shape the notehead rules name has stems for both places. A
+    <b>Hollow colour</b> row follows False hollow while it is on: the colour of the page the score is
+    printed on.</p>
+  <p>The Stem row is drawn two ways: <b>A</b>, two buttons, and <b>B</b>, a dropdown.</p>
+</div>
+<section class="mock" id="mock"></section>
+<script type="module" src="mockup.js"></script>
+</body>
+</html>
