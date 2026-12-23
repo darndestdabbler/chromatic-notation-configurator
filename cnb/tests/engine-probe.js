@@ -12,6 +12,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs
 import os from "os";
 import path from "path";
 import { fileURLToPath } from "url";
+import { CNBNotehead } from "../src/cnb-notehead.js";
 
 const CNB_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -298,6 +299,18 @@ export function measureStems(engine, ly, music) {
   });
 }
 
+/** A score of the music with every NoteHead and Stem tagged in the SVG. */
+function taggedScore(music) {
+  return `\\version "2.24.2"
+\\include "config.ly"
+{
+  \\override NoteHead.output-attributes = #'((class . "cnb-probe-head"))
+  \\override Stem.output-attributes = #'((class . "cnb-probe-stem"))
+  ${music}
+}
+`;
+}
+
 /**
  * Compile an exported config (.ly text) under a score of the given music,
  * print the page as SVG with every Stem and NoteHead grob tagged through
@@ -312,20 +325,91 @@ export function measureStems(engine, ly, music) {
  * @returns {Promise<{order?:("head"|"stem")[], error?:string}>}
  */
 export function measureDrawingOrder(engine, ly, music) {
-  const score = `\\version "2.24.2"
-\\include "config.ly"
-{
-  \\override NoteHead.output-attributes = #'((class . "cnb-probe-head"))
-  \\override Stem.output-attributes = #'((class . "cnb-probe-stem"))
-  ${music}
-}
-`;
-  return compile(engine, ly, score, 1, { svg: true }).then(({ error, output, svg }) => {
+  return compile(engine, ly, taggedScore(music), 1, { svg: true }).then(({ error, output, svg }) => {
     const order = [...(svg || "").matchAll(/class="cnb-probe-(head|stem)"/g)].map(m => m[1]);
     if (error || !order.includes("head") || !order.includes("stem")) {
       return { error: `${error ? error.message : "no stem or notehead was drawn"}\n${output}` };
     }
     return { order };
+  });
+}
+
+/** The transforms LilyPond's SVG uses, translate and scale, as [sx, sy, dx, dy] after m. */
+function svgTransform(m, text) {
+  let [sx, sy, dx, dy] = m;
+  for (const [, kind, a, b] of (text || "").matchAll(/(translate|scale)\(([^,)]+),\s*([^)]+)\)/g)) {
+    if (kind === "translate") { dx += sx * a; dy += sy * b; } else { sx *= a; sy *= b; }
+  }
+  return [sx, sy, dx, dy];
+}
+
+/** A path's subpaths as polygons of [x, y], each curve flattened. */
+export function pathPolygons(d) {
+  const polygons = [];
+  let at = [0, 0];
+  for (const { cmd, args } of CNBNotehead.svgCommands(d)) {
+    if (cmd === "moveto") polygons.push([]);
+    if (cmd === "closepath") continue;
+    const end = args.slice(-2);
+    if (cmd === "curveto") {
+      for (let i = 1; i < 100; i++) {
+        const t = i / 100, u = 1 - t;
+        polygons.at(-1).push([0, 1].map(k => u ** 3 * at[k] + 3 * u * u * t * args[k] + 3 * u * t * t * args[2 + k] + t ** 3 * end[k]));
+      }
+    }
+    polygons.at(-1).push(end);
+    at = end;
+  }
+  return polygons;
+}
+
+/**
+ * Compile an exported config (.ly text) under a score of the given music,
+ * print the page as SVG, and read what is drawn of each stem and notehead
+ * (session 106): { stems: [[{ polygons, fill }]], heads: [[{ polygons, fill }]] },
+ * a list of drawn paths for each, in drawing order (a false hollow's overlay
+ * after its head), polygons of [x, y] in staff spaces, y up from the staff's
+ * middle line, and fill "#rrggbb" (null where none is set, black). The staff
+ * is one system, its lines as far above the middle as below. Or { error }
+ * with LilyPond's output when it fails or draws no stem or head.
+ *
+ * @param {{lilypond:string, dir:string}} engine  from findEngine()
+ * @param {string} ly  the exported config
+ * @param {string} music  LilyPond music for the score's one staff
+ */
+export function measureDrawnShapes(engine, ly, music) {
+  return compile(engine, ly, taggedScore(music), 1, { svg: true }).then(({ error, output, svg }) => {
+    const found = { stem: [], head: [] };
+    const lines = [];
+    const stack = [{ m: [1, 1, 0, 0], fill: null, paths: null }];
+    for (const [, close, tag, attributes] of (svg || "").matchAll(/<(\/?)(g|path|line)\b([^>]*)>/g)) {
+      if (close) { stack.pop(); continue; }
+      const attr = (name) => (new RegExp(`(?:^|\\s)${name}="([^"]*)"`).exec(attributes) || [])[1];
+      const top = stack.at(-1);
+      const m = svgTransform(top.m, attr("transform"));
+      if (tag === "g") {
+        const kind = (/^cnb-probe-(head|stem)$/.exec(attr("class") || "") || [])[1];
+        const paths = kind ? [] : top.paths;
+        if (kind) found[kind].push(paths);
+        const rgb = /^rgb\(([\d.]+)%, ([\d.]+)%, ([\d.]+)%\)$/.exec(attr("color") || "");
+        const fill = rgb ? "#" + rgb.slice(1).map(v => Math.round(v * 2.55).toString(16).padStart(2, "0")).join("") : top.fill;
+        stack.push({ m, fill, paths });
+      } else if (tag === "path" && top.paths) {
+        top.paths.push({ fill: top.fill, polygons: pathPolygons(attr("d"))
+          .map(p => p.map(([x, y]) => [m[0] * x + m[2], m[1] * y + m[3]])) });
+      } else if (tag === "line" && !top.paths && attr("y1") === attr("y2")) {
+        lines.push({ y: m[1] * attr("y1") + m[3], thickness: m[1] * attr("stroke-width") });
+      }
+    }
+    if (error || found.stem.length === 0 || found.head.length === 0 || lines.length === 0) {
+      return { error: `${error ? error.message : "no stem, notehead or staff line was drawn"}\n${output}` };
+    }
+    // A staff line is 0.1 staff spaces thick.
+    const space = lines[0].thickness * 10;
+    const middle = (Math.min(...lines.map(l => l.y)) + Math.max(...lines.map(l => l.y))) / 2;
+    const placed = (paths) => paths.map(p => ({ ...p,
+      polygons: p.polygons.map(q => q.map(([x, y]) => [x / space, (middle - y) / space])) }));
+    return { stems: found.stem.map(placed), heads: found.head.map(placed) };
   });
 }
 

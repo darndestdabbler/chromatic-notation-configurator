@@ -1854,6 +1854,13 @@
       "what": "step 'controls': its files",
       "reason": "The tutorial's downloadable config carried the retired field, and the tutorial's browser check compares it with what the app saves",
       "by": "claude-code (anthropic, claude-opus-5-6)"
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 106,
+      "dateTime": "2026-12-23T06:51:02.298000-05:00",
+      "task": "The LilyPond export carries both of a notation's stem places and the false hollow's colour, for engine 1.13.0. A shape with a place writes it as (cons 'place \u2026) in its cnb:register-attachment! record, a shape with two sets also (cons 'other \u2026), the other place's points in the same form, and a minim point the config leaves out is left out of the record. Where the notation offers the choice (every shape a rule names has two sets), Section B writes cnb:stem-place with the place in use and a comment naming the other value; where the shapes differ in place nothing is written, so each keeps its own points as the preview draws them. cnb:false-hollow-color is written after cnb:false-hollow when false hollows are on and the colour is not white. The question whether a notation offers the choice moves from the common properties editor to CNBConfig, so the editor and the exporter ask the same function. The export's header names engine 1.13.0 as the least it needs, one new line in every export (no baseline named an engine before), so the eight export baselines, the tutorial's two .ly downloads and the pinned export hashes are re-captured. Engine round trips on 1.13.0 hold a two-set shape's stems at each place to the preview within 0.001 staff spaces, the drawn pieces of a solid and hollow chord's stem to the preview's clipping in true-hollow and false-hollow mode, and the hollow's colour; the place round trip lives in cnb-card-tests.js beside the stem round trip it reuses. LY spec 1.3.32 and the architecture plan record it. No new reference notation, no export of one place only, no release.",
+      "releasable": false
     }
   ]
 }

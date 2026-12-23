@@ -509,12 +509,17 @@ config:
 
 then run `lilypond -dbackend=svg my-score.ly` with LilyPond 2.24.x or
 2.26.x (the engine supports 2.26 from its 1.1.0; other versions are
-untested). Use engine 1.12.0 or later: it engraves everything the
-Configurator exports, and an export that uses a newer feature (repeated
-heads' overlap, a sized dozenal clef, a Hollows breve, the staff
-extensions' continued lines, stems behind the noteheads, a sized or placed
-time signature) stops an older engine with an unbound variable. See the
-engine README for engine installation, options, and its test tooling.
+untested). Use engine 1.13.0 or later, as each export's header says: it
+engraves everything the Configurator exports, and an export that uses a
+newer feature (repeated heads' overlap, a sized dozenal clef, a Hollows
+breve, the staff extensions' continued lines, a sized or placed time
+signature, stems for two places, a false hollow's colour) stops an older
+engine with an unbound variable. See the engine README for engine
+installation, options, and its test tooling.
+
+When every notehead shape has stems for both places, the export holds both,
+and one line in it, `#(set! cnb:stem-place 'middle)`, sets which is
+engraved: write `'side` there to move every stem.
 
 ### A worked example, checked in
 
@@ -639,14 +644,14 @@ filled white so no line shows through them, and its stems are drawn behind
 the noteheads. B, C and C♯ take the C ledger in the gap in the middle of the
 staff. It uses the dozenal clef, and its time signature is 10 semitones
 high with its bottom on the staff's lowest line. Its exports need engine
-1.12.0 or later.
+1.13.0 or later.
 
 - `cnb/fixtures/oval-4-48-config.json` — the complete design as a loadable
   config
 - `cnb/fixtures/oval-4-48-export-baseline.ly` — its export; tests keep it
   byte-identical
 - `cnb/fixtures/joy-to-the-world-oval-4-48.ly` — the same score through
-  this export; a test engraves it with the engine (1.12.0 or later)
+  this export; a test engraves it with the engine (1.13.0 or later)
 
 ## Designing a Notation System
 

@@ -1439,6 +1439,30 @@ export const CNBConfig = {
     return out;
   },
 
+  /** True for a shape with stems for both places (session 104). */
+  hasTwoStemPlaces(shape) {
+    return !!(shape && shape.anchors && shape.otherAnchors &&
+      (shape.anchorsPlace === "middle" || shape.anchorsPlace === "side"));
+  },
+
+  /**
+   * The Stem choice a config offers (session 105), which the common
+   * properties editor shows and the export writes as cnb:stem-place: null
+   * unless every shape a notehead rule names has stems for both places; else
+   * { place }, "middle" or "side" where all of them have their stems, null
+   * where they differ.
+   * @param {object} config
+   * @returns {{place: "middle"|"side"|null}|null}
+   */
+  stemChoice(config) {
+    const names = new Set((config.noteheadRules || [])
+      .map(r => r.apply && r.apply.shape).filter(Boolean));
+    const shapes = [...names].map(name => (config.shapes || {})[name]);
+    if (shapes.length === 0 || !shapes.every(CNBConfig.hasTwoStemPlaces)) return null;
+    const places = new Set(shapes.map(s => s.anchorsPlace));
+    return { place: places.size === 1 ? shapes[0].anchorsPlace : null };
+  },
+
   /**
    * Convert a thickness percentage to pixels for preview rendering.
    * pctToPx(20, 16) = 3.2

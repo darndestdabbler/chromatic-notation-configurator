@@ -631,6 +631,36 @@ export const tests = [
     }),
   },
 
+  // ── Both stem places reach the export (session 106) ───────────────────────
+
+  {
+    name: "a shape imported with stems for both places exports both, the middle in use, and the setting that chooses",
+    fn: () => {
+      const rect = (x, y) => ({ x, y, width: 20, height: 350 });
+      const { shape, error } = CNBSvgImporter.buildShape({
+        svgPath: "M 120 0 C 120 -55 66 -100 0 -100 C -66 -100 -120 -55 -120 0 C -120 55 -66 100 0 100 C 66 100 120 55 120 0 Z",
+        svgHollowPath: null, isFalseHollow: false,
+        lilypondNotehead: null, lilypondHollow: null,
+        semitoneHeight: 2, viewBoxWidth: 240, viewBoxHeight: 200,
+        namedStems: {
+          middle: { up: { rect: rect(-10, -350) }, down: { rect: rect(-10, 0) } },
+          side: { up: { rect: rect(100, -350) }, down: { rect: rect(-120, 0) } },
+        },
+      }, "Oval");
+      assert(error === null, "shape builds: " + error);
+      const config = CNBConfig.createDefault();
+      config.shapes = { oval: shape };
+      config.noteheadRules[0].apply.shape = "oval";
+      const result = CNBConfigExport.buildExport(config);
+      assert(result.ok, "export succeeds: " + result.validation.errors.join("; "));
+      const ly = result.ly.replace(/\r/g, "");
+      // Half a stem is 0.26 semitones of the oval's ±1.2: 0.2167 centred.
+      assert(ly.includes("(cons 'place 'middle)\n     (cons 'crotchet-up   '(0.2167 . "), "the middle set, named");
+      assert(ly.includes("(cons 'other\n       (list\n         (cons 'crotchet-up   '(1.1333 . "), "the side set beside it");
+      assert(ly.includes("#(set! cnb:stem-place 'middle)"), "the setting");
+    },
+  },
+
   // ── Minim stem anchors (toolkit session 4 pair) reach the export ──────────
 
   {

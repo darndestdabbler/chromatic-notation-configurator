@@ -42,9 +42,9 @@
  *
  *   - The stems' place (session 105): a shape whose SVG has stems for two
  *     places carries both sets of anchors (session 104). Where every shape a
- *     notehead rule names does, the editor offers Stem, Middle or Side, and a
- *     pick puts the stems of every such shape there (withStemPlace), reported
- *     as the slice `shapes`. The place is the shapes', not a setting, so
+ *     notehead rule names does (CNBConfig.stemChoice), the editor offers
+ *     Stem, Middle or Side, and a pick puts the stems of every such shape
+ *     there (withStemPlace), reported as the slice `shapes`. The place is the shapes', not a setting, so
  *     nothing of it is in the editor state.
  *   - `falseHollowColor` (session 105), what fills a false hollow on the
  *     engraved page, shows only while False hollow is on. The retired
@@ -133,31 +133,9 @@ function isValidMagnify(str) {
   return !!frac && Number(frac[2]) !== 0;
 }
 
-/** True for a shape with stems for both places (session 104). */
-function hasTwoStemPlaces(shape) {
-  return !!(shape && shape.anchors && shape.otherAnchors &&
-    (shape.anchorsPlace === "middle" || shape.anchorsPlace === "side"));
-}
-
 export const CNBCommonPropsEditor = {
 
   ENGINE_DEFAULTS,
-
-  /**
-   * The Stem choice a config offers (session 105): null unless every shape a
-   * notehead rule names has stems for both places; else { place }, "middle"
-   * or "side" where all of them have their stems, null where they differ.
-   * @param {object} config
-   * @returns {{place: "middle"|"side"|null}|null}
-   */
-  stemChoice(config) {
-    const names = new Set((config.noteheadRules || [])
-      .map(r => r.apply && r.apply.shape).filter(Boolean));
-    const shapes = [...names].map(name => (config.shapes || {})[name]);
-    if (shapes.length === 0 || !shapes.every(hasTwoStemPlaces)) return null;
-    const places = new Set(shapes.map(s => s.anchorsPlace));
-    return { place: places.size === 1 ? shapes[0].anchorsPlace : null };
-  },
 
   /**
    * The shapes with every two-place shape's stems at a place (session 105):
@@ -173,7 +151,7 @@ export const CNBCommonPropsEditor = {
     }
     const out = deepClone(shapes || {});
     for (const shape of Object.values(out)) {
-      if (!hasTwoStemPlaces(shape) || shape.anchorsPlace === place) continue;
+      if (!CNBConfig.hasTwoStemPlaces(shape) || shape.anchorsPlace === place) continue;
       [shape.anchors, shape.otherAnchors] = [shape.otherAnchors, shape.anchors];
       // A set without LilyPond's points is null: the export then converts
       // the SVG's.
@@ -417,7 +395,7 @@ export const CNBCommonPropsEditor = {
         "always emitted — the \\version header"));
 
       // The stems' place (session 105), where every shape in use has both.
-      const stem = CNBCommonPropsEditor.stemChoice(baseConfig);
+      const stem = CNBConfig.stemChoice(baseConfig);
       if (stem) {
         const options = el("div", "cnb-cpe-stem-options");
         for (const [place, text] of [["middle", "Middle"], ["side", "Side"]]) {

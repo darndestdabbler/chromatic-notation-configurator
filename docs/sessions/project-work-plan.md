@@ -117,7 +117,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 103 | Release 1.4.0 (release: 1.4.0) | yes | 2026-12-20 |
 | 104 | Two stem places in one shape | no | 2026-12-23 |
 | 105 | The stem's place chosen, every stem behind its notehead and clipped to it | no | 2026-12-23 |
-| 106 | Both stem places and the hollow's colour reach LilyPond | — | not declared |
+| 106 | Both stem places and the hollow's colour reach LilyPond | no | 2026-12-23 |
 | 107 | The six oval reference notations on the new notehead | — | not declared |
 | 108 | Kite with both stem places, Heart-4-369 and Para-3-3579 | — | not declared |
 | 109 | The changelog and version 1.5.0 | — | not declared |
@@ -1062,3 +1062,9 @@ The notation's stem place is chosen, and the preview draws every stem as engine 
 - 2026-12-23 — step 'controls': its checks: The check's file filter also took the two mock-up test files, whose names it cannot import; it now takes cnb-*-tests.js (claude-code (anthropic, claude-opus-5-6))
 - 2026-12-23 — step 'hollow-surface': its files: The two key-signature baselines hash whole cards, stems included, so they are regenerated too; and three UAT drivers find a hollow by its fill "white", which now is the surface's colour (claude-code (anthropic, claude-opus-5-6))
 - 2026-12-23 — step 'controls': its files: The tutorial's downloadable config carried the retired field, and the tutorial's browser check compares it with what the app saves (claude-code (anthropic, claude-opus-5-6))
+
+### Session 106 — Both stem places and the hollow's colour reach LilyPond
+
+**Releasable: no.**
+
+The LilyPond export carries both of a notation's stem places and the false hollow's colour, for engine 1.13.0. A shape with a place writes it as (cons 'place …) in its cnb:register-attachment! record, a shape with two sets also (cons 'other …), the other place's points in the same form, and a minim point the config leaves out is left out of the record. Where the notation offers the choice (every shape a rule names has two sets), Section B writes cnb:stem-place with the place in use and a comment naming the other value; where the shapes differ in place nothing is written, so each keeps its own points as the preview draws them. cnb:false-hollow-color is written after cnb:false-hollow when false hollows are on and the colour is not white. The question whether a notation offers the choice moves from the common properties editor to CNBConfig, so the editor and the exporter ask the same function. The export's header names engine 1.13.0 as the least it needs, one new line in every export (no baseline named an engine before), so the eight export baselines, the tutorial's two .ly downloads and the pinned export hashes are re-captured. Engine round trips on 1.13.0 hold a two-set shape's stems at each place to the preview within 0.001 staff spaces, the drawn pieces of a solid and hollow chord's stem to the preview's clipping in true-hollow and false-hollow mode, and the hollow's colour; the place round trip lives in cnb-card-tests.js beside the stem round trip it reuses. LY spec 1.3.32 and the architecture plan record it. No new reference notation, no export of one place only, no release.

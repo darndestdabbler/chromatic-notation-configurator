@@ -1106,15 +1106,16 @@ export const tests = [
         eq(sha(json), hash, `${source} ${variant} in ${key}: drawn as before`);
       }
       for (const [source, variant, hash] of [
-        ["default", "acc-every", "f713446a7c930a909adf98b9d2e3019ce4a502aa15391a6c5f1f2d489196aa55"],
+        ["default", "acc-every", "ae7144794c220e0e74db385976e153e787129d02e5fb5e588117784750c344f7"],
         // Re-captured in session 58: a repeat-mode export (Kite is one) writes cnb:multinote-overlap;
         // and in session 72, when it began writing cnb:multinote-stem-on-head and Kite's minim
         // attachments were centred; and in session 89, when the fixture lost its ledger line;
         // and in session 90, when it took the octave-groups ledgers beyond the staff; and in
         // session 94, when it took the staff extensions in their place; and in session 96,
-        // when they split into the gap ledgers and engine 1.11.0's continued lines.
-        ["kite", "acc-sized", "b401acffa092d10d1a762dd7b4831b5b4e3330382d10acd9778300ff096ed4bb"],
-        ["twinline", "acc-middle", "fa94ec1d0bcf3f208225d7c7fa0fc31cc5fc6e11e3653fa6dbca8c027e10f8e0"],
+        // when they split into the gap ledgers and engine 1.11.0's continued lines. All three
+        // were re-captured in session 106, when the header began naming the engine it needs.
+        ["kite", "acc-sized", "e6f5bf62b4130a1c04b07ad3244b398e2db44376ed610b966a96297d2d7db953"],
+        ["twinline", "acc-middle", "938371e6c0786503de3dd8ecbcb483cb19afb51a137fadcf56911aac25907e35"],
       ]) {
         const ly = CNBLilypond.generate(saved(source, variant)).replace(/^%% Date: .*$/m, "");
         eq(sha(ly), hash, `${source} ${variant}: exported as before`);

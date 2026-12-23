@@ -15,6 +15,7 @@ import { CNBStem } from "../src/cnb-stem.js";
 import { CNBCard } from "../src/cnb-card.js";
 import { CNBLilypond } from "../src/cnb-lilypond.js";
 import { CNBConfigIO } from "../ui/config-io.js";
+import { CNBCommonPropsEditor } from "../ui/common-props-editor.js";
 import { withDomStub } from "./svg-stub.js";
 import { findEngine, measureNoteheads, measureStems, measureTies, measureHeads } from "./engine-probe.js";
 import { readFileSync, readdirSync } from "fs";
@@ -1023,6 +1024,40 @@ export const tests = [
       if (failures.length > 0) throw new Error(failures.join("\n    "));
     }},
 
+  // Engine-backed (session 106, LY spec §4.4e): the default notehead with
+  // stems for both places, its side set with minim points of their own and
+  // its middle set without, so engine 1.13.0 reads the crotchet's. At each
+  // place every card's stem, crotchet and minim, up and down, engraves where
+  // the card draws it, at magnifications 1, 7/4 and 5/2 and in repeat mode,
+  // and so does one exported at the other place with its cnb:stem-place line
+  // changed: one file serves either.
+  { name: "stem place (engine): a two-place notehead's stems engrave where the cards draw them at each place, chosen in the config or by changing the export's one line", fn: async () => {
+      const engine = findEngine();
+      if (engine.skip) { console.log(`      (skipped: ${engine.skip})`); return; }
+      const at = (place, magnify = "7/4", mode = "shape") => {
+        const config = CNBConfig.createDefault();
+        const shape = config.shapes["crotchet-minim"];
+        shape.anchors.minimUp = { x: 120, y: -70 };
+        shape.anchors.minimDown = { x: -120, y: 70 };
+        Object.assign(shape, { anchorsPlace: "side",
+          otherAnchors: { crotchetUp: { x: 0, y: -110 }, crotchetDown: { x: 0, y: 110 } } });
+        config.shapes = CNBCommonPropsEditor.withStemPlace(config.shapes, place);
+        config.engine.defaultMagnify = magnify;
+        config.durations.representationMode = mode;
+        return config;
+      };
+      const failures = await Promise.all([["middle", "side"], ["side", "middle"]].flatMap(([place, other]) => {
+        const changed = CNBLilypond.generate(at(other)).replace(`#(set! cnb:stem-place '${other})`, `#(set! cnb:stem-place '${place})`);
+        assert(changed.includes(`#(set! cnb:stem-place '${place})`), "the line is changed");
+        return [
+          ...["1", "7/4", "5/2"].map(m => stemRoundTrip(engine, `${place} at ${m}`, at(place, m))),
+          stemRoundTrip(engine, `${place}, repeat mode`, at(place, "7/4", "repeat")),
+          stemRoundTrip(engine, `${other}'s export changed to ${place}`, at(place), changed),
+        ];
+      }));
+      if (failures.flat().length > 0) throw new Error(failures.flat().join("\n    "));
+    }},
+
   // Engine-backed (session 73, LY spec §4.4c): session 72's stems against
   // engine 1.9.0. In repeat mode a minim's stem stands on one of its two
   // heads, the last when up and the first when down
@@ -1271,15 +1306,14 @@ function stemCentre(stem) {
  * engine's p' and p''), as crotchets and as minims, and compare each stem's
  * direction, centre x from the card's centre, width and both ends, in staff
  * spaces from the middle line, with the rendered card's (±0.001). Returns
- * the failures.
+ * the failures. ly is the text engraved, the config's export unless given.
  */
-async function stemRoundTrip(engine, label, config) {
+async function stemRoundTrip(engine, label, config, ly = CNBLilypond.generate(config)) {
   const names = ["c", "cis", "d", "dis", "e", "f", "fis", "g", "gis", "a", "ais", "b"];
   const failures = [];
   const grid = CNBGrid.create(config, { minSemi: -4, maxSemi: 28 });
   const staffSpacePx = grid.pxPerSemi * config.staff.semitonesPerStaffSpace;
   const middleY = grid.semiToY(config.staff.midpoint);
-  const ly = CNBLilypond.generate(config);
   for (const [duration, token] of [["crotchet", "4"], ["minim", "2"]]) {
     const previews = names.map((_, pc) => withDomStub(container => {
       const { svg, stem } = dissect(CNBCard.render(container, grid, config, { pc, duration }));

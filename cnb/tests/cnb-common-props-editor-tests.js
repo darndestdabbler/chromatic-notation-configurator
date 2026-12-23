@@ -313,22 +313,6 @@ export const tests = [
 
   // ── The stems' place (session 105) ──
   {
-    name: "stemChoice: offered only where every shape a rule names has two sets; the place they share, or null where they differ",
-    fn: () => {
-      const cfg = twoPlaces();
-      assertEqual(E.stemChoice(cfg), { place: "middle" }, "both at the middle");
-      cfg.shapes.b = E.withStemPlace({ b: cfg.shapes.b }, "side").b;
-      assertEqual(E.stemChoice(cfg), { place: null }, "they differ");
-      cfg.noteheadRules.pop();
-      assertEqual(E.stemChoice(cfg), { place: "middle" }, "b is no longer named");
-      delete cfg.shapes.a.otherAnchors;
-      assert(E.stemChoice(cfg) === null, "a named shape with one set");
-      assert(E.stemChoice(CNBConfig.createDefault()) === null, "the default notation");
-      assert(E.stemChoice({ shapes: twoPlaces().shapes, noteheadRules: [] }) === null, "no rule names a shape");
-      assert(E.stemChoice({ shapes: {}, noteheadRules: [{ apply: { shape: "gone" } }] }) === null, "a missing shape");
-    },
-  },
-  {
     name: "withStemPlace: swaps both pairs of sets and the place on each shape at the other place, leaves the rest, and swaps back",
     fn: () => {
       const { shapes } = twoPlaces();

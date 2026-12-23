@@ -209,8 +209,8 @@ shapes: {
     // ── The stems' other place (session 104) ──
     // OPTIONAL. anchorsPlace: "middle" | "side", where on the notehead
     // anchors (and lilypondAnchors) are. otherAnchors and
-    // lilypondOtherAnchors: the same points at the other place, which
-    // nothing draws yet. Without them, a shape is as it was.
+    // lilypondOtherAnchors: the same points at the other place, exported
+    // beside those in use (session 106). Without them, a shape is as it was.
     // anchorsPlace: "middle",
     // otherAnchors: { crotchetUp: { x: 146.43, y: -43 }, crotchetDown: { x: -146.43, y: 43 } },
     // lilypondOtherAnchors: { crotchetUp: { x: 1.4643, y: 0.43 }, crotchetDown: { x: -1.4643, y: -0.43 } },
@@ -246,8 +246,8 @@ shapes: {
 - `semitoneHeight` determines the rendered size. Scale factor = `(semitoneHeight × pxPerSemi) / naturalHeight`.
 - `anchors` is `null` for stemless shapes. The stem module handles this (no stem drawn).
 - The 4-point anchor model (crotchet-up/down, minim-up/down) accounts for the fact that stem width (~1/5 semitone) affects where the stem visually attaches to filled vs. hollow noteheads. Inkscape extension output provides these.
-- **Two stem places in one shape (session 104).** The importer reads the rects `stem-up-middle` / `stem-down-middle` and `stem-up-side` / `stem-down-side` as it reads `stem-up` / `stem-down`. Both pairs give `anchors` the middle set, `anchorsPlace` `"middle"` and `otherAnchors` the side set; one pair gives its set and its place; the unnamed pair gives no place, and none is inferred from where a stem stands. A named pair with a rect missing, or named rects beside unnamed ones (the `stem-minim-*` pair included), is refused. Validation refuses an `anchorsPlace` that is neither word, `otherAnchors` without an `anchorsPlace`, and `otherAnchors` missing `crotchetUp` or `crotchetDown`. In either set `minimUp` and `minimDown` may be left out and are then the crotchet points, in the preview (`CNBStem.geometry`) and the export. The notehead panel names the place and draws both sets on the enlarged shape.
-- **The stems' place is chosen for the whole notation (session 105).** Where every shape a notehead rule names has two sets, the common properties editor (Module 15) shows **Stem**, Middle or Side, above *False hollow*. A pick puts the stems of every two-set shape there: a shape whose `anchors` are at the other place has `anchors` and `otherAnchors`, `lilypondAnchors` and `lilypondOtherAnchors` swapped and its `anchorsPlace` changed (`CNBCommonPropsEditor.withStemPlace`), one step of undo. Where the shapes in use are at different places neither is highlighted. There is no config field for the choice (`CNBCommonPropsEditor.stemChoice` reads it from the shapes), and the export does not carry it yet.
+- **Two stem places in one shape (session 104).** The importer reads the rects `stem-up-middle` / `stem-down-middle` and `stem-up-side` / `stem-down-side` as it reads `stem-up` / `stem-down`. Both pairs give `anchors` the middle set, `anchorsPlace` `"middle"` and `otherAnchors` the side set; one pair gives its set and its place; the unnamed pair gives no place, and none is inferred from where a stem stands. A named pair with a rect missing, or named rects beside unnamed ones (the `stem-minim-*` pair included), is refused. Validation refuses an `anchorsPlace` that is neither word, `otherAnchors` without an `anchorsPlace`, and `otherAnchors` missing `crotchetUp` or `crotchetDown`. In either set `minimUp` and `minimDown` may be left out and are then the crotchet points, in the preview (`CNBStem.geometry`) and the engraving (the export leaves them out, and engine 1.13.0 reads the crotchet's). The notehead panel names the place and draws both sets on the enlarged shape.
+- **The stems' place is chosen for the whole notation (session 105).** Where every shape a notehead rule names has two sets, the common properties editor (Module 15) shows **Stem**, Middle or Side, above *False hollow*. A pick puts the stems of every two-set shape there: a shape whose `anchors` are at the other place has `anchors` and `otherAnchors`, `lilypondAnchors` and `lilypondOtherAnchors` swapped and its `anchorsPlace` changed (`CNBCommonPropsEditor.withStemPlace`), one step of undo. Where the shapes in use are at different places neither is highlighted. There is no config field for the choice (`CNBConfig.stemChoice` reads it from the shapes). Since session 106 the export carries both sets, each record's `place` and `other`, and the choice as `cnb:stem-place`, one line that whoever engraves the file can change (LY spec 1.3.32 §4.4e).
 - **An anchor is the stem's centre (session 40).** The preview draws the stem centred on it and the export writes the attachment half a stem outward of it, where LilyPond puts the stem's edge (LY spec §4.4c), so a stem goes where the SVG's stem rect puts it: the Kite 4-369 and Oval-4-369 stems are centred. The default notehead's anchors (±146.426) put the up stem's right edge and the down stem's left edge on its sides on its staff of 4 semitones per staff space; each gallery file sets them for its own staff, so its stems sit on the sides too. A config saved earlier keeps its stored anchors, which now place the stem's centre.
 - **Built-in shapes** (`ui/builtin-shapes.js`) enter a config when first chosen. The notehead panel's Shape row offers `NAMES` (the default notehead, `ellipse-45deg` and the two kites). Since session 84 its **More ovals**, closed until opened, offers `OVALS`: one oval (axes 1.42 : 1, 4 semitones tall) turned 20, 25, 30, 45 and 60 degrees, each with its stems through the middle (`ellipse-20deg` … `ellipse-60deg`, the 45° one `ellipse-45deg-1p42` beside the unchanged 5 : 3 `ellipse-45deg`) and on its sides (`ellipse-<angle>deg-side`, the up stem's right edge on the head's right side where the outline is widest, placed for 3 semitones per staff space). Their SVGs are `cnb/assets/shapes/ovals/`, written by `build-ovals.mjs` there. Held to its height, a steeper oval is narrower (`docs/planning/oval-4-3579-investigation.md` §2.2), so the angle is chosen among these or drawn in Inkscape and imported; the Configurator does not turn a shape.
 - The `hollowPath` overlay is filled with the background it is drawn on (`display.card.background`, session 105; white before), so it needs a solid background.
@@ -989,7 +989,7 @@ Settings that map to LilyPond engine variables but aren't part of the visual pre
 engine: {
   lilypondVersion: "2.24.2",
   falseHollow: false,                // cnb:false-hollow
-  falseHollowColor: "#ffffff",       // the page's colour, inside a false hollow (session 105; not exported yet)
+  falseHollowColor: "#ffffff",       // the page's colour, inside a false hollow (session 105): cnb:false-hollow-color
   defaultMagnify: "7/4",             // cnb:default-magnify (string to preserve fraction)
   indent: 0,                         // cnb:indent
   collisionThreshold: 2              // cnb:collision-threshold
@@ -1014,11 +1014,12 @@ engraved page, the colour of its paper: a `#RRGGBB` hex, white by default,
 refused otherwise. The common properties editor shows it, as *Hollow
 colour*, only while *False hollow* is on. The preview does not use it: the
 cards, the passages and the key signature fill a hollow with their own
-background (`display.card.background`). It is not exported yet; engine
-1.13.0 has `cnb:false-hollow-color` for it.
+background (`display.card.background`). Since session 106 it is exported as
+engine 1.13.0's `cnb:false-hollow-color`, when false hollows are on and it
+is not white (LY spec 1.3.32 §4.4d).
 
 **↔ LY Spec mapping:**
-Each field maps directly to its `cnb:` variable. Fields at default values are omitted from the export (emit-if-changed pattern per LY spec §5.2); `falseHollowColor` is not exported yet.
+Each field maps directly to its `cnb:` variable. Fields at default values are omitted from the export (emit-if-changed pattern per LY spec §5.2).
 
 ### 4.11 Metadata
 
@@ -1368,6 +1369,12 @@ CNBConfig.paletteToRules(config) → config
 // (session 54, §4.9): called by CNBConfigIO.mergeLoaded before the
 // defaults are merged; idempotent
 CNBConfig.signatureStyleToModel(config) → config
+
+// The stems' two places (sessions 105 and 106, §4.2): whether a shape has
+// stems for both, and the notation's choice: null unless every shape a
+// notehead rule names has both, else { place }, null where they differ
+CNBConfig.hasTwoStemPlaces(shape) → boolean
+CNBConfig.stemChoice(config) → { place: "middle" | "side" | null } | null
 
 // Compute preview thickness in px from a percentage
 CNBConfig.pctToPx(pct, pxPerSemi) → number
@@ -2045,7 +2052,7 @@ Detailed specifications deferred. Summary:
 | 12 — Palette Editor | *Retired in session 37* (§4.6): the curated sets are suggestions in the notehead panel | `music-color-palettes.js`, palette popup |
 | 13 — Staff/Ledger Rule Editor | Pattern selection (step 2, Core staff); the gap ledgers and the staff extensions (step 4, Staff extensions and gap ledgers, session 95, §4.4), its pictures and strip drawn by `ui/passage.js` (`CNBPassage.render(host, config, notes, opts)`: a short passage of the notation, its core staff, each note's continued lines and gap ledgers, stems and beamed pairs, at a given px a semitone; tested by `cnb-passage-tests.js`) | Staff rules panel |
 | 14 — Notehead Rule Editor | Create/edit rules by pitch/duration/key | Notehead cards |
-| 15 — Common Properties | Durations, representation mode, engine settings; since session 105 the stems' place, where every shape in use has both (`stemChoice`, `withStemPlace`; reported as the slice `shapes`, §4.2), and the false hollow's colour | Partial |
+| 15 — Common Properties | Durations, representation mode, engine settings; since session 105 the stems' place, where every shape in use has both (`CNBConfig.stemChoice`, `withStemPlace`; reported as the slice `shapes`, §4.2), and the false hollow's colour | Partial |
 | 16 — SVG Shape Importer | Parse SVG for paths, anchors, LY data attributes | SVG importer |
 | 17 — Config Save/Load | JSON export/import | New |
 | 18 — Config Export (LY) | LilyPond file download (wraps Module 11) | LY export button |
@@ -2551,7 +2558,7 @@ This table maps every LilyPond export element (from CNB-LY-EXPORT-SPEC-v1.2) to 
 | A1. Path def | `#(define cnb:{name}-path ...)` | `shapes[name].lilypondPath` (preferred) or `svgPathToLilypond(shapes[name].svgPath)` |
 | A2. Path reg | `#(cnb:register-path! ...)` | Shape name from `shapes` keys |
 | A3. Hollow def + reg | `#(define cnb:{name}-cutout-path ...)` | `shapes[name].lilypondHollowPath` or converted |
-| A4. Attachment reg | `#(cnb:register-attachment! ...)` | `shapes[name].lilypondAnchors` (or `anchors`), each x moved half a stem outward (the anchor is the stem's centre, LY spec 1.3.11 §4.4c), written relative to the registered path's extent, LilyPond's stem-attachment units (LY spec 1.3.8 §4.4b) |
+| A4. Attachment reg | `#(cnb:register-attachment! ...)` | `shapes[name].lilypondAnchors` (or `anchors`), each x moved half a stem outward (the anchor is the stem's centre, LY spec 1.3.11 §4.4c), written relative to the registered path's extent, LilyPond's stem-attachment units (LY spec 1.3.8 §4.4b); `anchorsPlace` as `place` and `otherAnchors` as `other`, a minim point left out where the config leaves it out (LY spec 1.3.32 §4.4e) |
 | A5. Color reg | `#(cnb:register-color! ...)` | each distinct resolved `apply.color`, named from its hex (LY spec 1.3.10 §4.5a); no accessible branch |
 | A6. Off-key mark | `#(cnb:register-off-key-mark! ...)` | `keys.offKeyMark` (future) |
 
@@ -2563,6 +2570,8 @@ This table maps every LilyPond export element (from CNB-LY-EXPORT-SPEC-v1.2) to 
 | `cnb:semitones-per-staff-space` | 2 | `staff.semitonesPerStaffSpace` | Always |
 | `cnb:staff-line-positions` | `'(-4 -2 0 2 4)` | Computed from `staff.semitonePattern` + `staff.midpoint` | Always |
 | `cnb:false-hollow` | `#f` | `engine.falseHollow` | If changed |
+| `cnb:false-hollow-color` | `"#ffffff"` | `engine.falseHollowColor` (session 106) | With false hollows on, when not white (LY spec 1.3.32 §4.4d), engine 1.13.0 |
+| `cnb:stem-place` | `#f` | the shapes' `anchorsPlace`, through `CNBConfig.stemChoice` (session 106) | Where every shape in use has stems for both places, all at one (LY spec 1.3.32 §4.4e), engine 1.13.0 |
 | `cnb:stems-behind-heads` | `#f` | none: every stem is behind its noteheads (session 105) | Never (LY spec 1.3.31 §4.4d) |
 | `cnb:time-signature-size-semitones` | `#f` | `timeSignature.sizeSemis` (session 100) | When a number (LY spec 1.3.30 §5.8), engine 1.12.0 |
 | `cnb:time-signature-centre-semitones` | `#f` | `timeSignature.anchor`, `.anchorSemi` through `CNBTimeSignature.center` (session 100) | When `anchorSemi` is a number, 0 included (LY spec 1.3.30 §5.8), engine 1.12.0 |

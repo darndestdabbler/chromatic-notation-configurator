@@ -896,6 +896,32 @@ export const tests = [
     refused({ anchorsPlace: "side", otherAnchors: { crotchetUp: up, crotchetDown: down }, lilypondOtherAnchors: other },
       'Shape "crotchet-minim" lilypondOtherAnchors.crotchetDown.x');
   }},
+  { name: "stemChoice, hasTwoStemPlaces: offered only where every shape a rule names has two sets; the place they share, or null where they differ (session 105)", fn: () => {
+    const points = { crotchetUp: { x: 0, y: -43 }, crotchetDown: { x: 0, y: 43 } };
+    const two = () => {
+      const cfg = CNBConfig.createDefault();
+      for (const name of ["a", "b"]) {
+        cfg.shapes[name] = { ...CNBConfig.clone(cfg.shapes["crotchet-minim"]), anchorsPlace: "middle", otherAnchors: points };
+      }
+      cfg.noteheadRules[0].apply.shape = "a";
+      cfg.noteheadRules.push({ name: "B", priority: 2,
+        match: { pitchClasses: [1], durations: "all", keys: "all" }, apply: { shape: "b" } });
+      return cfg;
+    };
+    const cfg = two();
+    assert(CNBConfig.hasTwoStemPlaces(cfg.shapes.a), "two sets");
+    assert(!CNBConfig.hasTwoStemPlaces(cfg.shapes["crotchet-minim"]) && !CNBConfig.hasTwoStemPlaces(undefined), "one set, and no shape");
+    deepEq(CNBConfig.stemChoice(cfg), { place: "middle" }, "both at the middle");
+    cfg.shapes.b.anchorsPlace = "side";
+    deepEq(CNBConfig.stemChoice(cfg), { place: null }, "they differ");
+    cfg.noteheadRules.pop();
+    deepEq(CNBConfig.stemChoice(cfg), { place: "middle" }, "b is no longer named");
+    delete cfg.shapes.a.otherAnchors;
+    eq(CNBConfig.stemChoice(cfg), null, "a named shape with one set");
+    eq(CNBConfig.stemChoice(CNBConfig.createDefault()), null, "the default notation");
+    eq(CNBConfig.stemChoice({ shapes: two().shapes, noteheadRules: [] }), null, "no rule names a shape");
+    eq(CNBConfig.stemChoice({ shapes: {}, noteheadRules: [{ apply: { shape: "gone" } }] }), null, "a missing shape");
+  }},
   { name: "validate: a shape's reference point and ledgers (session 54)", fn: () => {
     const cfg = CNBConfig.createDefault();
     const shape = Object.values(cfg.shapes)[0];
