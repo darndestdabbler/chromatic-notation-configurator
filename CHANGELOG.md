@@ -1,6 +1,69 @@
 # Changelog
 
-## 1.5.0 (unreleased)
+## 1.5.0 (2026-12-23)
+
+A notehead can carry stems for two places, its middle and its side, and one
+choice moves every stem in the notation. Every stem is drawn behind its
+notehead. There are now nine reference notations, and all have stems for
+both places. A config saved in 1.4.0 opens as before.
+
+### Before you upgrade
+
+- **Use engine 1.13.0 or later.** It draws every stem behind its noteheads,
+  as the preview now does, and each export's header names it. An export that
+  has stems for two places writes `cnb:stem-place`, and one with a false
+  hollow in a colour other than white `cnb:false-hollow-color`; on an earlier
+  engine LilyPond stops on the unbound variable.
+- **Stems look different where they crossed a notehead.** A stem placed at a
+  notehead's middle was drawn over the head; it now starts at the head's
+  edge. No stem moved, and none changed its length or thickness.
+- **An export changes little otherwise.** A config that uses none of the new
+  settings gains the header's one line, and loses
+  `#(set! cnb:stems-behind-heads #t)` where it had it.
+- **If you read the configs with a program of your own:**
+  - `engine.stemsBehindHeads` is gone. A new config does not have it, and one
+    saved with it, `true` or `false`, opens with it dropped. Draw every stem
+    behind its noteheads.
+  - `anchorsPlace`, on a shape, says where that shape's `anchors` are:
+    `"middle"` or `"side"`. A shape without it says nothing about the place,
+    as before.
+  - `otherAnchors`, on a shape, holds the stem points for the other place, in
+    the same form as `anchors`, and `lilypondOtherAnchors` the same in
+    semitones, as `lilypondAnchors` is. A shape without it has stems for one
+    place.
+  - `anchors` is always the set in use, so a reader that knows only `anchors`
+    draws the designer's choice.
+  - `minimUp` and `minimDown` may be missing from any of these sets; a minim
+    then uses `crotchetUp` and `crotchetDown`.
+  - `engine.falseHollowColor` is new, `"#ffffff"` by default.
+
+### The stem's place
+
+- **Stems for two places in one shape.** Name the stem rects in a notehead's
+  SVG for their place, `stem-up-middle` and `stem-down-middle`,
+  `stem-up-side` and `stem-down-side`, one pair or both. The Music Glyph
+  Toolkit writes these names from its 1.2.0. A file with `stem-up` and
+  `stem-down` imports as before, with no place; half of a named pair, or
+  named and unnamed stems together, is refused. The notehead panel says where
+  a shape's stems are and shows both places on the enlarged shape.
+- **Advanced › Durations and engine › Stem**, *Middle* or *Side*, moves every
+  stem in the notation, in one step of undo. It shows when every shape the
+  notation's rules use has stems for both places.
+- **The export carries both places** (LY spec 1.3.32 §4.4e), with one line,
+  `#(set! cnb:stem-place 'middle)`, that whoever engraves the file can change
+  to `'side`. Engine round trips hold the stems at each place to the preview
+  within 0.001 staff spaces.
+
+### Every stem behind its notehead
+
+- **Stems are drawn behind the noteheads and only outside their outlines**,
+  on the cards, in step 4's pictures and in the engraving, so no stem shows
+  inside a hollow, true or false (LY spec 1.3.31 §4.4d). The *Stems behind
+  noteheads* checkbox of 1.4.0 is gone with its setting.
+- **The hollow's colour.** The preview fills a hollow with the background it
+  is drawn on. **Hollow colour**, under False hollow while that is on
+  (`engine.falseHollowColor`), is the colour of the page the score is printed
+  on, and the export writes it when it is not white.
 
 ### Reference notations
 

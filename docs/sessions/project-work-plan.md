@@ -120,7 +120,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 106 | Both stem places and the hollow's colour reach LilyPond | no | 2026-12-23 |
 | 107 | The six oval reference notations on the new notehead | no | 2026-12-23 |
 | 108 | Kite with both stem places, Heart-4-369 and Para-3-3579 | no | 2026-12-23 |
-| 109 | The changelog and version 1.5.0 | — | not declared |
+| 109 | The changelog and version 1.5.0 | no | 2026-12-23 |
 | 110 | Release 1.5.0 (release: 1.5.0) | — | not declared |
 
 ### Session 2 — Consumer rethread (P3)
@@ -1084,3 +1084,9 @@ Rebuild Oval-4-369, Oval-3-3579, Oval-3-48 and Oval-4-48 on the operator's new o
 **Releasable: no.**
 
 Give Kite 4-369 its side stems and add Heart-4-369 and Para-3-3579, making nine reference notations. The three starting configurations are built here from the operator's heads in D:\notehead-configs, run through the toolkit for four named stems each: the kites and hearts at 4 semitones, the parallelogram at 3, narrowed to 4/5 of its width so it is as wide as it is tall. Heart and Para take the ovals' four colours by three fills; Kite keeps its two fills, its down and up kites in their sequence and its three colours, whose cycle now starts at black so that middle C is solid black in all three. Each takes session 107's defaults: false hollows, stems in the middle with the side offered, no gap ledgers on 4-369 and Oval-3-3579's two on Para, Para's pitch point 2/3 of the way up as for the other 3-semitone heads on that staff, the staff extensions, the dozenal clef, the key signature in seventh chords and a time signature an octave high on the lowest line. Repeated heads overlap by a third, Para's by a tenth. The fixtures, export baselines, scores, tests, browser drivers and documents follow, the nine listed ovals first and Kite, Heart and Para last. The built-in kites and parallelogram are unchanged, and there is no built-in heart.
+
+### Session 109 — The changelog and version 1.5.0
+
+**Releasable: no.**
+
+Set the trunk to version 1.5.0 for the release the next session publishes; documentation and the version only. CHANGELOG.md's "1.5.0 (unreleased)" is dated 2026-12-23 and, beside its entries for the reference notations (sessions 107 and 108), gains an opening sentence, a Before you upgrade section (engine 1.13.0; every stem now behind its notehead; for whoever reads the configs, that engine.stemsBehindHeads is gone and what anchorsPlace and otherAnchors are) and sessions 104 to 106: the two stem places in a shape and the four stem names, the Stem choice, stems clipped to their noteheads, the hollow's colour and what the export writes. The product version is version.json, as in sessions 97 and 102: package.json is private dev tooling with no version field and the page shows no version, so version.json is what reads 1.5.0 and neither of those two changes. The project plan's releases line follows. The README and the tutorial already name the nine reference notations; they gain what they lack of the stem's place, the four stem names the toolkit writes and that every stem is drawn behind its notehead, and their toolkit instructions, which describe the dialog of the toolkit before 1.1.0, follow the Notehead Formatter of its 1.2.0, the release that writes the four names. No code, fixture, download or export changes; no tag or deploy.

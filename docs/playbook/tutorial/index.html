@@ -104,11 +104,12 @@
     <li><strong>Inkscape</strong> 1.x, to draw the notehead.</li>
     <li><strong>The Music Glyph Toolkit</strong>, an Inkscape extension
       (<a href="https://github.com/darndestdabbler/inkscape-music-glyph-toolkit">inkscape-music-glyph-toolkit</a>):
-      copy <code>music_glyph_toolkit.inx</code> and
-      <code>music_glyph_toolkit.py</code> into Inkscape's user extensions
+      version 1.2.0 or later. Copy its three files,
+      <code>music_glyph_toolkit_notehead.inx</code>,
+      <code>music_glyph_toolkit_glyph.inx</code> and
+      <code>music_glyph_toolkit.py</code>, into Inkscape's user extensions
       folder (Edit › Preferences › System › User extensions names it) and
-      restart Inkscape. It is under Extensions › Music Typography › Music
-      Glyph Toolkit….</li>
+      restart Inkscape. It is under Extensions › Music Typography.</li>
     <li>To engrave music at the end: <strong>LilyPond</strong> 2.24 or 2.26
       and the engine,
       <a href="https://github.com/darndestdabbler/lilypond-chromatic-notation-base">lilypond-chromatic-notation-base</a>.</li>
@@ -189,24 +190,28 @@
     <li><strong>Name them.</strong> Open Object Properties (Shift+Ctrl+O).
       Select the head and set its ID to <code>notehead</code>, then the hollow
       and set its ID to <code>hollow</code>, pressing Set after each.</li>
-    <li><strong>Run the toolkit in Notehead mode, with a semitone height of
-      2.</strong> Extensions › Music Typography › Music Glyph Toolkit…, the
-      <strong>Notehead Formatter</strong> tab:
+    <li><strong>Run the toolkit, with a semitone height of 2.</strong>
+      Extensions › Music Typography › <strong>Notehead Formatter…</strong>:
       <ul>
         <li>Notehead Height (Semitones): <strong>2</strong></li>
         <li>Stem placemarkers: ticked</li>
-        <li>Action: <strong>Update SVG Canvas</strong></li>
+        <li>Stems to place: <strong>Middle only</strong></li>
         <li>Include LilyPond path data: ticked</li>
       </ul>
       Apply. The toolkit bakes the rotation and the stretch into the paths,
       centres the head on 0,0, scales it to 2 semitones tall (so 3 wide), and
-      adds the two stem rectangles, <code>stem-up</code> at the right point and
-      <code>stem-down</code> at the left, with dashed semitone guidelines in
-      their own layer.</li>
+      adds the two stem rectangles, <code>stem-up-middle</code> at the
+      diamond's top point and <code>stem-down-middle</code> at its bottom
+      one, with dashed semitone guidelines in their own layer.</li>
     <li><strong>The stems.</strong> The rectangles mark where each stem's
       centre meets the head. The toolkit's places suit the diamond; move a
-      rectangle only if you want a stem elsewhere, then run Update SVG Canvas
-      again.</li>
+      rectangle only if you want a stem elsewhere, then click Apply
+      again. A notehead can have stems at its side as well: <strong>Side and
+      middle</strong> also writes <code>stem-up-side</code> and
+      <code>stem-down-side</code>, and the Configurator then lets you choose
+      the place for the whole notation (step 5). The download's rectangles
+      have the older names, <code>stem-up</code> and <code>stem-down</code>,
+      in the same places as yours.</li>
     <li><strong>Save</strong> as <code>diamond.svg</code> (File › Save As…,
       Inkscape SVG or Plain SVG).</li>
   </ol>
@@ -287,7 +292,7 @@
   engraving takes LilyPond's ledger lines, one every staff space. Choosing
   <strong>Staff extensions</strong> instead would continue the staff's own
   lines above and below it, in their line groups, with small pictures of
-  each choice; their export engraves with engine 1.11.0 or later.</p>
+  each choice.</p>
   <figure>
     <img src="shots/04-ledger-lines.png" alt="Step 4: Gap ledgers at Regular spacing and Staff extensions at Ordinary ledger lines; C, C-sharp, B and the upper C draw ledgers in the gap, shown dashed across the canvas, C between the B and C-sharp ledgers">
     <figcaption>The gap's ledgers at B and C♯, with B, C and C♯ highlighted: C takes both.</figcaption>
@@ -342,7 +347,11 @@
   </figure>
   <p>The diamond's stems are placed at its middle. Every stem is drawn
   behind its notehead, so each one shows from the diamond's edge outward and
-  never across it, solid or hollow.</p>
+  never across it, solid or hollow. When every notehead shape in use has stems
+  for both places, <strong>Stem</strong>, under Advanced › Durations and
+  engine, moves them all to the <strong>Middle</strong> or the
+  <strong>Side</strong>; the diamond has one place, so it is not shown
+  here.</p>
 </section>
 
 <section id="step-ks-symbol-type">

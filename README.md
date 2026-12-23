@@ -203,33 +203,42 @@ notation and a picture of each step.
 ### 1. Install the Inkscape extension and author a shape
 
 1. Install the [Music Glyph Toolkit](https://github.com/darndestdabbler/inkscape-music-glyph-toolkit):
-   copy `music_glyph_toolkit.inx` and `music_glyph_toolkit.py` into your
-   Inkscape user extensions folder (Windows:
-   `%APPDATA%\inkscape\extensions\`; Mac/Linux:
-   `~/.config/inkscape/extensions/`) and restart Inkscape. The tool
-   appears under **Extensions → Music Typography → Music Glyph Toolkit…**
+   copy its three files, `music_glyph_toolkit_notehead.inx`,
+   `music_glyph_toolkit_glyph.inx` and `music_glyph_toolkit.py`, into your
+   Inkscape user extensions folder (**Edit → Preferences → System** names
+   it) and restart Inkscape. **Extensions → Music Typography** then has
+   **Notehead Formatter…** for noteheads and **General Glyph Formatter…**
+   for clefs and other symbols. These steps are for its 1.2.0 or later.
 2. Draw your notehead (and an optional hollow cutout), convert everything
-   to paths (`Ctrl+Shift+C`), and run the toolkit in Notehead mode. It
+   to paths (`Ctrl+Shift+C`), give the head the ID `notehead` and the cutout
+   the ID `hollow`, and apply the Notehead Formatter. It
    normalizes the SVG onto the 100-units-per-semitone grid and bakes in
    the metadata the Configurator reads: `data-semitone-height`, stem
    placemarker rects (attachment anchors), and pre-baked
    `data-lilypond-notehead` / `data-lilypond-hollow` path strings.
    A stem is drawn where its rect is, centred on it, in the preview and the
-   engraving. If minims attach their stems elsewhere on the notehead, draw
+   engraving, and always behind its notehead: only the part outside the
+   head shows, so none crosses a hollow. If minims attach their stems elsewhere on the notehead, draw
    the optional second pair of rects, `stem-minim-up` / `stem-minim-down`;
    without it, minims use the crotchet anchors. When the notehead is
    repeated, a minim's stem attaches to one head as on a single one, so
    the rects are placed for one head.
 
    A notehead can carry stems for two places, in the middle of the head
-   and at its side. Name the rects for their place:
+   and at its side. The toolkit names each rect for its place, as you do when
+   you draw them by hand:
 
    | Place | Stem up | Stem down |
    |---|---|---|
    | In the middle | `stem-up-middle` | `stem-down-middle` |
    | At the side | `stem-up-side` | `stem-down-side` |
 
-   Draw one of these pairs or both, each pair whole, and no `stem-up`,
+   Its **Stems to place** setting writes both pairs (*Side and middle*, the
+   default) or one of them; *One unnamed pair* writes `stem-up` and
+   `stem-down` instead, which import with no place. The minim rects go with
+   that unnamed pair only.
+
+   A file has one of the named pairs or both, each pair whole, and no `stem-up`,
    `stem-down` or minim rects beside them: a file that mixes them, or has
    half of a named pair, is refused. The names say where the stems are; the
    Configurator does not judge it from their position.
@@ -459,7 +468,9 @@ the staff's start, where the engine engraves it, and its anchor marked.
 **Advanced**, below the steps, holds rules for particular durations or
 keys, **Keys for notehead rules** (the keys a notehead rule can be for, and
 the switch that turns keys on), the duration list and engine settings, the
-pitch axis map, the pitch range shown, and the file as JSON.
+pitch axis map, the pitch range shown, and the file as JSON. When every
+notehead shape in use has stems for both places, **Stem** under Durations and
+engine, *Middle* or *Side*, moves every stem in the notation.
 
 The canvas redraws live from the same JSON config the export reads.
 **Undo** and **Redo** in the top bar (Ctrl+Z and Ctrl+Shift+Z, or Ctrl+Y;
@@ -725,6 +736,9 @@ it (LY export spec 1.3.9 onward):
   the key the score is in (§6.4). Two keys with the same notes, such as C
   major and A minor, cannot be told apart, and validation says so when the
   rules draw them differently.
+- **Every stem is drawn behind its notehead**, and only outside the
+  noteheads it passes, solid or hollow, in the preview and by engine 1.13.0
+  or later (LY export spec 1.3.31 §4.4d). There is no setting for it.
 - **Stems, staff lines and ledgers are the engine's.** The preview draws
   them at LilyPond's sizes: stems 0.13 staff spaces thick and LilyPond's
   length, staff lines 0.1, ledgers 0.2 with rounded ends and 1.5 notehead
@@ -754,10 +768,10 @@ it (LY export spec 1.3.9 onward):
   (`durations.breveStyle`). The export writes `cnb:breve-style`, with the
   overlap for a double notehead, which needs engine 1.10.0.
 
-Configs saved by 1.0.x still load. Their retired settings (line
-thickness, colour and style, line overrides, ledger width and ends, stem
-thickness and extension, the signature's gutter, repeat counts) are
-ignored.
+Configs saved by earlier versions still load. The retired settings of 1.0.x
+(line thickness, colour and style, line overrides, ledger width and ends,
+stem thickness and extension, the signature's gutter, repeat counts) and
+1.4.0's `engine.stemsBehindHeads` are ignored.
 
 The clef and the rest of the key signature export (LY export spec 1.3.7
 §5.5, §5.6, and 1.3.13 §5.5a). A config with no clef shown engraves none,
@@ -858,7 +872,7 @@ See [CNB-ARCHITECTURE-PLAN-v2.md](docs/CNB-ARCHITECTURE-PLAN-v2.md) for the comp
 
 The Configurator's native format is a JSON configuration that defines a complete notation system:
 
-- **Shapes** — Notehead geometries with SVG paths, LilyPond paths, and stem anchors
+- **Shapes** — Notehead geometries with SVG paths, LilyPond paths, and stem anchors, for one place or for both the middle and the side
 - **Staff** — Semitone pattern, middle and staff spacing
 - **Pitch Axis** (optional) — Maps pitch classes onto staff positions for compact staves
 - **Ledgers** — Templates with proximity and override trigger rules
@@ -927,11 +941,11 @@ The same JSON config drives both the live preview and the LilyPond export.
 
 ## Current Status
 
-Version 1.4.0 is the latest release, and the site runs it. It brings stems
-drawn behind the noteheads (Advanced › Durations and engine), the time
-signature's size and its place on the staff (step 10's Time signature
-card), and Oval-4-48, the fifth reference notation, which uses both. Its
-exports need engine 1.12.0.
+Version 1.5.0 is the latest release, and the site runs it. It brings
+stems for two places in one notehead, the middle and the side, with one
+choice that moves every stem in the notation; every stem drawn behind its
+notehead; and nine reference notations, which have both places. Its exports
+need engine 1.13.0.
 All rendering, export and UI modules are built and covered by the unit suite
 and the browser UAT, and engine round trips hold the engraving of the
 reference notations and the tutorial's notation to the preview. What changed
