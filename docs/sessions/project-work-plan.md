@@ -115,6 +115,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 101 | Oval-4-48, the fifth reference notation | no | 2026-12-20 |
 | 102 | The changelog and version 1.4.0 | no | 2026-12-20 |
 | 103 | Release 1.4.0 (release: 1.4.0) | yes | 2026-12-20 |
+| 104 | Session 104 | — | not declared |
 
 ### Session 2 — Consumer rethread (P3)
 
@@ -1033,3 +1034,9 @@ Set the trunk to version 1.4.0 for the release the next session publishes. CHANG
 **Releasable: yes.**
 
 Release 1.4.0: the framework packs and publishes what is on the trunk.
+
+### Session 104 — Session 104
+
+**Rolled back:**
+
+- 2026-12-23 — session 104 — Rollback to Start of This Session from the Work Explorer (operator)
