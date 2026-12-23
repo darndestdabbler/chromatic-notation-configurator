@@ -1,9 +1,11 @@
 \version "2.24.2"
 
-%% Session 16 round-trip: the Kite round-trip score
-%% (joy-to-the-world-configurator.ly) engraved in Oval-4-369 (renamed in
-%% session 83), the reference alternative to Kite 4-369. The include is the
-%% checked-in export of oval-4-369-config.json.
+%% Round-trip score: the Kite round-trip score
+%% (joy-to-the-world-configurator.ly) engraved in Oval-4-369.
+%% Rebuilt on the operator's new oval in session 107
+%% (written in session 16, renamed in session 83).
+%% The include is the checked-in export of oval-4-369-config.json; write
+%% 'side in its cnb:stem-place line to move every stem to the side.
 \include "oval-4-369-export-baseline.ly"
 \include "cnb/test-ids.ly"
 

@@ -2532,9 +2532,10 @@ cnb/
 │   └── fonts/                   The Oswald label font; the clef glyphs' licences
 │
 ├── fixtures/                    The reference notations' configs (Kite 4-369, Oval-4-369,
-│                                Oval-3-3579, Oval-3-48, each with "octave-pattern" since
-│                                session 94), their export baselines, the preview and
-│                                key-signature hash baselines, and lines-beyond-the-staff.json
+│                                Oval-3-369, Oval-2-3579, Oval-3-3579, Oval-3-48, Oval-4-48,
+│                                each with "octave-pattern"), their export baselines and
+│                                scores, the ovals' SVGs (heads/, session 107), the preview
+│                                and key-signature hash baselines, and lines-beyond-the-staff.json
 │                                with lines-beyond-the-staff.mjs, which writes it (session 94)
 │
 └── index.html                   Application entry point (Phase 6)

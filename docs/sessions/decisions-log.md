@@ -63,3 +63,9 @@ The engine checkout the suite measures moved to 1.13.0 on 2026-12-22, which draw
 ### D6 · 2026-12-23 · Operator · The stem's place is two buttons, Middle and Side, above False hollow; the hollow's colour is a field below it
 
 Picked from the mock-ups in docs/planning/stem-place-mockups/: form A, two buttons, over B, a dropdown. The Stem row sits directly above False hollow in Advanced › Durations and engine and shows only where every shape a notehead rule names has stems for both places. The Hollow colour row is approved as drawn: directly below False hollow, shown only while it is on, with the note 'The colour of the page the score is printed on'.
+
+## Session 107 — The six oval reference notations on the new notehead
+
+### D7 · 2026-12-23 · Operator · Session 107 builds the six oval configurations itself, from D:\notehead-configs and the mock-ups; defaults for all nine sample notations
+
+Asked for the six files session 107's step 2 waited for, the operator said the session can build the starting configurations itself, from the heads in D:\notehead-configs, the Trainer's mock-ups and what this Configurator had. Defaults for all nine sample notations: gap ledgers only where needed to tell notes apart (none on 4-369); part of the next staff-line group instead of ledger lines beyond the staff; a key signature of real noteheads in seventh chords; the time signature at the bottom of the lower staff-line group, perhaps an octave tall; the dozenal clef; repeated overlapping heads for minims and longer, 33%, Para about 10% with a little white between; stems always behind; false hollows in the background's colour. Ovals, Heart and Para: three fills and four colours. Kite: two fills, down and up kites in the established sequence, three colours. Middle C solid black in each scheme would be good but is not required.

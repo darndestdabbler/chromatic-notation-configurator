@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.5.0 (unreleased)
+
+### Reference notations
+
+- **Six oval reference notations on one new notehead.** Oval-3-369 and
+  Oval-2-3579 join Oval-4-369, Oval-3-3579, Oval-3-48 and Oval-4-48, which are
+  rebuilt. All six take the operator's new oval, in four colours by three
+  fills, so each of the twelve pitch classes has its own look and C is solid
+  black. Each has false hollows, stems for both places, repeated heads
+  overlapping by a third, the dozenal clef, a key signature of real noteheads
+  in seventh chords and a time signature an octave high on the lowest line.
+  Their exports need engine 1.13.0.
+- **What changed in the four rebuilt.** Their heads, colours, fills and stems,
+  as above. Oval-4-369 and Oval-4-48 are 4.25 semitones tall where they were
+  4, and Oval-3-3579 and Oval-3-48 3.19 where they were 3. Oval-4-369,
+  Oval-3-3579 and Oval-3-48 gain false hollows and a sized and placed time
+  signature; Oval-4-369 also gains its clef, and the other two their key
+  signature. Oval-4-48's time signature is 12 semitones high where it was
+  10. Their staffs, gap ledgers and continued
+  lines are the same: `cnb/fixtures/lines-beyond-the-staff.json`, the
+  Trainer's fixture, gains the two new notations and changes only the four's
+  nominal heads.
+- **The old ovals stay available:** `ellipse-45deg` among the built-in
+  shapes, and the three SVGs in `cnb/fixtures/`.
+
 ## 1.4.0 (2026-12-20)
 
 A stem can be drawn behind its notehead, the time signature can be sized

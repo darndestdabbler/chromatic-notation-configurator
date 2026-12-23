@@ -44,7 +44,8 @@ const PREVIEW_BASELINE = path.join(FIXTURES, "preview-baseline.json");
 // session 99 every probe, when the cards came to draw each stem over its
 // noteheads, after them, as the engine layers it; and in session 105 every
 // probe, when each stem went under its noteheads, clipped to the outside of
-// their outlines, and a hollow took the card's own background.
+// their outlines, and a hollow took the card's own background; and in session
+// 107 the Oval-4-369 probe, when the notation was rebuilt on the new oval.
 
 /** The 013 Twinline-like map (design §1.1) — five shared pairs. */
 export const TWINLINE_PITCH_AXIS = {

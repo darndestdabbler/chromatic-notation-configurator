@@ -93,7 +93,10 @@ const STYLES_BASELINE = path.join(FIXTURES, "key-signature-styles-baseline.json"
 // layers it; the export probes matched their hashes. In session 105 every
 // drawn probe of both was re-captured, when each stem went under its
 // noteheads, clipped to the outside of their outlines, and a hollow took the
-// card's own background; the export probes matched their hashes.
+// card's own background; the export probes matched their hashes. In session
+// 107 the Oval-4-369 probes were re-captured in both files, drawn and
+// exported, when the notation was rebuilt on the operator's new oval; every
+// other probe matched its hash.
 
 /** The keys each probe draws: name, pitch classes and tonic. */
 const SIGNATURE_KEYS = [

@@ -1861,6 +1861,32 @@
       "dateTime": "2026-12-23T06:51:02.298000-05:00",
       "task": "The LilyPond export carries both of a notation's stem places and the false hollow's colour, for engine 1.13.0. A shape with a place writes it as (cons 'place \u2026) in its cnb:register-attachment! record, a shape with two sets also (cons 'other \u2026), the other place's points in the same form, and a minim point the config leaves out is left out of the record. Where the notation offers the choice (every shape a rule names has two sets), Section B writes cnb:stem-place with the place in use and a comment naming the other value; where the shapes differ in place nothing is written, so each keeps its own points as the preview draws them. cnb:false-hollow-color is written after cnb:false-hollow when false hollows are on and the colour is not white. The question whether a notation offers the choice moves from the common properties editor to CNBConfig, so the editor and the exporter ask the same function. The export's header names engine 1.13.0 as the least it needs, one new line in every export (no baseline named an engine before), so the eight export baselines, the tutorial's two .ly downloads and the pinned export hashes are re-captured. Engine round trips on 1.13.0 hold a two-set shape's stems at each place to the preview within 0.001 staff spaces, the drawn pieces of a solid and hollow chord's stem to the preview's clipping in true-hollow and false-hollow mode, and the hollow's colour; the place round trip lives in cnb-card-tests.js beside the stem round trip it reuses. LY spec 1.3.32 and the architecture plan record it. No new reference notation, no export of one place only, no release.",
       "releasable": false
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 107,
+      "dateTime": "2026-12-23T07:43:43.696000-05:00",
+      "task": "Rebuild Oval-4-369, Oval-3-3579, Oval-3-48 and Oval-4-48 on the operator's new oval notehead and add Oval-3-369 and Oval-2-3579. The operator's word of 2026-12-23 replaces the files step 2 waited for: this session builds the six starting configurations itself from the heads in D:\\notehead-configs (run through the toolkit's 1.2.0 for their four named stems, at 1, 4/3 and 2/3 of their size), the Trainer's mock-ups and the existing fixtures. Each has four colours by three fills from a solid black C, repeated heads overlapping by a third, false hollows in the background's colour, both stem places, the staff extensions, gap ledgers only for notes that would touch no line (none on 4-369), the dozenal clef, a key signature of real noteheads in seventh chords, and a time signature an octave high on the lowest line. The fixtures, export baselines, scores, tests and documents follow, each score engraved on engine 1.13.0 at both stem places and looked at. The operator's choices for Kite, Heart and Para are written into session 108's plan and not built here.",
+      "releasable": false
+    },
+    {
+      "kind": "decision",
+      "decisionId": "D7",
+      "ordinal": 7,
+      "sessionNumber": 107,
+      "decidedOn": "2026-12-23",
+      "recordedAt": "2026-12-23T07:44:08.209000-05:00",
+      "decider": "operator",
+      "headline": "Session 107 builds the six oval configurations itself, from D:\\notehead-configs and the mock-ups; defaults for all nine sample notations",
+      "body": "Asked for the six files session 107's step 2 waited for, the operator said the session can build the starting configurations itself, from the heads in D:\\notehead-configs, the Trainer's mock-ups and what this Configurator had. Defaults for all nine sample notations: gap ledgers only where needed to tell notes apart (none on 4-369); part of the next staff-line group instead of ledger lines beyond the staff; a key signature of real noteheads in seventh chords; the time signature at the bottom of the lower staff-line group, perhaps an octave tall; the dozenal clef; repeated overlapping heads for minims and longer, 33%, Para about 10% with a little white between; stems always behind; false hollows in the background's colour. Ovals, Heart and Para: three fills and four colours. Kite: two fills, down and up kites in the established sequence, three colours. Middle C solid black in each scheme would be good but is not required."
+    },
+    {
+      "kind": "amendment",
+      "sessionNumber": 107,
+      "dateTime": "2026-12-23T07:52:37.664000-05:00",
+      "what": "step 'documents': its files",
+      "reason": "The engine follow-up found in this session (heads that just touch do not stack on four ovals) is recorded under Toward 1.6.0",
+      "by": "claude-code (anthropic, claude-opus-5-6)"
     }
   ]
 }

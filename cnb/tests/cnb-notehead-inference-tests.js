@@ -156,16 +156,18 @@ export const tests = [
       deepEq(rules.map(r => r.apply.color), ["#50b4e9", undefined, undefined, "#cc79a7", null], "colour on the rules");
     }},
 
-  { name: "inferRules (§5.2): Oval-4-369 → hollow every 2, colours every 3", fn: () => {
+  { name: "inferRules (§5.2): Oval-4-369 → a second head and solid every 3, colours every 4", fn: () => {
       const deg = fixture("oval-4-369-config.json");
       deepEq(ruleSummary(deg), [
-        ["Default (ellipse-45deg, solid)", "all"],
-        ["Hollow, every 2 semitones from C♯", ODD],
-        ["Puce, every 3 semitones from C♯", [1, 4, 7, 10]],
-        ["Sky blue, every 3 semitones from D", [2, 5, 8, 11]],
+        ["Default (oval-4-narrow-backslash, hollow)", "all"],
+        ["Oval-4-narrow-split, every 3 semitones from C♯", [1, 4, 7, 10]],
+        ["Solid, every 3 semitones from C", [0, 3, 6, 9]],
+        ["Sky blue, every 4 semitones from C♯", [1, 5, 9]],
+        ["Puce, every 4 semitones from D", [2, 6, 10]],
+        ["Royal blue, every 4 semitones from D♯", [3, 7, 11]],
       ], "rules");
       const { colour } = I.inferRules(deg, I.lookTable(deg));
-      eq(colour.words, "every 3 semitones: none, puce, sky blue", "colour words");
+      eq(colour.words, "every 4 semitones: black, sky blue, puce, royal blue", "colour words");
     }},
 
   { name: "inferRules (§5.2): Twinline → accidentals hollow, explicit side step", fn: () => {
@@ -247,14 +249,14 @@ export const tests = [
       ], "colour values");
     }},
 
-  { name: "ruleLines (§5.2): Oval-4-369 → one shape, hollow every 2, colours every 3", fn: () => {
+  { name: "ruleLines (§5.2): Oval-4-369 → two heads, solid every 3, colours every 4", fn: () => {
       const deg = fixture("oval-4-369-config.json");
       deepEq(I.ruleLines(deg, I.lookTable(deg)).map(l => l.words), [
-        "Shape: ellipse 45deg everywhere",
-        "Fill: solid, with hollow every 2 semitones from C♯",
+        "Shape: oval 4 narrow backslash, with oval 4 narrow split every 3 semitones from C♯",
+        "Fill: hollow, with solid every 3 semitones from C",
         "Size: each shape at its own size",
         "Side step: none everywhere",
-        "Colour: every 3 semitones, none, puce, sky blue",
+        "Colour: every 4 semitones, black, sky blue, puce, royal blue",
       ], "words");
     }},
 

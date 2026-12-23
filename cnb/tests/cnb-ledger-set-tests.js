@@ -488,9 +488,10 @@ export const tests = [
 
   // ── The staff extensions (session 94, lines-beyond-the-staff design §1) ──
 
-  { name: "nominalHead: −2 to 2 on Kite 4-369, Oval-4-369 and Oval-4-48, −2 to 1 on the 3-semitone ovals (their pitch point above the centre)", fn: () => {
+  { name: "nominalHead: −2 to 2 on Kite 4-369; half its height either way on each oval, half a semitone lower on Oval-3-3579 and Oval-3-48 (their pitch point above the centre)", fn: () => {
       for (const [fixture, bottom, top] of [
-        ["kite-4-369", -2, 2], ["oval-4-369", -2, 2], ["oval-3-3579", -2, 1], ["oval-3-48", -2, 1], ["oval-4-48", -2, 2],
+        ["kite-4-369", -2, 2], ["oval-4-369", -2.1267, 2.1267], ["oval-3-369", -1.595, 1.595], ["oval-2-3579", -1.0634, 1.0634],
+        ["oval-3-3579", -2.095, 1.095], ["oval-3-48", -2.095, 1.095], ["oval-4-48", -2.1267, 2.1267],
       ]) {
         const head = CNBLedgerSet.nominalHead(extended(fixture));
         near(head.bottom, bottom, `${fixture}: bottom`);
@@ -512,8 +513,8 @@ export const tests = [
   { name: "lines: every row of the design's §1.5 tables, the whole group (D), line by line (B) and the gap ledgers, −24 to 48", fn: () => {
       const tables = designTables();
       deepEq(Object.keys(tables), ["Kite 4-369", "Oval-4-369", "Oval-3-3579", "Oval-3-48"], "the four notations");
-      // The design's tables list the first four; Oval-4-48 (session 101) is
-      // held by the fixture test below.
+      // The design's tables list these four; the others (sessions 101 and
+      // 107) are held by the fixture test below.
       for (const name of Object.keys(tables)) {
         const { fixture } = NOTATIONS[name];
         const group = extended(fixture), line = extended(fixture, { reveal: "line" });
@@ -653,7 +654,7 @@ export const tests = [
   { name: "lines-beyond-the-staff.json: every notation's nominal head and, for every setting and semitone −39 … 48, its continued lines and gap ledgers are CNBLedgerSet's", fn: () => {
       const fixture = JSON.parse(readFileSync(path.join(ROOT, "cnb", "fixtures", "lines-beyond-the-staff.json"), "utf8"));
       deepEq(fixture.semitones, { from: -39, to: 48 }, "the range");
-      deepEq(fixture.notations.map(n => n.name), Object.keys(NOTATIONS), "the five notations, in order");
+      deepEq(fixture.notations.map(n => n.name), Object.keys(NOTATIONS), "the seven notations, in order");
       const combinations = [];
       for (const reveal of ["group", "line"]) {
         for (const floating of ["next-group", "wait"]) {
@@ -692,6 +693,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".
 const NOTATIONS = {
   "Kite 4-369": { fixture: "kite-4-369" },
   "Oval-4-369": { fixture: "oval-4-369" },
+  "Oval-3-369": { fixture: "oval-3-369" },
+  "Oval-2-3579": { fixture: "oval-2-3579" },
   "Oval-3-3579": { fixture: "oval-3-3579" },
   "Oval-3-48": { fixture: "oval-3-48" },
   "Oval-4-48": { fixture: "oval-4-48" },

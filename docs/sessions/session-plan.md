@@ -3784,25 +3784,36 @@ Oval-3-3579, Oval-3-48 and Oval-4-48 are rebuilt on it and Oval-3-369
 and Oval-2-3579 are new. The Trainer builds its packs from these
 (its session 134). Waits for the toolkit's 1.2.0 release (its sessions
 17 and 18), which writes the four named stems the operator's files
-carry, and for the operator's files of step 2. No release.
+carry. No release.
 
 1. Register.
-2. **The operator's files.** Before this session the operator imports the
-   heads (the toolkit's SVGs, each with its four named stems) and saves
-   each notation from the Configurator to
-   `docs/planning/sample-notations/<id>.cnb.json`: `oval-4-369`,
-   `oval-3-369`, `oval-2-3579`, `oval-3-3579`, `oval-3-48`, `oval-4-48`.
-   Oval-4-369 and Oval-4-48 take the head at 4⁄3 of its size, so that two
-   a major third apart just touch, and Oval-2-3579 at 2⁄3, a whole tone;
-   Oval-4-369 and Oval-3-3579 take the head narrowed until it is as wide
-   as it is tall. A file that is missing, or whose shapes lack either
-   stem place, stops the session with the question: it chooses no head,
-   size, colour or staff of its own.
+2. **The starting configurations, built here** (the operator, 2026-12-23,
+   in place of files saved before the session). The session writes the six,
+   `oval-4-369`, `oval-3-369`, `oval-2-3579`, `oval-3-3579`,
+   `oval-3-48` and `oval-4-48`, straight to `cnb/fixtures/`, from the
+   heads in `D:\notehead-configs`, the Trainer's mock-ups of 2026-12-21
+   and the configurations this repository had. The heads go through the
+   toolkit's 1.2.0, which names the operator's middle stems and adds the
+   side stems, into `cnb/fixtures/heads/`. Oval-4-369 and Oval-4-48 take
+   the head at 4⁄3 of its size, so that two a major third apart just
+   touch, and Oval-2-3579 at 2⁄3, a whole tone; Oval-4-369 and
+   Oval-3-3579 take the head narrowed until it is as wide as it is tall
+   (the `Oval-45` files). The operator's defaults:
+   - four colours by three fills, C solid black; false hollows in the
+     background's colour; every stem behind its notehead;
+   - gap ledgers only where notes could not be told apart without them,
+     none on 4-369;
+   - beyond the staff, part of the next staff-line group in place of
+     ledger lines, on every one of these staffs;
+   - the dozenal clef; a key signature of real noteheads in seventh
+     chords; a time signature an octave tall with its bottom on the
+     lowest line of the lower staff-line group;
+   - minims and longer as repeated heads overlapping by 33%.
 3. **The fixtures.** `cnb/fixtures/<id>-config.json` for the six, each
    with the shapes its notehead rules name and no other, `anchorsPlace`
    and `otherAnchors` on each, `engine.falseHollow` true, and the staff,
    ledgers, staff extensions, clef, key signature and time signature as
-   the operator's file has them. `cnb/fixtures/lines-beyond-the-staff.mjs`
+   step 2 gives them. `cnb/fixtures/lines-beyond-the-staff.mjs`
    and `.json` gain Oval-3-369 and Oval-2-3579 and take the four others'
    new nominal heads; the report says which of their entries changed.
 4. **The baselines and the scores.** `cnb/fixtures/<id>-export-baseline.ly`
@@ -3841,11 +3852,18 @@ With session 107's six this makes nine, listed with the ovals first and
 Kite, Heart and Para last. No release.
 
 1. Register.
-2. **The operator's files**, as in session 107:
-   `docs/planning/sample-notations/kite-4-369.cnb.json`,
-   `heart-4-369.cnb.json` and `para-3-3579.cnb.json`, each shape with
-   both stem places. A file missing, or a shape lacking either place,
-   stops the session with the question.
+2. **The starting configurations, built here**, as in session 107 (the
+   operator, 2026-12-23): `kite-4-369`, `heart-4-369` and
+   `para-3-3579`, from the heads in `D:\notehead-configs` through the
+   toolkit, each shape with both stem places, with session 107's defaults
+   for the hollows, the gap ledgers, the staff extensions, the clef, the
+   key signature and the time signature. Heart and Para take the three
+   fills and the four colours; Kite the two fills, the down and up kites
+   in the sequence it has, and its three colours. Middle C is solid black
+   in each where the scheme allows it: the operator would like it and
+   does not require it. Minims and longer are repeated heads overlapping
+   by 33%, except Para's, which overlap only enough to leave a little
+   white between the two heads, about 10%, settled by looking at it.
 3. **The fixtures, baselines and scores**, as session 107's steps 3 and 4
    give them for the ovals: `cnb/fixtures/<id>-config.json`,
    `<id>-export-baseline.ly` and `joy-to-the-world-<id>.ly` for the
@@ -3861,7 +3879,7 @@ Kite, Heart and Para last. No release.
    (unreleased)" name the nine.
 
 **Non-goals.** No built-in heart shape in the shape list unless the
-operator's file brings one. No change to the built-in parallelogram
+operator asks for one. No change to the built-in parallelogram
 shape. No size for the heart that closes its gap.
 
 **Tests.** `cnb-lilypond-tests.js` (the three baselines, each round trip
@@ -3929,6 +3947,21 @@ have an AI write that part and import it (operator, 2026-11-08).
 5. *(Added in session 61, design §9.4.)* `node cnb/cli/cnb.mjs` with
    `validate`, `export` and `render` (to an image, through the UAT's server
    and Chromium), for an agent working in the repository.
+
+### Heads that just touch, in one column
+
+*(Found in session 107; engine work first.)* An oval notation's heads just
+touch at its own interval, and a chord should stack them in one column. It
+does on Oval-4-369 and Oval-3-3579 only. Two causes, both measured on engine
+1.13.0:
+
+- `cnb:collision-threshold` has no effect from an export: the engine's
+  `cnb/layout.ly` reads it when the engine is included, before the export
+  sets it. Read live, the 1 that Oval-2-3579 and Oval-3-48 already carry
+  stacks their heads and still parts closer ones.
+- LilyPond takes whole half staff spaces only, so on Oval-3-369 and
+  Oval-4-48 no value stacks heads their own interval apart and parts those a
+  semitone closer. The engine would need its own comparison.
 
 ### Anchor points marked in the SVG
 

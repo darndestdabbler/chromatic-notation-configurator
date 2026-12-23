@@ -118,7 +118,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 104 | Two stem places in one shape | no | 2026-12-23 |
 | 105 | The stem's place chosen, every stem behind its notehead and clipped to it | no | 2026-12-23 |
 | 106 | Both stem places and the hollow's colour reach LilyPond | no | 2026-12-23 |
-| 107 | The six oval reference notations on the new notehead | — | not declared |
+| 107 | The six oval reference notations on the new notehead | no | 2026-12-23 |
 | 108 | Kite with both stem places, Heart-4-369 and Para-3-3579 | — | not declared |
 | 109 | The changelog and version 1.5.0 | — | not declared |
 | 110 | Release 1.5.0 (release: 1.5.0) | — | not declared |
@@ -1068,3 +1068,13 @@ The notation's stem place is chosen, and the preview draws every stem as engine 
 **Releasable: no.**
 
 The LilyPond export carries both of a notation's stem places and the false hollow's colour, for engine 1.13.0. A shape with a place writes it as (cons 'place …) in its cnb:register-attachment! record, a shape with two sets also (cons 'other …), the other place's points in the same form, and a minim point the config leaves out is left out of the record. Where the notation offers the choice (every shape a rule names has two sets), Section B writes cnb:stem-place with the place in use and a comment naming the other value; where the shapes differ in place nothing is written, so each keeps its own points as the preview draws them. cnb:false-hollow-color is written after cnb:false-hollow when false hollows are on and the colour is not white. The question whether a notation offers the choice moves from the common properties editor to CNBConfig, so the editor and the exporter ask the same function. The export's header names engine 1.13.0 as the least it needs, one new line in every export (no baseline named an engine before), so the eight export baselines, the tutorial's two .ly downloads and the pinned export hashes are re-captured. Engine round trips on 1.13.0 hold a two-set shape's stems at each place to the preview within 0.001 staff spaces, the drawn pieces of a solid and hollow chord's stem to the preview's clipping in true-hollow and false-hollow mode, and the hollow's colour; the place round trip lives in cnb-card-tests.js beside the stem round trip it reuses. LY spec 1.3.32 and the architecture plan record it. No new reference notation, no export of one place only, no release.
+
+### Session 107 — The six oval reference notations on the new notehead
+
+**Releasable: no.**
+
+Rebuild Oval-4-369, Oval-3-3579, Oval-3-48 and Oval-4-48 on the operator's new oval notehead and add Oval-3-369 and Oval-2-3579. The operator's word of 2026-12-23 replaces the files step 2 waited for: this session builds the six starting configurations itself from the heads in D:\notehead-configs (run through the toolkit's 1.2.0 for their four named stems, at 1, 4/3 and 2/3 of their size), the Trainer's mock-ups and the existing fixtures. Each has four colours by three fills from a solid black C, repeated heads overlapping by a third, false hollows in the background's colour, both stem places, the staff extensions, gap ledgers only for notes that would touch no line (none on 4-369), the dozenal clef, a key signature of real noteheads in seventh chords, and a time signature an octave high on the lowest line. The fixtures, export baselines, scores, tests and documents follow, each score engraved on engine 1.13.0 at both stem places and looked at. The operator's choices for Kite, Heart and Para are written into session 108's plan and not built here.
+
+**Amended after acceptance:**
+
+- 2026-12-23 — step 'documents': its files: The engine follow-up found in this session (heads that just touch do not stack on four ovals) is recorded under Toward 1.6.0 (claude-code (anthropic, claude-opus-5-6))

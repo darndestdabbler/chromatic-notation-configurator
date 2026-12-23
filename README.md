@@ -523,18 +523,15 @@ engraved: write `'side` there to move every stem.
 
 ### A worked example, checked in
 
-Five reference notations are checked in. Kite 4-369 and Oval-4-369 use
-the 3-6-9 staff with 3 semitones per staff space, 4-semitone noteheads, a
-three-colour cycle, solid and hollow heads in alternation and
-no ledger lines on the staff. All five continue their staff beyond it
-(`ledgers.beyondStaff` `"octave-pattern"`, from A0 to C8, the design in
+Seven reference notations are checked in: Kite 4-369 and six ovals. All
+seven continue their staff beyond it (`ledgers.beyondStaff`
+`"octave-pattern"`, from A0 to C8, the design in
 `docs/planning/lines-beyond-the-staff-design.md`): a note beyond the staff
 takes the staff's own lines, a whole group of them at a time, drawn like
 the staff lines on the cards and engraved so by the engine, one line
 across the neighbouring notes that take it; on 4-369 the
-C just below the staff takes the group at A, F♯ and D♯. Oval-3-3579
-uses the 3-5-7-9 staff, and Oval-3-48 and Oval-4-48 the 4-8 staff, below. Any config exports headlessly with
-`node cnb/fixtures/export-config.mjs <config.json> [out.ly]`.
+C just below the staff takes the group at A, F♯ and D♯. Any config exports
+headlessly with `node cnb/fixtures/export-config.mjs <config.json> [out.ly]`.
 
 **Kite 4-369, the golden one.** This is the system reproduction used for
 release-gate verification:
@@ -557,12 +554,60 @@ repeated minim's stem stands on one of its two heads (1.3.23), so its
 engraving now differs from that baseline at the stems. The engine round
 trips in the unit suite hold its preview and its engraving together.
 
-**Oval-4-369, the reference alternative** (named 45deg-369 until 1.2.0). It
-is gentler than Kite. Its heads are ovals tilted 45°, with stems on the
-head's vertical centre line at the edge of the hole, so a stem never crosses
-the hollow.
+**The six ovals.** One tilted oval, drawn by the operator, at three sizes on
+three staffs. The first number is the interval, in semitones, at which two of
+the heads just touch; the rest is the staff's lines, in semitones either side
+of the middle.
 
-The ovals look reasonable at 45°, and the angle matters because a notehead
+| Notation | Head | Staff | Ledgers in the gap |
+|---|---|---|---|
+| Oval-4-369 | 4.25 semitones tall and as wide | ±3, 6, 9 | none |
+| Oval-3-369 | 3.19 tall, 4.5 wide | ±3, 6, 9 | C's, for B, C and C♯ |
+| Oval-2-3579 | 2.13 tall, 3 wide | ±3, 5, 7, 9 | C's, for B, C and C♯ |
+| Oval-3-3579 | 3.19 tall and as wide | ±3, 5, 7, 9 | B's for C, C♯'s for C♯ |
+| Oval-3-48 | 3.19 tall, 4.5 wide | ±4, 8 | C's, for B, C, C♯ and D |
+| Oval-4-48 | 4.25 tall, 6 wide | ±4, 8 | C's, for B, C and C♯ |
+
+All six share the rest:
+
+- **Four colours by three fills.** Black, sky blue, puce and violet repeat
+  every 4 semitones from C, and solid, split hollow and backslash hollow every
+  3, so each of the twelve pitch classes has its own look. C is solid black.
+- **False hollows**, filled with the background's colour.
+- **Stems for both places**, the middle and the side of the notehead. They are
+  in the middle; Advanced › Durations and engine › Stem moves them all, and so
+  does the `cnb:stem-place` line of an export.
+- **Longer notes** as repeated heads, each overlapping the last by a third.
+- **The dozenal clef**, a key signature of real noteheads in seventh chords,
+  and a time signature an octave high with its bottom on the lowest line.
+
+On Oval-3-3579 and Oval-3-48 the pitch sits half a semitone above the head's
+centre: the operator's [pitch point](docs/planning/pitch-point.md), which a
+staff line then crosses at about 1/3 or 2/3 of the head's height.
+
+In a chord, two heads their own interval apart engrave in one column on
+Oval-4-369 and Oval-3-3579. On the other four LilyPond sets them side by side:
+`cnb:collision-threshold`, which decides it, does not reach the engraving yet
+(`docs/sessions/session-plan.md`, *Heads that just touch, in one column*).
+
+For each, `<id>` its name in lower case:
+
+- `cnb/fixtures/<id>-config.json` — the complete design as a loadable config
+- `cnb/fixtures/<id>-export-baseline.ly` — its export; tests keep it
+  byte-identical
+- `cnb/fixtures/joy-to-the-world-<id>.ly` — the Kite score through this
+  export; a test engraves it at both stem places with the engine (1.13.0 or
+  later) when `lilypond` is on `PATH`
+- `cnb/fixtures/heads/` — the ten heads, from the Music Glyph Toolkit 1.2.0,
+  each with its four named stem rects
+
+Oval-4-369, Oval-3-3579, Oval-3-48 and Oval-4-48 had other ovals until 1.5.0.
+The earlier heads stay as `cnb/fixtures/45deg.svg` (the built-in shape
+`ellipse-45deg`), `oval-3-3579.svg` and `oval-3-48.svg`, and the
+[Oval-4-3579 investigation](docs/planning/oval-4-3579-investigation.md)
+records how those were designed.
+
+**An oval's angle** matters because a notehead
 is held to its height. An oval turned steeper is scaled down to keep that
 height, so it comes out narrower, with less ink and a smaller hole. One
 turned flatter comes out wider. A wider head reads better when the music is
@@ -584,74 +629,6 @@ as any shape is. The side stems are placed for a staff of 3 semitones a
 staff space at 4 semitones tall; on another staff or at another height a
 stem's edge sits up to about a tenth of a semitone off the side. Another
 angle is drawn in Inkscape (Object › Transform › Rotate) and imported.
-
-- `cnb/fixtures/45deg.svg` — the notehead (the shape `ellipse-45deg`), with
-  its hollow and stem anchors, from the Music Glyph Toolkit
-- `cnb/fixtures/oval-4-369-config.json` — the complete design as a
-  loadable config
-- `cnb/fixtures/oval-4-369-export-baseline.ly` — its export; tests keep it
-  byte-identical
-- `cnb/fixtures/joy-to-the-world-oval-4-369.ly` — the same score through
-  this export; a test engraves it with the engine (1.9.0 or later, since
-  the export is in repeat mode) when `lilypond` is on `PATH`
-
-**Oval-3-3579, the third.** Its ovals are 3 semitones tall and tilted 45°,
-solid and hollow by turns and black. The staff has lines at ±3, 5, 7 and 9
-semitones from the middle, two semitones apart. At this height a minor third
-stacks in one column, so every triad does. The head is an odd number of
-semitones tall, so its pitch sits 2/3 of the way up it (the shape's
-reference point) rather than in its middle: the operator's
-[pitch point](docs/planning/pitch-point.md), which a staff line then crosses
-at 1/3 or 2/3 of the head's height. In the gap in the middle of the
-staff, C takes B's ledger and C♯ its own, set with the Staff step's own
-ledger rules. The [investigation](docs/planning/oval-4-3579-investigation.md)
-records how it was designed.
-
-- `cnb/fixtures/oval-3-3579.svg` — the notehead, with its hollow and stem
-  rects, in the Music Glyph Toolkit's format
-- `cnb/fixtures/oval-3-3579-config.json` — the complete design as a
-  loadable config
-- `cnb/fixtures/oval-3-3579-export-baseline.ly` — its export; tests keep it
-  byte-identical
-- `cnb/fixtures/joy-to-the-world-oval-3-3579.ly` — the same score through
-  this export; a test engraves it with the engine (1.9.0 or later)
-
-**Oval-3-48, the fourth.** Drawn from the operator's reference drawings
-("3 - 48, 2/3 pitch point"), it puts Oval-3-3579's oval, 3 semitones tall and
-tilted 45°, on the 4-8 staff: lines at ±4 and 8 semitones from the middle.
-Its pitch sits 2/3 of the way up the head, as Oval-3-3579's does. Its heads
-are solid and hollow by turns and black, C hollow. In the gap in the middle
-of the staff, B, C, C♯ and D all take the C ledger, set with step 4's Custom…
-gap ledgers (one ledger at C for those four pitch classes); the
-Regular spacing would give D none, since it is as near the line above. It
-uses the dozenal clef. The
-[investigation](docs/planning/oval-4-3579-investigation.md) records the
-operator's choices.
-
-- `cnb/fixtures/oval-3-48.svg` — the notehead, with its hollow and stem
-  rects for the 4-8 staff, in the Music Glyph Toolkit's format
-- `cnb/fixtures/oval-3-48-config.json` — the complete design as a loadable
-  config
-- `cnb/fixtures/oval-3-48-export-baseline.ly` — its export; tests keep it
-  byte-identical
-- `cnb/fixtures/joy-to-the-world-oval-3-48.ly` — the same score through
-  this export; a test engraves it with the engine (1.9.0 or later)
-
-**Oval-4-48, the fifth.** The operator's own design: ovals 4 semitones tall
-and tilted, in a three-colour cycle (black, sky blue, puce), solid and
-hollow by turns, C solid, on the 4-8 staff. Its hollows are false hollows,
-filled white so no line shows through them, and its stems are drawn behind
-the noteheads. B, C and C♯ take the C ledger in the gap in the middle of the
-staff. It uses the dozenal clef, and its time signature is 10 semitones
-high with its bottom on the staff's lowest line. Its exports need engine
-1.13.0 or later.
-
-- `cnb/fixtures/oval-4-48-config.json` — the complete design as a loadable
-  config
-- `cnb/fixtures/oval-4-48-export-baseline.ly` — its export; tests keep it
-  byte-identical
-- `cnb/fixtures/joy-to-the-world-oval-4-48.ly` — the same score through
-  this export; a test engraves it with the engine (1.13.0 or later)
 
 ## Designing a Notation System
 

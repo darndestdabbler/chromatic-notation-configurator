@@ -42,6 +42,10 @@ import { CNBPreviewDisplay } from "../ui/preview-display.js";
 
 const CNB_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
+/** The six oval reference notations (session 107), and every reference notation's config. */
+const OVALS = ["oval-4-369", "oval-3-369", "oval-2-3579", "oval-3-3579", "oval-3-48", "oval-4-48"];
+const REFERENCES = ["kite-4-369", ...OVALS].map(id => `${id}-config.json`);
+
 function assert(condition, message) {
   if (!condition) throw new Error(message || "Assertion failed");
 }
@@ -490,17 +494,17 @@ export const tests = [
       eq(CNBLilypond.generate(twin).replace(/^%% Date: .*$/m, ""), plain, "an axis config exports as before");
     }},
 
-  // Engine round trip (session 34): for the default, Kite 4-369, Oval-4-369
-  // and (sessions 83, 85 and 101) Oval-3-3579, Oval-3-48 and Oval-4-48 fixtures and every
+  // Engine round trip (session 34): for the default, the seven
+  // reference notations' fixtures (session 107) and every
   // gallery file (Twinline among them), every card's octave chord engraves exactly the ledgers the
   // card draws, in-gap ledgers included. Skips with the reason logged without
   // LilyPond or the engine.
-  { name: "ledgers (engine): every card engraves the ledgers the preview draws, default, Kite, Oval-4-369, Oval-3-3579, Oval-3-48, Oval-4-48 and every gallery file", fn: async () => {
+  { name: "ledgers (engine): every card engraves the ledgers the preview draws, default, Kite, the six ovals and every gallery file", fn: async () => {
       const engine = findEngine();
       if (engine.skip) { console.log(`      (skipped: ${engine.skip})`); return; }
       const gallery = path.join(CNB_DIR, "assets", "examples", "gallery");
       const configs = [["default", CNBConfig.createDefault()]];
-      for (const f of ["kite-4-369-config.json", "oval-4-369-config.json", "oval-3-3579-config.json", "oval-3-48-config.json", "oval-4-48-config.json"]) {
+      for (const f of REFERENCES) {
         configs.push([f, CNBConfigIO.loadFromText(readFileSync(path.join(CNB_DIR, "fixtures", f), "utf8")).config]);
       }
       for (const f of readdirSync(gallery).filter(n => n.endsWith(".json"))) {
@@ -542,13 +546,13 @@ export const tests = [
       if (failures.length > 0) throw new Error(failures.join("\n    "));
     }},
 
-  // Engine round trip (sessions 90, 94 and 101, LY spec §5.7): the five reference
+  // Engine round trip (sessions 90, 94, 101 and 107, LY spec §5.7): the seven reference
   // notations set ledgers.beyondStaff "octave-pattern", so a single note on
   // every key of the piano, A0 to C8, engraves its continued lines (engine
   // 1.11.0's, since session 96) and its gap ledgers (LilyPond's), each as
   // CNBLedgerSet.lines gives them. Skips with the reason logged without
   // LilyPond or the engine.
-  { name: "ledgers (engine): the five reference notations engrave the staff extensions and gap ledgers over the piano's range", fn: async () => {
+  { name: "ledgers (engine): the seven reference notations engrave the staff extensions and gap ledgers over the piano's range", fn: async () => {
       const engine = findEngine();
       if (engine.skip) { console.log(`      (skipped: ${engine.skip})`); return; }
       const names = ["c", "cis", "d", "dis", "e", "f", "fis", "g", "gis", "a", "ais", "b"];
@@ -559,7 +563,7 @@ export const tests = [
       };
       const engineSemis = [...Array(88).keys()].map(i => i - 39);
       const failures = [];
-      for (const f of ["kite-4-369-config.json", "oval-4-369-config.json", "oval-3-3579-config.json", "oval-3-48-config.json", "oval-4-48-config.json"]) {
+      for (const f of REFERENCES) {
         const config = CNBConfigIO.loadFromText(readFileSync(path.join(CNB_DIR, "fixtures", f), "utf8")).config;
         eq(config.ledgers.beyondStaff, "octave-pattern", `${f} sets octave-pattern`);
         const shift = config.staff.midpoint - 12;
@@ -661,7 +665,6 @@ export const tests = [
         "a system break": { music: "c'4 b \\break c' b", breaks: [] },
         "two notes far apart": { music: "\\override Score.SpacingSpanner.spacing-increment = #12 c'4 c'", breaks: [] },
       };
-      const FIVE = ["kite-4-369-config.json", "oval-4-369-config.json", "oval-3-3579-config.json", "oval-3-48-config.json", "oval-4-48-config.json"];
       // Every key of the piano, each note on its own.
       CASES["every note A0 to C8"] = { music: [...Array(88).keys()].map(i => `${pitch(i - 39)}4 r4`).join(" "), everyStep: true };
       // Each case on each notation at every size: cnb:default-magnify 1, 7/4
@@ -673,7 +676,7 @@ export const tests = [
         { label: "\\magnifyStaff #3/2", magnify: "7/4", staffWith: "\\magnifyStaff #3/2" },
       ];
       const jobs = [];
-      for (const f of FIVE) {
+      for (const f of REFERENCES) {
         for (const size of SIZES) {
           for (const [name, c] of Object.entries(CASES)) {
             const config = load(f);
@@ -711,7 +714,7 @@ export const tests = [
           engraved.set(key, (engraved.get(key) || 0) + lines.length);
         });
       }
-      for (const f of FIVE) for (const size of SIZES) {
+      for (const f of REFERENCES) for (const size of SIZES) {
         const n = engraved.get(`${f}, ${size.label}`) || 0;
         if (n < 50) failures.push(`${f}, ${size.label}: only ${n} continued lines engraved`);
       }
@@ -957,102 +960,48 @@ export const tests = [
       eq(normalize(CNBLilypond.generate(config)), normalize(baseline), "Kite export");
     }},
 
-  { name: "baselines: the Oval-4-369 export still exports byte-identically to oval-4-369-export-baseline.ly", fn: () => {
-      // Exported by cnb/fixtures/export-config.mjs in session 16.
+  ...OVALS.map(id => ({ name: `baselines: the ${id} export still exports byte-identically to ${id}-export-baseline.ly`, fn: () => {
+      // Exported by cnb/fixtures/export-config.mjs in session 107.
       const normalize = (text) => text.replace(/\r\n/g, "\n").replace(/^%% Date: .*$/m, "%% Date: <NORMALIZED>");
-      const baseline = readFileSync(path.join(CNB_DIR, "fixtures", "oval-4-369-export-baseline.ly"), "utf8");
-      const config = JSON.parse(readFileSync(path.join(CNB_DIR, "fixtures", "oval-4-369-config.json"), "utf8"));
-      eq(normalize(CNBLilypond.generate(config)), normalize(baseline), "Oval-4-369 export");
-    }},
+      const baseline = readFileSync(path.join(CNB_DIR, "fixtures", `${id}-export-baseline.ly`), "utf8");
+      const config = JSON.parse(readFileSync(path.join(CNB_DIR, "fixtures", `${id}-config.json`), "utf8"));
+      eq(normalize(CNBLilypond.generate(config)), normalize(baseline), `${id} export`);
+    }})),
 
-  { name: "baselines: the Oval-3-3579 export still exports byte-identically to oval-3-3579-export-baseline.ly", fn: () => {
-      // Exported by cnb/fixtures/export-config.mjs in session 83.
-      const normalize = (text) => text.replace(/\r\n/g, "\n").replace(/^%% Date: .*$/m, "%% Date: <NORMALIZED>");
-      const baseline = readFileSync(path.join(CNB_DIR, "fixtures", "oval-3-3579-export-baseline.ly"), "utf8");
-      const config = JSON.parse(readFileSync(path.join(CNB_DIR, "fixtures", "oval-3-3579-config.json"), "utf8"));
-      eq(normalize(CNBLilypond.generate(config)), normalize(baseline), "Oval-3-3579 export");
-    }},
-
-  { name: "baselines: Oval-3-3579 exports its pitch point and its ledgers as drawn (session 83)", fn: () => {
-      const config = JSON.parse(readFileSync(path.join(CNB_DIR, "fixtures", "oval-3-3579-config.json"), "utf8"));
+  // Each oval's staff, its gap ledgers around middle C (engine semitones 10 to
+  // 14, B♭ to D, as staff positions), its time signature's center, the
+  // semitones its low G♯ (−4) takes beyond the staff, and whether its
+  // noteheads sit on a pitch point above their centre (LY spec §4.1e).
+  ...[
+    ["oval-4-369", "-6 -4 -2 2 4 6", ["()", "()", "()", "()", "()"], -3, [-9, -6, -3], false],
+    ["oval-3-369", "-6 -4 -2 2 4 6", ["()", "(0)", "(0)", "(0)", "()"], -3, [-9, -6, -3], false],
+    ["oval-2-3579", "-9 -7 -5 -3 3 5 7 9", ["()", "(0)", "(0)", "(0)", "()"], -3, [-9, -7, -5, -3], false],
+    ["oval-3-3579", "-9 -7 -5 -3 3 5 7 9", ["()", "()", "(-1)", "(1)", "()"], -3, [-9, -7, -5, -3], true],
+    ["oval-3-48", "-4 -2 2 4", ["()", "(0)", "(0)", "(0)", "(0)"], -2, [-8, -4], true],
+    ["oval-4-48", "-4 -2 2 4", ["()", "(0)", "(0)", "(0)", "()"], -2, [-8, -4], false],
+  ].map(([id, staff, gaps, center, low, placed]) => ({
+    name: `baselines: ${id} exports its staff, ledgers, continued lines, pitch point, stem place and the operator's defaults (session 107)`, fn: () => {
+      const config = JSON.parse(readFileSync(path.join(CNB_DIR, "fixtures", `${id}-config.json`), "utf8"));
       const out = CNBLilypond.generate(config);
-      // The pitch 2/3 of the way up the head: every notehead names the -ref
-      // variant (LY spec §4.1e).
-      assert(/\(shape\s+\. oval-3-3579-ref\)/.test(out), "Section C names oval-3-3579-ref");
-      assert(!/\(shape\s+\. oval-3-3579\)/.test(out), "no notehead names the unmoved shape");
-      // The operator's ledgers: C takes B's ledger (semitone 11, staff
-      // position -1), C♯ its own (13, position 1); B and D none.
-      for (const [semi, ledgers] of [[11, "()"], [12, "(-1)"], [13, "(1)"], [14, "()"]]) {
-        assert(out.includes(`(${semi} . ${ledgers})`), `semitone ${semi} has ledgers ${ledgers}`);
-      }
-      assert(out.includes("#(set! cnb:staff-line-positions '(-9 -7 -5 -3 3 5 7 9))"), "the 3-5-7-9 staff");
-      assert(out.includes("#(set! cnb:clef-style 'dozenal)"), "the dozenal clef");
-    }},
-
-  { name: "baselines: the Oval-3-48 export still exports byte-identically to oval-3-48-export-baseline.ly", fn: () => {
-      // Exported by cnb/fixtures/export-config.mjs in session 85.
-      const normalize = (text) => text.replace(/\r\n/g, "\n").replace(/^%% Date: .*$/m, "%% Date: <NORMALIZED>");
-      const baseline = readFileSync(path.join(CNB_DIR, "fixtures", "oval-3-48-export-baseline.ly"), "utf8");
-      const config = JSON.parse(readFileSync(path.join(CNB_DIR, "fixtures", "oval-3-48-config.json"), "utf8"));
-      eq(normalize(CNBLilypond.generate(config)), normalize(baseline), "Oval-3-48 export");
-    }},
-
-  { name: "baselines: Oval-3-48 exports its pitch point and its ledgers as drawn (session 85)", fn: () => {
-      const config = JSON.parse(readFileSync(path.join(CNB_DIR, "fixtures", "oval-3-48-config.json"), "utf8"));
-      const out = CNBLilypond.generate(config);
-      // The pitch 2/3 of the way up the head: every notehead names the -ref
-      // variant (LY spec §4.1e).
-      assert(/\(shape\s+\. oval-3-48-ref\)/.test(out), "Section C names oval-3-48-ref");
-      assert(!/\(shape\s+\. oval-3-48\)/.test(out), "no notehead names the unmoved shape");
-      // The operator's ledgers, as drawn: B, C, C♯ and D take the C ledger
-      // (semitone 12), D♯ none, and the low D the low C ledger (0), which
-      // the Automatic ledgers would not give D.
-      const range = { minSemi: 0, maxSemi: 24 };
-      for (const [semi, ledgers] of [[2, [0]], [3, []], [10, []], [11, [12]], [12, [12]], [13, [12]], [14, [12]], [15, []]]) {
-        eq(JSON.stringify(CNBLedgerSet.ledgersFor(config, [semi], range)), JSON.stringify(ledgers), `semitone ${semi}'s ledgers`);
-      }
-      for (const [semi, ledgers] of [[2, "(-6)"], [11, "(0)"], [14, "(0)"], [15, "()"]]) {
-        assert(out.includes(`(${semi} . ${ledgers})`), `semitone ${semi} exports ledgers ${ledgers}`);
-      }
-      assert(out.includes("#(set! cnb:staff-line-positions '(-4 -2 2 4))"), "the 4-8 staff");
-      assert(out.includes("#(set! cnb:clef-style 'dozenal)"), "the dozenal clef");
-      // Solid and hollow by turns, as drawn: C hollow, the odd pitch classes solid.
-      assert(/\(memv pc '\(0 2 4 6 8 10\)\)\s*'\(\(shape\s+\. oval-3-48-ref\)[^]*?\(hollow\s+\. oval-3-48-ref-cutout\)/.test(out),
-        "the even pitch classes are hollow");
-    }},
-
-  { name: "baselines: the Oval-4-48 export still exports byte-identically to oval-4-48-export-baseline.ly", fn: () => {
-      // Exported by cnb/fixtures/export-config.mjs in session 101.
-      const normalize = (text) => text.replace(/\r\n/g, "\n").replace(/^%% Date: .*$/m, "%% Date: <NORMALIZED>");
-      const baseline = readFileSync(path.join(CNB_DIR, "fixtures", "oval-4-48-export-baseline.ly"), "utf8");
-      const config = JSON.parse(readFileSync(path.join(CNB_DIR, "fixtures", "oval-4-48-config.json"), "utf8"));
-      eq(normalize(CNBLilypond.generate(config)), normalize(baseline), "Oval-4-48 export");
-    }},
-
-  { name: "baselines: Oval-4-48 exports its 4-8 staff, false hollows, its time signature, its C ledger and its continued lines (session 101)", fn: () => {
-      const config = JSON.parse(readFileSync(path.join(CNB_DIR, "fixtures", "oval-4-48-config.json"), "utf8"));
-      const out = CNBLilypond.generate(config);
-      assert(out.includes("#(set! cnb:staff-line-positions '(-4 -2 2 4))"), "the 4-8 staff");
-      assert(out.includes("#(set! cnb:false-hollow #t)"), "false hollows");
-      lacks(out, "cnb:stems-behind-heads");   // retired in session 105
-      // The trial's: 10 semitones high, its bottom on the lowest line
-      // (semitone 4), so its center is 3 semitones below the middle (LY spec §5.8).
-      assert(out.includes("#(set! cnb:time-signature-size-semitones 10)"), "the time signature's size");
-      assert(out.includes("#(set! cnb:time-signature-centre-semitones -3)"), "the time signature's center");
-      assert(out.includes("#(set! cnb:clef-style 'dozenal)"), "the dozenal clef");
-      // B, C and C♯ take the C ledger (semitone 12, staff position 0); B♭ and D none.
-      for (const [semi, ledgers] of [[10, "()"], [11, "(0)"], [12, "(0)"], [13, "(0)"], [14, "()"]]) {
-        assert(out.includes(`(${semi} . ${ledgers})`), `semitone ${semi} has ledgers ${ledgers}`);
-      }
-      // Beyond the staff, its lines continued like the staff lines (LY spec §5.7).
+      const has = line => assert(out.includes(line), `${id}: ${line}`);
+      has(`#(set! cnb:staff-line-positions '(${staff}))`);
+      gaps.forEach((ledgers, i) => has(`(${10 + i} . ${ledgers})`));
       const continued = new Map([...out.split("#(set! cnb:continued-lines-by-semitone")[1].split("     ))")[0]
         .matchAll(/\((-?\d+) \. \(([^)]*)\)\)/g)].map(m => [Number(m[1]), m[2].trim()]));
-      for (const s of [-39, 0, 24, 48]) {
-        eq(continued.get(s), CNBLedgerSet.lines(config, s).continued.map(l => CNBStaff.lilypondPosition(config, l)).join(" "),
-          `semitone ${s}'s continued lines`);
-      }
-      eq(continued.get(-4), "-10 -8", "the low G♯ takes the group below, at −8 and −4");
-    }},
+      const positions = semis => semis.map(l => CNBStaff.lilypondPosition(config, l)).join(" ");
+      for (const s of [-39, 0, 24, 48]) eq(continued.get(s), positions(CNBLedgerSet.lines(config, s).continued), `semitone ${s}'s continued lines`);
+      eq(continued.get(-4), positions(low), "the low G♯ takes the whole group below the staff");
+      has("#(set! cnb:false-hollow #t)");
+      has("#(set! cnb:stem-place 'middle)");
+      has("#(set! cnb:clef-style 'dozenal)");
+      has("#(set! cnb:time-signature-size-semitones 12)");
+      has(`#(set! cnb:time-signature-centre-semitones ${center})`);
+      has("#(set! cnb:multinote-overlap 0.3333)");
+      lacks(out, "cnb:keysig-style");   // the engine's own, the scale in seventh chords
+      lacks(out, "cnb:stems-behind-heads");
+      const heads = [...out.split("#(set! cnb:get-notehead-config")[1].matchAll(/\(shape\s+\. ([^)]+)\)/g)].map(m => m[1]);
+      assert(heads.length > 0 && heads.every(h => h.endsWith("-ref") === placed), `the noteheads' registrations: ${heads.join()}`);
+    } })),
 
   { name: "baselines: the Kite 4-369 export carries its toolkit (semitone-unit) paths ÷ sps 3", fn: () => {
       const text = readFileSync(path.join(CNB_DIR, "fixtures", "kite-4-369-config.json"), "utf8");
@@ -3294,98 +3243,36 @@ export const tests = [
       }
     }},
 
-  { name: "round trip (engine): joy-to-the-world-oval-4-369.ly engraves through the engine at 1.2.0 or later", fn: async () => {
+  // The six oval scores, each as exported and with its one stem line changed
+  // (session 107).
+  ...OVALS.map(id => ({ name: `round trip (engine): joy-to-the-world-${id}.ly engraves at both stem places, engine 1.13.0 or later (session 107)`, fn: async () => {
       const engine = findEngine();
       if (engine.skip) { console.log(`      (skipped: ${engine.skip})`); return; }
-      // Stem anchors inside the head need engine 1.2.0 (its session 17).
       const version = JSON.parse(readFileSync(path.join(engine.dir, "version.json"), "utf8")).version;
       const [major, minor] = version.split(".").map(Number);
-      assert(major > 1 || (major === 1 && minor >= 2), `the engine at ${engine.dir} is ${version}; 1.2.0 or later is needed`);
+      assert(major > 1 || (major === 1 && minor >= 13), `the engine at ${engine.dir} is ${version}; 1.13.0 or later is needed`);
       const fixtures = path.join(CNB_DIR, "fixtures");
-      const dir = mkdtempSync(path.join(os.tmpdir(), "cnb-oval-4-369-"));
+      const dir = mkdtempSync(path.join(os.tmpdir(), `cnb-${id}-`));
       try {
-        const { error, output } = await new Promise((resolve) => {
-          execFile(engine.lilypond, [...NO_PAGES, "-I", engine.dir, "-I", fixtures, "-o", path.join(dir, "out"),
-            path.join(fixtures, "joy-to-the-world-oval-4-369.ly")],
-            { cwd: dir, timeout: 120000, windowsHide: true },
-            (error, stdout, stderr) => resolve({ error, output: `${stdout}\n${stderr}` }));
-        });
-        assert(!error, `lilypond must exit 0: ${error && error.message}\n${output}`);
-        assert(!/error:/.test(output), `lilypond printed an error:\n${output}`);
+        const score = readFileSync(path.join(fixtures, `joy-to-the-world-${id}.ly`), "utf8");
+        const baseline = readFileSync(path.join(fixtures, `${id}-export-baseline.ly`), "utf8");
+        const line = "#(set! cnb:stem-place 'middle)";
+        assert(score.includes(`${id}-export-baseline.ly`) && baseline.includes(line), "the score includes the export, which names its stem place");
+        await Promise.all(["middle", "side"].map(async (place) => {
+          writeFileSync(path.join(dir, `${place}-export.ly`), baseline.replace(line, `#(set! cnb:stem-place '${place})`));
+          writeFileSync(path.join(dir, `${place}.ly`), score.replace(`${id}-export-baseline.ly`, `${place}-export.ly`));
+          const { error, output } = await new Promise((resolve) => {
+            execFile(engine.lilypond, [...NO_PAGES, "-I", engine.dir, "-I", dir, "-o", path.join(dir, place), path.join(dir, `${place}.ly`)],
+              { cwd: dir, timeout: 120000, windowsHide: true },
+              (error, stdout, stderr) => resolve({ error, output: `${stdout}\n${stderr}` }));
+          });
+          assert(!error, `${place}: lilypond must exit 0: ${error && error.message}\n${output}`);
+          assert(!/error:/.test(output), `${place}: lilypond printed an error:\n${output}`);
+        }));
       } finally {
         rmSync(dir, { recursive: true, force: true });
       }
-    }},
-
-  { name: "round trip (engine): joy-to-the-world-oval-3-3579.ly engraves through the engine at 1.9.0 or later (session 83)", fn: async () => {
-      const engine = findEngine();
-      if (engine.skip) { console.log(`      (skipped: ${engine.skip})`); return; }
-      // In repeat mode the export writes cnb:multinote-stem-on-head (engine 1.9.0).
-      const version = JSON.parse(readFileSync(path.join(engine.dir, "version.json"), "utf8")).version;
-      const [major, minor] = version.split(".").map(Number);
-      assert(major > 1 || (major === 1 && minor >= 9), `the engine at ${engine.dir} is ${version}; 1.9.0 or later is needed`);
-      const fixtures = path.join(CNB_DIR, "fixtures");
-      const dir = mkdtempSync(path.join(os.tmpdir(), "cnb-oval-3-3579-"));
-      try {
-        const { error, output } = await new Promise((resolve) => {
-          execFile(engine.lilypond, [...NO_PAGES, "-I", engine.dir, "-I", fixtures, "-o", path.join(dir, "out"),
-            path.join(fixtures, "joy-to-the-world-oval-3-3579.ly")],
-            { cwd: dir, timeout: 120000, windowsHide: true },
-            (error, stdout, stderr) => resolve({ error, output: `${stdout}\n${stderr}` }));
-        });
-        assert(!error, `lilypond must exit 0: ${error && error.message}\n${output}`);
-        assert(!/error:/.test(output), `lilypond printed an error:\n${output}`);
-      } finally {
-        rmSync(dir, { recursive: true, force: true });
-      }
-    }},
-
-  { name: "round trip (engine): joy-to-the-world-oval-3-48.ly engraves through the engine at 1.9.0 or later (session 85)", fn: async () => {
-      const engine = findEngine();
-      if (engine.skip) { console.log(`      (skipped: ${engine.skip})`); return; }
-      // In repeat mode the export writes cnb:multinote-stem-on-head (engine 1.9.0).
-      const version = JSON.parse(readFileSync(path.join(engine.dir, "version.json"), "utf8")).version;
-      const [major, minor] = version.split(".").map(Number);
-      assert(major > 1 || (major === 1 && minor >= 9), `the engine at ${engine.dir} is ${version}; 1.9.0 or later is needed`);
-      const fixtures = path.join(CNB_DIR, "fixtures");
-      const dir = mkdtempSync(path.join(os.tmpdir(), "cnb-oval-3-48-"));
-      try {
-        const { error, output } = await new Promise((resolve) => {
-          execFile(engine.lilypond, [...NO_PAGES, "-I", engine.dir, "-I", fixtures, "-o", path.join(dir, "out"),
-            path.join(fixtures, "joy-to-the-world-oval-3-48.ly")],
-            { cwd: dir, timeout: 120000, windowsHide: true },
-            (error, stdout, stderr) => resolve({ error, output: `${stdout}\n${stderr}` }));
-        });
-        assert(!error, `lilypond must exit 0: ${error && error.message}\n${output}`);
-        assert(!/error:/.test(output), `lilypond printed an error:\n${output}`);
-      } finally {
-        rmSync(dir, { recursive: true, force: true });
-      }
-    }},
-
-  { name: "round trip (engine): joy-to-the-world-oval-4-48.ly engraves through the engine at 1.12.0 or later (session 101)", fn: async () => {
-      const engine = findEngine();
-      if (engine.skip) { console.log(`      (skipped: ${engine.skip})`); return; }
-      // The export writes the time signature's
-      // size and center (engine 1.12.0).
-      const version = JSON.parse(readFileSync(path.join(engine.dir, "version.json"), "utf8")).version;
-      const [major, minor] = version.split(".").map(Number);
-      assert(major > 1 || (major === 1 && minor >= 12), `the engine at ${engine.dir} is ${version}; 1.12.0 or later is needed`);
-      const fixtures = path.join(CNB_DIR, "fixtures");
-      const dir = mkdtempSync(path.join(os.tmpdir(), "cnb-oval-4-48-"));
-      try {
-        const { error, output } = await new Promise((resolve) => {
-          execFile(engine.lilypond, [...NO_PAGES, "-I", engine.dir, "-I", fixtures, "-o", path.join(dir, "out"),
-            path.join(fixtures, "joy-to-the-world-oval-4-48.ly")],
-            { cwd: dir, timeout: 120000, windowsHide: true },
-            (error, stdout, stderr) => resolve({ error, output: `${stdout}\n${stderr}` }));
-        });
-        assert(!error, `lilypond must exit 0: ${error && error.message}\n${output}`);
-        assert(!/error:/.test(output), `lilypond printed an error:\n${output}`);
-      } finally {
-        rmSync(dir, { recursive: true, force: true });
-      }
-    }},
+    }})),
 
 ];
 

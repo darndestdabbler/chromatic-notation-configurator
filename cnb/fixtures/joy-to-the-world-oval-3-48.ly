@@ -1,9 +1,11 @@
 \version "2.24.2"
 
-%% Session 85 round-trip: the Kite round-trip score
-%% (joy-to-the-world-configurator.ly) engraved in Oval-3-48, the fourth
-%% reference notation. The include is the checked-in export of
-%% oval-3-48-config.json.
+%% Round-trip score: the Kite round-trip score
+%% (joy-to-the-world-configurator.ly) engraved in Oval-3-48.
+%% Rebuilt on the operator's new oval in session 107
+%% (written in session 85).
+%% The include is the checked-in export of oval-3-48-config.json; write
+%% 'side in its cnb:stem-place line to move every stem to the side.
 \include "oval-3-48-export-baseline.ly"
 \include "cnb/test-ids.ly"
 

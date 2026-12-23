@@ -12,6 +12,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { CNBSvgImporter } from "../ui/svg-importer.js";
 import { CNBConfigIO } from "../ui/config-io.js";
+import { CNBBuiltinShapes } from "../ui/builtin-shapes.js";
 import { CNBConfig } from "../src/cnb-config.js";
 import { CNBNotehead } from "../src/cnb-notehead.js";
 import { CNBLilypond } from "../src/cnb-lilypond.js";
@@ -953,13 +954,13 @@ export const tests = [
       // minim's stem stands on one head, so its point is a single head's).
       assertSame(shape.lilypondAnchors.minimUp, { x: 0, y: 1.8 }, "minim rect centred, as the crotchet's");
     }},
-  { name: "fixtures/45deg.svg imports to exactly the Oval-4-369 config's shape (session 16)", fn: () => {
-      const shapes = JSON.parse(readFileSync(path.join(FIXTURES, "oval-4-369-config.json"), "utf8")).shapes;
+  { name: "fixtures/45deg.svg imports to exactly the built-in ellipse-45deg (session 16; Oval-4-369's shape until session 107)", fn: () => {
+      const shapes = { "ellipse-45deg": CNBBuiltinShapes.get("ellipse-45deg") };
       const doc = parseSvgDocument(readFileSync(path.join(FIXTURES, "45deg.svg"), "utf8"));
       const { shape, error } = CNBSvgImporter.buildShape(CNBSvgImporter.extract(doc), shapes["ellipse-45deg"].displayName);
       assert(error === null, "no error: " + error);
       assert(JSON.stringify(shape) === JSON.stringify(shapes["ellipse-45deg"]),
-        `imported shape ${JSON.stringify(shape)} differs from the config's ${JSON.stringify(shapes["ellipse-45deg"])}`);
+        `imported shape ${JSON.stringify(shape)} differs from the built-in ${JSON.stringify(shapes["ellipse-45deg"])}`);
     }},
   { name: "fixtures/45deg.svg as imported measures 4 semitones tall in the preview (session 17)", fn: () => {
       // The preview sizes every head with CNBNotehead.measure; the operator saw
@@ -971,16 +972,25 @@ export const tests = [
       approx(pixelHeight, 4 * pxPerSemi, "4 semitones tall", 1e-9);
       approx(pixelWidth, 4 * pxPerSemi, "as wide as it is tall (400.029 of 400 units)", 0.01);
     }},
-  { name: "fixtures/oval-3-3579.svg imports to exactly the Oval-3-3579 config's shape, with the pitch point the notehead panel sets (session 83)", fn: () => {
-      const shapes = JSON.parse(readFileSync(path.join(FIXTURES, "oval-3-3579-config.json"), "utf8")).shapes;
-      const doc = parseSvgDocument(readFileSync(path.join(FIXTURES, "oval-3-3579.svg"), "utf8"));
-      const { shape, error } = CNBSvgImporter.buildShape(CNBSvgImporter.extract(doc), shapes["oval-3-3579"].displayName);
-      assert(error === null, "no error: " + error);
-      // The pitch sits 2/3 of the way up the head, half a semitone (50 units)
-      // above the oval's centre: the reference point the panel's picker sets.
-      assertSame(shapes["oval-3-3579"].reference, { x: 0, y: -50 }, "the pitch point");
-      assert(JSON.stringify({ ...shape, reference: { x: 0, y: -50 } }) === JSON.stringify(shapes["oval-3-3579"]),
-        `imported shape ${JSON.stringify(shape)} differs from the config's ${JSON.stringify(shapes["oval-3-3579"])}`);
+  // The six ovals' heads (session 107), written by the toolkit's 1.2.0 with
+  // the four named stems.
+  { name: "fixtures/heads: every head of the six oval configs imports to exactly its config's shape, both stem places named, but for the pitch point the notehead panel sets", fn: () => {
+      const seen = new Set();
+      for (const id of ["oval-4-369", "oval-3-369", "oval-2-3579", "oval-3-3579", "oval-3-48", "oval-4-48"]) {
+        const { shapes } = JSON.parse(readFileSync(path.join(FIXTURES, `${id}-config.json`), "utf8"));
+        for (const [name, want] of Object.entries(shapes)) {
+          seen.add(name);
+          const doc = parseSvgDocument(readFileSync(path.join(FIXTURES, "heads", `${name}.svg`), "utf8"));
+          const { shape, error } = CNBSvgImporter.buildShape(CNBSvgImporter.extract(doc), want.displayName);
+          assert(error === null, `${name}: no error: ${error}`);
+          const { reference, ...rest } = want;
+          assert(JSON.stringify(shape) === JSON.stringify(rest), `${id}: ${name}: imported ${JSON.stringify(shape)}, the config's ${JSON.stringify(rest)}`);
+          // Half a semitone (50 units) above the centre where the pitch is not the centre.
+          if (reference) assertSame(reference, { x: 0, y: -50 }, `${id}: ${name}'s pitch point`);
+          assert(shape.anchorsPlace === "middle" && shape.otherAnchors, `${name}: stems in the middle, and for the side`);
+        }
+      }
+      assert(seen.size === 10, `ten heads: ${[...seen].join()}`);
     }},
   { name: "fixtures/oval-3-3579.svg as imported measures 3 semitones tall and as wide in the preview, its stems starting at the hole (session 83)", fn: () => {
       const { shape } = CNBSvgImporter.parseSvgText(
@@ -995,16 +1005,6 @@ export const tests = [
       approx(shape.lilypondAnchors.crotchetUp.y, 0.8148, "up stem at the hole's top", 1e-4);
       approx(shape.lilypondAnchors.crotchetDown.y, -0.8148, "down stem at the hole's bottom", 1e-4);
     }},
-  { name: "fixtures/oval-3-48.svg imports to exactly the Oval-3-48 config's shape, with the pitch point the notehead panel sets (session 85)", fn: () => {
-      const shapes = JSON.parse(readFileSync(path.join(FIXTURES, "oval-3-48-config.json"), "utf8")).shapes;
-      const doc = parseSvgDocument(readFileSync(path.join(FIXTURES, "oval-3-48.svg"), "utf8"));
-      const { shape, error } = CNBSvgImporter.buildShape(CNBSvgImporter.extract(doc), shapes["oval-3-48"].displayName);
-      assert(error === null, "no error: " + error);
-      // The pitch 2/3 of the way up the head, as Oval-3-3579's.
-      assertSame(shapes["oval-3-48"].reference, { x: 0, y: -50 }, "the pitch point");
-      assert(JSON.stringify({ ...shape, reference: { x: 0, y: -50 } }) === JSON.stringify(shapes["oval-3-48"]),
-        `imported shape ${JSON.stringify(shape)} differs from the config's ${JSON.stringify(shapes["oval-3-48"])}`);
-    }},
   { name: "fixtures/oval-3-48.svg as imported measures 3 semitones tall and as wide, Oval-3-3579's oval with its stems starting at the hole (session 85)", fn: () => {
       const { shape } = CNBSvgImporter.parseSvgText(
         readFileSync(path.join(FIXTURES, "oval-3-48.svg"), "utf8"), "oval-3-48.svg", { parser: { parseFromString: parseSvgDocument } });
@@ -1012,8 +1012,9 @@ export const tests = [
       const { pixelHeight, pixelWidth } = CNBNotehead.measure(shape, pxPerSemi);
       approx(pixelHeight, 3 * pxPerSemi, "3 semitones tall", 1e-9);
       approx(pixelWidth, 3 * pxPerSemi, "as wide as it is tall: an oval turned 45°", 1e-9);
-      const other = JSON.parse(readFileSync(path.join(FIXTURES, "oval-3-3579-config.json"), "utf8")).shapes["oval-3-3579"];
-      assert(shape.svgPath === other.svgPath && shape.svgHollowPath === other.svgHollowPath, "Oval-3-3579's oval and hole");
+      const other = CNBSvgImporter.extract(parseSvgDocument(readFileSync(path.join(FIXTURES, "oval-3-3579.svg"), "utf8")));
+      const { shape: oval } = CNBSvgImporter.buildShape(other, "Oval 3-3579");
+      assert(shape.svgPath === oval.svgPath && shape.svgHollowPath === oval.svgHollowPath, "oval-3-3579.svg's oval and hole");
       approx(shape.lilypondAnchors.crotchetUp.x, 0, "up stem centred", 1e-9);
       approx(shape.lilypondAnchors.crotchetUp.y, 0.8148, "up stem at the hole's top", 1e-4);
       approx(shape.lilypondAnchors.crotchetDown.y, -0.8148, "down stem at the hole's bottom", 1e-4);
@@ -1039,7 +1040,11 @@ export const tests = [
       assertSame(a.minimUp, a.crotchetUp, "no minim rects: minimUp = crotchetUp");
       assertSame(a.minimDown, a.crotchetDown, "minimDown = crotchetDown");
 
+      // The shape on Oval-4-369's staff, as it was until session 107.
       const { config } = CNBConfigIO.loadFromText(readFileSync(path.join(FIXTURES, "oval-4-369-config.json"), "utf8"));
+      config.shapes = { "ellipse-45deg": shape };
+      config.noteheadRules = [{ name: "Default", priority: 0, match: { pitchClasses: "all", durations: "all", keys: "all" },
+        apply: { shape: "ellipse-45deg", hollow: false } }];
       // The export writes them relative to the notehead's extent, LilyPond's
       // stem-attachment units (session 33): the ellipse fills its 4 × 4-semitone
       // box, so each anchor is divided by the half extent, 2 semitones. The
