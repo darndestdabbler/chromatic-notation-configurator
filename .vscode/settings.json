@@ -1,0 +1,7 @@
+{
+  "dabbler.reviewerTransport": "api",
+  "dabbler.authoringModel": "claude-opus-5-6",
+  "dabbler.engine": "claude-code",
+  "dabbler.reviewerModel": "gemini-4-neon",
+  "dabbler.auxiliaryModel": "gpt-5.6-sol"
+}
