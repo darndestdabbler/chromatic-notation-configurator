@@ -3,5 +3,5 @@
   "dabbler.authoringModel": "claude-opus-5-6",
   "dabbler.engine": "claude-code",
   "dabbler.reviewerModel": "gemini-4-neon",
-  "dabbler.auxiliaryModel": "gemini-3.8-flash"
+  "dabbler.auxiliaryModel": "gpt-5.6-sol"
 }
