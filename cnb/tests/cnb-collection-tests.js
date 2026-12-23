@@ -45,7 +45,8 @@ const PREVIEW_BASELINE = path.join(FIXTURES, "preview-baseline.json");
 // noteheads, after them, as the engine layers it; and in session 105 every
 // probe, when each stem went under its noteheads, clipped to the outside of
 // their outlines, and a hollow took the card's own background; and in session
-// 107 the Oval-4-369 probe, when the notation was rebuilt on the new oval.
+// 107 the Oval-4-369 probe, when the notation was rebuilt on the new oval; and
+// in session 108 the Kite 4-369 probe, when it took its new heads and colours.
 
 /** The 013 Twinline-like map (design §1.1) — five shared pairs. */
 export const TWINLINE_PITCH_AXIS = {
@@ -458,6 +459,7 @@ export const tests = [
 
   { name: "minRowWidth: the widest column over every shown duration sets the minimum", fn: () => {
       const config = loadViaIO(path.join(FIXTURES, "kite-4-369-config.json"));
+      config.clef.enabled = false;                     // the pitch columns alone
       const grid = CNBGrid.create(config, CNBCollection.gridRange(DEFAULT_ROW));
       const widest = Math.max(...["crotchet", "minim"].flatMap(duration =>
         DEFAULT_ROW.map(pc => CNBCard.columnWidth(config, grid, { pc, duration }))));

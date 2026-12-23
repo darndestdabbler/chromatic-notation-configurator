@@ -41,7 +41,7 @@ The Configurator is the design environment where notation creators make creative
   browser, the browser's Back and Forward move between the steps you
   opened, and **New** starts afresh
 
-![The Configurator with Kite 4-369 open at step 5, Noteheads: the twelve steps in the sidebar under their groups (The staff, Noteheads, Key signature, Clef, Finish); the top bar with the checks (No problems), the Tutorial link, Undo, Redo, New, Open, Save and Export for LilyPond; the staff canvas with Show (Crotchets), the key (C major), Show the key signature and the size, and thirteen octave-chord cards from C to C on the 3-6-9 staff, kite noteheads in sky blue, puce and black, solid and hollow by turns, with the C♯, F and A cards selected; under it the notehead panel for C♯, F and A together, with a close-up of C♯, their colour, fill (Hollow) and shape (kite up) with More ovals below the shapes; and Back to step 4 and Next to step 6 at the bottom](docs/images/configurator.png)
+![The Configurator with Kite 4-369 open at step 5, Noteheads: the twelve steps in the sidebar under their groups (The staff, Noteheads, Key signature, Clef, Finish); the top bar with the checks (1 warning), the Tutorial link, Undo, Redo, New, Open, Save and Export for LilyPond; the staff canvas with Show (Crotchets), the key (C major) and the size, and, after the dozenal clef and C major's key signature in kites, thirteen octave-chord cards from C to C on the 3-6-9 staff, kite noteheads in black, sky blue and puce, solid and hollow by turns, with the C♯, F and A cards selected; under it the notehead panel for C♯, F and A together, with a close-up of C♯, their colour, fill (Hollow) and shape (kite up) with More ovals below the shapes; and Back to step 4 and Next to step 6 at the bottom](docs/images/configurator.png)
 
 ## Four projects
 
@@ -523,41 +523,21 @@ engraved: write `'side` there to move every stem.
 
 ### A worked example, checked in
 
-Seven reference notations are checked in: Kite 4-369 and six ovals. All
-seven continue their staff beyond it (`ledgers.beyondStaff`
-`"octave-pattern"`, from A0 to C8, the design in
+Nine reference notations are checked in: six ovals, Kite 4-369, Heart-4-369
+and Para-3-3579. All nine continue their staff beyond it
+(`ledgers.beyondStaff` `"octave-pattern"`, from A0 to C8, the design in
 `docs/planning/lines-beyond-the-staff-design.md`): a note beyond the staff
-takes the staff's own lines, a whole group of them at a time, drawn like
-the staff lines on the cards and engraved so by the engine, one line
-across the neighbouring notes that take it; on 4-369 the
-C just below the staff takes the group at A, F♯ and D♯. Any config exports
-headlessly with `node cnb/fixtures/export-config.mjs <config.json> [out.ly]`.
+takes the staff's own lines, a whole group of them at a time, drawn like the
+staff lines on the cards and engraved so by the engine, one line across the
+neighbouring notes that take it; on 4-369 the C just below the staff takes the
+group at A, F♯ and D♯. Any config exports headlessly with `node
+cnb/fixtures/export-config.mjs <config.json> [out.ly]`.
 
-**Kite 4-369, the golden one.** This is the system reproduction used for
-release-gate verification:
-
-- `cnb/fixtures/kite-4-369-config.json` — the complete design as a
-  loadable config
-- `cnb/fixtures/export-kite-4-369.mjs` — its export driver
-  (`node cnb/fixtures/export-kite-4-369.mjs out.ly`)
-- `cnb/fixtures/joy-to-the-world-configurator.ly` — a score rendering the
-  engine repo's golden music through the exported config
-- `cnb/uat/uat-kite-pipeline.mjs` — browser driver that authors the same
-  system through the editors and proves the UI download is byte-identical
-  to the headless export
-
-At 1.0.0 this export, rendered through the engine, passed the engine's
-golden assertion suite (74/74) and was pixel-identical to the engine repo's
-`joy-to-the-world` golden baseline. Since then its stems have moved to where
-its SVG draws them, centred on the notehead (export spec 1.3.11), and a
-repeated minim's stem stands on one of its two heads (1.3.23), so its
-engraving now differs from that baseline at the stems. The engine round
-trips in the unit suite hold its preview and its engraving together.
-
-**The six ovals.** One tilted oval, drawn by the operator, at three sizes on
-three staffs. The first number is the interval, in semitones, at which two of
-the heads just touch; the rest is the staff's lines, in semitones either side
-of the middle.
+The first number in a name is the interval, in semitones, at which two of the
+heads just touch, or for the hearts nearly do; the rest is the staff's lines,
+in semitones either side of the middle. Six are one tilted oval, drawn by the
+operator, at three sizes on three staffs; the last three show that a head need
+not be an oval.
 
 | Notation | Head | Staff | Ledgers in the gap |
 |---|---|---|---|
@@ -567,28 +547,39 @@ of the middle.
 | Oval-3-3579 | 3.19 tall and as wide | ±3, 5, 7, 9 | B's for C, C♯'s for C♯ |
 | Oval-3-48 | 3.19 tall, 4.5 wide | ±4, 8 | C's, for B, C, C♯ and D |
 | Oval-4-48 | 4.25 tall, 6 wide | ±4, 8 | C's, for B, C and C♯ |
+| Kite 4-369 | a kite, 4 tall and as wide | ±3, 6, 9 | none |
+| Heart-4-369 | a heart, 4 tall, 4.5 wide | ±3, 6, 9 | none |
+| Para-3-3579 | a parallelogram, 3 tall and as wide | ±3, 5, 7, 9 | B's for C, C♯'s for C♯ |
 
-All six share the rest:
+They share the rest, but for the differences named:
 
 - **Four colours by three fills.** Black, sky blue, puce and violet repeat
-  every 4 semitones from C, and solid, split hollow and backslash hollow every
-  3, so each of the twelve pitch classes has its own look. C is solid black.
+  every 4 semitones from C, and solid and the head's two hollows every 3, so
+  each of the twelve pitch classes has its own look. C is solid black. The
+  hollows are split and backslash on the ovals and the parallelogram, and the
+  left and the right half of the heart. Kite 4-369 has three colours (black,
+  sky blue, puce, every 3 semitones), two fills (solid and hollow by turns) and
+  two kites (down, up, up, down from C).
 - **False hollows**, filled with the background's colour.
 - **Stems for both places**, the middle and the side of the notehead. They are
   in the middle; Advanced › Durations and engine › Stem moves them all, and so
   does the `cnb:stem-place` line of an export.
-- **Longer notes** as repeated heads, each overlapping the last by a third.
+- **Longer notes** as repeated heads, each overlapping the last by a third; the
+  parallelograms by a tenth, which leaves a little white between them.
 - **The dozenal clef**, a key signature of real noteheads in seventh chords,
   and a time signature an octave high with its bottom on the lowest line.
 
-On Oval-3-3579 and Oval-3-48 the pitch sits half a semitone above the head's
-centre: the operator's [pitch point](docs/planning/pitch-point.md), which a
-staff line then crosses at about 1/3 or 2/3 of the head's height.
+On Oval-3-3579, Oval-3-48 and Para-3-3579 the pitch sits half a semitone above
+the head's centre: the operator's [pitch point](docs/planning/pitch-point.md),
+which a staff line then crosses at about 1/3 or 2/3 of the head's height.
 
 In a chord, two heads their own interval apart engrave in one column on
-Oval-4-369 and Oval-3-3579. On the other four LilyPond sets them side by side:
-`cnb:collision-threshold`, which decides it, does not reach the engraving yet
-(`docs/sessions/session-plan.md`, *Heads that just touch, in one column*).
+Oval-4-369, Oval-3-3579, Kite 4-369, Heart-4-369 and Para-3-3579. Two hearts a
+major third apart leave a gap of about half a semitone between them, the upper
+one's point in the lower one's cleft. On the other four LilyPond sets them
+side by side: `cnb:collision-threshold`, which decides it, does not reach the
+engraving yet (`docs/sessions/session-plan.md`, *Heads that just touch, in one
+column*).
 
 For each, `<id>` its name in lower case:
 
@@ -598,14 +589,35 @@ For each, `<id>` its name in lower case:
 - `cnb/fixtures/joy-to-the-world-<id>.ly` — the Kite score through this
   export; a test engraves it at both stem places with the engine (1.13.0 or
   later) when `lilypond` is on `PATH`
-- `cnb/fixtures/heads/` — the ten heads, from the Music Glyph Toolkit 1.2.0,
+- `cnb/fixtures/heads/` — the sixteen heads, from the Music Glyph Toolkit 1.2.0,
   each with its four named stem rects
 
+**Kite 4-369, the golden one.** This is also the system reproduction used for
+release-gate verification:
+
+- `cnb/fixtures/export-kite-4-369.mjs` — its export driver
+  (`node cnb/fixtures/export-kite-4-369.mjs out.ly`)
+- `cnb/fixtures/joy-to-the-world-configurator.ly` — a score rendering the
+  engine repo's golden music through the exported config
+- `cnb/uat/uat-kite-pipeline.mjs` — browser driver that authors the same
+  system through the editors and proves the UI download is byte-identical
+  to the headless export
+
+At 1.0.0 this export, rendered through the engine, passed the engine's golden
+assertion suite (74/74) and was pixel-identical to the engine repo's
+`joy-to-the-world` golden baseline. Since 1.5.0 it takes the operator's kites,
+with stems for the middle and the side, starts its three colours from a black
+C (they started from sky blue) and has the clef, the key signature and the
+time signature the others have, so its engraving no longer matches that
+baseline. The engine round trips in the unit suite hold its preview and its
+engraving together.
+
 Oval-4-369, Oval-3-3579, Oval-3-48 and Oval-4-48 had other ovals until 1.5.0.
-The earlier heads stay as `cnb/fixtures/45deg.svg` (the built-in shape
-`ellipse-45deg`), `oval-3-3579.svg` and `oval-3-48.svg`, and the
-[Oval-4-3579 investigation](docs/planning/oval-4-3579-investigation.md)
-records how those were designed.
+Their earlier heads stay as `cnb/fixtures/45deg.svg` (the built-in shape
+`ellipse-45deg`), `oval-3-3579.svg` and `oval-3-48.svg`, Kite 4-369's as
+`kite-up.svg` and `kite-down.svg` (the built-in kites), and the [Oval-4-3579
+investigation](docs/planning/oval-4-3579-investigation.md) records how those
+were designed.
 
 **An oval's angle** matters because a notehead
 is held to its height. An oval turned steeper is scaled down to keep that

@@ -102,7 +102,7 @@ export const tests = [
       deepEq(t[0], { pc: 0, shape: "crotchet-minim", hollow: false, color: null, heightSemis: null, widthSemis: 4, xOffsetStaffSpaces: 0 }, "C");
       deepEq([t[1].hollow, t[1].heightSemis, t[1].widthSemis], [true, 1.5, 3], "C♯");
       const kite = I.lookTable(fixture("kite-4-369-config.json"));
-      deepEq(kite.slice(0, 3).map(r => [r.shape, r.color]), [["kite-down", "#50b4e9"], ["kite-up", "#cc79a7"], ["kite-up", null]], "Kite colours from its rules");
+      deepEq(kite.slice(0, 3).map(r => [r.shape, r.color]), [["kite-down", null], ["kite-up", "#50b4e9"], ["kite-up", "#cc79a7"]], "Kite colours from its rules");
       eq(I.lookTable(gallery("twinline-compact.json"))[1].xOffsetStaffSpaces, 0.85, "Twinline C♯ side step");
     }},
 
@@ -147,13 +147,13 @@ export const tests = [
         ["Default (kite-down, solid)", "all"],
         ["Kite-up, every 4 semitones from C♯ and D", [1, 2, 5, 6, 9, 10]],
         ["Hollow, every 2 semitones from C♯", ODD],
-        ["Puce, every 3 semitones from C♯", [1, 4, 7, 10]],
-        ["No colour, every 3 semitones from D", [2, 5, 8, 11]],
+        ["Sky blue, every 3 semitones from C♯", [1, 4, 7, 10]],
+        ["Puce, every 3 semitones from D", [2, 5, 8, 11]],
       ], "rules");
       const { rules, colour } = I.inferRules(kite, I.lookTable(kite));
-      deepEq([colour.period, colour.cycle], [3, ["#50b4e9", "#cc79a7", null]], "colour cycle");
-      eq(colour.words, "every 3 semitones: sky blue, puce, none", "colour words");
-      deepEq(rules.map(r => r.apply.color), ["#50b4e9", undefined, undefined, "#cc79a7", null], "colour on the rules");
+      deepEq([colour.period, colour.cycle], [3, [null, "#50b4e9", "#cc79a7"]], "colour cycle");
+      eq(colour.words, "every 3 semitones: none, sky blue, puce", "colour words");
+      deepEq(rules.map(r => r.apply.color), [undefined, undefined, undefined, "#50b4e9", "#cc79a7"], "colour on the rules");
     }},
 
   { name: "inferRules (§5.2): Oval-4-369 → a second head and solid every 3, colours every 4", fn: () => {
@@ -241,11 +241,11 @@ export const tests = [
         "Fill: solid, with hollow every 2 semitones from C♯",
         "Size: each shape at its own size",
         "Side step: none everywhere",
-        "Colour: every 3 semitones, sky blue, puce, none",
+        "Colour: every 3 semitones, none, sky blue, puce",
       ], "words");
       deepEq(lines[0].values, [{ value: "kite-down", pcs: [0, 3, 4, 7, 8, 11] }, { value: "kite-up", pcs: [1, 2, 5, 6, 9, 10] }], "shape values");
       deepEq(lines[4].values.map(v => [v.value, v.pcs]), [
-        ["#50b4e9", [0, 3, 6, 9]], ["#cc79a7", [1, 4, 7, 10]], [null, [2, 5, 8, 11]],
+        [null, [0, 3, 6, 9]], ["#50b4e9", [1, 4, 7, 10]], ["#cc79a7", [2, 5, 8, 11]],
       ], "colour values");
     }},
 
@@ -322,10 +322,10 @@ export const tests = [
   { name: "writeBack: a colour taken back to none draws and exports black", fn: () => {
       const kite = fixture("kite-4-369-config.json");
       const table = I.lookTable(kite);
-      table[1].color = null;                       // C♯, puce → none
+      table[1].color = null;                       // C♯, sky blue → none
       const after = I.writeBack(kite, table);
       eq(CNBConfig.resolveNotehead(after, 1, "crotchet", null).color, null, "C♯ has no colour");
-      eq(CNBConfig.resolveNotehead(after, 4, "crotchet", null).color, "#cc79a7", "E keeps puce");
+      eq(CNBConfig.resolveNotehead(after, 4, "crotchet", null).color, "#50b4e9", "E keeps sky blue");
       const ly = CNBLilypond.generate(after);
       const cSharp = ly.split(";; C♯")[1].split(";;")[0];
       assert(/\(color\s+\. black-000000\)/.test(cSharp), "C♯ exports black: " + cSharp);

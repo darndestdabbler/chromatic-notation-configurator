@@ -1001,21 +1001,20 @@ export const tests = [
     }},
 
   // Engine-backed (session 34): the preview draws the engine's stem. For every
-  // card's octave chord, crotchet and minim, on the default, Kite 4-369,
-  // and (session 107) the six oval fixtures, those at both stem places, the
-  // engraved stem's
-  // direction, thickness and both ends, in staff spaces from the middle
+  // card's octave chord, crotchet and minim, on the default and the nine
+  // reference fixtures (sessions 107 and 108), those at both stem places, the
+  // engraved stem's direction, thickness and both ends, in staff spaces from the middle
   // line, match the rendered card's,
   // and (session 40) so does its centre's x from the notehead's centre. The
   // cards cover stems up and down, shortened (far head on the middle line or
   // past it) and full length. Skips with the reason logged without LilyPond
   // or the engine.
-  { name: "stem (engine): every card's stem engraves at the preview's direction, x, thickness and ends, default, Kite and the six ovals at both stem places, crotchet and minim", fn: async () => {
+  { name: "stem (engine): every card's stem engraves at the preview's direction, x, thickness and ends, default and the nine reference notations at both stem places, crotchet and minim", fn: async () => {
       const engine = findEngine();
       if (engine.skip) { console.log(`      (skipped: ${engine.skip})`); return; }
       const load = (f) => CNBConfigIO.loadFromText(readFileSync(path.join(FIXTURES, f), "utf8")).config;
-      const configs = [["default", CNBConfig.createDefault()], ["Kite 4-369", load("kite-4-369-config.json")]];
-      for (const id of ["oval-4-369", "oval-3-369", "oval-2-3579", "oval-3-3579", "oval-3-48", "oval-4-48"]) {
+      const configs = [["default", CNBConfig.createDefault()]];
+      for (const id of ["oval-4-369", "oval-3-369", "oval-2-3579", "oval-3-3579", "oval-3-48", "oval-4-48", "kite-4-369", "heart-4-369", "para-3-3579"]) {
         for (const place of ["middle", "side"]) {
           const config = load(`${id}-config.json`);
           config.shapes = CNBCommonPropsEditor.withStemPlace(config.shapes, place);
@@ -1191,8 +1190,9 @@ export const tests = [
         for (let pc = 0; pc < 12; pc++) withDomStub(container => {
           const { svg, stem } = dissect(CNBCard.render(container, grid, config, { pc, duration: "crotchet" }));
           directions.add(Number(stem.getAttribute("y2")) < Number(stem.getAttribute("y1")) ? "up" : "down");
-          // The operator's oval has its middle rects within 0.0002 px of the centre.
-          approx(stemCentre(stem), Number(svg.getAttribute("width")) / 2, `${f} pc ${pc}: stem centre`, 1e-3);
+          // The operator's heads have their middle rects within a hundredth of
+          // a semitone of the centre (the down kite's is 1 of 100 units right).
+          approx(stemCentre(stem), Number(svg.getAttribute("width")) / 2, `${f} pc ${pc}: stem centre`, 0.011 * config.display.pxPerSemi);
         });
         eq([...directions].sort().join(), "down,up", `${f}: stems both ways`);
       }

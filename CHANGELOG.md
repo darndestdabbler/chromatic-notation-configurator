@@ -22,6 +22,20 @@
   lines are the same: `cnb/fixtures/lines-beyond-the-staff.json`, the
   Trainer's fixture, gains the two new notations and changes only the four's
   nominal heads.
+- **Two notations on other shapes.** Heart-4-369 is a heart 4 semitones tall
+  on the 3-6-9 staff, and Para-3-3579 a parallelogram 3 semitones tall and as
+  wide on 3-5-7-9. They take the ovals' four colours by three fills, the
+  hollows being the left and the right half of the heart, and split and
+  backslash, and the ovals' other settings; the parallelograms of a repeated
+  note overlap by a tenth. Two hearts a major third apart leave a small gap.
+- **Kite 4-369 has stems for both places**, on the operator's new kites, and
+  takes the ovals' clef, key signature and time signature. It keeps its three
+  colours, two fills and two orientations; the colours now run black, sky
+  blue, puce from C, so C is solid black (they ran sky blue, puce, black). Its
+  staff and continued lines are the same. The built-in kites are unchanged.
+- **Nine in all**, listed Oval-4-369, Oval-3-369, Oval-2-3579, Oval-3-3579,
+  Oval-3-48, Oval-4-48, Kite 4-369, Heart-4-369, Para-3-3579, in
+  `cnb/fixtures/lines-beyond-the-staff.json` too.
 - **The old ovals stay available:** `ellipse-45deg` among the built-in
   shapes, and the three SVGs in `cnb/fixtures/`.
 

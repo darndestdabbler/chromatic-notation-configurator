@@ -12,7 +12,7 @@
  *   1. C♯, Shift-click F and A → kite up. D, Shift-click F♯ and A♯ → kite up.
  *   2. The odd semitones, selected together → Hollow.
  *   3. Every 3rd semitone from C, from C♯ and from D, each selected
- *      together → sky-blue, rose and black through the colour input.
+ *      together → black, sky-blue and rose through the colour input.
  *
  * Before it opens the fixture (session 75) it checks the designs: the page
  * opens on conventional noteheads, the Noteheads step asks how duration
@@ -311,7 +311,7 @@ check("SHAPE: kite up on C♯, D, F, F♯, A, A♯ as one inferred rule",
 await selectMany([1, 3, 5, 7, 9, 11]);
 await page.click('.cnb-nhp-fill-option[data-fill="hollow"]');
 
-// ── 3. Colour: sky-blue, rose and black every 3 semitones ───────────────────
+// ── 3. Colour: black, sky-blue and rose every 3 semitones ───────────────────
 await selectNotehead(page, 0);
 await page.evaluate(() => { window.__colourInput = document.querySelector(".cnb-nhp-color-input"); });
 await page.evaluate(() => {
@@ -325,11 +325,11 @@ check("COLOUR: a drag step (input) keeps the colour input's element (the picker 
   await page.$$eval('.cnb-nhp-closeup path[fill="#50b4e9"]', els => els.length > 0) &&
   await page.$$eval('.cnb-pvd-preview .pc-col[data-pc="0"] path[fill="#50b4e9"]', els => els.length === 0) &&
   (await state()).noteheadRules.every(r => r.apply.color === undefined));
-await selectMany([0, 3, 6, 9]);
-await pickColour("#50b4e9");
 await selectMany([1, 4, 7, 10]);
-await pickColour("#cc79a7");
+await pickColour("#50b4e9");
 await selectMany([2, 5, 8, 11]);
+await pickColour("#cc79a7");
+await selectMany([0, 3, 6, 9]);
 await pickColour("#000000");
 await page.screenshot({ path: path.join(SHOT_DIR, "notehead-panel-kite.png"), fullPage: true });
 

@@ -42,9 +42,9 @@ import { CNBPreviewDisplay } from "../ui/preview-display.js";
 
 const CNB_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-/** The six oval reference notations (session 107), and every reference notation's config. */
-const OVALS = ["oval-4-369", "oval-3-369", "oval-2-3579", "oval-3-3579", "oval-3-48", "oval-4-48"];
-const REFERENCES = ["kite-4-369", ...OVALS].map(id => `${id}-config.json`);
+/** The nine reference notations (sessions 107 and 108), and their configs. */
+const NOTATIONS = ["oval-4-369", "oval-3-369", "oval-2-3579", "oval-3-3579", "oval-3-48", "oval-4-48", "kite-4-369", "heart-4-369", "para-3-3579"];
+const REFERENCES = NOTATIONS.map(id => `${id}-config.json`);
 
 function assert(condition, message) {
   if (!condition) throw new Error(message || "Assertion failed");
@@ -494,12 +494,12 @@ export const tests = [
       eq(CNBLilypond.generate(twin).replace(/^%% Date: .*$/m, ""), plain, "an axis config exports as before");
     }},
 
-  // Engine round trip (session 34): for the default, the seven
-  // reference notations' fixtures (session 107) and every
+  // Engine round trip (session 34): for the default, the nine
+  // reference notations' fixtures (sessions 107 and 108) and every
   // gallery file (Twinline among them), every card's octave chord engraves exactly the ledgers the
   // card draws, in-gap ledgers included. Skips with the reason logged without
   // LilyPond or the engine.
-  { name: "ledgers (engine): every card engraves the ledgers the preview draws, default, Kite, the six ovals and every gallery file", fn: async () => {
+  { name: "ledgers (engine): every card engraves the ledgers the preview draws, default, the nine reference notations and every gallery file", fn: async () => {
       const engine = findEngine();
       if (engine.skip) { console.log(`      (skipped: ${engine.skip})`); return; }
       const gallery = path.join(CNB_DIR, "assets", "examples", "gallery");
@@ -546,13 +546,13 @@ export const tests = [
       if (failures.length > 0) throw new Error(failures.join("\n    "));
     }},
 
-  // Engine round trip (sessions 90, 94, 101 and 107, LY spec §5.7): the seven reference
+  // Engine round trip (sessions 90, 94, 101, 107 and 108, LY spec §5.7): the nine reference
   // notations set ledgers.beyondStaff "octave-pattern", so a single note on
   // every key of the piano, A0 to C8, engraves its continued lines (engine
   // 1.11.0's, since session 96) and its gap ledgers (LilyPond's), each as
   // CNBLedgerSet.lines gives them. Skips with the reason logged without
   // LilyPond or the engine.
-  { name: "ledgers (engine): the seven reference notations engrave the staff extensions and gap ledgers over the piano's range", fn: async () => {
+  { name: "ledgers (engine): the nine reference notations engrave the staff extensions and gap ledgers over the piano's range", fn: async () => {
       const engine = findEngine();
       if (engine.skip) { console.log(`      (skipped: ${engine.skip})`); return; }
       const names = ["c", "cis", "d", "dis", "e", "f", "fis", "g", "gis", "a", "ais", "b"];
@@ -945,30 +945,15 @@ export const tests = [
       assert(off.length === 0, "notehead sizes: " + JSON.stringify(off));
     }},
 
-  { name: "baselines: the Kite 4-369 export still exports byte-identically to kite-4-369-export-baseline.ly", fn: () => {
-      // Captured before session 11's path-unit change: the export set 007
-      // matched to the engine's golden score, which the rebuilt fixture must
-      // reproduce, except its stem attachments, which since session 40 centre
-      // the stems where the SVG's stem rects draw them, and its ledger table:
-      // since session 89 the fixture has no ledger line, so the entries of
-      // the cards' pitches, 0–24, are empty; since session 90 the table runs
-      // over the piano's range, A0 to C8, and since session 94 (ledgers
-      // .beyondStaff "octave-pattern") it holds the staff extensions.
-      const normalize = (text) => text.replace(/\r\n/g, "\n").replace(/^%% Date: .*$/m, "%% Date: <NORMALIZED>");
-      const baseline = readFileSync(path.join(CNB_DIR, "fixtures", "kite-4-369-export-baseline.ly"), "utf8");
-      const config = JSON.parse(readFileSync(path.join(CNB_DIR, "fixtures", "kite-4-369-config.json"), "utf8"));
-      eq(normalize(CNBLilypond.generate(config)), normalize(baseline), "Kite export");
-    }},
-
-  ...OVALS.map(id => ({ name: `baselines: the ${id} export still exports byte-identically to ${id}-export-baseline.ly`, fn: () => {
-      // Exported by cnb/fixtures/export-config.mjs in session 107.
+  ...NOTATIONS.map(id => ({ name: `baselines: the ${id} export still exports byte-identically to ${id}-export-baseline.ly`, fn: () => {
+      // Exported by cnb/fixtures/export-config.mjs in sessions 107 and 108.
       const normalize = (text) => text.replace(/\r\n/g, "\n").replace(/^%% Date: .*$/m, "%% Date: <NORMALIZED>");
       const baseline = readFileSync(path.join(CNB_DIR, "fixtures", `${id}-export-baseline.ly`), "utf8");
       const config = JSON.parse(readFileSync(path.join(CNB_DIR, "fixtures", `${id}-config.json`), "utf8"));
       eq(normalize(CNBLilypond.generate(config)), normalize(baseline), `${id} export`);
     }})),
 
-  // Each oval's staff, its gap ledgers around middle C (engine semitones 10 to
+  // Each notation's staff, its gap ledgers around middle C (engine semitones 10 to
   // 14, B♭ to D, as staff positions), its time signature's center, the
   // semitones its low G♯ (−4) takes beyond the staff, and whether its
   // noteheads sit on a pitch point above their centre (LY spec §4.1e).
@@ -979,8 +964,11 @@ export const tests = [
     ["oval-3-3579", "-9 -7 -5 -3 3 5 7 9", ["()", "()", "(-1)", "(1)", "()"], -3, [-9, -7, -5, -3], true],
     ["oval-3-48", "-4 -2 2 4", ["()", "(0)", "(0)", "(0)", "(0)"], -2, [-8, -4], true],
     ["oval-4-48", "-4 -2 2 4", ["()", "(0)", "(0)", "(0)", "()"], -2, [-8, -4], false],
-  ].map(([id, staff, gaps, center, low, placed]) => ({
-    name: `baselines: ${id} exports its staff, ledgers, continued lines, pitch point, stem place and the operator's defaults (session 107)`, fn: () => {
+    ["kite-4-369", "-6 -4 -2 2 4 6", ["()", "()", "()", "()", "()"], -3, [-9, -6, -3], false],
+    ["heart-4-369", "-6 -4 -2 2 4 6", ["()", "()", "()", "()", "()"], -3, [-9, -6, -3], false],
+    ["para-3-3579", "-9 -7 -5 -3 3 5 7 9", ["()", "()", "(-1)", "(1)", "()"], -3, [-9, -7, -5, -3], true, "0.1"],
+  ].map(([id, staff, gaps, center, low, placed, overlap = "0.3333"]) => ({
+    name: `baselines: ${id} exports its staff, ledgers, continued lines, pitch point, stem place and the operator's defaults (sessions 107 and 108)`, fn: () => {
       const config = JSON.parse(readFileSync(path.join(CNB_DIR, "fixtures", `${id}-config.json`), "utf8"));
       const out = CNBLilypond.generate(config);
       const has = line => assert(out.includes(line), `${id}: ${line}`);
@@ -996,7 +984,7 @@ export const tests = [
       has("#(set! cnb:clef-style 'dozenal)");
       has("#(set! cnb:time-signature-size-semitones 12)");
       has(`#(set! cnb:time-signature-centre-semitones ${center})`);
-      has("#(set! cnb:multinote-overlap 0.3333)");
+      has(`#(set! cnb:multinote-overlap ${overlap})`);
       lacks(out, "cnb:keysig-style");   // the engine's own, the scale in seventh chords
       lacks(out, "cnb:stems-behind-heads");
       const heads = [...out.split("#(set! cnb:get-notehead-config")[1].matchAll(/\(shape\s+\. ([^)]+)\)/g)].map(m => m[1]);
@@ -1020,7 +1008,7 @@ export const tests = [
         }
       }
       assert(count >= 2, `expected pre-baked Kite paths, found ${count}`);
-      contains(out, "(moveto 0 0.6667)", "kite-up's toolkit (moveto 0 2) at sps 3");
+      contains(out, "(moveto 0 0.6667)", "kite-down's toolkit (moveto 0 2) at sps 3");
     }},
 
   { name: "sectionA registers paths and hollow cutouts", fn: () => {
@@ -3243,9 +3231,9 @@ export const tests = [
       }
     }},
 
-  // The six oval scores, each as exported and with its one stem line changed
-  // (session 107).
-  ...OVALS.map(id => ({ name: `round trip (engine): joy-to-the-world-${id}.ly engraves at both stem places, engine 1.13.0 or later (session 107)`, fn: async () => {
+  // The nine scores, each as exported and with its one stem line changed
+  // (sessions 107 and 108).
+  ...NOTATIONS.map(id => ({ name: `round trip (engine): joy-to-the-world-${id}.ly engraves at both stem places, engine 1.13.0 or later (sessions 107 and 108)`, fn: async () => {
       const engine = findEngine();
       if (engine.skip) { console.log(`      (skipped: ${engine.skip})`); return; }
       const version = JSON.parse(readFileSync(path.join(engine.dir, "version.json"), "utf8")).version;

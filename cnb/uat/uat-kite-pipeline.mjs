@@ -8,13 +8,14 @@
  * PHASE A — author the system through the set-004/005 editors, from the
  * default config (proving the spec's "design a notation system ... using
  * the assembled UI" step, not just config loading):
- *   A1. Import kite-down.svg and kite-up.svg (toolkit format, pre-baked
- *       data-lilypond-* and stem placemarker rects) via Module 16.
+ *   A1. Import heads/kite-down.svg and heads/kite-up.svg (toolkit format,
+ *       pre-baked data-lilypond-* and the four named stem rects, middle and
+ *       side; session 108) via Module 16.
  *   A2. Select the 3-6-9 staff pattern via Module 13.
  *   A3. Select repeat representation mode via Module 15.
  *   A5. Author the three Kite rules via Module 14 (default → kite-down;
  *       hollow on odd PCs; kite-up on PCs 1,2,5,6,9,10).
- *   A4. Then give the noteheads the Kite colours (skyblue/rose/black,
+ *   A4. Then give the noteheads the Kite colours (black/skyblue/rose,
  *       every 3 semitones) in the notehead panel: a notehead's colour
  *       lives on its rules since session 37.
  *   A6. Export via Module 18 and compare against the fixture-driven
@@ -22,8 +23,7 @@
  *       path definitions, identical Section C (shape, hollow, attachment,
  *       color hex) mapping for all 12 PCs — with the remaining known,
  *       documented import-pipeline divergences pinned literally (no
- *       engine-settings/meta editors; the one-pair minim anchors D6 closed
- *       in session 11, when the kite SVGs gained stem-minim rects). The session-1
+ *       engine-settings/meta editors). The session-1
  *       anchor unit bug D5 is FIXED in session 2: lilypondAnchors are
  *       canonically semitone units and the exporter converts to
  *       staff-space units (÷ sps) at export time.
@@ -218,7 +218,7 @@ await selectNotehead(page, 0);
 for (const name of ["kite-down", "kite-up"]) {
   await page.setInputFiles('#svg-importer-host input[type="file"]', {
     name: `${name}.svg`, mimeType: "image/svg+xml",
-    buffer: await readFile(path.join(ROOT, "cnb", "fixtures", `${name}.svg`)),
+    buffer: await readFile(path.join(ROOT, "cnb", "fixtures", "heads", `${name}.svg`)),
   });
   await page.waitForFunction((n) =>
     document.getElementById("import-status").textContent.includes(`"${n}"`), name);
@@ -232,35 +232,13 @@ check("AUTHOR/import: both kite shapes reach the shared config with pre-baked Li
   norm(cfg.shapes["kite-up"].lilypondHollowPath) === norm(fixtureJson.shapes["kite-up"].lilypondHollowPath) &&
   norm(cfg.shapes["kite-down"].lilypondHollowPath) === norm(fixtureJson.shapes["kite-down"].lilypondHollowPath),
   JSON.stringify(Object.keys(cfg.shapes)));
-check("AUTHOR/import: stem placemarker rects produce native crotchet anchors (0, -180)/(0, 180) — bottom-center of stem-up, top-center of stem-down",
-  cfg.shapes["kite-up"].anchors.crotchetUp.x === 0 &&
-  cfg.shapes["kite-up"].anchors.crotchetUp.y === -180 &&
-  cfg.shapes["kite-up"].anchors.crotchetDown.y === 180,
+// Session 108: the four named stem rects give each kite its middle anchors,
+// the side ones beside them, and both sets in semitones for the export.
+const STEMS = ["anchors", "anchorsPlace", "otherAnchors", "lilypondAnchors", "lilypondOtherAnchors"];
+check("AUTHOR/import: the named stem rects give each kite its stems in the middle and at the side, crotchet and minim, equal to the fixture's",
+  ["kite-up", "kite-down"].every(n => cfg.shapes[n].anchorsPlace === "middle" && !!cfg.shapes[n].otherAnchors &&
+    STEMS.every(f => JSON.stringify(cfg.shapes[n][f]) === JSON.stringify(fixtureJson.shapes[n][f]))),
   JSON.stringify(cfg.shapes["kite-up"].anchors));
-// D6 closed (session 11): the kite SVGs now carry stem-minim-up/-down
-// placemarker rects (the toolkit's optional minim pair) at the engine
-// reference's minim attachment, and the fixture's shapes are rebuilt from
-// these SVGs by cnb/fixtures/rebuild-kite-shapes.mjs — so import reproduces
-// the reference's distinct minim offsets. (Semitone units per the D5 fix:
-// ∓0.73 semitones = the reference's ∓0.365 of the kite's ±2-semitone
-// half width, LilyPond's stem-attachment units — session 33.) Session 72:
-// a repeated minim's stem stands on one head as a crotchet's does, so the
-// minim rects are centred like the crotchet's, x 0.
-check("AUTHOR/import (D6 closed): imported minim anchors equal the fixture's minim anchors, centred (session 72)",
-  cfg.shapes["kite-up"].lilypondAnchors.minimUp.x === 0 &&
-  cfg.shapes["kite-up"].lilypondAnchors.minimDown.x === 0 &&
-  JSON.stringify(cfg.shapes["kite-up"].lilypondAnchors) === JSON.stringify(fixtureJson.shapes["kite-up"].lilypondAnchors) &&
-  JSON.stringify(cfg.shapes["kite-down"].lilypondAnchors) === JSON.stringify(fixtureJson.shapes["kite-down"].lilypondAnchors),
-  JSON.stringify(cfg.shapes["kite-up"].lilypondAnchors));
-// D5 FIXED (session 2): lilypondAnchors are canonically SEMITONE units —
-// 180 native SVG units ÷ 100 units-per-semitone = 1.8 — and the imported
-// shape now agrees with the fixture exactly. The exporter writes it
-// relative to the kite's ±2-semitone extent (→ 0.9, session 33; asserted
-// on the authored export below).
-check("AUTHOR/import (D5 fixed): imported lilypondAnchors agree with the fixture — crotchetUp y = 1.8 semitone units on both",
-  cfg.shapes["kite-up"].lilypondAnchors.crotchetUp.y === 1.8 &&
-  fixtureJson.shapes["kite-up"].lilypondAnchors.crotchetUp.y === 1.8,
-  JSON.stringify(cfg.shapes["kite-up"].lilypondAnchors));
 
 // ── A2: staff pattern 3-6-9 (Module 13) ─────────────────────────────────────
 await openSection(page, "staff");
@@ -317,8 +295,8 @@ check("AUTHOR/rules: 3 rules in the shared config with the Kite match sets (holl
 check("AUTHOR: engine.falseHollow remains at its default (false) — no engine-settings editor exists in the as-built UI (set-005 verified CPE scope: durations + representation mode); the fixture supplies it for the release-gate artifact",
   cfg.engine.falseHollow === false && fixtureJson.engine.falseHollow === true);
 // ── A4: the Kite colours on the noteheads (notehead panel, session 37) ──────
-// Every 3 semitones from C skyblue, from C♯ rose, from D none (black).
-for (const [hex, pcs] of [["#50b4e9", [0, 3, 6, 9]], ["#cc79a7", [1, 4, 7, 10]]]) {
+// Every 3 semitones from C none (black), from C♯ skyblue, from D rose.
+for (const [hex, pcs] of [["#50b4e9", [1, 4, 7, 10]], ["#cc79a7", [2, 5, 8, 11]]]) {
   await selectNotehead(page, pcs[0]);
   for (const pc of pcs.slice(1)) await selectNotehead(page, pc, { add: true });
   await page.evaluate((value) => {
@@ -389,13 +367,20 @@ check("AUTHOR/export: authored colors registered with the exact Kite hexes (symb
   authored.includes(`#(cnb:register-color! 'black-000000 "#000000")`));
 // Session 40: the anchor is the stem's centre, so each attachment is written
 // half the engine's 0.13-staff-space stem outward (0.195 semitones at sps 3,
-// relative to the kite's ±2-semitone extent): the centred crotchet stem is
-// '(0.0975 . 0.9), and since session 72 the minim's, centred too, is the same.
-check("AUTHOR/export (D5, D6 closed): authored attachments emit relative stem-attachment units with the stems centred where the rects put them ('(0.0975 . 0.9)), the minim's as the crotchet's (session 72), as the fixture export does",
-  authored.includes("(cons 'crotchet-up   '(0.0975 . 0.9))") &&
-  authored.includes("(cons 'minim-up      '(0.0975 . 0.9))") &&
-  fixtureExport.includes("(cons 'crotchet-up   '(0.0975 . 0.9))") &&
-  fixtureExport.includes("(cons 'minim-up      '(0.0975 . 0.9))"));
+// relative to the kite's ±2-semitone extent): the up kite's centred stem is
+// '(0.0975 . 0.8334), the minim's as the crotchet's (session 72), and its side
+// stem '(0.9864 . -0.4999) (session 108).
+{
+  const attach = (ly, name) => {
+    const m = ly.match(new RegExp(`#\\(cnb:register-attachment! '${name}-attach[\\s\\S]*?\\n\\n`));
+    return m ? norm(m[0]) : `MISSING ${name}`;
+  };
+  const up = attach(authored, "kite-up");
+  check("AUTHOR/export: each kite's attachment record, both stem places, equals the fixture export's",
+    up.includes("(cons 'crotchet-up '(0.0975 . 0.8334))") && up.includes("(cons 'minim-up '(0.0975 . 0.8334))") &&
+    up.includes("(cons 'crotchet-up '(0.9864 . -0.4999))") &&
+    ["kite-up", "kite-down"].every(n => attach(authored, n) === attach(fixtureExport, n)), up);
+}
 check("AUTHOR/export PIN(no engine/meta editors): authored export omits cnb:false-hollow (engine default #f) and keeps the default config's meta (no meta editor exists to change it); the fixture export sets the Kite values for all three",
   !authored.includes("cnb:false-hollow") &&
   authored.includes('#(set! cnb:file-suffix "-Default48")') &&

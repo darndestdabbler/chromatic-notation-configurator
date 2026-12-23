@@ -8,7 +8,7 @@
  * docs/planning/notehead-first-editor-design.md §6.1 and §7 promise:
  *
  *   - the row count each width gives: the default config on one row at
- *     1440 and two at 1280; Kite on two at both;
+ *     both, Kite, with its clef and signatures, on two at both;
  *   - the page never scrolls sideways;
  *   - the section list shows one panel at a time;
  *   - a chosen Size survives a reload (it is the browser's, in localStorage),
@@ -240,8 +240,9 @@ const visiblePanels = (page) => page.$$eval(".panel", els =>
   [...new Set(els.filter(e => !e.hidden).map(e => e.dataset.panel))]);
 
 // Since session 34 a column is as wide as the engine's ledger, 1.5 notehead
-// widths (it was 2), so both configs fit one row at both widths.
-const EXPECTED_ROWS = { default: { 1440: 1, 1280: 1 }, kite: { 1440: 1, 1280: 1 } };
+// widths (it was 2), so the default fits one row at both widths; since
+// session 108 Kite's clef and key signature take the room of a second.
+const EXPECTED_ROWS = { default: { 1440: 1, 1280: 1 }, kite: { 1440: 2, 1280: 2 } };
 
 for (const [width, height] of [[1440, 900], [1280, 800]]) {
   const { context, page } = await openApp(width, height);
@@ -612,12 +613,16 @@ for (const [width, height] of [[1440, 900], [1280, 800]]) {
     }
 
     // ── The Clef and Key signature previews at work (session 30) ──
-    // Kite has neither, so its panel shots above draw three bare columns.
-    // Here Kite gets a glyph clef, then keys and a signature for a key
-    // chosen on the canvas, and each panel's partial staff must draw its
-    // gutter before it is shot.
-    await page.setInputFiles("#open-file", KITE);
-    await page.waitForFunction(() => document.getElementById("topbar-status").textContent.startsWith("Opened"));
+    // Here Kite without its clef and key signature gets a glyph clef, then
+    // keys and a signature for a key chosen on the canvas, and each panel's
+    // partial staff must draw its gutter before it is shot.
+    const plainKite = JSON.parse(await readFile(KITE, "utf8"));
+    delete plainKite.clef;
+    delete plainKite.keys;
+    await page.setInputFiles("#open-file", {
+      name: "kite-plain.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(plainKite), "utf8"),
+    });
+    await page.waitForFunction(() => document.getElementById("topbar-status").textContent === "Opened kite-plain.json");
     const gutterWidth = (host, col) => page.evaluate(([h, c]) => {
       const el = document.querySelector(`#${h} .cnb-pvd-partial .${c}`);
       return el ? el.getBoundingClientRect().width : 0;
@@ -684,11 +689,12 @@ for (const [width, height] of [[1440, 900], [1280, 800]]) {
     await openSection(page, "staff");
 
     // ── The checks list speaks to a designer (session 31, mock-up 4) ──
-    // Kite with keys on, C and A minor defined (the same notes) and a rule
+    // The same plain Kite with keys on, C and A minor defined (the same notes) and a rule
     // for A minor only: the engraving cannot tell the two keys apart
     // (session 34), so the one warning says so in a designer's words, and
     // its link opens the Key signature section.
-    const kiteInG = JSON.parse(await readFile(KITE, "utf8"));
+    // The signature is off: its stacked kites touch, a warning of their own.
+    const kiteInG = structuredClone(plainKite);
     kiteInG.keys = { ...(kiteInG.keys || {}), enabled: true, definitions: [
       { name: "C", pitchClasses: [0, 2, 4, 5, 7, 9, 11] },
       { name: "A minor", pitchClasses: [9, 11, 0, 2, 4, 5, 7] },

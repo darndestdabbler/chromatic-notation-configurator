@@ -6,7 +6,8 @@
        kite-up.svg: the engine's shared center-top attachment puts stems at
        the same points for both orientations.
        Session 11 (audit H2): the data-lilypond-* values are the toolkit's own
-       output for these paths (SEMITONE units, Y up); see kite-up.svg. -->
+       output for these paths (SEMITONE units, Y up); see kite-up.svg.
+       Since session 108 the source of the built-in kite-down. -->
   <g id="layer1">
     <rect id="stem-down" x="-10" y="180" width="20" height="350" style="fill:#00FFFF;stroke:none"/>
     <rect id="stem-up" x="-10" y="-530" width="20" height="350" style="fill:#FF00FF;stroke:none"/>

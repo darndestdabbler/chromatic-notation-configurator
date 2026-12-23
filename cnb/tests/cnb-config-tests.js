@@ -7,6 +7,8 @@ import { CNBConfig } from "../src/cnb-config.js";
 import { CNBLedgerSet } from "../src/cnb-ledger-set.js";
 
 const KITE_FIXTURE = new URL("../fixtures/kite-4-369-config.json", import.meta.url);
+/** Black, sky blue, puce and royal blue: the reference notations' colours, from C. */
+const FOUR_COLOURS = ["#000000", "#50b4e9", "#cc79a7", "#725def"];
 
 function assert(condition, message) {
   if (!condition) throw new Error(message || "Assertion failed");
@@ -446,7 +448,9 @@ export const tests = [
       }
     }
     const looks = (rules) => rules.map(r => [r.match, r.apply]);
-    deepEq(looks(out.noteheadRules), looks(converted.noteheadRules), "the converted fixture's rules, in order");
+    const own = converted.noteheadRules, isColour = r => Object.keys(r.apply).join() === "color";
+    deepEq(looks(out.noteheadRules), looks([...own.filter(isColour), ...own.filter(r => !isColour(r))]),
+      "the fixture's rules, the colours below the others");
   }},
   { name: "createDefault: the engine has no useAccessibleColors (retired, session 37)", fn: () => {
     assert(!("useAccessibleColors" in CNBConfig.createDefault().engine), "retired");
@@ -1577,26 +1581,40 @@ export const tests = [
     assert(!CNBConfig.validate(cfg).errors.some(e => e.includes("beyondStaff")), "a warning, not an error");
   }},
 
-  // The six oval reference notations (session 107): the operator's new oval,
-  // and the defaults of 2026-12-23.
-  ...[["oval-4-369", [3, 6, 9], 4.2533, 0], ["oval-3-369", [3, 6, 9], 3.19, 0], ["oval-2-3579", [3, 5, 7, 9], 2.1267, 0],
-    ["oval-3-3579", [3, 5, 7, 9], 3.19, -50], ["oval-3-48", [4, 8], 3.19, -50], ["oval-4-48", [4, 8], 4.2533, 0],
-  ].map(([id, pattern, height, referenceY]) => ({
-    name: `the ${id} fixture (session 107): four colours by three fills on heads with both stem places, and the operator's defaults`, fn: () => {
+  // The nine reference notations (sessions 107 and 108): the operator's
+  // heads, and the defaults of 2026-12-23. Each row: its name, staff, head's
+  // height, width over height and pitch point, its colours and its heads,
+  // each repeating from C, and how far its repeated heads overlap.
+  ...[
+    ["oval-4-369", "Oval-4-369", [3, 6, 9], 4.2533, 1, 0, FOUR_COLOURS, ["split", "backslash"], 1 / 3],
+    ["oval-3-369", "Oval-3-369", [3, 6, 9], 3.19, 450.056 / 319, 0, FOUR_COLOURS, ["split", "backslash"], 1 / 3],
+    ["oval-2-3579", "Oval-2-3579", [3, 5, 7, 9], 2.1267, 450.056 / 319, 0, FOUR_COLOURS, ["split", "backslash"], 1 / 3],
+    ["oval-3-3579", "Oval-3-3579", [3, 5, 7, 9], 3.19, 1, -50, FOUR_COLOURS, ["split", "backslash"], 1 / 3],
+    ["oval-3-48", "Oval-3-48", [4, 8], 3.19, 450.056 / 319, -50, FOUR_COLOURS, ["split", "backslash"], 1 / 3],
+    ["oval-4-48", "Oval-4-48", [4, 8], 4.2533, 450.056 / 319, 0, FOUR_COLOURS, ["split", "backslash"], 1 / 3],
+    ["kite-4-369", "Kite 4-369 (Configurator)", [3, 6, 9], 4, 1, 0, FOUR_COLOURS.slice(0, 3), null, 1 / 3],
+    ["heart-4-369", "Heart-4-369", [3, 6, 9], 4, 450.878 / 400, 0, FOUR_COLOURS, ["left", "right"], 1 / 3],
+    ["para-3-3579", "Para-3-3579", [3, 5, 7, 9], 3, 1, -50, FOUR_COLOURS, ["split", "backslash"], 0.1],
+  ].map(([id, configName, pattern, height, widthRatio, referenceY, colours, hollows, overlap]) => ({
+    name: `the ${id} fixture (sessions 107 and 108): its colours and fills from a solid black C, on heads with both stem places, and the operator's defaults`, fn: () => {
       const cfg = JSON.parse(readFileSync(new URL(`../fixtures/${id}-config.json`, import.meta.url), "utf8"));
       const { valid, errors, warnings } = CNBConfig.validate(cfg);
       assert(valid && warnings.length === 0, `valid: ${[...errors, ...warnings].join("; ")}`);
-      eq(cfg.meta.configName, `O${id.slice(1)}`, "its name");
+      eq(cfg.meta.configName, configName, "its name");
       deepEq(cfg.staff.semitonePattern, pattern, "its staff");
       const looks = [...Array(12).keys()].map(pc => CNBConfig.resolveNotehead(cfg, pc, "crotchet", null));
-      deepEq(looks.map(l => l.color), [...Array(12).keys()].map(pc => ["#000000", "#50b4e9", "#cc79a7", "#725def"][pc % 4]), "colours");
-      deepEq(looks.map(l => (l.hollow ? l.shape.split("-").pop() : "solid")),
-        [...Array(12).keys()].map(pc => ["solid", "split", "backslash"][pc % 3]), "fills");
+      deepEq(looks.map(l => l.color || "#000000"), [...Array(12).keys()].map(pc => colours[pc % colours.length]), "colours");
+      if (hollows) {
+        deepEq(looks.map(l => (l.hollow ? l.shape.split("-").pop() : "solid")),
+          [...Array(12).keys()].map(pc => ["solid", ...hollows][pc % 3]), "fills");
+      } else {
+        deepEq(looks.map(l => `${l.shape} ${l.hollow ? "hollow" : "solid"}`),
+          [...Array(12).keys()].map(pc => ["kite-down solid", "kite-up hollow", "kite-up solid", "kite-down hollow"][pc % 4]), "the kites");
+      }
       deepEq(Object.keys(cfg.shapes).sort(), [...new Set(looks.map(l => l.shape))].sort(), "only the shapes its rules name");
       for (const [name, shape] of Object.entries(cfg.shapes)) {
         eq(shape.semitoneHeight, height, `${name}: its height`);
-        if (["oval-4-369", "oval-3-3579"].includes(id)) approx(shape.naturalWidth, shape.naturalHeight, `${name}: as wide as it is tall`, 1);
-        else approx(shape.naturalWidth / shape.naturalHeight, 450.056 / 319, `${name}: the operator's proportions`, 1e-3);
+        approx(shape.naturalWidth / shape.naturalHeight, widthRatio, `${name}: its proportions`, 1e-3);
         eq(shape.reference ? shape.reference.y : 0, referenceY, `${name}: its pitch point`);
         assert(CNBConfig.hasTwoStemPlaces(shape), `${name}: both stem places`);
       }
@@ -1604,12 +1622,12 @@ export const tests = [
       eq(cfg.engine.falseHollow, true, "false hollows");
       assert(!("stemsBehindHeads" in cfg.engine), "no retired setting (session 105)");
       eq(cfg.durations.representationMode, "repeat", "repeated heads");
-      approx(cfg.durations.repeatOverlap, 1 / 3, "overlapping by a third");
+      approx(cfg.durations.repeatOverlap, overlap, "their overlap");
       deepEq(cfg.timeSignature, { sizeSemis: 12, anchor: "bottom", anchorSemi: pattern[0] }, "an octave high on the lowest line");
       eq(cfg.clef.enabled && cfg.clef.glyphs[cfg.clef.active].kind, "dozenal", "the dozenal clef");
       eq(cfg.keys.enabled && cfg.keys.keySignature.enabled && cfg.keys.keySignature.stacking, "degrees", "the scale in seventh chords");
       // In the staff's middle gap every note touches a line or has a ledger;
-      // on 4-369 C alone floats, so it needs none to be told apart.
+      // where C alone floats it needs none to be told apart.
       const head = CNBLedgerSet.nominalHead(cfg);
       const below = Math.max(...pattern), above = Math.min(...pattern) + 12;
       const afloat = [];
@@ -1617,8 +1635,9 @@ export const tests = [
         const touches = s + head.bottom <= below || s + head.top >= above;
         if (!touches && CNBLedgerSet.ledgersFor(cfg, [s], { minSemi: 0, maxSemi: 24 }).length === 0) afloat.push(s);
       }
-      deepEq(afloat, id === "oval-4-369" ? [12] : [], "the notes that float in the gap");
-      if (id === "oval-4-369") deepEq(cfg.ledgers.templates, [], "no gap ledgers");
+      const bare = ["oval-4-369", "kite-4-369", "heart-4-369"].includes(id);
+      deepEq(afloat, bare ? [12] : [], "the notes that float in the gap");
+      if (bare) deepEq(cfg.ledgers.templates, [], "no gap ledgers");
       const { beyondStaff, reveal, floating, gapLedgersHold, lineStyle } = cfg.ledgers;
       deepEq({ beyondStaff, reveal, floating, gapLedgersHold, lineStyle },
         { beyondStaff: "octave-pattern", reveal: "group", floating: "next-group", gapLedgersHold: true, lineStyle: "staff" },

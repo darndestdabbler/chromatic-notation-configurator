@@ -2531,10 +2531,11 @@ cnb/
 │   ├── shapes/ovals/            The built-in ovals at five angles and build-ovals.mjs, which writes them (session 84)
 │   └── fonts/                   The Oswald label font; the clef glyphs' licences
 │
-├── fixtures/                    The reference notations' configs (Kite 4-369, Oval-4-369,
-│                                Oval-3-369, Oval-2-3579, Oval-3-3579, Oval-3-48, Oval-4-48,
-│                                each with "octave-pattern"), their export baselines and
-│                                scores, the ovals' SVGs (heads/, session 107), the preview
+├── fixtures/                    The reference notations' configs (Oval-4-369, Oval-3-369,
+│                                Oval-2-3579, Oval-3-3579, Oval-3-48, Oval-4-48, Kite 4-369,
+│                                Heart-4-369, Para-3-3579, each with "octave-pattern"),
+│                                their export baselines and scores, their heads' SVGs
+│                                (heads/, sessions 107 and 108), the preview
 │                                and key-signature hash baselines, and lines-beyond-the-staff.json
 │                                with lines-beyond-the-staff.mjs, which writes it (session 94)
 │

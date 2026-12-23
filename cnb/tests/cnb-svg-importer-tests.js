@@ -935,14 +935,14 @@ export const tests = [
       assert(shape.lilypondPath === CNBScheme.path(LY_NOTEHEAD, "t"), "notehead-mode data used: " + JSON.stringify(shape.lilypondPath));
       assert(warnings.some(w => /data-lilypond-glyph on #notehead ignored/.test(w)), "warned: " + warnings.join("; "));
     }},
-  { name: "fixtures/kite-*.svg import to exactly the Kite config's shapes (rebuilt from them, session 11)", fn: () => {
-      const shapes = JSON.parse(readFileSync(path.join(FIXTURES, "kite-4-369-config.json"), "utf8")).shapes;
+  { name: "fixtures/kite-*.svg import to exactly the built-in kites (Kite 4-369's heads until session 108)", fn: () => {
+      const shapes = { "kite-up": CNBBuiltinShapes.get("kite-up"), "kite-down": CNBBuiltinShapes.get("kite-down") };
       for (const name of ["kite-up", "kite-down"]) {
         const doc = parseSvgDocument(readFileSync(path.join(FIXTURES, `${name}.svg`), "utf8"));
         const { shape, error } = CNBSvgImporter.buildShape(CNBSvgImporter.extract(doc), shapes[name].displayName);
         assert(error === null, `${name}: no error: ${error}`);
         assert(JSON.stringify(shape) === JSON.stringify(shapes[name]),
-          `${name}: imported shape ${JSON.stringify(shape)} differs from the config's ${JSON.stringify(shapes[name])}`);
+          `${name}: imported shape ${JSON.stringify(shape)} differs from the built-in ${JSON.stringify(shapes[name])}`);
       }
     }},
   { name: "fixtures/kite-up.svg carries toolkit (semitone-unit) path data: SVG units ÷ 100, Y up", fn: () => {
@@ -972,11 +972,11 @@ export const tests = [
       approx(pixelHeight, 4 * pxPerSemi, "4 semitones tall", 1e-9);
       approx(pixelWidth, 4 * pxPerSemi, "as wide as it is tall (400.029 of 400 units)", 0.01);
     }},
-  // The six ovals' heads (session 107), written by the toolkit's 1.2.0 with
-  // the four named stems.
-  { name: "fixtures/heads: every head of the six oval configs imports to exactly its config's shape, both stem places named, but for the pitch point the notehead panel sets", fn: () => {
+  // The reference notations' heads (sessions 107 and 108), written by the
+  // toolkit's 1.2.0 with the four named stems.
+  { name: "fixtures/heads: every head of the nine reference configs imports to exactly its config's shape, both stem places named, but for the pitch point the notehead panel sets", fn: () => {
       const seen = new Set();
-      for (const id of ["oval-4-369", "oval-3-369", "oval-2-3579", "oval-3-3579", "oval-3-48", "oval-4-48"]) {
+      for (const id of ["oval-4-369", "oval-3-369", "oval-2-3579", "oval-3-3579", "oval-3-48", "oval-4-48", "kite-4-369", "heart-4-369", "para-3-3579"]) {
         const { shapes } = JSON.parse(readFileSync(path.join(FIXTURES, `${id}-config.json`), "utf8"));
         for (const [name, want] of Object.entries(shapes)) {
           seen.add(name);
@@ -990,7 +990,7 @@ export const tests = [
           assert(shape.anchorsPlace === "middle" && shape.otherAnchors, `${name}: stems in the middle, and for the side`);
         }
       }
-      assert(seen.size === 10, `ten heads: ${[...seen].join()}`);
+      assert(seen.size === 16, `sixteen heads: ${[...seen].join()}`);
     }},
   { name: "fixtures/oval-3-3579.svg as imported measures 3 semitones tall and as wide in the preview, its stems starting at the hole (session 83)", fn: () => {
       const { shape } = CNBSvgImporter.parseSvgText(

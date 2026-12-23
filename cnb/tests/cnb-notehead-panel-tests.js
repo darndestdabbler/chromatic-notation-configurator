@@ -258,7 +258,7 @@ export const tests = [
 
   { name: "summary: the look in words, with the colour's nearest name or black", fn: () => {
       const kite = fixture("kite-4-369-config.json");
-      eq(P.summary(kite, I.lookTable(kite)[1]), "kite up · hollow · puce", "Kite C♯");
+      eq(P.summary(kite, I.lookTable(kite)[1]), "kite up · hollow · sky blue", "Kite C♯");
       const def = CNBConfig.createDefault();
       eq(P.summary(def, I.lookTable(def)[0]), "crotchet minim · solid · black", "default C");
     }},
@@ -324,7 +324,7 @@ export const tests = [
         eq(colourOf(h.config, 0), "#cc79a7", "C is puce");
         byData(h.api.root, "cnb-nhp-swatch", "data-color", "none").onclick();
         eq(colourOf(h.config, 0), null, "C has no colour");
-        eq(colourOf(h.config, 3), "#50b4e9", "D♯ keeps its colour");
+        eq(colourOf(h.config, 4), "#50b4e9", "E keeps its colour");
         assert(byData(h.api.root, "cnb-nhp-swatch", "data-color", "none").className.includes(" on"), "None shown on");
       });
     }},

@@ -1,6 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="-200 -200 400 400">
   <!-- Session-set 007: Kite (up) notehead in music-glyph-toolkit output format,
-       for authoring the Kite 4-369 system through the Module 16 SVG importer.
+       for authoring the Kite 4-369 system through the Module 16 SVG importer;
+       since session 108 the source of the built-in kite-up, and Kite 4-369's
+       heads are heads/kite-up.svg and heads/kite-down.svg.
        Geometry matches the engine repo's cnb:kite-base-shape (kite pointing up,
        4 semitones tall, 100 SVG units per semitone).
        Session 11 (audit H2): the data-lilypond-* values are the toolkit's own
@@ -12,9 +14,7 @@
        repeated minim's stem stands on one head as a crotchet's does, so the
        minim rects, at x -/+73 SVG units to suit the old placement across the
        group, are centred like the crotchet's. The rects' ends, y -/+180 SVG
-       units (+/-1.8 semitones), are where the stems start.
-       cnb/fixtures/rebuild-kite-shapes.mjs rebuilds kite-4-369-config.json's
-       shapes from this file through the importer. -->
+       units (+/-1.8 semitones), are where the stems start. -->
   <g id="layer1">
     <rect id="stem-down" x="-10" y="180" width="20" height="350" style="fill:#00FFFF;stroke:none"/>
     <rect id="stem-up" x="-10" y="-530" width="20" height="350" style="fill:#FF00FF;stroke:none"/>

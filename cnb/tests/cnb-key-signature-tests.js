@@ -96,7 +96,9 @@ const STYLES_BASELINE = path.join(FIXTURES, "key-signature-styles-baseline.json"
 // card's own background; the export probes matched their hashes. In session
 // 107 the Oval-4-369 probes were re-captured in both files, drawn and
 // exported, when the notation was rebuilt on the operator's new oval; every
-// other probe matched its hash.
+// other probe matched its hash. In session 108 the Kite 4-369 probes were, in
+// both files, drawn and exported, when it took the operator's new kites, a C
+// solid black, the clef and the time signature; every other probe matched.
 
 /** The keys each probe draws: name, pitch classes and tonic. */
 const SIGNATURE_KEYS = [
@@ -681,6 +683,8 @@ export const tests = [
           config.keys.enabled = true;
           config.keys.definitions = CNBConfig.clone([C_MAJOR, G, BF]);
           config.keys.keySignature.enabled = true;
+          config.clef.enabled = false;                 // each case names its clef
+          config.timeSignature = CNBConfig.createDefault().timeSignature;
         } else {
           config = keysigConfig([C_MAJOR, G, BF]);
         }
@@ -1096,9 +1100,10 @@ export const tests = [
         ["default", "acc-every", "B♭ major", "04b9d0377d9eafe47fdbbdb83bea479ead9808dab99e4022d61585e7a51e0727"],
         ["default", "acc-octave", "C♯ major", "ed7979f605b289c8389caf5c863f69bff5b4dc09f76a257d276d99fb2e981da5"],
         // Kite's re-captured in session 89, when the fixture lost its ledger line, and in
-        // session 94, when it took the staff extensions (ledgers.beyondStaff "octave-pattern").
-        ["kite", "acc-bottom", "C♯ major", "a7154b1c5cfe3f7997b3d99234292ae6c31afe57c9c4e5cb43d6f15cca973e56"],
-        ["kite", "acc-sized", "E♭ minor", "0251c0385fdd15f011bc1364ecb2dd90b2a99a2b1283d3338d3be72827cd96a7"],
+        // session 94, when it took the staff extensions (ledgers.beyondStaff "octave-pattern"),
+        // and with its export below in session 108, when it took its new heads and colours.
+        ["kite", "acc-bottom", "C♯ major", "edaa52a97a47fa2e9a50d72de4617eb23e1994ec39a5bd1878a7204756dbc9bb"],
+        ["kite", "acc-sized", "E♭ minor", "9769d80f306dee1fb3c2bf8ce98179307d23aac2a1a61f63920a4baf15d040bd"],
         ["twinline", "acc-middle", "D major", "2e2fa258b5c4b7ab395853eb1aed0a6dadc8dedc3d82f6a23062cd52714eab28"],
         ["clairnote-dn", "acc-every", "B♭ major", "257d34c44fc987a0198aa02439cccbe9d27c40035eea8bbd313f9d41f4e92171"],
         ["default", "chords-looks", "D major", "8fc1eb1c19f616faeff43f9b67d95bc9276128338a32951ee9abe223ee499504"],
@@ -1117,7 +1122,7 @@ export const tests = [
         // session 94, when it took the staff extensions in their place; and in session 96,
         // when they split into the gap ledgers and engine 1.11.0's continued lines. All three
         // were re-captured in session 106, when the header began naming the engine it needs.
-        ["kite", "acc-sized", "e6f5bf62b4130a1c04b07ad3244b398e2db44376ed610b966a96297d2d7db953"],
+        ["kite", "acc-sized", "c6d2dda6718252fe2bc60c971da34b68879a969caecd2386c7536ab1538a6aa5"],
         ["twinline", "acc-middle", "938371e6c0786503de3dd8ecbcb483cb19afb51a137fadcf56911aac25907e35"],
       ]) {
         const ly = CNBLilypond.generate(saved(source, variant)).replace(/^%% Date: .*$/m, "");
