@@ -40,6 +40,17 @@
  *     staff canvas beside the repeat choice, and it rides through the editor
  *     state and the durations slice unchanged, as `representationMode` does.
  *
+ *   - The stems' place (session 105): a shape whose SVG has stems for two
+ *     places carries both sets of anchors (session 104). Where every shape a
+ *     notehead rule names does, the editor offers Stem, Middle or Side, and a
+ *     pick puts the stems of every such shape there (withStemPlace), reported
+ *     as the slice `shapes`. The place is the shapes', not a setting, so
+ *     nothing of it is in the editor state.
+ *   - `falseHollowColor` (session 105), what fills a false hollow on the
+ *     engraved page, shows only while False hollow is on. The retired
+ *     `stemsBehindHeads` is dropped when the engine slice is built: every
+ *     stem is drawn behind its noteheads.
+ *
  * Exporter effect of `representationMode` (LY spec §6.1, wired in Module 11
  * `CNBLilypond.sectionC`): "repeat" → every Section C clause carries
  * `(repeat . #t)` (longer durations are engraved by repeating the same
@@ -67,7 +78,7 @@
  *     definitions:        [...],                    // read-only passthrough
  *     representationMode: "shape" | "repeat",       // passthrough (session 36)
  *     repeatOverlap:      number | undefined,        // passthrough (session 58)
- *     engine:             { lilypondVersion, falseHollow, stemsBehindHeads,
+ *     engine:             { lilypondVersion, falseHollow, falseHollowColor,
  *                           defaultMagnify, indent, collisionThreshold }
  *   }
  *
@@ -76,7 +87,9 @@
  * (onclick/oninput/onchange) so the whole UI is exercisable in Node against
  * a stub document, and reports every state change through
  * onChange({ durations, engine }, state) where the slices are ready
- * `config.durations` / `config.engine` objects. Hosts own layout and
+ * `config.durations` / `config.engine` objects; a Stem pick adds `shapes`,
+ * the whole `config.shapes`. The editor reads the shapes and the rules from
+ * the config it is given, so a host re-mounts it when either changes. Hosts own layout and
  * styling via the .cnb-cpe-* class hooks.
  *
  * Dependencies: Module A (validation pass-through and config plumbing).
@@ -100,7 +113,7 @@ import { CNBCard } from "../src/cnb-card.js";
 const ENGINE_DEFAULTS = {
   lilypondVersion: "2.24.2",
   falseHollow: false,
-  stemsBehindHeads: false,
+  falseHollowColor: "#ffffff",
   defaultMagnify: "7/4",
   indent: 0,
   collisionThreshold: 2,
@@ -120,9 +133,57 @@ function isValidMagnify(str) {
   return !!frac && Number(frac[2]) !== 0;
 }
 
+/** True for a shape with stems for both places (session 104). */
+function hasTwoStemPlaces(shape) {
+  return !!(shape && shape.anchors && shape.otherAnchors &&
+    (shape.anchorsPlace === "middle" || shape.anchorsPlace === "side"));
+}
+
 export const CNBCommonPropsEditor = {
 
   ENGINE_DEFAULTS,
+
+  /**
+   * The Stem choice a config offers (session 105): null unless every shape a
+   * notehead rule names has stems for both places; else { place }, "middle"
+   * or "side" where all of them have their stems, null where they differ.
+   * @param {object} config
+   * @returns {{place: "middle"|"side"|null}|null}
+   */
+  stemChoice(config) {
+    const names = new Set((config.noteheadRules || [])
+      .map(r => r.apply && r.apply.shape).filter(Boolean));
+    const shapes = [...names].map(name => (config.shapes || {})[name]);
+    if (shapes.length === 0 || !shapes.every(hasTwoStemPlaces)) return null;
+    const places = new Set(shapes.map(s => s.anchorsPlace));
+    return { place: places.size === 1 ? shapes[0].anchorsPlace : null };
+  },
+
+  /**
+   * The shapes with every two-place shape's stems at a place (session 105):
+   * one whose anchors are at the other place has its two sets swapped, the
+   * SVG's and LilyPond's alike. Every other shape is as it was. Pure.
+   * @param {object} shapes  config.shapes
+   * @param {"middle"|"side"} place
+   * @returns {object} a new config.shapes
+   */
+  withStemPlace(shapes, place) {
+    if (place !== "middle" && place !== "side") {
+      throw new Error(`Invalid stem place ${JSON.stringify(place)} — must be "middle" or "side"`);
+    }
+    const out = deepClone(shapes || {});
+    for (const shape of Object.values(out)) {
+      if (!hasTwoStemPlaces(shape) || shape.anchorsPlace === place) continue;
+      [shape.anchors, shape.otherAnchors] = [shape.otherAnchors, shape.anchors];
+      // A set without LilyPond's points is null: the export then converts
+      // the SVG's.
+      const lilypond = shape.lilypondAnchors ?? null;
+      shape.lilypondAnchors = shape.lilypondOtherAnchors ?? null;
+      shape.lilypondOtherAnchors = lilypond;
+      shape.anchorsPlace = place;
+    }
+    return out;
+  },
 
   /**
    * Build a ready `config.durations` slice (plan §4.8) from editor state.
@@ -168,7 +229,7 @@ export const CNBCommonPropsEditor = {
     return {
       lilypondVersion: e.lilypondVersion,
       falseHollow: !!e.falseHollow,
-      stemsBehindHeads: !!e.stemsBehindHeads,
+      falseHollowColor: e.falseHollowColor ?? ENGINE_DEFAULTS.falseHollowColor,
       defaultMagnify: e.defaultMagnify,
       indent: e.indent,
       collisionThreshold: e.collisionThreshold,
@@ -221,7 +282,7 @@ export const CNBCommonPropsEditor = {
    * editor is fully drivable in Node tests via a stub document.
    *
    * @param {HTMLElement} container
-   * @param {{config?:object, onChange?:(slices:{durations:object,engine:object}, state:object)=>void}} [opts]
+   * @param {{config?:object, onChange?:(slices:{durations:object,engine:object,shapes?:object}, state:object)=>void}} [opts]
    *        `config` seeds the editor state and is the base for the validation
    *        pass-through (defaults to CNBConfig.createDefault()).
    * @returns {{root:HTMLElement, getState:()=>object, getDurations:()=>object,
@@ -256,12 +317,14 @@ export const CNBCommonPropsEditor = {
     const valueFrom = (e, input) =>
       (e && e.target && e.target.value !== undefined) ? e.target.value : input.value;
 
-    const changed = () => {
+    // extra: { shapes } when the Stem choice swaps the stems' sets.
+    const changed = (extra) => {
       redraw();
       onChange(
         {
           durations: CNBCommonPropsEditor.buildDurations(state),
           engine: CNBCommonPropsEditor.buildEngine(state),
+          ...extra,
         },
         deepClone(state)
       );
@@ -299,6 +362,15 @@ export const CNBCommonPropsEditor = {
       row.appendChild(el("span", "cnb-cpe-engine-label", labelText));
       row.appendChild(control);
       row.appendChild(el("span", "cnb-cpe-badge", badgeText));
+      return row;
+    }
+
+    /** A row with a plain note where the others have their export badge. */
+    function noteRow(labelText, fieldClass, control, note) {
+      const row = el("div", "cnb-cpe-engine-row " + fieldClass);
+      row.appendChild(el("span", "cnb-cpe-engine-label", labelText));
+      row.appendChild(control);
+      if (note) row.appendChild(el("span", "cnb-cpe-note", note));
       return row;
     }
 
@@ -344,21 +416,43 @@ export const CNBCommonPropsEditor = {
         }),
         "always emitted — the \\version header"));
 
+      // The stems' place (session 105), where every shape in use has both.
+      const stem = CNBCommonPropsEditor.stemChoice(baseConfig);
+      if (stem) {
+        const options = el("div", "cnb-cpe-stem-options");
+        for (const [place, text] of [["middle", "Middle"], ["side", "Side"]]) {
+          const on = place === stem.place;
+          const button = el("button", "cnb-cpe-mode-option cnb-cpe-stem-option" + (on ? " selected" : ""), text);
+          button.type = "button";
+          button.setAttribute("data-place", place);
+          button.setAttribute("aria-pressed", String(on));
+          button.onclick = () => {
+            if (on) return;
+            baseConfig.shapes = CNBCommonPropsEditor.withStemPlace(baseConfig.shapes, place);
+            changed({ shapes: deepClone(baseConfig.shapes) });
+          };
+          options.appendChild(button);
+        }
+        wrap.appendChild(noteRow("Stem", "cnb-cpe-row-stem-place", options,
+          stem.place ? "" : "The shapes in use differ"));
+      }
+
       wrap.appendChild(engineRow("False hollow", "cnb-cpe-row-false-hollow",
         boolInput("cnb-cpe-false-hollow", !!state.engine.falseHollow, (v) => {
           state.engine.falseHollow = v; changed();
         }),
         emitBadge("falseHollow")));
 
-      // Session 99: engine 1.12.0's cnb:stems-behind-heads.
-      wrap.appendChild(engineRow("Stems behind noteheads", "cnb-cpe-row-stems-behind-heads",
-        boolInput("cnb-cpe-stems-behind-heads", !!state.engine.stemsBehindHeads, (v) => {
-          state.engine.stemsBehindHeads = v; changed();
-        }),
-        emitBadge("stemsBehindHeads")));
-      wrap.appendChild(el("div", "cnb-cpe-hint cnb-cpe-stems-behind-heads-hint",
-        "Each stem is drawn under its notehead instead of over it, so a stem " +
-        "anchored at a notehead's centre is then hidden by the notehead."));
+      // What fills the hollow on the engraved page (session 105).
+      if (state.engine.falseHollow) {
+        const color = el("input", "cnb-cpe-false-hollow-color");
+        color.type = "color";
+        color.value = state.engine.falseHollowColor;
+        // Applied once, when the picker closes, as the noteheads' colours are.
+        color.onchange = (e) => { state.engine.falseHollowColor = valueFrom(e, color); changed(); };
+        wrap.appendChild(noteRow("Hollow colour", "cnb-cpe-row-false-hollow-color", color,
+          "The colour of the page the score is printed on"));
+      }
 
       wrap.appendChild(engineRow("Default magnify", "cnb-cpe-row-magnify",
         textInput("cnb-cpe-default-magnify", state.engine.defaultMagnify, (v) => {

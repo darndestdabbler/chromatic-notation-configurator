@@ -9,6 +9,7 @@ import { CNBGrid } from "../src/cnb-grid.js";
 import { CNBNotehead } from "../src/cnb-notehead.js";
 import { CNBLilypond } from "../src/cnb-lilypond.js";
 import { findEngine, measureStems } from "./engine-probe.js";
+import { withSvgStub } from "./svg-stub.js";
 
 function assert(condition, message) {
   if (!condition) throw new Error(message || "Assertion failed");
@@ -282,6 +283,30 @@ export const tests = [
       const down = CNBStem.geometry(cfg, { ...opts, direction: "down", duration: "minim", scaleX: 3, headOffsets: [-12, 12] });
       approx(down.x, 50 - 12 + -6 * 3, "scaleX composes with the chosen head's offset");
     }},
+
+  { name: "render: a stem without noteheads is a plain line, and without geometry nothing", fn: () => withSvgStub(svg => {
+      eq(CNBStem.render(svg, null), null, "no geometry");
+      eq(svg.children.length, 0, "nothing drawn");
+      const line = CNBStem.render(svg, { x: 10, y1: 90, y2: 20, thickness: 4 });
+      eq(svg.children.length, 1, "the line alone");
+      eq(line.getAttribute("mask"), null, "no mask");
+    })},
+
+  { name: "render: noteheads mask the stem without moving its ends; one mask id for one drawing, another for another (session 105)", fn: () => withSvgStub(svg => {
+      const geo = { x: 10, y1: 90, y2: 20, thickness: 4 };
+      const head = { shape: { svgPath: "M -5 -5 H 5 V 5 H -5 Z" }, x: 10, y: 90, scaleX: 2, scaleY: 1 };
+      const ids = [[head], [head], [{ ...head, y: 80 }]].map(heads => {
+        const line = CNBStem.render(svg, geo, heads);
+        eq(["x1", "x2", "y1", "y2", "stroke-width"].map(k => line.getAttribute(k)).join(" "), "10 10 90 20 4", "the geometry's line");
+        return line.getAttribute("mask");
+      });
+      const [mask, line] = svg.children;
+      eq(mask.tag + " " + line.tag, "mask line", "the mask before the line");
+      eq(mask.getAttribute("maskUnits"), "userSpaceOnUse", "in the drawing's units");
+      eq(mask.children[1].getAttribute("transform"), "translate(10,90) scale(2,1)", "the notehead's place and size");
+      eq(ids[0], ids[1], "the same drawing, the same id");
+      assert(ids[2] !== ids[0], "another drawing, another id");
+    })},
 ];
 
 /** The grid a card draws on (default 4-8: 16 px per semitone, 64 px per staff space, middle line at semitone 12). */

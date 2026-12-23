@@ -42,7 +42,9 @@ const PREVIEW_BASELINE = path.join(FIXTURES, "preview-baseline.json");
 // after the staff's start with its padding on its right only; and in session
 // 89 the Kite 4-369 probe, when the fixture lost its ledger line; and in
 // session 99 every probe, when the cards came to draw each stem over its
-// noteheads, after them, as the engine layers it.
+// noteheads, after them, as the engine layers it; and in session 105 every
+// probe, when each stem went under its noteheads, clipped to the outside of
+// their outlines, and a hollow took the card's own background.
 
 /** The 013 Twinline-like map (design §1.1) — five shared pairs. */
 export const TWINLINE_PITCH_AXIS = {
@@ -253,6 +255,24 @@ export const tests = [
         eq(columns.children.length, 13, "full chromatic row of cards");
         assert(columns.children.every(c => c.className === "pc-col"), "all children are cards");
       });
+    }},
+
+  { name: "render: the cards' and the key signature's hollows are filled with the cards' background, in a fixed row and a fluid one (session 105)", fn: () => {
+      const all = (e) => [e, ...(e.children || []).flatMap(all)];
+      for (const fluid of [false, true]) {
+        const config = keySigDefault();
+        config.keys.definitions = [{ name: "D", pitchClasses: [1, 2, 4, 6, 7, 9, 11] }];
+        config.display.card.background = "#f4ecd8";
+        withDomStub(container => {
+          const root = CNBCollection.render(container, config, { pitchClasses: [0, 1], keys: ["D"], fluid });
+          const within = (name) => all(all(root).find(e => e.className === name)).filter(e => e.getAttribute && e.getAttribute("class") === "cnb-hollow");
+          const signature = within("keysig-col");
+          const cards = all(root).filter(e => e.className === "pc-col").flatMap(all).filter(e => e.getAttribute && e.getAttribute("class") === "cnb-hollow");
+          eq(cards.length, 2, `fluid ${fluid}: C sharp's octave pair is hollow`);
+          assert(signature.length > 0, `fluid ${fluid}: the signature's sharps are hollow`);
+          assert([...cards, ...signature].every(h => h.getAttribute("fill") === "#f4ecd8"), `fluid ${fluid}: every hollow shows the background`);
+        });
+      }
     }},
 
   { name: "render: preview-container holds staff bg SVG (first) then pc-columns flex row", fn: () => {

@@ -74,7 +74,8 @@ export const CNBDoubleNotehead = {
    * @param {{lowerSemi:number, upperSemi:number,
    *          lowerNote:{shape:object, hollow?:boolean, color?:string, size?:object},
    *          upperNote:{shape:object, hollow?:boolean, color?:string, size?:object},
-   *          centerX:number, offsetPercent?:number}} opts
+   *          centerX:number, offsetPercent?:number, surface?:string}} opts
+   *        surface: as CNBNotehead.render takes it
    * @returns {{lowerG:SVGGElement, upperG:SVGGElement, lowerY:number, upperY:number}}
    */
   render(svgParent, gridContext, opts) {
@@ -89,6 +90,7 @@ export const CNBDoubleNotehead = {
       scaleY: l.lowerScaleY,
       hollow: !!opts.lowerNote.hollow,
       color: opts.lowerNote.color || "#000000",
+      surface: opts.surface,
     });
 
     const upperG = CNBNotehead.render(svgParent, {
@@ -100,6 +102,7 @@ export const CNBDoubleNotehead = {
       scaleY: l.upperScaleY,
       hollow: !!opts.upperNote.hollow,
       color: opts.upperNote.color || "#000000",
+      surface: opts.surface,
     });
 
     return { lowerG, upperG, lowerY: l.lowerY, upperY: l.upperY };

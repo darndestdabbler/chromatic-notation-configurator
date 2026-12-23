@@ -57,3 +57,9 @@ Confirmed from 45DegNoteheads.svg and 60DegNoteheads.svg during session 85's pla
 ### D5 · 2026-12-23 · Orchestrator · Session 99's stem-order round trip expects engine 1.13.0 now, ahead of session 105
 
 The engine checkout the suite measures moved to 1.13.0 on 2026-12-22, which draws every stem behind its noteheads and no longer reads cnb:stems-behind-heads, so the round trip failed on an unchanged export. Its expectation is brought forward from session 105 item 6. The preview still draws a stem over its noteheads when engine.stemsBehindHeads is off, so it differs from a 1.13.0 engraving there until session 105 retires the setting.
+
+## Session 105 — The stem's place chosen, every stem behind its notehead and clipped to it
+
+### D6 · 2026-12-23 · Operator · The stem's place is two buttons, Middle and Side, above False hollow; the hollow's colour is a field below it
+
+Picked from the mock-ups in docs/planning/stem-place-mockups/: form A, two buttons, over B, a dropdown. The Stem row sits directly above False hollow in Advanced › Durations and engine and shows only where every shape a notehead rule names has stems for both places. The Hollow colour row is approved as drawn: directly below False hollow, shown only while it is on, with the note 'The colour of the page the score is printed on'.

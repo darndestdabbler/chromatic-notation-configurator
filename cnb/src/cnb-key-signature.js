@@ -544,9 +544,10 @@ function onLine(config, semi, axis) {
  * its size (session 52), scaled about its origin, its box centred on its
  * point and its origin at its point's height (engine handoffs 030 §1, 035
  * §1a), black unless a look colours it; a shape as a notehead. marked(e, k),
- * when given, marks each symbol drawn.
+ * when given, marks each symbol drawn; surface, when given, is the colour
+ * that fills a hollow (CNBNotehead.render).
  */
-function drawSymbols(g, config, space, layouts, lineX, y, marked) {
+function drawSymbols(g, config, space, layouts, lineX, y, marked, surface) {
   (layouts || []).forEach((sym, k) => {
     if (sym.kind === "sign") {
       const sign = signGlyph(config, sym.sign);
@@ -571,6 +572,7 @@ function drawSymbols(g, config, space, layouts, lineX, y, marked) {
       scaleY: sym.scaleY,
       hollow: sym.hollow,
       color: sym.color,
+      surface,
     });
     if (marked) marked(e, k);
   });
@@ -1206,12 +1208,13 @@ export const CNBKeySignature = {
    * @param {object} gridContext   From CNBGrid.create()
    * @param {object} config
    * @param {string|null} keyName  Selected key (example data)
-   * @param {{marked?: boolean}} [opts]  marked: mark each symbol with
-   *        data-mark and data-symbol (session 56, the editor's canvas); off,
-   *        the drawing is byte for byte as before
+   * @param {{marked?: boolean, surface?: string}} [opts]  marked: mark each
+   *        symbol with data-mark and data-symbol (session 56, the editor's
+   *        canvas); surface: the colour of what it is drawn on, which fills
+   *        its hollows (session 105; white when not given)
    * @returns {SVGGElement|null}
    */
-  render(svgParent, gridContext, config, keyName, { marked: markSymbols = false } = {}) {
+  render(svgParent, gridContext, config, keyName, { marked: markSymbols = false, surface } = {}) {
     const m = CNBKeySignature.measure(config, gridContext.pxPerSemi, keyName);
     if (!m) return null;
 
@@ -1302,7 +1305,7 @@ export const CNBKeySignature = {
       drawSymbols(g, config, space, m.layouts[i], lineX, gridContext.semiToY(semi), markSymbols ? (e, k) => {
         e.setAttribute("data-mark", String(i));
         e.setAttribute("data-symbol", String(k));
-      } : null);
+      } : null, surface);
     });
 
     svgParent.appendChild(g);

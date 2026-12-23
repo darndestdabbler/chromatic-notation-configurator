@@ -90,7 +90,10 @@ const STYLES_BASELINE = path.join(FIXTURES, "key-signature-styles-baseline.json"
 // ledgers and engine 1.11.0's continued lines; every other probe matched.
 // In session 99 every drawn probe of both files was re-captured, when the
 // cards came to draw each stem over its noteheads, after them, as the engine
-// layers it; the export probes matched their hashes.
+// layers it; the export probes matched their hashes. In session 105 every
+// drawn probe of both was re-captured, when each stem went under its
+// noteheads, clipped to the outside of their outlines, and a hollow took the
+// card's own background; the export probes matched their hashes.
 
 /** The keys each probe draws: name, pitch classes and tonic. */
 const SIGNATURE_KEYS = [
@@ -1083,18 +1086,19 @@ export const tests = [
       };
       const sha = text => createHash("sha256").update(text).digest("hex");
       // Every drawn hash re-captured in session 99, when the cards came to draw
-      // each stem over its noteheads, after them, as the engine layers it.
+      // each stem over its noteheads, after them, as the engine layers it, and in
+      // session 105, when it went under them, clipped to the outside of their outlines.
       for (const [source, variant, key, hash] of [
-        ["default", "acc-middle", "D major", "917fe73ab120762f9211cbaae4ffa8d4d8efe83a2d07eec243cfc0648ab3011e"],
-        ["default", "acc-every", "B♭ major", "0d09b490e05f6f920eaeb141ae7861fa2a2656be882441fb1f78e1fb99768dde"],
-        ["default", "acc-octave", "C♯ major", "b51b9c51e4ccc609637bd8702d954acc4710c3776bbaf6151897b40317362459"],
+        ["default", "acc-middle", "D major", "f4d8d56bcf45030439ed9fa910450de3c891ec1833030331fb81a329533f7a41"],
+        ["default", "acc-every", "B♭ major", "04b9d0377d9eafe47fdbbdb83bea479ead9808dab99e4022d61585e7a51e0727"],
+        ["default", "acc-octave", "C♯ major", "ed7979f605b289c8389caf5c863f69bff5b4dc09f76a257d276d99fb2e981da5"],
         // Kite's re-captured in session 89, when the fixture lost its ledger line, and in
         // session 94, when it took the staff extensions (ledgers.beyondStaff "octave-pattern").
-        ["kite", "acc-bottom", "C♯ major", "7836c07ad1eef1c2e4224fa7522ecaac67dc6bedf5442ab92a4320021fe9e4da"],
-        ["kite", "acc-sized", "E♭ minor", "16f511746e76dc34011eba0d71a2421cf87216c2b8408f201b2d7a139855799f"],
-        ["twinline", "acc-middle", "D major", "54b368cc88fca5b1768ef98961b14920a6bfe4f57221dcba2b5bcf8d8f9c2904"],
-        ["clairnote-dn", "acc-every", "B♭ major", "381f228d0741fb93beea47651b9a03bbc242226ca2d55670d16f8018ab025142"],
-        ["default", "chords-looks", "D major", "3dfc43b5fa29bb2c68a20bf74a6656852a8b37dc1b0186884b9528804b209dc8"],
+        ["kite", "acc-bottom", "C♯ major", "a7154b1c5cfe3f7997b3d99234292ae6c31afe57c9c4e5cb43d6f15cca973e56"],
+        ["kite", "acc-sized", "E♭ minor", "0251c0385fdd15f011bc1364ecb2dd90b2a99a2b1283d3338d3be72827cd96a7"],
+        ["twinline", "acc-middle", "D major", "2e2fa258b5c4b7ab395853eb1aed0a6dadc8dedc3d82f6a23062cd52714eab28"],
+        ["clairnote-dn", "acc-every", "B♭ major", "257d34c44fc987a0198aa02439cccbe9d27c40035eea8bbd313f9d41f4e92171"],
+        ["default", "chords-looks", "D major", "8fc1eb1c19f616faeff43f9b67d95bc9276128338a32951ee9abe223ee499504"],
       ]) {
         const config = saved(source, variant);
         assert(!("style" in config.keys.keySignature), `${source} ${variant}: no style after load`);

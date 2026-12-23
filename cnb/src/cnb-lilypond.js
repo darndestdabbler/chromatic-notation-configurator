@@ -36,7 +36,6 @@ import { CNBTimeSignature } from "./cnb-time-signature.js";
 
 const ENGINE_DEFAULTS = {
   falseHollow: false,
-  stemsBehindHeads: false,
   defaultMagnify: "7/4",
   indent: 0,
   collisionThreshold: 2,
@@ -1194,11 +1193,6 @@ export const CNBLilypond = {
     const changed = [];
     if ((engine.falseHollow || false) !== d.falseHollow) {
       changed.push(`#(set! cnb:false-hollow ${engine.falseHollow ? "#t" : "#f"})`);
-    }
-    // Each stem drawn under its noteheads (session 99, LY spec 1.3.29
-    // §4.4d): engine 1.12.0's cnb:stems-behind-heads, written only when set.
-    if (engine.stemsBehindHeads === true) {
-      changed.push("#(set! cnb:stems-behind-heads #t)");
     }
     // The repeated heads' overlap (session 58, LY spec 1.3.20 §4.1d): a
     // share of the head's width, written in repeat mode, since the engine's

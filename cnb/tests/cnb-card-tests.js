@@ -249,54 +249,70 @@ export const tests = [
       });
     }},
 
-  { name: "render: draw order is ledgers, two noteheads, then the stem over them, as the engine layers it (session 99)", fn: () => {
+  { name: "render: draw order is ledgers, the stem's mask and the stem, then two noteheads over it, as engine 1.13.0 layers it (session 105)", fn: () => {
       const { config, grid } = fixture();
       withDomStub(container => {
         const col = CNBCard.render(container, grid, config, { pc: 0, duration: "crotchet" });
         const { svg, ledgerG, stem, noteheads } = dissect(col);
-        eq(svg.children.length, 4, "ledger group + 2 notehead groups + stem");
+        eq(svg.children.map(c => c.tag).join(" "), "g mask line g g", "ledger group, mask, stem, 2 notehead groups");
         assert(svg.children[0] === ledgerG, "ledgers first");
-        eq(noteheads.length, 2, "two notehead groups");
-        assert(svg.children[1] === noteheads[0] && svg.children[2] === noteheads[1], "noteheads next");
-        assert(svg.children[3] === stem, "stem last");
+        assert(svg.children[2] === stem, "then the stem");
+        assert(svg.children[3] === noteheads[0] && svg.children[4] === noteheads[1], "noteheads last");
       });
     }},
 
-  { name: "render: engine.stemsBehindHeads draws each stem before its noteheads, off after them, solid and hollow, true and false hollow (session 99)", fn: () => {
-      for (const falseHollow of [false, true]) {
-        for (const pc of [0, 1]) {           // 0 solid, 1 hollow (the default's sharps)
-          for (const duration of ["crotchet", "minim"]) {
-            for (const behind of [false, true]) {
-              const { config, grid } = fixture();
-              config.engine.falseHollow = falseHollow;
-              config.engine.stemsBehindHeads = behind;
-              withDomStub(container => {
-                const col = CNBCard.render(container, grid, config, { pc, duration });
-                const { svg, stem, noteheads } = dissect(col);
-                const label = `falseHollow ${falseHollow}, pc ${pc}, ${duration}, behind ${behind}`;
-                assert(stem && noteheads.length > 0, `${label}: a stem and noteheads`);
-                const s = svg.children.indexOf(stem);
-                const heads = noteheads.map(h => svg.children.indexOf(h));
-                assert(behind ? heads.every(i => s < i) : heads.every(i => s > i),
-                  `${label}: stem ${behind ? "before" : "after"} every notehead (stem ${s}, heads ${heads})`);
-              });
-            }
-          }
+  { name: "render: each stem is clipped to the outside of every notehead on it, where each is drawn: a chord's, a hollow's, a repeated minim's and a sized, placed one's; its ends and thickness are the geometry's (session 105)", fn: () => {
+      const cases = [["solid", 0, "crotchet"], ["hollow", 1, "crotchet"], ["repeated minim", 0, "minim"], ["sized and placed", 0, "crotchet"]];
+      for (const [label, pc, duration] of cases) {
+        const { config, grid, shape } = fixture();
+        if (label === "repeated minim") config.durations.representationMode = "repeat";
+        if (label === "sized and placed") {
+          config.noteheadRules[0].apply.widthSemis = 5;
+          shape.reference = { x: 0, y: 40 };
         }
+        withDomStub(container => {
+          const { svg, stem, noteheads } = dissect(CNBCard.render(container, grid, config, { pc, duration }));
+          const mask = svg.children.find(c => c.tag === "mask");
+          eq(stem.getAttribute("mask"), `url(#${mask.getAttribute("id")})`, `${label}: the stem's mask`);
+          const [open, ...holes] = mask.children;
+          eq(open.getAttribute("fill"), "white", `${label}: shown elsewhere`);
+          eq(noteheads.length, label === "repeated minim" ? 4 : 2, `${label}: the noteheads`);
+          eq(holes.length, noteheads.length, `${label}: one hole a notehead`);
+          const place = (t) => (t.match(/-?[\d.]+(e-?\d+)?/g) || []).map(Number);
+          noteheads.forEach((g, i) => {
+            const [main] = g.children;
+            eq(holes[i].getAttribute("d"), main.getAttribute("d"), `${label}: the outline`);
+            eq(holes[i].getAttribute("fill"), "black", `${label}: hidden`);
+            const drawn = [...place(g.getAttribute("transform")), ...place(main.getAttribute("transform"))];
+            if (drawn.length === 3) drawn.push(drawn[2]);
+            eq(JSON.stringify(place(holes[i].getAttribute("transform"))), JSON.stringify(drawn), `${label}: where it is drawn`);
+          });
+          const [x, y1, y2, t] = ["x1", "y1", "y2", "stroke-width"].map(k => +stem.getAttribute(k));
+          const box = ["x", "y", "width", "height"].map(k => +open.getAttribute(k));
+          assert(box[0] < x - t / 2 && box[0] + box[2] > x + t / 2 && box[1] < Math.min(y1, y2) && box[1] + box[3] > Math.max(y1, y2),
+            `${label}: the mask holds the whole stem`);
+        });
       }
     }},
 
-  { name: "render: a stemless semibreve draws no stem with engine.stemsBehindHeads on or off (session 99)", fn: () => {
-      for (const behind of [false, true]) {
+  { name: "render: no setting moves a stem over its noteheads (session 105)", fn: () => {
+      const drawn = (engine) => {
         const { config, grid } = fixture();
-        config.engine.stemsBehindHeads = behind;
-        withDomStub(container => {
-          const col = CNBCard.render(container, grid, config, { pc: 0, duration: "semibreve" });
-          const { stem, noteheads } = dissect(col);
-          assert(!stem, `behind ${behind}: no stem`);
-          eq(noteheads.length, 2, `behind ${behind}: two notehead groups`);
-        });
-      }
+        Object.assign(config.engine, engine);
+        return withDomStub(container => JSON.stringify(CNBCard.render(container, grid, config, { pc: 1, duration: "minim" })));
+      };
+      const plain = drawn({});
+      eq(drawn({ stemsBehindHeads: true }), plain, "the old field true");
+      eq(drawn({ stemsBehindHeads: false }), plain, "the old field false");
+    }},
+
+  { name: "render: a stemless semibreve draws no stem and no mask", fn: () => {
+      const { config, grid } = fixture();
+      withDomStub(container => {
+        const { svg, stem, noteheads } = dissect(CNBCard.render(container, grid, config, { pc: 0, duration: "semibreve" }));
+        assert(!stem && !svg.children.some(c => c.tag === "mask"), "no stem, no mask");
+        eq(noteheads.length, 2, "two notehead groups");
+      });
     }},
 
   // ── render: labels ─────────────────────────────────────────────────────────
@@ -422,7 +438,7 @@ export const tests = [
         const { noteheads } = dissect(col);
         for (const g of noteheads) {
           eq(g.children.length, 2, "main path + hollow overlay");
-          eq(g.children[1].getAttribute("fill"), "white", "overlay white");
+          eq(g.children[1].getAttribute("fill"), "#FFFFFF", "overlay the card's background");
         }
       });
     }},

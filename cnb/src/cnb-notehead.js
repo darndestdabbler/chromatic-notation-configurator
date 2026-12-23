@@ -195,10 +195,12 @@ export const CNBNotehead = {
    *
    * @param {SVGElement} svgParent
    * @param {{shape:object,x:number,y:number,scaleFactor:number,scaleX?:number,scaleY?:number,
-   *          hollow:boolean,color:string}} opts
+   *          hollow:boolean,color:string,surface?:string}} opts
+   *        surface: the colour of what the notehead is drawn on, which fills a
+   *        hollow (session 105; path.cnb-hollow), white when not given
    * @returns {SVGGElement}
    */
-  render(svgParent, { shape, x, y, scaleFactor, scaleX, scaleY, hollow, color }) {
+  render(svgParent, { shape, x, y, scaleFactor, scaleX, scaleY, hollow, color, surface = "white" }) {
     const NS = "http://www.w3.org/2000/svg";
     const sx = scaleX ?? scaleFactor;
     const sy = scaleY ?? scaleFactor;
@@ -214,9 +216,10 @@ export const CNBNotehead = {
 
     if (hollow && shape.svgHollowPath) {
       const hollowPath = document.createElementNS(NS, "path");
+      hollowPath.setAttribute("class", "cnb-hollow");
       hollowPath.setAttribute("d", shape.svgHollowPath);
       hollowPath.setAttribute("transform", scale);
-      hollowPath.setAttribute("fill", "white");
+      hollowPath.setAttribute("fill", surface);
       g.appendChild(hollowPath);
     }
 

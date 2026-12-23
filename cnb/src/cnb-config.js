@@ -255,9 +255,9 @@ function buildDefault() {
     engine: {
       lilypondVersion: "2.24.2",
       falseHollow: false,
-      // Session 99: each stem drawn under its noteheads (engine 1.12.0's
-      // cnb:stems-behind-heads) rather than over them.
-      stemsBehindHeads: false,
+      // Session 105: what fills a false hollow on the engraved page, the
+      // colour of its paper (the cards show their own background).
+      falseHollowColor: "#ffffff",
       defaultMagnify: "7/4",
       indent: 0,
       collisionThreshold: 2,
@@ -1079,8 +1079,8 @@ export const CNBConfig = {
     for (const key of ["indent", "collisionThreshold"]) {
       if (engine[key] !== undefined && !CNBScheme.isNumber(engine[key])) numberError(`engine.${key}`, engine[key]);
     }
-    if (engine.stemsBehindHeads !== undefined && typeof engine.stemsBehindHeads !== "boolean") {
-      errors.push(`engine.stemsBehindHeads must be a boolean (got ${JSON.stringify(engine.stemsBehindHeads)})`);
+    if (engine.falseHollowColor !== undefined && !isValidHex(engine.falseHollowColor)) {
+      errors.push(`engine.falseHollowColor has invalid color hex "${engine.falseHollowColor}"`);
     }
     // The repeated heads' overlap (session 58), a share of a head's width.
     const overlap = (config.durations || {}).repeatOverlap;

@@ -192,7 +192,7 @@ check("PANEL: under conventional noteheads, the colour and one Height (every not
   JSON.stringify(await panelRows()) === '["cnb-nhp-colour","cnb-nhp-size"]' &&
   (await page.$$(".cnb-notehead-panel .cnb-nhp-general-height")).length === 1, JSON.stringify(await panelRows()));
 check("PANEL: the close-up shows the minim the canvas shows, hollow",
-  (await page.$$('.cnb-nhp-closeup path[fill="white"]')).length > 0);
+  (await page.$$(".cnb-nhp-closeup path.cnb-hollow")).length > 0);
 await page.keyboard.press("Escape");
 await page.click('.cnb-nhd-design[data-design="own"] .cnb-nhd-pick');
 check("DESIGN: Your own notehead picks Hollows, two tied semibreves first, with no one-head note",

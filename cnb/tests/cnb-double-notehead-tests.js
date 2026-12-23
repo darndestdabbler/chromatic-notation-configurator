@@ -186,6 +186,16 @@ export const tests = [
       });
     }},
 
+  { name: "render: a surface fills both noteheads' hollows (session 105)", fn: () => {
+      const { grid, shape } = fixture();
+      withSvgStub(svg => {
+        const note = { shape, hollow: true, color: "#000000" };
+        const r = CNBDoubleNotehead.render(svg, grid, { lowerSemi: 1, upperSemi: 13, lowerNote: note, upperNote: note, centerX: 100, surface: "#f4ecd8" });
+        eq(r.lowerG.children[1].getAttribute("fill"), "#f4ecd8", "lower");
+        eq(r.upperG.children[1].getAttribute("fill"), "#f4ecd8", "upper");
+      });
+    }},
+
   { name: "render: default color is black when note.color is absent", fn: () => {
       const { grid, shape } = fixture();
       withSvgStub(svg => {

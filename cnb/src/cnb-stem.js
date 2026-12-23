@@ -20,6 +20,33 @@ const STEM_THICKNESS = 0.13;
 const STEM_LENGTH = 7;
 const STEM_SHORTEN = 2;
 
+const NS = "http://www.w3.org/2000/svg";
+
+function svgEl(tag, attrs) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+  return e;
+}
+
+/**
+ * The mask that hides a stem inside its noteheads' outlines (session 105):
+ * white over the stem's box, black inside each head. Its id is made from
+ * what it draws, so two masks in a page share one only when they are the
+ * same mask, and a drawing is the same each time.
+ */
+function headsMask({ x, y1, y2, thickness }, heads) {
+  const box = { x: x - thickness, y: Math.min(y1, y2) - thickness,
+    width: 2 * thickness, height: Math.abs(y2 - y1) + 2 * thickness };
+  const paths = heads.map(h => ({ d: h.shape.svgPath,
+    transform: `translate(${h.x},${h.y}) scale(${h.scaleX},${h.scaleY})`, fill: "black" }));
+  let hash = 5381;
+  for (const ch of JSON.stringify([box, paths])) hash = (Math.imul(hash, 33) ^ ch.charCodeAt(0)) >>> 0;
+  const mask = svgEl("mask", { id: `cnb-stem-mask-${hash.toString(36)}`, maskUnits: "userSpaceOnUse", ...box });
+  mask.appendChild(svgEl("rect", { ...box, fill: "white" }));
+  for (const p of paths) mask.appendChild(svgEl("path", p));
+  return mask;
+}
+
 export const CNBStem = {
   /** The engine's stem thickness, in staff spaces (session 34). */
   THICKNESS: STEM_THICKNESS,
@@ -138,14 +165,18 @@ export const CNBStem = {
 
   /**
    * Render a stem line given precomputed geometry. Returns null if geometry is
-   * null.
+   * null. The stem is drawn only outside the outline of every notehead on it
+   * (session 105), as engine 1.13.0 engraves it: the line keeps its ends, and
+   * a mask, put before it, hides what is inside a head, hollow or solid.
+   * Draw it before the noteheads: the engine layers it under them.
    * @param {SVGElement} svgParent
    * @param {{x:number,y1:number,y2:number,thickness:number}|null} stemGeometry
+   * @param {Array<{shape:object, x:number, y:number, scaleX:number, scaleY:number}>} [heads=[]]
+   *        the noteheads on the stem, each where CNBNotehead.render draws it
    * @returns {SVGLineElement|null}
    */
-  render(svgParent, stemGeometry) {
+  render(svgParent, stemGeometry, heads = []) {
     if (!stemGeometry) return null;
-    const NS = "http://www.w3.org/2000/svg";
     const line = document.createElementNS(NS, "line");
     line.setAttribute("x1", String(stemGeometry.x));
     line.setAttribute("x2", String(stemGeometry.x));
@@ -153,6 +184,11 @@ export const CNBStem = {
     line.setAttribute("y2", String(stemGeometry.y2));
     line.setAttribute("stroke", "#000000");
     line.setAttribute("stroke-width", String(stemGeometry.thickness));
+    if (heads.length > 0) {
+      const mask = headsMask(stemGeometry, heads);
+      svgParent.appendChild(mask);
+      line.setAttribute("mask", `url(#${mask.getAttribute("id")})`);
+    }
     svgParent.appendChild(line);
     return line;
   },

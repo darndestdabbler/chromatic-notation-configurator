@@ -273,7 +273,7 @@ function renderFluidSystem(config, { pitchClasses, duration, key, slots, colMin,
       sliceClass: "keysig-slice",
       width: keySig.minPx,
       cssWidth: keySig.css,
-      renderInto: svg => CNBKeySignature.render(svg, grid, config, key),
+      renderInto: svg => CNBKeySignature.render(svg, grid, config, key, { surface: config.display?.card?.background }),
     }));
   }
 
@@ -507,7 +507,7 @@ function renderRow(config, { pitchClasses, duration, key, showCaption, timeSigna
       className: "keysig-col",
       sliceClass: "keysig-slice",
       width: keySigGutterWidth,
-      renderInto: svg => CNBKeySignature.render(svg, grid, config, key),
+      renderInto: svg => CNBKeySignature.render(svg, grid, config, key, { surface: config.display?.card?.background }),
     }));
   }
 

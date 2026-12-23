@@ -116,7 +116,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 102 | The changelog and version 1.4.0 | no | 2026-12-20 |
 | 103 | Release 1.4.0 (release: 1.4.0) | yes | 2026-12-20 |
 | 104 | Two stem places in one shape | no | 2026-12-23 |
-| 105 | The stem's place chosen, every stem behind its notehead and clipped to it | — | not declared |
+| 105 | The stem's place chosen, every stem behind its notehead and clipped to it | no | 2026-12-23 |
 | 106 | Both stem places and the hollow's colour reach LilyPond | — | not declared |
 | 107 | The six oval reference notations on the new notehead | — | not declared |
 | 108 | Kite with both stem places, Heart-4-369 and Para-3-3579 | — | not declared |
@@ -1050,3 +1050,15 @@ Give a notehead shape room for two stem places. A shape may carry anchorsPlace (
 **Rolled back:**
 
 - 2026-12-23 — session 104 — Rollback to Start of This Session from the Work Explorer (operator)
+
+### Session 105 — The stem's place chosen, every stem behind its notehead and clipped to it
+
+**Releasable: no.**
+
+The notation's stem place is chosen, and the preview draws every stem as engine 1.13.0 engraves it. Advanced › Durations and engine gains a Stem control, Middle or Side, beside False hollow, shown only where every shape a notehead rule names has two stem sets; a choice swaps anchors with otherAnchors, their LilyPond pairs and anchorsPlace on each two-set shape at the other place, in one undoable change. The control is mocked up and approved by the operator before it is built. engine.stemsBehindHeads is retired: not a default, dropped silently on load, its checkbox and its export line gone. The cards and the passage draw every stem before its noteheads, masked to the outside of every notehead on it, its attachment, length and thickness unchanged. A hollow is filled with the colour of the card or passage it is drawn on, and engine.falseHollowColor (#ffffff by default) is added, validated and edited while False hollow is on; writing it, and the stem's place, to the export is session 106's. The preview baseline and the Oval-4-48 export baseline are regenerated, session 99's engine round trip runs with the old field true, false and absent, and the LY spec and the architecture plan are updated. The session plan calls the LY spec's new version 1.3.30, a number session 100 already used for the time signature, so this session's change is 1.3.31 and session 106's becomes 1.3.32; the plan's two mentions are corrected. No release.
+
+**Amended after acceptance:**
+
+- 2026-12-23 — step 'controls': its checks: The check's file filter also took the two mock-up test files, whose names it cannot import; it now takes cnb-*-tests.js (claude-code (anthropic, claude-opus-5-6))
+- 2026-12-23 — step 'hollow-surface': its files: The two key-signature baselines hash whole cards, stems included, so they are regenerated too; and three UAT drivers find a hollow by its fill "white", which now is the surface's colour (claude-code (anthropic, claude-opus-5-6))
+- 2026-12-23 — step 'controls': its files: The tutorial's downloadable config carried the retired field, and the tutorial's browser check compares it with what the app saves (claude-code (anthropic, claude-opus-5-6))

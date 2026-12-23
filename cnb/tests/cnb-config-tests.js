@@ -1310,21 +1310,19 @@ export const tests = [
       assert(errors.some(e => e.includes(field)), `${field}: an error names the field, got ${JSON.stringify(errors)}`);
     }
   }},
-  { name: "engine.stemsBehindHeads (session 99): false by default; true and false valid; a non-boolean is an error", fn: () => {
+  { name: "engine.falseHollowColor (session 105): white by default; a colour or none is valid; anything else is refused in a notehead colour's words; stemsBehindHeads is gone", fn: () => {
     const cfg = CNBConfig.createDefault();
-    assert(cfg.engine.stemsBehindHeads === false, "default false");
-    for (const v of [true, false]) {
-      cfg.engine.stemsBehindHeads = v;
+    eq(cfg.engine.falseHollowColor, "#ffffff", "the default");
+    assert(!("stemsBehindHeads" in cfg.engine), "the retired setting is not a default");
+    for (const v of ["#ffffff", "#F4ECD8"]) {
+      cfg.engine.falseHollowColor = v;
       deepEq(CNBConfig.validate(cfg).errors, [], `${v} valid`);
     }
-    delete cfg.engine.stemsBehindHeads;
+    delete cfg.engine.falseHollowColor;
     deepEq(CNBConfig.validate(cfg).errors, [], "absent valid");
-    for (const v of ["yes", 1, null]) {
-      cfg.engine.stemsBehindHeads = v;
-      const { valid, errors } = CNBConfig.validate(cfg);
-      assert(!valid, `${JSON.stringify(v)} invalid`);
-      assert(errors.includes(`engine.stemsBehindHeads must be a boolean (got ${JSON.stringify(v)})`),
-        `${JSON.stringify(v)}: error worded, got ${JSON.stringify(errors)}`);
+    for (const v of ["cream", "#fff", 7, null]) {
+      cfg.engine.falseHollowColor = v;
+      deepEq(CNBConfig.validate(cfg).errors, [`engine.falseHollowColor has invalid color hex "${v}"`], `${v} refused`);
     }
   }},
   { name: "timeSignature (session 100): LilyPond's size and placement by default, its anchor the bottom, valid with no warning", fn: () => {
@@ -1553,15 +1551,15 @@ export const tests = [
   }},
 
   // The fifth reference notation (session 101): the operator's Oval-4-48,
-  // its one shape, false hollows, stems behind the noteheads, the staff
-  // extensions and the trial's time signature.
-  { name: "the Oval-4-48 fixture (session 101) validates, with its one shape, false hollows, stems behind the noteheads, the staff extensions and the trial's time signature", fn: () => {
+  // its one shape, false hollows, the staff extensions and the trial's time
+  // signature.
+  { name: "the Oval-4-48 fixture (session 101) validates, with its one shape, false hollows, the staff extensions and the trial's time signature", fn: () => {
     const cfg = JSON.parse(readFileSync(new URL("../fixtures/oval-4-48-config.json", import.meta.url), "utf8"));
     const { valid, errors } = CNBConfig.validate(cfg);
     assert(valid, `valid: ${errors.join("; ")}`);
     deepEq(Object.keys(cfg.shapes), ["oval-hollow-half"], "the one shape its rules name");
     eq(cfg.engine.falseHollow, true, "false hollows");
-    eq(cfg.engine.stemsBehindHeads, true, "stems behind the noteheads");
+    assert(!("stemsBehindHeads" in cfg.engine), "no retired setting (session 105)");
     deepEq(cfg.timeSignature, { sizeSemis: 10, anchor: "bottom", anchorSemi: 4 }, "the trial's time signature");
     deepEq(cfg.staff.semitonePattern, [4, 8], "the 4-8 staff");
     const { beyondStaff, reveal, floating, gapLedgersHold, lineStyle } = cfg.ledgers;

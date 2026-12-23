@@ -1026,12 +1026,12 @@ export const tests = [
       eq(normalize(CNBLilypond.generate(config)), normalize(baseline), "Oval-4-48 export");
     }},
 
-  { name: "baselines: Oval-4-48 exports its 4-8 staff, false hollows, stems behind the noteheads, its time signature, its C ledger and its continued lines (session 101)", fn: () => {
+  { name: "baselines: Oval-4-48 exports its 4-8 staff, false hollows, its time signature, its C ledger and its continued lines (session 101)", fn: () => {
       const config = JSON.parse(readFileSync(path.join(CNB_DIR, "fixtures", "oval-4-48-config.json"), "utf8"));
       const out = CNBLilypond.generate(config);
       assert(out.includes("#(set! cnb:staff-line-positions '(-4 -2 2 4))"), "the 4-8 staff");
       assert(out.includes("#(set! cnb:false-hollow #t)"), "false hollows");
-      assert(out.includes("#(set! cnb:stems-behind-heads #t)"), "stems behind the noteheads");
+      lacks(out, "cnb:stems-behind-heads");   // retired in session 105
       // The trial's: 10 semitones high, its bottom on the lowest line
       // (semitone 4), so its center is 3 semitones below the middle (LY spec §5.8).
       assert(out.includes("#(set! cnb:time-signature-size-semitones 10)"), "the time signature's size");
@@ -1296,20 +1296,14 @@ export const tests = [
       contains(out, "#(set! cnb:collision-threshold 3)");
     }},
 
-  { name: "sectionB writes cnb:stems-behind-heads #t after the false hollow only when engine.stemsBehindHeads is set (session 99)", fn: () => {
-      const cfg = CNBConfig.createDefault();
-      lacks(CNBLilypond.generate(cfg), "cnb:stems-behind-heads");
-      cfg.engine.stemsBehindHeads = false;
-      lacks(CNBLilypond.generate(cfg), "cnb:stems-behind-heads");
-      delete cfg.engine.stemsBehindHeads;
-      lacks(CNBLilypond.generate(cfg), "cnb:stems-behind-heads");
-      cfg.engine.stemsBehindHeads = true;
-      cfg.engine.falseHollow = true;
-      const out = CNBLilypond.sectionB(cfg);
-      contains(out, "#(set! cnb:stems-behind-heads #t)");
-      const lines = out.split("\n");
-      eq(lines.indexOf("#(set! cnb:stems-behind-heads #t)"), lines.indexOf("#(set! cnb:false-hollow #t)") + 1,
-        "right after the false hollow");
+  { name: "generate: the retired engine.stemsBehindHeads, true or false, changes nothing in the export (session 105)", fn: () => {
+      const exported = (engine) => {
+        const cfg = CNBConfig.createDefault();
+        Object.assign(cfg.engine, engine);
+        return CNBLilypond.generate(cfg).replace(/^%% Date: .*$/m, "");
+      };
+      lacks(exported({}), "cnb:stems-behind-heads");
+      for (const v of [true, false]) eq(exported({ stemsBehindHeads: v }), exported({}), `${v}`);
     }},
 
   { name: "sectionB writes the time signature's size and its center, each only when set, the center from its anchor (session 100)", fn: () => {
@@ -1444,27 +1438,27 @@ export const tests = [
       assert(failures.length === 0, failures.join("\n"));
     }},
 
-  { name: "stems behind noteheads (engine): each stem is engraved before its noteheads, with the setting and without it, true and false hollow (session 99; engine 1.13.0)", fn: async () => {
+  { name: "stems behind noteheads (engine): each stem is engraved before its noteheads, as the cards draw it, with the retired setting true, false and absent, true and false hollow (session 99; engine 1.13.0)", fn: async () => {
       // The default notation's C is solid and its C♯ hollow; each is engraved
       // stem up and stem down. Since 1.13.0 the engine layers every Stem at
-      // 997, under the noteheads (999), and no longer reads the setting, so
-      // the SVG draws every stem before every head. The cards still draw a
-      // stem over its noteheads without the setting, as engine 1.12.0 did,
-      // until session 105 retires it.
+      // 997, under the noteheads (999), so the SVG draws every stem before
+      // every head, as the cards do since session 105, which retired
+      // engine.stemsBehindHeads: a config that still carries it, true or
+      // false, engraves as one without it.
       const engine = findEngine();
       if (engine.skip) { console.log(`      (skipped: ${engine.skip})`); return; }
       const runs = [];
       for (const falseHollow of [false, true]) {
-        for (const behind of [false, true]) {
+        for (const behind of [true, false, undefined]) {
           const cfg = CNBConfig.createDefault();
           cfg.engine.falseHollow = falseHollow;
-          cfg.engine.stemsBehindHeads = behind;
+          if (behind !== undefined) cfg.engine.stemsBehindHeads = behind;
           runs.push(measureDrawingOrder(engine, CNBLilypond.generate(cfg), "\\stemUp c'4 cis'4 \\stemDown c''4 cis''4")
             .then(r => ({ falseHollow, behind, ...r })));
         }
       }
       for (const { falseHollow, behind, order, error } of await Promise.all(runs)) {
-        const label = `falseHollow ${falseHollow}, stems behind ${behind}`;
+        const label = `falseHollow ${falseHollow}, stemsBehindHeads ${behind}`;
         assert(!error, `${label}: the export must engrave: ${error}`);
         const stems = order.flatMap((g, i) => (g === "stem" ? [i] : []));
         const heads = order.flatMap((g, i) => (g === "head" ? [i] : []));
@@ -3246,7 +3240,7 @@ export const tests = [
   { name: "round trip (engine): joy-to-the-world-oval-4-48.ly engraves through the engine at 1.12.0 or later (session 101)", fn: async () => {
       const engine = findEngine();
       if (engine.skip) { console.log(`      (skipped: ${engine.skip})`); return; }
-      // The export writes cnb:stems-behind-heads and the time signature's
+      // The export writes the time signature's
       // size and center (engine 1.12.0).
       const version = JSON.parse(readFileSync(path.join(engine.dir, "version.json"), "utf8")).version;
       const [major, minor] = version.split(".").map(Number);

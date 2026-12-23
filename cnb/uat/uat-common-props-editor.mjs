@@ -194,26 +194,17 @@ check("NO MODE CONTROL in the editor: the app chooses the mode on the canvas (se
     document.querySelector('#mode-toggle button[data-mode="shape"]').classList.contains("selected")));
 check("NO REPEAT COUNTS section: the preview and the engine draw fixed counts (session 34)",
   await page.evaluate(() => !document.querySelector(".cnb-cpe-repeats, .cnb-cpe-repeat-count")));
-check("ENGINE block has 6 rows; false-hollow badge reads default-omitted; no stem thickness row (the preview draws the engine's stem), no accessible-colours row (retired, session 37) and no multinote padding row (retired, session 58: the overlap is set on the canvas)",
+check("ENGINE block has 5 rows; false-hollow badge reads default-omitted; no stem thickness row (the preview draws the engine's stem), no accessible-colours row (retired, session 37) and no multinote padding row (retired, session 58: the overlap is set on the canvas)",
   await page.evaluate(() =>
-    document.querySelectorAll(".cnb-cpe-engine-row").length === 6 &&
+    document.querySelectorAll(".cnb-cpe-engine-row").length === 5 &&
     document.querySelector(".cnb-cpe-row-accessible") === null &&
     document.querySelector(".cnb-cpe-row-multinote") === null &&
     document.querySelector(".cnb-cpe-row-false-hollow .cnb-cpe-badge").textContent ===
       "engine default — omitted at export" &&
     document.querySelector(".cnb-cpe-row-stem") === null));
-check("STEMS BEHIND NOTEHEADS row sits under False hollow, unticked, its badge default-omitted, its hint saying a centre-anchored stem is hidden (session 99)",
-  await page.evaluate(() => {
-    const rows = [...document.querySelectorAll(".cnb-cpe-engine-row")];
-    const at = cls => rows.findIndex(r => r.classList.contains(cls));
-    const row = document.querySelector(".cnb-cpe-row-stems-behind-heads");
-    const hint = document.querySelector(".cnb-cpe-stems-behind-heads-hint");
-    return at("cnb-cpe-row-stems-behind-heads") === at("cnb-cpe-row-false-hollow") + 1 &&
-      row.querySelector(".cnb-cpe-engine-label").textContent === "Stems behind noteheads" &&
-      document.querySelector(".cnb-cpe-stems-behind-heads").checked === false &&
-      row.querySelector(".cnb-cpe-badge").textContent === "engine default — omitted at export" &&
-      !!hint && /anchored at a notehead's centre is then hidden by the notehead/.test(hint.textContent);
-  }));
+check("NO STEM and NO HOLLOW COLOUR row at the defaults: the shape has one set of stems and False hollow is off; no Stems behind noteheads (retired, session 105)",
+  await page.evaluate(() => !document.querySelector(
+    ".cnb-cpe-row-stem-place, .cnb-cpe-row-false-hollow-color, .cnb-cpe-stems-behind-heads")));
 check("PREVIEW shows 4 captioned duration rows (Module 10, shape mode)",
   (await rowCount()) === 4 && (await captionCount()) === 4 &&
   await page.evaluate(() =>
@@ -221,7 +212,7 @@ check("PREVIEW shows 4 captioned duration rows (Module 10, shape mode)",
 let j = await readJson();
 check("JSON PANEL: shape mode, no repeat counts, default engine",
   j.durations.representationMode === "shape" && !("repeatCounts" in j.durations) &&
-  j.engine.falseHollow === false && j.engine.stemsBehindHeads === false && !("stemThickness" in j.engine));
+  j.engine.falseHollow === false && j.engine.falseHollowColor === "#ffffff" && !("stemsBehindHeads" in j.engine) && !("stemThickness" in j.engine));
 check("SECTION B omits all emit-if-changed engine settings at defaults",
   await sectionB().then(b =>
     !b.includes("cnb:false-hollow") && !b.includes("cnb:default-magnify") && !b.includes("cnb:stems-behind-heads") &&
@@ -263,22 +254,25 @@ check("FALSE HOLLOW on: JSON true; badge flips; Section B emits #(set! cnb:false
   (await badgeText("cnb-cpe-row-false-hollow")) === "non-default — will be emitted" &&
   (await sectionB()).includes("#(set! cnb:false-hollow #t)"));
 
-// The stem's place in each card's drawing (session 99): over the noteheads
-// (after them), as the engine layers it, or under them with the setting.
+// What fills the hollow on the engraved page (session 105).
+check("HOLLOW COLOUR shows under False hollow while it is on, white, with its note",
+  await page.evaluate(() => {
+    const row = document.querySelector(".cnb-cpe-row-false-hollow + .cnb-cpe-row-false-hollow-color");
+    return !!row && row.querySelector("input").value === "#ffffff" &&
+      row.textContent === "Hollow colourThe colour of the page the score is printed on";
+  }));
+await page.fill(".cnb-cpe-false-hollow-color", "#f4ecd8");
+j = await readJson();
+check("HOLLOW COLOUR picked: JSON follows", j.engine.falseHollowColor === "#f4ecd8", j.engine.falseHollowColor);
+
+// Every stem is drawn before its noteheads, under them (session 105).
 const stemOrder = () => page.evaluate(() => {
   const kids = [...document.querySelector("#preview-host .pc-col .note-slice").children];
   const stem = kids.findIndex(k => k.tagName === "line");
   const heads = kids.flatMap((k, i) => (k.tagName === "g" && k.getAttribute("class") !== "cnb-ledger-set" ? [i] : []));
   return stem < 0 || heads.length === 0 ? "none" : heads.every(i => stem > i) ? "after" : heads.every(i => stem < i) ? "before" : "mixed";
 });
-check("STEMS BEHIND off: each card's stem is drawn after its noteheads, over them", (await stemOrder()) === "after", await stemOrder());
-await page.click(".cnb-cpe-stems-behind-heads");
-j = await readJson();
-check("STEMS BEHIND on: JSON true; badge flips; Section B emits #(set! cnb:stems-behind-heads #t); each card's stem is drawn before its noteheads (session 99)",
-  j.engine.stemsBehindHeads === true &&
-  (await badgeText("cnb-cpe-row-stems-behind-heads")) === "non-default — will be emitted" &&
-  (await sectionB()).includes("#(set! cnb:stems-behind-heads #t)") &&
-  (await stemOrder()) === "before", await stemOrder());
+check("STEMS: each card's stem is drawn before its noteheads, under them", (await stemOrder()) === "before", await stemOrder());
 
 await setTextInput(".cnb-cpe-default-magnify", "3/2");
 j = await readJson();

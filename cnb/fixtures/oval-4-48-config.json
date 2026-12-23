@@ -271,7 +271,6 @@
   "engine": {
     "lilypondVersion": "2.24.2",
     "falseHollow": true,
-    "stemsBehindHeads": true,
     "defaultMagnify": "7/4",
     "indent": 0,
     "collisionThreshold": 2

@@ -161,7 +161,7 @@
                 <summary>Rules for particular durations or keys<span class="sub">every notehead rule, including those the noteheads write</span></summary>
                 <div class="disclosure-body"><div id="notehead-editor-host"></div></div>
               </details>
-              <details class="disclosure">
+              <details class="disclosure" id="durations-and-engine">
                 <summary>Durations and engine</summary>
                 <div class="disclosure-body"><div id="props-editor-host"></div></div>
               </details>
@@ -708,7 +708,6 @@
       onChange: (config) => {
         appConfig = config;
         reseedRuleEditors();
-        mountPropsEditor();
         refreshShared();
       },
     });
@@ -976,7 +975,10 @@
           onChange: (slices) => {
             appConfig.keys = slices.keys;
             // A look took a built-in shape the notation lacked (session 50).
-            if (slices.shapes) appConfig.shapes = slices.shapes;
+            if (slices.shapes) {
+              appConfig.shapes = slices.shapes;
+              mountPropsEditor();
+            }
             mountKeySignatureEditor(part);
             mountNoteheadEditor();
             refreshShared();
@@ -1011,8 +1013,6 @@
       });
     }
 
-    /** Advanced › Durations and engine. It carries the representation mode
-     *  through from its mount, so it re-seeds when the canvas changes it. */
     /** Custom clef (set 009). The editor also hosts the clef glyph import
      *  wiring (session-1 importer, clef kind), so the whole
      *  import → enable → position flow lives in this one panel. A chosen
@@ -1055,6 +1055,10 @@
       });
     }
 
+    /** Advanced › Durations and engine. It carries the representation mode
+     *  through from its mount, and its Stem choice reads the rules and the
+     *  shapes (session 105), so it re-seeds when any of them changes. A Stem
+     *  pick writes the shapes, so the editors that keep a copy re-seed. */
     function mountPropsEditor() {
       byId("props-editor-host").textContent = "";
       CNBCommonPropsEditor.render(byId("props-editor-host"), {
@@ -1062,6 +1066,12 @@
         onChange: (slices) => {
           appConfig.durations = slices.durations;
           appConfig.engine = slices.engine;
+          if (slices.shapes) {
+            appConfig.shapes = slices.shapes;
+            reseedRuleEditors("props");
+            mountStaffEditor();
+            mountKeySignatureEditor();
+          }
           refreshShared();
         },
       });
@@ -1072,10 +1082,12 @@
      *  made the change, which would lose its focus (session 75; session 73
      *  rough edge 2, where the pitch-axis editor missed the Hollow minims
      *  rule and could write the rules back without it): the Advanced rule
-     *  editor ("rules") and the pitch-axis editor ("pitch-axis"). */
+     *  editor ("rules"), the pitch-axis editor ("pitch-axis") and Durations
+     *  and engine ("props", session 105). */
     function reseedRuleEditors(except = null) {
       if (except !== "rules") mountNoteheadEditor();
       if (except !== "pitch-axis") mountPitchAxisEditor();
+      if (except !== "props") mountPropsEditor();
     }
 
     /** Pitch axis (set 014). A null slice means "no section": the editor

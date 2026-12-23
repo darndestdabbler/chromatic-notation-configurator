@@ -138,6 +138,7 @@
     function refresh(slices) {
       config.durations = slices.durations;
       config.engine = slices.engine;
+      if (slices.shapes) config.shapes = slices.shapes;
 
       document.getElementById("config-json").textContent = JSON.stringify(
         { durations: config.durations, engine: config.engine }, null, 2);

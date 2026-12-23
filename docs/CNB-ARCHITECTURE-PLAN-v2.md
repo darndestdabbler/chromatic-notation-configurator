@@ -247,9 +247,10 @@ shapes: {
 - `anchors` is `null` for stemless shapes. The stem module handles this (no stem drawn).
 - The 4-point anchor model (crotchet-up/down, minim-up/down) accounts for the fact that stem width (~1/5 semitone) affects where the stem visually attaches to filled vs. hollow noteheads. Inkscape extension output provides these.
 - **Two stem places in one shape (session 104).** The importer reads the rects `stem-up-middle` / `stem-down-middle` and `stem-up-side` / `stem-down-side` as it reads `stem-up` / `stem-down`. Both pairs give `anchors` the middle set, `anchorsPlace` `"middle"` and `otherAnchors` the side set; one pair gives its set and its place; the unnamed pair gives no place, and none is inferred from where a stem stands. A named pair with a rect missing, or named rects beside unnamed ones (the `stem-minim-*` pair included), is refused. Validation refuses an `anchorsPlace` that is neither word, `otherAnchors` without an `anchorsPlace`, and `otherAnchors` missing `crotchetUp` or `crotchetDown`. In either set `minimUp` and `minimDown` may be left out and are then the crotchet points, in the preview (`CNBStem.geometry`) and the export. The notehead panel names the place and draws both sets on the enlarged shape.
+- **The stems' place is chosen for the whole notation (session 105).** Where every shape a notehead rule names has two sets, the common properties editor (Module 15) shows **Stem**, Middle or Side, above *False hollow*. A pick puts the stems of every two-set shape there: a shape whose `anchors` are at the other place has `anchors` and `otherAnchors`, `lilypondAnchors` and `lilypondOtherAnchors` swapped and its `anchorsPlace` changed (`CNBCommonPropsEditor.withStemPlace`), one step of undo. Where the shapes in use are at different places neither is highlighted. There is no config field for the choice (`CNBCommonPropsEditor.stemChoice` reads it from the shapes), and the export does not carry it yet.
 - **An anchor is the stem's centre (session 40).** The preview draws the stem centred on it and the export writes the attachment half a stem outward of it, where LilyPond puts the stem's edge (LY spec §4.4c), so a stem goes where the SVG's stem rect puts it: the Kite 4-369 and Oval-4-369 stems are centred. The default notehead's anchors (±146.426) put the up stem's right edge and the down stem's left edge on its sides on its staff of 4 semitones per staff space; each gallery file sets them for its own staff, so its stems sit on the sides too. A config saved earlier keeps its stored anchors, which now place the stem's centre.
 - **Built-in shapes** (`ui/builtin-shapes.js`) enter a config when first chosen. The notehead panel's Shape row offers `NAMES` (the default notehead, `ellipse-45deg` and the two kites). Since session 84 its **More ovals**, closed until opened, offers `OVALS`: one oval (axes 1.42 : 1, 4 semitones tall) turned 20, 25, 30, 45 and 60 degrees, each with its stems through the middle (`ellipse-20deg` … `ellipse-60deg`, the 45° one `ellipse-45deg-1p42` beside the unchanged 5 : 3 `ellipse-45deg`) and on its sides (`ellipse-<angle>deg-side`, the up stem's right edge on the head's right side where the outline is widest, placed for 3 semitones per staff space). Their SVGs are `cnb/assets/shapes/ovals/`, written by `build-ovals.mjs` there. Held to its height, a steeper oval is narrower (`docs/planning/oval-4-3579-investigation.md` §2.2), so the angle is chosen among these or drawn in Inkscape and imported; the Configurator does not turn a shape.
-- `hollowPath` overlay uses white fill. Known limitation: only works on white/solid backgrounds.
+- The `hollowPath` overlay is filled with the background it is drawn on (`display.card.background`, session 105; white before), so it needs a solid background.
 - `lilypondPath` and `lilypondHollowPath` are the pre-baked LilyPond-format paths from `data-lilypond-notehead` / `data-lilypond-hollow` SVG attributes. They are stored in semitone units, Y up. When they are available, the exporter re-emits them from their parsed numbers, divided by the staff's semitones per staff space (or `axisUnitsPerStaffSpace` under a pitch axis). When null, it falls back to converting `svgPath` with the toolkit's normalisation: ÷ SVG units per semitone, Y negated, then the same division (LY spec v1.3 §4.1b; corrected in session 11 for audit 2026-11-02 H2/H3, because earlier exports used them verbatim and were mis-scaled).
 
 **↔ LY Spec mapping:**
@@ -988,7 +989,7 @@ Settings that map to LilyPond engine variables but aren't part of the visual pre
 engine: {
   lilypondVersion: "2.24.2",
   falseHollow: false,                // cnb:false-hollow
-  stemsBehindHeads: false,           // cnb:stems-behind-heads (session 99, engine 1.12.0)
+  falseHollowColor: "#ffffff",       // the page's colour, inside a false hollow (session 105; not exported yet)
   defaultMagnify: "7/4",             // cnb:default-magnify (string to preserve fraction)
   indent: 0,                         // cnb:indent
   collisionThreshold: 2              // cnb:collision-threshold
@@ -1002,16 +1003,22 @@ config that carries the field still loads, and it is not read.
 is `durations.repeatOverlap` (§4.8), so `cnb:multinote-padding` is never
 set, and a config that carries the field still loads without it being read.
 
-`stemsBehindHeads` (session 99, LY spec 1.3.29 §4.4d) draws each stem under
-its noteheads rather than over them: the cards and step 4's passage draw
-the stem before the noteheads with it and after them without it, as engine
-1.12.0 layers the Stem (997 or 1000, the noteheads at 999). It is a
-boolean, `false` by default; validation and loading refuse any other value.
-A stem anchored at a notehead's centre is then hidden by the notehead, which
-the common properties editor's *Stems behind noteheads* checkbox says.
+`stemsBehindHeads` (session 99) is retired in session 105 (LY spec 1.3.31
+§4.4d): every stem is drawn behind its noteheads and clipped to them (Module
+8), as engine 1.13.0 engraves it, so `cnb:stems-behind-heads` is never set.
+A config that carries the field, `true` or `false`, loads without it and
+without a warning (`CNBConfigIO.mergeLoaded`).
+
+`falseHollowColor` (session 105) is what fills a false hollow on the
+engraved page, the colour of its paper: a `#RRGGBB` hex, white by default,
+refused otherwise. The common properties editor shows it, as *Hollow
+colour*, only while *False hollow* is on. The preview does not use it: the
+cards, the passages and the key signature fill a hollow with their own
+background (`display.card.background`). It is not exported yet; engine
+1.13.0 has `cnb:false-hollow-color` for it.
 
 **↔ LY Spec mapping:**
-Each field maps directly to its `cnb:` variable. Fields at default values are omitted from the export (emit-if-changed pattern per LY spec §5.2); `stemsBehindHeads` writes `#(set! cnb:stems-behind-heads #t)` only when it is set.
+Each field maps directly to its `cnb:` variable. Fields at default values are omitted from the export (emit-if-changed pattern per LY spec §5.2); `falseHollowColor` is not exported yet.
 
 ### 4.11 Metadata
 
@@ -1738,6 +1745,7 @@ CNBNotehead.render(svgParent, {
   y: number,                 // center Y (from grid.semiToY)
   scaleFactor: number,
   hollow: boolean,
+  surface: string,            // the background, which fills the hollow (session 105; "white")
   color: string               // fill color
 }) → SVGGElement
 
@@ -1811,7 +1819,9 @@ CNBStem.geometry(config, {
 }) → { x: number, y1: number, y2: number, thickness: number } | null
 
 // Render a stem line
-CNBStem.render(svgParent, stemGeometry) → SVGLineElement | null
+// heads: the stem's noteheads as drawn, { shape, x, y, scaleX, scaleY };
+// the stem is drawn only outside their outlines (session 105)
+CNBStem.render(svgParent, stemGeometry, heads) → SVGLineElement | null
 
 // LilyPond's stem length past the far notehead, in half staff spaces
 // (session 34), from the far notehead's position and the staff's lines
@@ -1843,6 +1853,13 @@ shape's reference point on its pitch (§4.5) carries its anchors with it:
 the stem starts at the anchor's height less the reference's
 (`CNBNotehead.referenceShift`), and its far end stays LilyPond's length from
 the far notehead's pitch, as LilyPond engraves it (LY spec §4.1e).
+
+**The stem stays outside its noteheads (session 105).** Every stem is drawn
+before its noteheads and through an SVG mask of their outlines, so none of
+it shows over a notehead, inside a hollow or through a tint, as engine 1.13.0
+engraves it (LY spec §4.4d). A stem anchored at a notehead's middle shows
+from the notehead's edge outward. The cards mask a stem with all its heads;
+step 4's passage does the same, its beams under the noteheads too.
 
 **The stem's centre sits on the anchor (session 40).** The anchor is where
 the SVG's stem rect puts the stem, so the preview draws a one-head stem
@@ -1902,13 +1919,13 @@ CNBCard.resolveNotehead(config, pc, duration, key) → { shape, hollow, color, o
 ```
 div.pc-col
 ├── div.label-top        (Oswald font, material card overlay)
-├── svg.note-slice       (ledger lines, noteheads, stem; the stem before the noteheads with engine.stemsBehindHeads)
+├── svg.note-slice       (ledger lines, stem, noteheads)
 └── div.label-bottom     (Oswald font, material card overlay)
 ```
 
 **Design notes:**
 - The card creates its own `<svg>` for the note-slice. Staff lines are NOT drawn here — they're in the background (Module 10).
-- The card renders: ledger lines (Module 5), noteheads (Module 7), then the stem (Module 8) over them, as the engine layers it; with `engine.stemsBehindHeads` the stem comes before the noteheads, under them (session 99, §4.10).
+- The card renders: ledger lines (Module 5), the stem (Module 8), then the noteheads (Module 7) over it, as the engine layers it since 1.13.0 (session 105).
 - Labels use material card styling that masks staff lines extending into label area.
 
 **Dependencies:** Module 1, 5, 7, 8, B, A
@@ -2028,7 +2045,7 @@ Detailed specifications deferred. Summary:
 | 12 — Palette Editor | *Retired in session 37* (§4.6): the curated sets are suggestions in the notehead panel | `music-color-palettes.js`, palette popup |
 | 13 — Staff/Ledger Rule Editor | Pattern selection (step 2, Core staff); the gap ledgers and the staff extensions (step 4, Staff extensions and gap ledgers, session 95, §4.4), its pictures and strip drawn by `ui/passage.js` (`CNBPassage.render(host, config, notes, opts)`: a short passage of the notation, its core staff, each note's continued lines and gap ledgers, stems and beamed pairs, at a given px a semitone; tested by `cnb-passage-tests.js`) | Staff rules panel |
 | 14 — Notehead Rule Editor | Create/edit rules by pitch/duration/key | Notehead cards |
-| 15 — Common Properties | Durations, representation mode, engine settings | Partial |
+| 15 — Common Properties | Durations, representation mode, engine settings; since session 105 the stems' place, where every shape in use has both (`stemChoice`, `withStemPlace`; reported as the slice `shapes`, §4.2), and the false hollow's colour | Partial |
 | 16 — SVG Shape Importer | Parse SVG for paths, anchors, LY data attributes | SVG importer |
 | 17 — Config Save/Load | JSON export/import | New |
 | 18 — Config Export (LY) | LilyPond file download (wraps Module 11) | LY export button |
@@ -2546,7 +2563,7 @@ This table maps every LilyPond export element (from CNB-LY-EXPORT-SPEC-v1.2) to 
 | `cnb:semitones-per-staff-space` | 2 | `staff.semitonesPerStaffSpace` | Always |
 | `cnb:staff-line-positions` | `'(-4 -2 0 2 4)` | Computed from `staff.semitonePattern` + `staff.midpoint` | Always |
 | `cnb:false-hollow` | `#f` | `engine.falseHollow` | If changed |
-| `cnb:stems-behind-heads` | `#f` | `engine.stemsBehindHeads` (session 99) | `#t` when set (LY spec 1.3.29 §4.4d), engine 1.12.0 |
+| `cnb:stems-behind-heads` | `#f` | none: every stem is behind its noteheads (session 105) | Never (LY spec 1.3.31 §4.4d) |
 | `cnb:time-signature-size-semitones` | `#f` | `timeSignature.sizeSemis` (session 100) | When a number (LY spec 1.3.30 §5.8), engine 1.12.0 |
 | `cnb:time-signature-centre-semitones` | `#f` | `timeSignature.anchor`, `.anchorSemi` through `CNBTimeSignature.center` (session 100) | When `anchorSemi` is a number, 0 included (LY spec 1.3.30 §5.8), engine 1.12.0 |
 | `cnb:multinote-overlap` | `#f` (the engine's `cnb:multinote-padding`, never written) | `durations.repeatOverlap` (session 58) | In repeat mode (LY spec 1.3.20 §4.1d), engine 1.7.0 |
@@ -2793,7 +2810,7 @@ Complete default config for development and testing.
   engine: {
     lilypondVersion: "2.24.2",
     falseHollow: false,
-    stemsBehindHeads: false,
+    falseHollowColor: "#ffffff",
     defaultMagnify: "7/4",
     indent: 0,
     collisionThreshold: 2

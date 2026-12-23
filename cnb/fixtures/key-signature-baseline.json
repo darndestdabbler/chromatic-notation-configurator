@@ -1,446 +1,446 @@
 {
-  "description": "Pre-designer canvas key-signature baseline (sha256 + length of the stub-DOM JSON of CNBCollection.render at crotchet, keys and the signature on, one key defined), per fixture and gallery file in four keys, captured in session 48 before the key-signature designer's settings (docs/planning/key-signature-designer-design.md), so their defaults are proved to draw today's signature. Regenerate only with captureSignatureBaseline() in cnb/tests/cnb-key-signature-tests.js, and only when an intentional change to how a signature at its defaults is drawn is approved. Re-captured in session 49, when every signature's gold stems took round caps and its ledgers their engraved length (4/3 of a head plus their 0.1-staff-space caps), as the engine draws them; with those two undone, every probe matched its session-48 hash. Re-captured in session 50, when the scale stack came to be spaced by its ink (the ledgers of its first and last stacks), as engine 1.4.1 engraves it since its signature heads take the notation's ledgers; with that undone, every probe matched its session-49 hash. The sized fixture and the Hass and Trilinear gallery files were re-captured in session 50, when each signature head's ledgers took the head's own width, as the engine draws them (their ledgered heads are narrower than their widest mark, so their ledgers were drawn too long), and the Clairnote SN and DN probes once more, when the two gallery files took their own Clairnote-style signatures (dots and slashed dots, a new stack at each change of parity, on the bottom line set). The Clairnote SN and DN probes were re-captured in session 55, when the two gallery files took Clairnote's own signatures: dots, solid on a line or ledger and hollow in a space (SN through the line and space looks, DN through its noteheads), with a tail up on each flat and down on each sharp, each tail an imported filled shape placed by its reference point with no ledgers; every other probe matched its hash. The probes of the gallery files with a clef were re-captured in session 79, when the preview came to draw the clef 0.75 staff spaces after the staff's start, where the engine engraves it, with its gutter padding on its right only, and to space the marks from a glyph clef's origin; every other probe matched its hash. The Kite 4-369 probes were re-captured in session 89, when the fixture lost its ledger line (4-369 needs none); every other probe matched its hash. In session 94 the Kite 4-369 and Oval-4-369 probes were re-captured, when the fixtures took the staff extensions (ledgers.beyondStaff \"octave-pattern\"): the cards draw each note's continued lines and the row's grid grows to hold them, and a mark beyond the staff takes its continued lines as ledgers; every other probe matched its hash. In session 99 every drawn probe was re-captured, when the cards came to draw each stem over its noteheads, after them, as the engine layers it.",
+  "description": "Pre-designer canvas key-signature baseline (sha256 + length of the stub-DOM JSON of CNBCollection.render at crotchet, keys and the signature on, one key defined), per fixture and gallery file in four keys, captured in session 48 before the key-signature designer's settings (docs/planning/key-signature-designer-design.md), so their defaults are proved to draw today's signature. Regenerate only with captureSignatureBaseline() in cnb/tests/cnb-key-signature-tests.js, and only when an intentional change to how a signature at its defaults is drawn is approved. Re-captured in session 49, when every signature's gold stems took round caps and its ledgers their engraved length (4/3 of a head plus their 0.1-staff-space caps), as the engine draws them; with those two undone, every probe matched its session-48 hash. Re-captured in session 50, when the scale stack came to be spaced by its ink (the ledgers of its first and last stacks), as engine 1.4.1 engraves it since its signature heads take the notation's ledgers; with that undone, every probe matched its session-49 hash. The sized fixture and the Hass and Trilinear gallery files were re-captured in session 50, when each signature head's ledgers took the head's own width, as the engine draws them (their ledgered heads are narrower than their widest mark, so their ledgers were drawn too long), and the Clairnote SN and DN probes once more, when the two gallery files took their own Clairnote-style signatures (dots and slashed dots, a new stack at each change of parity, on the bottom line set). The Clairnote SN and DN probes were re-captured in session 55, when the two gallery files took Clairnote's own signatures: dots, solid on a line or ledger and hollow in a space (SN through the line and space looks, DN through its noteheads), with a tail up on each flat and down on each sharp, each tail an imported filled shape placed by its reference point with no ledgers; every other probe matched its hash. The probes of the gallery files with a clef were re-captured in session 79, when the preview came to draw the clef 0.75 staff spaces after the staff's start, where the engine engraves it, with its gutter padding on its right only, and to space the marks from a glyph clef's origin; every other probe matched its hash. The Kite 4-369 probes were re-captured in session 89, when the fixture lost its ledger line (4-369 needs none); every other probe matched its hash. In session 94 the Kite 4-369 and Oval-4-369 probes were re-captured, when the fixtures took the staff extensions (ledgers.beyondStaff \"octave-pattern\"): the cards draw each note's continued lines and the row's grid grows to hold them, and a mark beyond the staff takes its continued lines as ledgers; every other probe matched its hash. In session 99 every drawn probe was re-captured, when the cards came to draw each stem over its noteheads, after them, as the engine layers it. Session 105: every drawn probe was re-captured, when the cards came to draw each stem before its noteheads, clipped by a mask to the outside of their outlines as engine 1.13.0 engraves it, and to fill a hollow with the card's own background, its path classed cnb-hollow; with those undone in the drawn tree, every probe matched its earlier hash, so no notehead, stem end or line moved.",
   "capturedAt": "e83d251",
   "probes": [
     {
       "id": "default · C major",
-      "sha256": "077582d5db0aff8c597624ae23a5ed136bd5e892660c1c48fb5ecdd6d108367c",
-      "length": 48203
+      "sha256": "b8fd0e856517d65f6e430ee75cba2277934218f669167cfd6a825feac94ad814",
+      "length": 65953
     },
     {
       "id": "default · A minor",
-      "sha256": "1d15007642bcc885890b8fc16da91686b01a02a5e5192254dd5a8385675328b3",
-      "length": 48045
+      "sha256": "8af5c8305215140907facb7e248b51eff464a42ae1821474a7fdfb995930a375",
+      "length": 65795
     },
     {
       "id": "default · D major",
-      "sha256": "5257f86b9950fe6b2679abe9c65498760c9e91684ab30bc4e5407af2c51d2677",
-      "length": 49009
+      "sha256": "c55b3fe094a62067811cd1ee6ec70c88c2dc1a48d8bbde13ee0ff442decb9483",
+      "length": 66805
     },
     {
       "id": "default · E♭ major",
-      "sha256": "20b055962de5353305f22737b5a7b59338b11c9669e5c46a46c63bf8cec96a27",
-      "length": 49504
+      "sha256": "6d96ba9553b1eb918a2af517b5acce08d2f314ca5279504b06e0bbafc8fcd374",
+      "length": 67346
     },
     {
       "id": "kite-4-369-config.json · C major",
-      "sha256": "c590bb1adcba7c49596175354e884c9b3e318e72d554f3f722b39ffa99d1b18a",
-      "length": 36631
+      "sha256": "0d1983f4d7988f42601676ac38b11039bace315639941f9fd2afa7b5e007e025",
+      "length": 45872
     },
     {
       "id": "kite-4-369-config.json · A minor",
-      "sha256": "ff6f56f53adbbfff6617db26df353b0a37d532e74640c858e4ef461a4a4ba834",
-      "length": 36011
+      "sha256": "28a86c3395956eda52938c1ef53db0d4ad545cf4336054161c9a43bcd9f3f5ae",
+      "length": 45275
     },
     {
       "id": "kite-4-369-config.json · D major",
-      "sha256": "a538acd9112eb59eac52ba2e3332644e5cd5dad8629e1602f52dfb0a6338f466",
-      "length": 35873
+      "sha256": "86bd10d715bd96a1f1786efa423196efaf942d6b0371bd85f52bc165c9aaad2f",
+      "length": 45114
     },
     {
       "id": "kite-4-369-config.json · E♭ major",
-      "sha256": "a904c0933d7ea2a147478fd796ab9a019aa96882e03945f634cdbf09d644f593",
-      "length": 35866
+      "sha256": "f15621bc7e0f1225231e77fa9fb6255b907d751238eb190fe43fdcf86f7f3da9",
+      "length": 45107
     },
     {
       "id": "oval-4-369-config.json · C major",
-      "sha256": "bd302aa563da772e7306618d9c21686acca3ecd15889d0936531c8ce991b8e07",
-      "length": 49231
+      "sha256": "ae9e326202c1bf72daf0b2b877ad3f0715f194f524ba11a2231145b867059c82",
+      "length": 64784
     },
     {
       "id": "oval-4-369-config.json · A minor",
-      "sha256": "18862df734587923c1ea5fe76030a2bf21960b332f62eefcf42a0406ec87da81",
-      "length": 49049
+      "sha256": "cbbbf629848b9cf02ed6367ae41169086a964e4cdc6450389a51499ac05c7426",
+      "length": 64625
     },
     {
       "id": "oval-4-369-config.json · D major",
-      "sha256": "7fe761205050c6f89e9d135cbaef26051344038e8dde8af0806ba7b506ebdc24",
-      "length": 48632
+      "sha256": "23dd014840a4ee7ba88356dfe447cccfeeb997fa852bb4dd14499b1d8962c3df",
+      "length": 64185
     },
     {
       "id": "oval-4-369-config.json · E♭ major",
-      "sha256": "2c73334023468aaaee4b0f9fa918a903c6b8d3d978b25fd545a353594b00391d",
-      "length": 48632
+      "sha256": "62774d883bc6ed57f97a8e1c3ec7831d02dabf872459792d6efe86c1f5f6033c",
+      "length": 64185
     },
     {
       "id": "sized-config.json · C major",
-      "sha256": "15c292e433ff20133d5e036e4cb05f05eb23b5d386f4a7e915f534f60d90614f",
-      "length": 48594
+      "sha256": "e58db099942b4445d77b0aad7c5ca8d57a4d492a89b31bcd601fe34ef4218bc4",
+      "length": 66264
     },
     {
       "id": "sized-config.json · A minor",
-      "sha256": "9a6f65dfee00cea0b04d9f2b26027935c75916c9a3b0970e375338f0c0db37a6",
-      "length": 48351
+      "sha256": "aae0f29773da49ed4ec1478b8f3d0acd9b650d9b470be83bc04c8de0fcab3c5b",
+      "length": 66021
     },
     {
       "id": "sized-config.json · D major",
-      "sha256": "d8c63aa0ed06738f4a2f85696a4b4e419df1c823c8d70531fa0b28cbe8a12073",
-      "length": 49425
+      "sha256": "88d3afab64482606972df322aeb370237cd0a6d98b9ae5ea8b1b8b07eecfc15f",
+      "length": 67141
     },
     {
       "id": "sized-config.json · E♭ major",
-      "sha256": "2481d579078bcb9991fac3ca0a736a02e3b09490e237db2502e0bf54069530be",
-      "length": 50019
+      "sha256": "968e9737ea2c5188d309d21f168ea3e36eca5cd0ae9ce23ef56d1cdeda258715",
+      "length": 67781
     },
     {
       "id": "gallery/0-5-7-notation.json · C major",
-      "sha256": "fea9c7405b3963f9bc0e40846f5c0ce3fe8d6d4f98d7d93d7d82cb606892f263",
-      "length": 45082
+      "sha256": "d02bb3d1c72240ba0db0d9022ffede3a9ee46e614f3366f5a8140d6566cf40b9",
+      "length": 62776
     },
     {
       "id": "gallery/0-5-7-notation.json · A minor",
-      "sha256": "d02fdaf554e2e9391e69c1cceb9711797431ee13db158dc0890ae25d19ae3508",
-      "length": 45252
+      "sha256": "e7f193b14e16388070440ad91ffb530e0d2c14570c2e97a57286add953d6ad11",
+      "length": 62946
     },
     {
       "id": "gallery/0-5-7-notation.json · D major",
-      "sha256": "d384a1f9f3b3daf28e34b10a9277db8ff8896b355182868b5c78d3f8c800755e",
-      "length": 45252
+      "sha256": "2e04b87c5ccff97d68eb7eaf1dd51bd2dd3585ab9492fad82badabcbdedc8046",
+      "length": 62946
     },
     {
       "id": "gallery/0-5-7-notation.json · E♭ major",
-      "sha256": "2d0b6276ca4a32a3055b4acfbd53ccd7a2068cb415d754acf87569e417dbd15c",
-      "length": 44602
+      "sha256": "15f07e7fcbef166fec07b146ae3e536b844735da87c38c47a5feeb80f6acb803",
+      "length": 62296
     },
     {
       "id": "gallery/6-6-trigram-notation.json · C major",
-      "sha256": "a2901783b0e1fa87dcd43a7f949cc16978bcb1e8e66520d20f30e852effc9693",
-      "length": 50911
+      "sha256": "22c190e24567c2a51d1865fa13a8ce06807c1eaf1b04bfd530d72fa2992e8e4a",
+      "length": 68653
     },
     {
       "id": "gallery/6-6-trigram-notation.json · A minor",
-      "sha256": "7452fa54d22a2871bfea0e04bc730ef7925dc2248ed733cbdb0a5c97d8175d45",
-      "length": 50412
+      "sha256": "7a5468e2eb37926c53cb51c4687781c45df177c7f0093d265301c97539faad55",
+      "length": 68154
     },
     {
       "id": "gallery/6-6-trigram-notation.json · D major",
-      "sha256": "296c5a8d1db2c332da417d4e9960ab7fbb34e1edafd15bcb3cc7055aecfb0afa",
-      "length": 51423
+      "sha256": "2ab7853f3421e1db45b5a8e3de7b4ad05cdc78d7f51a0d3ada5fe1f66a346e39",
+      "length": 69165
     },
     {
       "id": "gallery/6-6-trigram-notation.json · E♭ major",
-      "sha256": "54aa2c868d4688282c1eee434dfe2907e512190b1efc1b97d0564a9020e68450",
-      "length": 50919
+      "sha256": "6691fa903230742c8df0995b564646e5528dbc3e772660821f479df1b60f942e",
+      "length": 68661
     },
     {
       "id": "gallery/ambros-system.json · C major",
-      "sha256": "46b239c823fcf92d7d2e0e1a31f976b6523ca90a0ad6c51c830a1e7015710195",
-      "length": 44583
+      "sha256": "afa5a72a4fab9a574a434638b782aa308f4d32d493ebe4520cdb382ef0fc9689",
+      "length": 62275
     },
     {
       "id": "gallery/ambros-system.json · A minor",
-      "sha256": "eb19232b9ba0900766a4ed86c34230455e94f383b526710b89aeea0e5c6d0acd",
-      "length": 44585
+      "sha256": "8be41e85c9758be0cb22fcb0393e3b32c92ca372ecd651467aeee235532e2529",
+      "length": 62277
     },
     {
       "id": "gallery/ambros-system.json · D major",
-      "sha256": "e8e77cb3eb8ad53b72b69abb68c9510a21431e60721d4d8afb3c097a6afc7a29",
-      "length": 44585
+      "sha256": "e7fedb4aa342dba713ebe42db0ed902793bdc8cb11f9d15570c640e065f71767",
+      "length": 62277
     },
     {
       "id": "gallery/ambros-system.json · E♭ major",
-      "sha256": "9ba9002988d0485d05cd99b181bb4c9e9ee0868f2535fe9fcc2a638acefc1d07",
-      "length": 44585
+      "sha256": "06f8dae2a1e07e6a93537f3da8352da81b1cebaba6f50a0eecfb3eb197305ae2",
+      "length": 62277
     },
     {
       "id": "gallery/avique-notation.json · C major",
-      "sha256": "7575fbf452e7c30e1b6d0cc2a57c4291a8b031e3432c1f10b3f5d250af17d20f",
-      "length": 44913
+      "sha256": "e8c7dfe1613e22e4893e99c7336a3c7190d208ec556a74b2256810651d21310c",
+      "length": 62607
     },
     {
       "id": "gallery/avique-notation.json · A minor",
-      "sha256": "409f28ca4af6c03b54e908ffa4ed0fdeca14a2ee01a4b6ef97a4cfff8152f5b0",
-      "length": 44915
+      "sha256": "19c364397ee3d298c09010e0585df12b5f156b399d1865bc18ff86725cbb24bf",
+      "length": 62609
     },
     {
       "id": "gallery/avique-notation.json · D major",
-      "sha256": "90ac6ed76a8698514a225d930b34d4503fd80e3e4656868cbb4a36a1c7529534",
-      "length": 45064
+      "sha256": "13ab6c18fb120fbd9b511aa9c444a3445b7f171d5593e36f70a3b55acc7b0c97",
+      "length": 62758
     },
     {
       "id": "gallery/avique-notation.json · E♭ major",
-      "sha256": "24547f5ac39edd1ec4971f5d5e4825ece59fcca2b20596aef9d65fb76170dce5",
-      "length": 44900
+      "sha256": "51dcd3f89e77041bdf46397df4d19af57082a0e61d014d35ceacbaa51b82b058",
+      "length": 62594
     },
     {
       "id": "gallery/axlomafi.json · C major",
-      "sha256": "153b0e1607c192c64f033fe9caaf582b3459687dcee402bfb30bc596e73d7c1e",
-      "length": 44400
+      "sha256": "1ed9536ee6f3c0aa8e4ed00a7835cddefb12d2a4a887d304cdc8079d43c27db9",
+      "length": 62230
     },
     {
       "id": "gallery/axlomafi.json · A minor",
-      "sha256": "c6e498246b2e759cd0a99eab71b54e733ddd3f35f387ba92d549ed7184935614",
-      "length": 44238
+      "sha256": "0f83ce22a7f1aec9215cb34cbdfb867574ca7a886136a7508cf1ccea13ec1b69",
+      "length": 62068
     },
     {
       "id": "gallery/axlomafi.json · D major",
-      "sha256": "b1a66ed4c99bb7cdce9026ad610e272aef0d42eb12db332d40b399f9481aceb1",
-      "length": 44233
+      "sha256": "8ad4b1e262aef771bb33c166e1eb3a64f3c8670f2e296c199b383e8ee796352e",
+      "length": 62063
     },
     {
       "id": "gallery/axlomafi.json · E♭ major",
-      "sha256": "5d60e4c9922142c148cdeeb82723c94210e9a5a0b933938c1233531a9b1b411a",
-      "length": 44237
+      "sha256": "57172473b39385d6f0c1a31a3c38c0d0d7cf775e793c06d5bedf7a75f488d5af",
+      "length": 62067
     },
     {
       "id": "gallery/chromatic-lyre-notation.json · C major",
-      "sha256": "a64a708f4db1131983ba671e893774380dc0ea29abcc5d0804ec1f6d4008b766",
-      "length": 50963
+      "sha256": "dcadeb6a2c3e1c2d630ea9efda53e6adeedb34d7946e6f1b8a64e88eb40926c2",
+      "length": 69191
     },
     {
       "id": "gallery/chromatic-lyre-notation.json · A minor",
-      "sha256": "e8a4a98f31ad107d6cc1ae0a78db3d759fc4abc15fa1de3435080bca90d69874",
-      "length": 50465
+      "sha256": "26301d061e29e1c584646bfa073b7fb2cedf067ac426635d781febee3dadc5ad",
+      "length": 68670
     },
     {
       "id": "gallery/chromatic-lyre-notation.json · D major",
-      "sha256": "c34981ddcb1ad2366d0d980c5a5c25140776859a994511458ff35f7768846680",
-      "length": 50793
+      "sha256": "23e3861df8d32418587cf097ec3865e03f13405f8bd2c048040692ab4abc1dda",
+      "length": 69021
     },
     {
       "id": "gallery/chromatic-lyre-notation.json · E♭ major",
-      "sha256": "e3df46d5b02b595940d4559b5f208148ed0dca05c6822904bd38a76799cffa66",
-      "length": 50797
+      "sha256": "55a96b5b23c57598092266d130d6bb621bcad21c64f32dc340cdd764725bc223",
+      "length": 69025
     },
     {
       "id": "gallery/clairnote-dn.json · C major",
-      "sha256": "e7e4211af512fa0466db876beeca0a0b84ad30fa61514b13af76d345a7c1ff85",
-      "length": 46854
+      "sha256": "c3e56fafea18014196187527014af032bacee4117ad452d32ad01ec08de98746",
+      "length": 65036
     },
     {
       "id": "gallery/clairnote-dn.json · A minor",
-      "sha256": "0423637aeb8f3ae9873beaab68b7ee33b30b899dfb09ea0cc4aa7cd20c009287",
-      "length": 46844
+      "sha256": "c319604c2a907075b6a60083dae30938f7d703ae396d50d2ee26c94d7b39d555",
+      "length": 65026
     },
     {
       "id": "gallery/clairnote-dn.json · D major",
-      "sha256": "c31288c6ef4ccdfa2bd850d549e0df62ccb5d19ff2450b1c0d228b4847e9254c",
-      "length": 47649
+      "sha256": "65b02def4f6babd5f2de7aad5accf772e012165e22f9f8c0aa9705c70c8098fa",
+      "length": 65831
     },
     {
       "id": "gallery/clairnote-dn.json · E♭ major",
-      "sha256": "03fd635531889c003db3242879a3dbe3b675feb7c6e2714683d39d7f24681b0e",
-      "length": 47816
+      "sha256": "00cafdfdec71448757c8c088284b6ae1601503143c0f02e2b848eba143fb3323",
+      "length": 65975
     },
     {
       "id": "gallery/clairnote-sn.json · C major",
-      "sha256": "b749f327f60acd5f27d9ea37da31e037eacce10a5537de11ac343ae8c08dd10e",
-      "length": 44428
+      "sha256": "c963a71a37d343c64f9e951b1ffef57a09475e995d6c80c7557923e42af59243",
+      "length": 62334
     },
     {
       "id": "gallery/clairnote-sn.json · A minor",
-      "sha256": "ce089af3067348d7209d8086cbd2a7c33eb80e442f75dac97fee8f80c84fabe2",
-      "length": 44433
+      "sha256": "b17da7f7240e9f75bf7782ad9e8b4a019cd4a1f8b46a7239ef43ca03dc5690b8",
+      "length": 62339
     },
     {
       "id": "gallery/clairnote-sn.json · D major",
-      "sha256": "84e4454e542b1f2d125a94a626e445806991b472374e81d3b5ed028ae97f94cf",
-      "length": 45654
+      "sha256": "5913289d1ee4853384c88c52d1cec39a0315067531508f83041f77ac6608ca93",
+      "length": 63560
     },
     {
       "id": "gallery/clairnote-sn.json · E♭ major",
-      "sha256": "6185e7d8cc1832d55b82180e2e2f7d4c49f20e5ffa305a3c1b2b402cd2830f63",
-      "length": 45574
+      "sha256": "7854e62890d9210d757fce4ee7d8d2021b7e8f891270d515d3c845ec1e730a74",
+      "length": 63457
     },
     {
       "id": "gallery/express-stave-jazz-6-6.json · C major",
-      "sha256": "dcb5b92c1ae0c21918e3659b0b5178dbc1a7f9643352d16d657ec9d9341dda9c",
-      "length": 43567
+      "sha256": "428bfa3cf38b42a724fed9e8e99eab59a378f17222ebe603651362bd2c0d16d3",
+      "length": 59207
     },
     {
       "id": "gallery/express-stave-jazz-6-6.json · A minor",
-      "sha256": "c8ad043d4e672582d38763be1f43793b0574e56aa3328ee8cdd8f4813b350db6",
-      "length": 43374
+      "sha256": "9bd2c65c9ae92ea08fa0a9acc428812a96342cf24f27ba0c8b1cedb59aefe981",
+      "length": 59014
     },
     {
       "id": "gallery/express-stave-jazz-6-6.json · D major",
-      "sha256": "b70c5ee80be1d6724c4af35f56298719e359c0ca155e92b9587c5f1b8407ad65",
-      "length": 44137
+      "sha256": "93c915ce67d087887cabd43faf9b92390c17260a724c15a8866eba594b077258",
+      "length": 59823
     },
     {
       "id": "gallery/express-stave-jazz-6-6.json · E♭ major",
-      "sha256": "ba527238b88f66fc9bbbad81f57223241896e1990b5d0de1d0d94dcddbc1da17",
-      "length": 44705
+      "sha256": "d54e6ec1ddca1b9f3b94788e66047361d8eadd27e04ba1158c887a1b5f4210fb",
+      "length": 60437
     },
     {
       "id": "gallery/express-stave-original.json · C major",
-      "sha256": "c8aeaae0ee43c87d22038c42d79fec2d068ec26c16be715a904b8203fc183d02",
-      "length": 51667
+      "sha256": "c7cf8b19eab61bb71d70434cfb53407aff0304cb97b69717480bd1e017f659c2",
+      "length": 70059
     },
     {
       "id": "gallery/express-stave-original.json · A minor",
-      "sha256": "d8aedf9f2a524bb20cef1444681eca25274e19b5e54ba2fbb93affcc81224937",
-      "length": 51669
+      "sha256": "4b9149b39cdb11856b9a9950ab65c22fbabf3f56904ac2812effaf96f633d2d8",
+      "length": 70061
     },
     {
       "id": "gallery/express-stave-original.json · D major",
-      "sha256": "73861ed989207f5a950a0e735059e3a8862e70a08d38f27832529a806e78292d",
-      "length": 51013
+      "sha256": "6535a068aab30b2f02a9730214c9f112f182f08f5eca1bcd14f810cd66882603",
+      "length": 69359
     },
     {
       "id": "gallery/express-stave-original.json · E♭ major",
-      "sha256": "2d5a39b3fe4b5dfff82fcecc1b39fda6cf2708251d3b8fe217c56be3e24c098c",
-      "length": 50357
+      "sha256": "64c448c689d76904c11733c22c09da98a6a327df6abc60d640051738f021dbfa",
+      "length": 68657
     },
     {
       "id": "gallery/express-stave-pianoforte.json · C major",
-      "sha256": "e1eaaf49386e0e7e94d4394c228a15445d737fbf15cad58282e378796b1f8c0b",
-      "length": 47075
+      "sha256": "39857e5b602e7ef45ce2f1428507b226656ee4dce1c59e3327cd5d04507033dc",
+      "length": 65145
     },
     {
       "id": "gallery/express-stave-pianoforte.json · A minor",
-      "sha256": "664a1f7f4734a3a8cdc77a777b6ecbc8fce1671c3fb38693e6db5b18098a86b4",
-      "length": 47077
+      "sha256": "5c174409212ef05575f6eee99f3b730de0d6b2bd5719fd6332e01591817d26e5",
+      "length": 65147
     },
     {
       "id": "gallery/express-stave-pianoforte.json · D major",
-      "sha256": "69a047370e5678fb4d51bcd3f1f4f7b275790c8adbe5d27c56dd24ef91df35cd",
-      "length": 47733
+      "sha256": "9c1adbfedef2084dc113b4b579961ca4460e83ccf22d2ed0035e6e2c1c26807f",
+      "length": 65849
     },
     {
       "id": "gallery/express-stave-pianoforte.json · E♭ major",
-      "sha256": "3cb497c6277e9b3667dcdeb7c0872338a79c537e86c3a666be189a8963c77615",
-      "length": 48389
+      "sha256": "0dc640aefaebc5c69139f3d2efd0b12fe44b072775da18b369244631aa965a8b",
+      "length": 66551
     },
     {
       "id": "gallery/hass-notation-3-line.json · C major",
-      "sha256": "f0e00e2375d52f53d019d09845834537810c4330199b497697dc2206085b54c5",
-      "length": 38291
+      "sha256": "a20121d577740b4a495938052540a035a15922f66dd5dd7f3c4b087b27da92f5",
+      "length": 50835
     },
     {
       "id": "gallery/hass-notation-3-line.json · A minor",
-      "sha256": "bdf80ef598e1f7ea2b3092f83995c2635d24677328078e9b46d2e915d09cc11a",
-      "length": 38013
+      "sha256": "8f264693ad0420ea997a9ba775c985a6af199b8c1905de75809b90119d20bee0",
+      "length": 50557
     },
     {
       "id": "gallery/hass-notation-3-line.json · D major",
-      "sha256": "5d412020b279cf709de4d936a10a89859c29d516a162562183561eedc0f26110",
-      "length": 38237
+      "sha256": "e50d6ca7741761695c07d08affaffc95434d8bf31d64106ff39d8515e05580ad",
+      "length": 50781
     },
     {
       "id": "gallery/hass-notation-3-line.json · E♭ major",
-      "sha256": "60e70776734e8a62d5863d81b736daf643fbb6cd8dcb964c593e457e80263f80",
-      "length": 37999
+      "sha256": "cbd4c895972ae34e7b65c516c9ea2ffffa4ceb91906e63b746718e707e23006a",
+      "length": 50543
     },
     {
       "id": "gallery/lautus-notation.json · C major",
-      "sha256": "fb0cbf5923184c08e6b727a6aaca081deac12dc5b65a10178928bf6d6c618078",
-      "length": 44530
+      "sha256": "181c2b53b742460dfc98ab004fbb1b079fb3641fd719602a12e3c81ef32129c0",
+      "length": 62300
     },
     {
       "id": "gallery/lautus-notation.json · A minor",
-      "sha256": "445edd7f7c0bcbab9bb837ecf1f5429285421c41af62cc9b4e42a37aedb85d6f",
-      "length": 44532
+      "sha256": "f5e91c315acea30f806370ebb1b7edd4cf80764461b84c728b79573dd7b5490f",
+      "length": 62302
     },
     {
       "id": "gallery/lautus-notation.json · D major",
-      "sha256": "e57dddb875140a60e7a05a18bda5a6f6e9affe95636f2a329d02c2ce5976a76e",
-      "length": 44532
+      "sha256": "6863fe69affe7581531a8c72982ff026564de95bc1b96422197cd12f937c9f20",
+      "length": 62302
     },
     {
       "id": "gallery/lautus-notation.json · E♭ major",
-      "sha256": "cdf297cbe67f417401ceec83f5cd6b1065da250e0d54ff51f4859e439abe3bd2",
-      "length": 44532
+      "sha256": "510fb03d47704da6636f31a3503b325772c988196757b629995a482014e53ea0",
+      "length": 62302
     },
     {
       "id": "gallery/notagraph.json · C major",
-      "sha256": "46b239c823fcf92d7d2e0e1a31f976b6523ca90a0ad6c51c830a1e7015710195",
-      "length": 44583
+      "sha256": "afa5a72a4fab9a574a434638b782aa308f4d32d493ebe4520cdb382ef0fc9689",
+      "length": 62275
     },
     {
       "id": "gallery/notagraph.json · A minor",
-      "sha256": "eb19232b9ba0900766a4ed86c34230455e94f383b526710b89aeea0e5c6d0acd",
-      "length": 44585
+      "sha256": "8be41e85c9758be0cb22fcb0393e3b32c92ca372ecd651467aeee235532e2529",
+      "length": 62277
     },
     {
       "id": "gallery/notagraph.json · D major",
-      "sha256": "e8e77cb3eb8ad53b72b69abb68c9510a21431e60721d4d8afb3c097a6afc7a29",
-      "length": 44585
+      "sha256": "e7fedb4aa342dba713ebe42db0ed902793bdc8cb11f9d15570c640e065f71767",
+      "length": 62277
     },
     {
       "id": "gallery/notagraph.json · E♭ major",
-      "sha256": "9ba9002988d0485d05cd99b181bb4c9e9ee0868f2535fe9fcc2a638acefc1d07",
-      "length": 44585
+      "sha256": "06f8dae2a1e07e6a93537f3da8352da81b1cebaba6f50a0eecfb3eb197305ae2",
+      "length": 62277
     },
     {
       "id": "gallery/numbered-notes-notes-only.json · C major",
-      "sha256": "f3b15ed5137a301e7d6f79fa61be20dfacd3e6389c574c7b7156efc114a5e7fc",
-      "length": 45780
+      "sha256": "116fbd9e27f9f52ff2f19ffd135a492a4189d9df746a016340be2a2ba6414fb7",
+      "length": 63576
     },
     {
       "id": "gallery/numbered-notes-notes-only.json · A minor",
-      "sha256": "e8101b41733c73572c5a1f1798baa8b6b8aaf7b7a0c9d235fec2ecfd12fac7de",
-      "length": 45572
+      "sha256": "baefe95df1582501f0751feedb8768b85b786c1f5000f470c28cf8d286e2eb6a",
+      "length": 63368
     },
     {
       "id": "gallery/numbered-notes-notes-only.json · D major",
-      "sha256": "e71658831358868405efa95785d22ba11e0584cf3ecd96787a13c70760bd84fe",
-      "length": 45784
+      "sha256": "ae076d1e5d9b66dd86a102438d82fcd5866e10784fb746936e3cf1fa822cf0b0",
+      "length": 63580
     },
     {
       "id": "gallery/numbered-notes-notes-only.json · E♭ major",
-      "sha256": "de81e6ac261e680a3e779e9e020d62804874fb54a379d8cefe34901fc4fe9014",
-      "length": 45572
+      "sha256": "3446de394c1e1050336355b14066aadae153c659ce86ea5477df0e9f405da7ef",
+      "length": 63368
     },
     {
       "id": "gallery/schoenberg-untitled.json · C major",
-      "sha256": "f3e04702ece6ce86c95c276856288b6da7044ca37dad3be53c6cca31b385b1d4",
-      "length": 43905
+      "sha256": "7c2d87b606963b6c514cc96a63ff6dbefa2fe5f6362c99bf0816d1621f63d3cf",
+      "length": 62247
     },
     {
       "id": "gallery/schoenberg-untitled.json · A minor",
-      "sha256": "1e0dbfeae4ea1f15f549017abab6514d9b1a78a4cd380198c2b563cf0d56a1c1",
-      "length": 43950
+      "sha256": "014b551043a30283c6740c3f4b6b228bff7bd38bcd206a1b99aa16da387501dd",
+      "length": 62292
     },
     {
       "id": "gallery/schoenberg-untitled.json · D major",
-      "sha256": "bb7b93deea30ce1d70fa24537b7ae2e8ddec8dd2d90a803f0bf42670cf89dbd9",
-      "length": 43991
+      "sha256": "5ffb61b2f076c8030e44f2be95c1ed7a33f647cb80921e1c988022424f590e5a",
+      "length": 62333
     },
     {
       "id": "gallery/schoenberg-untitled.json · E♭ major",
-      "sha256": "40714d70cfae610c9e9b65ae2f98274c7207f032879a4fdf3e9610a0473d76af",
-      "length": 43946
+      "sha256": "539dcc708470f71cf3fb6d9a0a24f1e82727631f4fe20ebae8add7574258cb72",
+      "length": 62288
     },
     {
       "id": "gallery/trilinear-notation.json · C major",
-      "sha256": "90e67f6de5845cdb55792b32314e512e355ba5cb5d7df3b504181a340cd5a790",
-      "length": 38263
+      "sha256": "ead2188590947348847d04f13b7b0bbef24f43ff8d72de613361ae949cf00c7e",
+      "length": 49537
     },
     {
       "id": "gallery/trilinear-notation.json · A minor",
-      "sha256": "a7ca10fc11fe858394928359fccd817371c65dc7afd1476fad3cbacf22bcc704",
-      "length": 37991
+      "sha256": "0fab3ffd609c21822084766121adeed49947010bfed237cf4bf5fb7c97c8ec29",
+      "length": 49265
     },
     {
       "id": "gallery/trilinear-notation.json · D major",
-      "sha256": "dc30326368d5512da1a2833a29636f8e789c2c98c29d19c5b8441e48cbdd897b",
-      "length": 38246
+      "sha256": "055a8b7f8271a564b7bdf35a421df0114035fb7c7357cb86cb84487a2864891e",
+      "length": 49543
     },
     {
       "id": "gallery/trilinear-notation.json · E♭ major",
-      "sha256": "00629899a6704e3715e69fbdd71dc0e8511efe022c75ede5a99b95d9f9640843",
-      "length": 38010
+      "sha256": "d1834227191614d548781e0e1821ead60950d6aae1621c82ffb58866052aca12",
+      "length": 49284
     },
     {
       "id": "gallery/twinline-compact.json · C major",
-      "sha256": "c08452a42721dda656e29c4ae1902f622dd5d77ccf0cf1691781515a58fa920a",
-      "length": 48897
+      "sha256": "a3a2d7f66a375ce783168e41817c922cc8d324a1faa5e2fc51db3ffc0bc3e6a9",
+      "length": 66948
     },
     {
       "id": "gallery/twinline-compact.json · A minor",
-      "sha256": "a3073dea051d1380d9dc6d8f9349e1f0bdf7a6f4f1a17064defd01bdf741ca82",
-      "length": 48731
+      "sha256": "947873e4775a39a24b388127ace85cb53e744d0891a1605e4508081a6b9f294f",
+      "length": 66782
     },
     {
       "id": "gallery/twinline-compact.json · D major",
-      "sha256": "88fac99a919a78a3ab08cc265794b3d581137ffd79acd1125c6880ec290b6b20",
-      "length": 49386
+      "sha256": "29f7223f9302d12e5ce7e62abf2f6cd8f2f3066c0c02657944d6eaaef12442b3",
+      "length": 67483
     },
     {
       "id": "gallery/twinline-compact.json · E♭ major",
-      "sha256": "59bb679595a7267c8b4600738867b60125a2a27fdef443ca71fc2d015e8438d8",
-      "length": 49899
+      "sha256": "7bdaa9a0783a0405e8da1983beca0dff3654000688e13653940ce0f039e2b333",
+      "length": 68042
     }
   ]
 }

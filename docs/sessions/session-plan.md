@@ -3714,7 +3714,7 @@ engraved stems to the preview's. No release.
    engine 1.13.0 and holds the stem before its head in the engraved
    drawing order for every config, with the old field `true`, `false`
    or absent.
-7. The LY spec (1.3.30) says that `engine.stemsBehindHeads` and its
+7. The LY spec (1.3.31) says that `engine.stemsBehindHeads` and its
    line are retired and that the preview draws every stem behind its
    noteheads and clipped to them, as engine 1.13.0 engraves it; the
    architecture plan's engine section drops the field.
@@ -3753,7 +3753,7 @@ the engine's 1.13.0 release (its sessions 53 to 55). No release.
    other value. `cnb:stems-behind-heads` is never written.
    `#(set! cnb:false-hollow-color "…")` is written after
    `cnb:false-hollow` when the colour is not white.
-4. The LY spec (1.3.31; session 105 writes 1.3.30, the retired setting):
+4. The LY spec (1.3.32; session 105 writes 1.3.31, the retired setting):
    the record's keys, the two settings, and that every stem is engraved behind its noteheads and
    clipped to them from engine 1.13.0. The export's header names engine
    1.13.0 as the least it needs.

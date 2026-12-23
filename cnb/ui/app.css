@@ -563,6 +563,9 @@ summary:focus-visible, [tabindex]:focus-visible {
   border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--surface-2);
 }
 .cnb-cpe-engine-row { min-height: 32px; }
+.cnb-cpe-stem-options { display: flex; gap: var(--space-1); }
+.cnb-cpe-stem-options .cnb-cpe-mode-option { margin: 0; }
+.cnb-cpe-note { font-size: 12px; color: var(--ink-2); }
 
 /* Key signature editor (set 010). */
 /* The head (session 56, design §13.8): the title, Show the key signature and Start from on one line. */

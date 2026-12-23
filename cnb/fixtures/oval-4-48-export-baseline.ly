@@ -127,7 +127,6 @@
 
 %% Engine settings (non-default)
 #(set! cnb:false-hollow #t)
-#(set! cnb:stems-behind-heads #t)
 #(set! cnb:multinote-overlap 0.3333)
 #(set! cnb:multinote-stem-on-head #t)
 #(set! cnb:time-signature-size-semitones 10)

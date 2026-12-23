@@ -1,7 +1,7 @@
 # CNB LilyPond Export Format Specification — v1.3 (Pitch Axis)
 
-**Version:** 1.3.30 (Pitch axis / I2 relaxation; engine-handoff reconciliation; path units; preview-only settings; sized shape variants; the staff's range follows its middle; engine behaviours under an axis; the clef and the key signature; stem attachment units; ledger lines and key-scoped rules; colours on the noteheads; stems where the notehead's SVG puts them; the breve as tied semibreves; clefs to choose from; the breve's tie below the noteheads; the key signature's mark table; the signature's ledgers; sharps and flats; sharps and flats sized in semitones; the key signature's placed, coloured and layered symbols; the repeated heads' overlap and the breve's tie between its groups; clefs sized about an anchor; noteheads placed by their shape's reference point; a repeated minim's stem on one of its noteheads; the breve in shape mode, a double notehead or two tied semibreves; the preview's clef where the engine engraves it; the 4-369 ledgers beyond the staff; the staff extensions; the staff extensions' continued lines; stems behind the noteheads; the time signature's size and placement)
-**Date:** December 20, 2026 (1.3.30); December 19, 2026 (1.3.29); December 13, 2026 (1.3.28); December 12, 2026 (1.3.27); December 11, 2026 (1.3.26); November 18, 2026 (1.3.25); November 17, 2026 (1.3.24); November 15, 2026 (1.3.23); November 13, 2026 (1.3.20, 1.3.21, 1.3.22); November 12, 2026 (1.3.19); November 11, 2026 (1.3.14, 1.3.15, 1.3.16, 1.3.17, 1.3.18); November 10, 2026 (1.3.12, 1.3.13); November 9, 2026 (1.3.11); November 8, 2026 (1.3.10); November 7, 2026 (1.3.5, 1.3.6, 1.3.7, 1.3.8, 1.3.9); November 6, 2026 (1.3.4); November 3, 2026 (1.3.2, 1.3.3); October 31, 2026 (1.3.1); July 12, 2026 (1.3 adopted; drafted July 10, 2026)
+**Version:** 1.3.31 (Pitch axis / I2 relaxation; engine-handoff reconciliation; path units; preview-only settings; sized shape variants; the staff's range follows its middle; engine behaviours under an axis; the clef and the key signature; stem attachment units; ledger lines and key-scoped rules; colours on the noteheads; stems where the notehead's SVG puts them; the breve as tied semibreves; clefs to choose from; the breve's tie below the noteheads; the key signature's mark table; the signature's ledgers; sharps and flats; sharps and flats sized in semitones; the key signature's placed, coloured and layered symbols; the repeated heads' overlap and the breve's tie between its groups; clefs sized about an anchor; noteheads placed by their shape's reference point; a repeated minim's stem on one of its noteheads; the breve in shape mode, a double notehead or two tied semibreves; the preview's clef where the engine engraves it; the 4-369 ledgers beyond the staff; the staff extensions; the staff extensions' continued lines; stems behind the noteheads; the time signature's size and placement; every stem behind its noteheads)
+**Date:** December 23, 2026 (1.3.31); December 20, 2026 (1.3.30); December 19, 2026 (1.3.29); December 13, 2026 (1.3.28); December 12, 2026 (1.3.27); December 11, 2026 (1.3.26); November 18, 2026 (1.3.25); November 17, 2026 (1.3.24); November 15, 2026 (1.3.23); November 13, 2026 (1.3.20, 1.3.21, 1.3.22); November 12, 2026 (1.3.19); November 11, 2026 (1.3.14, 1.3.15, 1.3.16, 1.3.17, 1.3.18); November 10, 2026 (1.3.12, 1.3.13); November 9, 2026 (1.3.11); November 8, 2026 (1.3.10); November 7, 2026 (1.3.5, 1.3.6, 1.3.7, 1.3.8, 1.3.9); November 6, 2026 (1.3.4); November 3, 2026 (1.3.2, 1.3.3); October 31, 2026 (1.3.1); July 12, 2026 (1.3 adopted; drafted July 10, 2026)
 **Status:** **CANONICAL.** Drafted by
 `docs/session-sets/013-pitch-axis-engine-discovery/` session 2 as
 `docs/planning/CNB-LY-EXPORT-SPEC-v1_3-draft.md`; adopted (renamed into
@@ -131,7 +131,11 @@ so the seven export baselines are byte-identical. 1.3.30, for both: the time
 signature's size and placement, §5.8. A config whose `timeSignature` sets a
 size or a pitch for its anchor writes `cnb:time-signature-size-semitones` or
 `cnb:time-signature-centre-semitones`, which needs engine 1.12.0; the
-default sets neither, so the seven export baselines are byte-identical.)*
+default sets neither, so the seven export baselines are byte-identical.
+1.3.31, for both: every stem behind its noteheads, §4.4d.
+`engine.stemsBehindHeads` is retired and `cnb:stems-behind-heads` is never
+written; only the Oval-4-48 baseline, whose config set it, changes, by that
+line.)*
 
 Summary of additions:
 
@@ -159,8 +163,9 @@ Summary of additions:
 | The 4-369 ledgers beyond the staff (1.3.26, linear staves) | the table for the cards' pitches, 0–24; LilyPond's ledger every staff space beyond them | with `ledgers.beyondStaff` `"octave-groups"`, the table over the piano's range, engine semitones −39 to 48, the ledgers beyond the staff where the octave groups' lines would be (§5.7); replaced in 1.3.27 |
 | The staff extensions (1.3.27, linear staves) | `"octave-groups"`, the interim rule | with `ledgers.beyondStaff` `"octave-pattern"`, the table over the piano's range, every pitch its staff extensions and gap ledgers (`CNBLedgerSet.noteLedgers`), as ledgers (§5.7) |
 | The continued lines (1.3.28, linear staves) | the staff extensions as LilyPond's ledgers | like the staff lines or custom: the gap ledgers in `cnb:ledgers-by-semitone`, the continued lines in `cnb:continued-lines-by-semitone`, joined across neighbouring notes as engine 1.11.0 draws them, with a custom style's `cnb:continued-line-*`; a key signature's marks keep theirs as ledgers, the notes then reading `cnb:note-ledgers-by-semitone` (§5.7) |
-| Stems behind the noteheads (1.3.29, linear and axis alike) | each stem engraved over its noteheads | with `engine.stemsBehindHeads`, `cnb:stems-behind-heads #t`: each stem under its noteheads and a false hollow's overlay, as engine 1.12.0 layers it (§4.4d) |
+| Stems behind the noteheads (1.3.29, linear and axis alike) | each stem engraved over its noteheads | with `engine.stemsBehindHeads`, `cnb:stems-behind-heads #t`: each stem under its noteheads and a false hollow's overlay, as engine 1.12.0 layers it (§4.4d); retired in 1.3.31 |
 | The time signature (1.3.30, linear and axis alike) | LilyPond's own: its two digits 4 staff spaces high, centered on the staff's middle | `timeSignature`'s size, `cnb:time-signature-size-semitones`, and its anchor on a pitch, written as the center above the middle, `cnb:time-signature-centre-semitones`, each only when set, as engine 1.12.0 engraves them (§5.8) |
+| Every stem behind its noteheads (1.3.31, linear and axis alike) | `cnb:stems-behind-heads #t` with `engine.stemsBehindHeads` | nothing written, the setting retired: engine 1.13.0 engraves every stem behind its noteheads and only outside their outlines, and the preview draws the same (§4.4d) |
 | Validation | v1.2.1 §8 | pitch-axis checks + the fail-loud gate (§8a) |
 
 ---
@@ -647,48 +652,48 @@ engine 1.9.0, each engraved stem within 0.001 staff spaces of the preview's.
 Session 73 adds the round trip of the engine's measured figures (the default
 notehead, Kite 4-369 and the tutorial's diamonds).
 
-### 4.4d Stems behind the noteheads (new in 1.3.29, linear and axis configs alike)
+### 4.4d Stems behind the noteheads (1.3.29; every stem since 1.3.31, linear and axis configs alike)
 
-LilyPond draws each stem over its noteheads: the engine layers a Stem at
-1000, over the noteheads at 999 and the ledgers at 998. A notehead whose
-stem is anchored at its edge, a tilted oval with its hollow filled white,
-can read better with the stem drawn behind it (the operator's Oval-4-48
-trial, 2026-12-19). Since engine 1.12.0 (engine session 50, its handoff in
-`docs/session-sets/050-stems-behind-heads/configurator-handoff.md`;
-released by engine session 52) `cnb:stems-behind-heads #t` layers every
-stem at 997 instead: under its noteheads and under a false hollow's white
-overlay, still over the staff lines. A chord's, a beamed note's and a
-repeated minim's stem follow it; flags and beams keep their own layers.
+**Every stem is drawn behind its noteheads and clipped to them.** Since
+engine 1.13.0 the engine layers every Stem at 997, under the noteheads at
+999 and a false hollow's overlay and still over the staff lines, and draws
+it only outside its noteheads' outlines, so no part of a stem shows inside
+a hollow, true or false. A chord's, a beamed note's and a repeated minim's
+stem follow it; flags and beams keep their own layers.
 
-- **The setting** is `engine.stemsBehindHeads`, a boolean, `false` by
-  default (validation and loading refuse any other value). Section B writes,
-  right after `cnb:false-hollow` among the engine settings,
-
-  ```lilypond
-  #(set! cnb:stems-behind-heads #t)
-  ```
-
-  when it is set, and nothing when it is not, so every config that does not
-  set it exports byte for byte as in 1.3.28.
-- **The preview layers the stem as the engine does**: the cards and step
-  4's passage draw each stem after its noteheads, over them, and with the
-  setting before them, under them. Until session 99 the preview drew the
-  stem under the noteheads whatever the setting, unlike the engraving.
-- **A stem anchored at a notehead's centre is hidden** by the notehead with
-  the setting on; it is meant for stems anchored at a notehead's edge. The
-  common properties editor says so beside its *Stems behind noteheads*
-  checkbox.
+- **Nothing is exported for it.** `engine.stemsBehindHeads` is retired
+  (session 105): it is not a default, validated or edited, a config that
+  carries it, `true` or `false`, loads without it and without a warning,
+  and `cnb:stems-behind-heads` is never written. Engine 1.13.0 still binds
+  the variable, so an export made with 1.3.29 or 1.3.30 compiles, and does
+  not read it.
+- **The preview** draws the same: the cards and step 4's passage draw each
+  stem before its noteheads, through a mask that leaves out their outlines
+  (`CNBStem.render`), so a stem anchored at a notehead's middle shows from
+  its edge outward.
 - **Unchanged:** where a stem attaches, its length and its thickness, and
   the key signature's marks.
-- **It needs engine 1.12.0**: on an earlier engine the variable is unbound
-  and LilyPond stops.
+- **On an engine before 1.13.0** an export of 1.3.31 compiles, with every
+  stem over its noteheads.
+
+*(1.3.29 and 1.3.30: LilyPond's own order, each stem over its noteheads,
+with `cnb:stems-behind-heads #t`, engine 1.12.0's, written right after
+`cnb:false-hollow` when `engine.stemsBehindHeads` was set, for a stem
+anchored at a notehead's edge; one anchored at its centre was then hidden.)*
+
+**The false hollow's fill.** The preview fills a hollow drawn as an overlay
+with its own background. The engraved page's is `engine.falseHollowColor`,
+a `#RRGGBB` colour, white by default, chosen under *False hollow* while it
+is on (session 105). It is not exported yet: engine 1.13.0's
+`cnb:false-hollow-color` keeps its default, white.
 
 **Verified** by an engine round trip (`cnb/tests/cnb-lilypond-tests.js`,
 through `cnb/tests/engine-probe.js`'s `measureDrawingOrder`, which prints
-the page as SVG with each Stem and NoteHead tagged), against engine 1.12.0:
+the page as SVG with each Stem and NoteHead tagged), against engine 1.13.0:
 the default notation's solid C and hollow C♯, stem up and stem down, in
-true-hollow and false-hollow mode, engrave every stem before every notehead
-with the setting and after them without it, the order the cards draw.
+true-hollow and false-hollow mode, with the retired field `true`, `false`
+and absent, engrave every stem before every notehead, the order the cards
+draw.
 
 ### 4.5a Colours on the noteheads (new in 1.3.10, linear and axis configs alike)
 
@@ -2068,7 +2073,7 @@ engine round-trip test as evidence.
 | `cnb:continued-line-color` | `#f` or `"#RRGGBB"` | `#f`, the staff line's | Custom line style (§5.7) — **new 1.3.28** |
 | `cnb:continued-line-length` | number (notehead widths) | `2` | Custom line style, when not 2 (§5.7) — **new 1.3.28** |
 | `cnb:continued-line-join` | boolean | `#t` | Custom line style, when off (§5.7) — **new 1.3.28** |
-| `cnb:stems-behind-heads` | boolean | `#f` | `#t` when `engine.stemsBehindHeads` is set (§4.4d) — **new 1.3.29**, engine 1.12.0 |
+| `cnb:stems-behind-heads` | boolean | `#f` | Never since **1.3.31** (§4.4d): engine 1.13.0 does not read it; `#t` with `engine.stemsBehindHeads` in 1.3.29 and 1.3.30 |
 | `cnb:time-signature-size-semitones` | `#f` or number (semitones) | `#f`, LilyPond's own size | When `timeSignature.sizeSemis` is set (§5.8) — **new 1.3.30**, engine 1.12.0 |
 | `cnb:time-signature-centre-semitones` | `#f` or number (semitones above the staff's middle) | `#f`, LilyPond's own placement | When `timeSignature.anchorSemi` is set, 0 included (§5.8) — **new 1.3.30**, engine 1.12.0 |
 | `cnb:semitones-per-staff-space` | Integer | `2` | Always; `pitchAxis.axisUnitsPerStaffSpace` under an axis (§5.4a) — **clarified 1.3.1** |
@@ -2085,7 +2090,8 @@ engine round-trip test as evidence.
 
 | Version | Date | Changes |
 |---------|------|---------|
-| **1.3.30** | **Dec 20, 2026** | **The time signature's size and placement (session 100, engine sessions 51 and 52): new §5.8. `timeSignature { sizeSemis, anchor, anchorSemi }` writes `cnb:time-signature-size-semitones` when the size is set and `cnb:time-signature-centre-semitones`, the center above the staff's middle computed from the anchor (bottom, middle or top) on its semitone, when that is set, 0 included, which engine 1.12.0 reads. The preview draws LilyPond's digits at that size and center and spaces them as LilyPond does. Engine round trips hold every height and center to the preview within 0.001 staff spaces and the spacing within 0.005; LilyPond's rounding of the digits' positions moves the width by up to 0.016, a known divergence. Output changes only for a config with the settings; every export baseline is byte-identical. Needs engine 1.12.0.** |
+| **1.3.31** | **Dec 23, 2026** | **Every stem behind its noteheads (session 105, engine 1.13.0): §4.4d. `engine.stemsBehindHeads` is retired, dropped on load without a warning, and `cnb:stems-behind-heads` is never written. The preview draws every stem before its noteheads and only outside their outlines, as engine 1.13.0 engraves it, and fills a hollow's overlay with its own background. `engine.falseHollowColor`, the engraved page's fill, is a setting not exported yet. The engraved drawing order holds with the retired field `true`, `false` and absent. Output changes only for a config that set the field: the Oval-4-48 baseline loses its line; every other export baseline is byte-identical.** |
+| 1.3.30 | Dec 20, 2026 | The time signature's size and placement (session 100, engine sessions 51 and 52): new §5.8. `timeSignature { sizeSemis, anchor, anchorSemi }` writes `cnb:time-signature-size-semitones` when the size is set and `cnb:time-signature-centre-semitones`, the center above the staff's middle computed from the anchor (bottom, middle or top) on its semitone, when that is set, 0 included, which engine 1.12.0 reads. The preview draws LilyPond's digits at that size and center and spaces them as LilyPond does. Engine round trips hold every height and center to the preview within 0.001 staff spaces and the spacing within 0.005; LilyPond's rounding of the digits' positions moves the width by up to 0.016, a known divergence. Output changes only for a config with the settings; every export baseline is byte-identical. Needs engine 1.12.0. |
 | 1.3.29 | Dec 19, 2026 | Stems behind the noteheads (session 99, engine sessions 50 and 52): new §4.4d. `engine.stemsBehindHeads`, a boolean, `false` by default, writes `#(set! cnb:stems-behind-heads #t)` after `cnb:false-hollow` when set, which engine 1.12.0 reads to layer every stem under its noteheads and a false hollow's overlay. The preview layers the stem as the engine does: over the noteheads, or under them with the setting; until now it drew the stem under them. An engine round trip holds the engraved drawing order to the preview's, solid and hollow, true and false hollow. Output changes only for a config with the setting; no fixture sets it, and every export baseline is byte-identical. Needs engine 1.12.0. |
 | 1.3.28 | Dec 13, 2026 | The staff extensions' continued lines (session 96, engine sessions 48 and 49): §5.7. With `ledgers.beyondStaff` `"octave-pattern"` drawn like the staff lines or in a custom style, the export splits each pitch's lines over engine semitones −39 to 48: the gap ledgers in `cnb:ledgers-by-semitone`, LilyPond's, and the continued lines in `cnb:continued-lines-by-semitone`, which engine 1.11.0 draws joined across neighbouring notes in the staff line's style; a custom style also writes `cnb:continued-line-thickness` and `-color`, `-length` when not 2 and `-join #f` when off. `"ledgers"` keeps 1.3.27's one table. A key signature's marks keep their continued lines as ledgers, and where their entries differ from the notes' the notes read `cnb:note-ledgers-by-semitone`. Engine round trips hold every line's height, thickness and length and every joined run's ends to the preview within 0.001 staff spaces, at magnifications 1, 7/4 and 5/2 and under `\magnifyStaff`; below a staff magnification of 1 LilyPond keeps the staff line's thickness, a known divergence. Output changes only for a config with the setting drawn like the staff lines or custom: the Kite 4-369, Oval-4-369, Oval-3-3579 and Oval-3-48 baselines; the default, sized and Twinline baselines are byte-identical. Needs engine 1.11.0. |
 | 1.3.27 | Dec 12, 2026 | The staff extensions (session 94): §5.7. `ledgers.beyondStaff` `"octave-pattern"` replaces `"octave-groups"`, which validation refuses: beyond the engraved staff the staff's own lines continue in their line groups, a note taking every line between it and the staff, the one it is on, and the next group once its nominal head reaches it or floats (`reveal`, `floating`, `gapLedgersHold`, `lineStyle` on `ledgers`). The export writes each pitch's continued lines and gap ledgers (`CNBLedgerSet.noteLedgers`) as ledgers to `cnb:ledgers-by-semitone` over engine semitones −39 to 48; session 96 gives them a table of their own. The four reference notations set it, and an engine round trip holds every note A0 to C8 on each to the rule. Output changes only for a config with the setting: the Kite 4-369, Oval-4-369, Oval-3-3579 and Oval-3-48 baselines; the default, sized and Twinline baselines are byte-identical. No engine change. |

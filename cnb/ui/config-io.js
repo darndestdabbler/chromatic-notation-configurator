@@ -288,6 +288,9 @@ export const CNBConfigIO = {
         setPath(config, pathKeys, deepClone(provided));
       }
     }
+    // Every stem is drawn behind its noteheads (session 105): the setting
+    // that once chose it is dropped.
+    if (isPlainObject(config.engine)) delete config.engine.stemsBehindHeads;
     // A wrong-kinded section (an older or foreign save) is rejected here,
     // naming the field, rather than crashing the editors after adoption.
     checkKinds(CNBConfig.createDefault(), config);

@@ -21,6 +21,33 @@ suite does not install its prerequisites (`npm install`,
 installer, Node.js 20+, an installed Microsoft Edge). On
 a machine without them a driver exits 2 and names what is missing.
 
+## The stems' place and the hollow's colour — 2026-12-23 (session 105)
+
+Picked in session 105, on 2026-12-23, from the mock-up in
+`docs/planning/stem-place-mockups/` (`shots/stem-place-1440.png`,
+`shots/stem-place-1280.png`): the operator chose two buttons, *Middle* and
+*Side*, over a dropdown for **Stem**, above *False hollow* in Advanced ›
+Durations and engine, and **Hollow colour** as drawn, below *False hollow*
+while it is on, with "The colour of the page the score is printed on".
+*Stems behind noteheads* (session 99) is gone: every stem is behind its
+noteheads and clipped to them.
+
+**Browser UAT (session 105): passed.** `node cnb/uat/uat-app-layout.mjs`,
+137/137, at 1440 and 1280: a shape with one set of stems shows no
+Stem row and no Hollow colour; a notation opened with both places shows
+Middle on, directly above False hollow, the canvas's stem at the notehead's
+middle and before its noteheads; Side swaps the shape's two sets and moves
+the stem to the notehead's side; with False hollow on, Hollow colour shows
+under it and a pick reaches the config; three undos take back the colour,
+the false hollow and the place, one each; conventional noteheads take the
+row away (screenshots `app-stem-place-1440.png`, `app-stem-place-1280.png`).
+`node cnb/uat/uat-common-props-editor.mjs`, 24/24: the editor's rows
+at the defaults, the Hollow colour's row, note and value, and each card's
+stem drawn before its noteheads. The drivers that read a hollow's overlay
+find it by its class, since it is filled with the background now:
+`uat-notehead-panel.mjs`, 29/29, and `uat-key-signature.mjs`,
+126/126.
+
 ## The time signature's size and placement — 2026-12-20 (session 100)
 
 Picked in session 100, on 2026-12-20, from the mock-up in

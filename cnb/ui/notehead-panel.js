@@ -598,7 +598,8 @@ export const CNBNoteheadPanel = {
       const visit = (node) => {
         for (const child of node.children || []) {
           const tag = String(child.tagName || child.tag || "").toLowerCase();
-          if (tag === "path" && child.getAttribute("fill") !== "white") child.setAttribute("fill", hex);
+          if (tag === "mask") continue;            // a stem's, not drawn
+          if (tag === "path" && child.getAttribute("class") !== "cnb-hollow") child.setAttribute("fill", hex);
           visit(child);
         }
       };

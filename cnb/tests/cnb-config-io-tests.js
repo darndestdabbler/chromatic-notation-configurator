@@ -752,14 +752,24 @@ export const tests = [
     },
   },
   {
-    name: "mergeLoaded: engine.stemsBehindHeads (session 99) is refused unless a boolean, and loads as false when absent",
+    name: "mergeLoaded: a config with the retired engine.stemsBehindHeads, true or false, loads as one without it, with no warning or note (session 105)",
     fn: () => {
-      assertThrows(() => IO.mergeLoaded({ engine: { stemsBehindHeads: "yes" } }),
-        '"engine.stemsBehindHeads" should be a boolean', "boolean field");
-      assert(IO.mergeLoaded({ engine: { falseHollow: true } }).config.engine.stemsBehindHeads === false,
-        "absent loads as false");
-      assert(IO.mergeLoaded({ engine: { stemsBehindHeads: true } }).config.engine.stemsBehindHeads === true,
-        "true kept");
+      const plain = IO.mergeLoaded({ version: CNBConfig.VERSION, engine: { indent: 5 } });
+      for (const v of [true, false]) {
+        const saved = { version: CNBConfig.VERSION, engine: { indent: 5, stemsBehindHeads: v } };
+        assert(JSON.stringify(IO.mergeLoaded(saved)) === JSON.stringify(plain), `${v}: the same config, validation and notes`);
+        assert(saved.engine.stemsBehindHeads === v, `${v}: the file's own object is unchanged`);
+      }
+      assert(plain.notes.length === 0, "no notes");
+    },
+  },
+  {
+    name: "mergeLoaded: engine.falseHollowColor loads as white when absent, keeps a colour, and refuses a wrong kind (session 105)",
+    fn: () => {
+      const color = (engine) => IO.mergeLoaded({ engine }).config.engine.falseHollowColor;
+      assert(color({ falseHollow: true }) === "#ffffff", "absent");
+      assert(color({ falseHollowColor: "#f4ecd8" }) === "#f4ecd8", "kept");
+      assertThrows(() => color({ falseHollowColor: 7 }), '"engine.falseHollowColor" should be a string', "wrong kind");
     },
   },
   {

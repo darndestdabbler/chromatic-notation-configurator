@@ -796,7 +796,7 @@ await page.click(`${CARD} .cnb-kse-look-fill[data-fill="hollow"]`);
 {
   const r = await canvasDraws(D_MAJOR_KEY, "hollow sharps");
   const hollow = await page.$$eval(".cnb-pvd-preview .cnb-key-signature > g",
-    gs => gs.filter(g => [...g.querySelectorAll(":scope > path")].some(p => p.getAttribute("fill") === "white")).length);
+    gs => gs.filter(g => g.querySelector(":scope > path.cnb-hollow")).length);
   const spelled = r.cfg.keys.keySignature.looks.spelled;
   check("LOOKS: Sharps selects the 7 sharps, made hollow — D major's F♯ and C♯ draw hollow, the others solid",
     (await pressedNotes()).length === 7 && CNBConfig.SPELLED_NOTES.every(n => (spelled[n].hollow === true) === n.endsWith("♯")) &&

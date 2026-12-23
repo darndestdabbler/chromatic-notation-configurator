@@ -292,7 +292,7 @@ export const tests = [
         /** The fills of the close-up's notehead paths (not the hollow cut-outs). */
         const fills = () => {
           const out = [];
-          const visit = (n) => { for (const c of n.children || []) { if (c.tag === "path" && c.attrs.fill !== "white") out.push(c.attrs.fill); visit(c); } };
+          const visit = (n) => { for (const c of n.children || []) { if (c.tag === "mask") continue; if (c.tag === "path" && c.attrs.class !== "cnb-hollow") out.push(c.attrs.fill); visit(c); } };
           visit(findOne(h.api.root, "cnb-nhp-closeup"));
           return out;
         };
@@ -301,6 +301,9 @@ export const tests = [
         input.oninput({ target: { value: "#ff0000" } });
         eq(h.changes, 0, "no onChange while dragging");
         assert(fills().every(f => f === "#ff0000"), "the close-up's noteheads take the colour");
+        const all = (n) => [n, ...(n.children || []).flatMap(all)];
+        const masks = all(findOne(h.api.root, "cnb-nhp-closeup")).filter(e => e.tag === "mask");
+        assert(masks.length > 0 && masks.every(m => m.children.slice(1).every(p => p.attrs.fill === "black")), "a stem's mask keeps its black");
         eq(findOne(h.api.root, "cnb-nhp-color-input"), input, "same element after input");
         eq(colourOf(h.config, 2), null, "nothing written yet");
         input.onchange({ target: { value: "#ff0000" } });
@@ -665,11 +668,11 @@ export const tests = [
     }},
 
   { name: "close-up: drawn at the duration getDuration gives, else the crotchet", fn: () => {
-      // Conventional crotchets are solid and minims hollow: a hollow is drawn as a white path.
+      // Conventional crotchets are solid and minims hollow.
       const config = I.withDesign(CNBConfig.createDefault(), "conventional");
       const walk = (e) => [e, ...(e.children || []).flatMap(walk)];
       const hollows = (extra) => withPanel(config, [0], (h) =>
-        walk(findOne(h.api.root, "cnb-nhp-closeup")).filter(e => e.getAttribute && e.getAttribute("fill") === "white").length, extra);
+        walk(findOne(h.api.root, "cnb-nhp-closeup")).filter(e => e.getAttribute && e.getAttribute("class") === "cnb-hollow").length, extra);
       eq(hollows(), 0, "a crotchet, solid");
       assert(hollows({ getDuration: () => "minim" }) > 0, "a minim, hollow");
       eq(hollows({ getDuration: () => "crotchet" }), 0, "crotchets asked for");

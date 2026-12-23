@@ -56,6 +56,16 @@ export const tests = [
     },
   },
   {
+    name: "describe: a hollow colour that is not a colour, opening Durations and engine (session 105)",
+    fn: () => {
+      const c = kite();
+      c.engine.falseHollowColor = "cream";
+      eq(describeFirst(c, "engine.falseHollowColor"),
+        { text: "The hollow colour is “cream”, which is not a colour like #1b9e77.",
+          link: { label: "Open Advanced", target: { kind: "section", section: "advanced", control: "#durations-and-engine" } } }, "worded");
+    },
+  },
+  {
     name: "describe: keys LilyPond cannot tell apart name both and the one engraved, opening the key signature (session 34)",
     fn: () => {
       const c = kite();

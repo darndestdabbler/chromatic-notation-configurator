@@ -129,6 +129,9 @@ const TABLE = [
   [/^Cannot derive a \.ly filename: /, () => ({
     text: "The exported file has no name: give the notation a name or a file suffix with letters or digits.",
     link: sectionLink("export", '[data-meta="configName"] input') })],
+  [/^engine\.falseHollowColor has invalid color hex "(.*)"$/, ([, h]) => ({
+    text: `The hollow colour is “${h}”, which is not a colour like #1b9e77.`,
+    link: sectionLink("advanced", "#durations-and-engine") })],
   [/^meta\.notationLabel is empty$/, () => ({
     text: "The notation has no label, so a score that prints it prints nothing.",
     link: sectionLink("export", '[data-meta="notationLabel"] input') })],

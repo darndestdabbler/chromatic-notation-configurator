@@ -145,26 +145,38 @@ export const tests = [
     },
   },
   {
-    name: "render: stems are drawn after the noteheads, or before them with engine.stemsBehindHeads; beams stay under the heads (session 99)",
+    name: "render: stems and beams are drawn before the noteheads, each stem clipped to the outside of its own notehead (session 105)",
     fn: () => {
       for (const beamPairs of [false, true]) {
-        for (const behind of [false, true]) {
-          const config = fixture("kite-4-369");
-          config.engine.stemsBehindHeads = behind;
-          const { r } = draw(config, [-1, 0, 1, 2], { beamPairs });
-          const kids = r.svg.children;
-          const at = (pred) => kids.map((k, i) => (pred(k) ? i : -1)).filter(i => i >= 0);
-          const stems = at(k => k.tag === "line" && k.attrs.x1 === k.attrs.x2 && k.attrs.y1 !== k.attrs.y2);
-          const heads = at(k => k.tag === "g");
-          const beams = at(k => String(k.attrs.class || "") === "cnb-passage-beam");
-          const label = `beamPairs ${beamPairs}, behind ${behind}`;
-          eq(stems.length, 4, `${label}: four stems`);
-          eq(heads.length, 4, `${label}: four noteheads`);
-          assert(behind ? Math.max(...stems) < Math.min(...heads) : Math.min(...stems) > Math.max(...heads),
-            `${label}: stems ${behind ? "before" : "after"} the noteheads (stems ${stems}, heads ${heads})`);
-          assert(beams.every(b => b < Math.min(...heads)), `${label}: beams under the noteheads`);
-        }
+        const { r } = draw(fixture("kite-4-369"), [-1, 0, 1, 2], { beamPairs });
+        const kids = r.svg.children;
+        const at = (pred) => kids.map((k, i) => (pred(k) ? i : -1)).filter(i => i >= 0);
+        const stems = at(k => k.tag === "line" && k.attrs.mask);
+        const heads = at(k => k.tag === "g");
+        const beams = at(k => String(k.attrs.class || "") === "cnb-passage-beam");
+        const label = `beamPairs ${beamPairs}`;
+        eq(stems.length, 4, `${label}: four stems`);
+        eq(heads.length, 4, `${label}: four noteheads`);
+        assert([...stems, ...beams].every(i => i < Math.min(...heads)), `${label}: stems and beams before the noteheads`);
+        stems.forEach((i, n) => {
+          const mask = kids[i - 1];
+          eq(kids[i].attrs.mask, `url(#${mask.attrs.id})`, `${label}: stem ${n}'s mask`);
+          eq(mask.children.length, 2, `${label}: stem ${n} on one notehead`);
+          const head = kids[heads[n]];
+          eq(mask.children[1].attrs.d, head.children[0].attrs.d, `${label}: its outline`);
+          assert(mask.children[1].attrs.transform.startsWith(head.attrs.transform + " "), `${label}: where it is drawn`);
+        });
       }
+    },
+  },
+  {
+    name: "render: the passage is on the cards' background, and its hollows are filled with it (session 105)",
+    fn: () => {
+      const config = CNBConfig.createDefault();
+      config.display.card.background = "#f4ecd8";
+      const { r } = draw(config, [0, 1], {});
+      eq(r.svg.style.background, "#f4ecd8", "the drawing's background");
+      eq(byClass(r.svg, "cnb-hollow").map(h => h.attrs.fill), ["#f4ecd8"], "C sharp's hollow");
     },
   },
 ];

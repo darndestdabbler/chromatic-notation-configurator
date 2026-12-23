@@ -6,9 +6,8 @@
  *
  *   div.pc-col
  *   ├── div.label-top        (material-card pitch label)
- *   ├── svg.note-slice       (ledger lines, noteheads, stem over them; the
- *   │                         stem before the noteheads, under them, with
- *   │                         engine.stemsBehindHeads, session 99)
+ *   ├── svg.note-slice       (ledger lines, the stem, clipped to the outside
+ *   │                         of its noteheads, then the noteheads, session 105)
  *   └── div.label-bottom     (material-card pitch label)
  *
  * Staff lines are deliberately NOT drawn here — Module 10 (collection) draws
@@ -444,10 +443,24 @@ export const CNBCard = {
     // Ledger lines section can tint them (session 26, design §6).
     if (fluid) col.setAttribute("data-ledgers", String(ledgerGroup.children.length));
 
-    // 2. Stem, drawn where the engine layers it (session 99): over the
-    // noteheads, after them, as LilyPond engraves it; under them, before
-    // them, with engine.stemsBehindHeads (engine 1.12.0's
-    // cnb:stems-behind-heads).
+    // The octave pair of noteheads, once per repeated copy
+    const size = { heightSemis: resolved.heightSemis, widthSemis: resolved.widthSemis };
+    const note = { shape, hollow: resolved.hollow, color: resolved.color, size };
+    const pairs = repeat.offsets.map(dx => ({
+      lowerSemi,
+      upperSemi,
+      lowerNote: note,
+      upperNote: note,
+      centerX: baseX,
+      offsetPercent: 0,
+      lowerOffsetPx: offsetPx + dx,
+      upperOffsetPx: offsetPx + dx,
+      // A hollow shows the card it is on (session 105).
+      surface: config.display?.card?.background,
+    }));
+
+    // 2. Stem, under the noteheads and clipped to the outside of every one
+    // of them, as engine 1.13.0 engraves it (session 105).
     const durationDef = (config.durations?.definitions || []).find(d => d.name === duration);
     let stemGeometry = null;
     if (!durationDef || durationDef.hasStem !== false) {
@@ -468,24 +481,16 @@ export const CNBCard = {
         headOffsets: repeat.offsets,
       });
     }
-    const stemsBehind = config.engine?.stemsBehindHeads === true;
-    if (stemsBehind) CNBStem.render(svg, stemGeometry);
+    CNBStem.render(svg, stemGeometry, pairs.flatMap(pair => {
+      const l = CNBDoubleNotehead.layout(gridContext, pair);
+      return [
+        { shape, x: l.lowerX, y: l.lowerY, scaleX: l.lowerScaleX, scaleY: l.lowerScaleY },
+        { shape, x: l.upperX, y: l.upperY, scaleX: l.upperScaleX, scaleY: l.upperScaleY },
+      ];
+    }));
 
-    // 3. Octave pair of noteheads, once per repeated copy
-    const size = { heightSemis: resolved.heightSemis, widthSemis: resolved.widthSemis };
-    for (const dx of repeat.offsets) {
-      CNBDoubleNotehead.render(svg, gridContext, {
-        lowerSemi,
-        upperSemi,
-        lowerNote: { shape, hollow: resolved.hollow, color: resolved.color, size },
-        upperNote: { shape, hollow: resolved.hollow, color: resolved.color, size },
-        centerX: baseX,
-        offsetPercent: 0,
-        lowerOffsetPx: offsetPx + dx,
-        upperOffsetPx: offsetPx + dx,
-      });
-    }
-    if (!stemsBehind) CNBStem.render(svg, stemGeometry);
+    // 3. The noteheads
+    for (const pair of pairs) CNBDoubleNotehead.render(svg, gridContext, pair);
 
     // 4. A breve's tie (sessions 44 and 46), below the heads of each notehead
     for (const semi of [lowerSemi, upperSemi]) {

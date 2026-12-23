@@ -113,4 +113,15 @@ export const tests = [
         }
       });
     }},
+  { name: "render: a hollow is filled with the surface it is drawn on, white when none is given; a solid head has none (session 105)", fn: () => {
+      const shape = { svgPath: "M 0 0 Z", svgHollowPath: "M 1 1 Z", semitoneHeight: 1, naturalHeight: 100, naturalWidth: 150 };
+      withSvgStub(svg => {
+        const draw = (opts) => CNBNotehead.render(svg, { shape, x: 0, y: 0, scaleFactor: 1, hollow: true, color: "#123456", ...opts }).children;
+        const [main, hollow] = draw({ surface: "#f4ecd8" });
+        assert(main.getAttribute("fill") === "#123456" && hollow.getAttribute("fill") === "#f4ecd8", "the surface's colour");
+        assert(hollow.getAttribute("class") === "cnb-hollow", "classed");
+        assert(draw({})[1].getAttribute("fill") === "white", "white without one");
+        assert(draw({ surface: "#f4ecd8", hollow: false }).length === 1, "solid: the head alone");
+      });
+    }},
 ];

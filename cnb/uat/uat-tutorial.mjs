@@ -226,7 +226,8 @@ async function main() {
   /** Each duration row's column for a pitch class: how many of a path it draws. */
   const pathsIn = (pc, d) => page.$$eval(".cnb-pvd-preview .cnb-duration-row", (rows, [pc, d]) =>
     rows.map(r => [...r.querySelectorAll(`.pc-col[data-pc="${pc}"] path`)]
-      .filter(p => p.getAttribute("d") === d).length), [pc, d]);
+      // A stem's mask holds its noteheads' outlines too (session 105).
+      .filter(p => p.getAttribute("d") === d && !p.closest("mask")).length), [pc, d]);
 
   /** A downloaded file from clicking selector, as text. */
   async function downloadFrom(selector) {

@@ -81,6 +81,23 @@ function findAll(el, token) {
 
 const E = CNBCommonPropsEditor;
 
+/** The default notation with rules naming two shapes, a and b, each with stems for both places, in the middle. */
+function twoPlaces() {
+  const cfg = CNBConfig.createDefault();
+  const points = (x, y) => ({ crotchetUp: { x, y: -y }, crotchetDown: { x: -x, y } });
+  for (const name of ["a", "b"]) {
+    cfg.shapes[name] = {
+      ...CNBConfig.clone(cfg.shapes["crotchet-minim"]),
+      anchorsPlace: "middle", anchors: points(0, 0), otherAnchors: points(146, 43),
+      lilypondAnchors: points(0, 0), lilypondOtherAnchors: points(1.46, -0.43),
+    };
+  }
+  cfg.noteheadRules[0].apply.shape = "a";
+  cfg.noteheadRules.push({ name: "B", priority: 2,
+    match: { pitchClasses: [1], durations: "all", keys: "all" }, apply: { shape: "b" } });
+  return cfg;
+}
+
 /** Editor state for the default 4-8 config. */
 function defaultState() {
   return E.stateFromConfig(CNBConfig.createDefault());
@@ -97,7 +114,7 @@ export const tests = [
       assertEqual(E.ENGINE_DEFAULTS, {
         lilypondVersion: "2.24.2",
         falseHollow: false,
-        stemsBehindHeads: false,
+        falseHollowColor: "#ffffff",
         defaultMagnify: "7/4",
         indent: 0,
         collisionThreshold: 2,
@@ -281,17 +298,68 @@ export const tests = [
     },
   },
   {
-    name: "buildEngine and stateFromConfig: stemsBehindHeads coerces to a boolean and is carried (session 99)",
+    name: "buildEngine and stateFromConfig: falseHollowColor is carried, white when absent; the retired stemsBehindHeads is dropped (session 105)",
     fn: () => {
-      const s = defaultState();
-      assert(E.buildEngine(s).stemsBehindHeads === false, "default false");
-      s.engine.stemsBehindHeads = 1;
-      assert(E.buildEngine(s).stemsBehindHeads === true, "coerced");
       const cfg = CNBConfig.createDefault();
+      cfg.engine.falseHollowColor = "#f4ecd8";
       cfg.engine.stemsBehindHeads = true;
-      assert(E.stateFromConfig(cfg).engine.stemsBehindHeads === true, "read from the config");
-      delete cfg.engine.stemsBehindHeads;
-      assert(E.stateFromConfig(cfg).engine.stemsBehindHeads === false, "absent reads as the default");
+      const built = E.buildEngine(E.stateFromConfig(cfg));
+      assert(built.falseHollowColor === "#f4ecd8", "carried");
+      assert(!("stemsBehindHeads" in built), "dropped");
+      delete cfg.engine.falseHollowColor;
+      assert(E.buildEngine(E.stateFromConfig(cfg)).falseHollowColor === "#ffffff", "white when absent");
+    },
+  },
+
+  // ── The stems' place (session 105) ──
+  {
+    name: "stemChoice: offered only where every shape a rule names has two sets; the place they share, or null where they differ",
+    fn: () => {
+      const cfg = twoPlaces();
+      assertEqual(E.stemChoice(cfg), { place: "middle" }, "both at the middle");
+      cfg.shapes.b = E.withStemPlace({ b: cfg.shapes.b }, "side").b;
+      assertEqual(E.stemChoice(cfg), { place: null }, "they differ");
+      cfg.noteheadRules.pop();
+      assertEqual(E.stemChoice(cfg), { place: "middle" }, "b is no longer named");
+      delete cfg.shapes.a.otherAnchors;
+      assert(E.stemChoice(cfg) === null, "a named shape with one set");
+      assert(E.stemChoice(CNBConfig.createDefault()) === null, "the default notation");
+      assert(E.stemChoice({ shapes: twoPlaces().shapes, noteheadRules: [] }) === null, "no rule names a shape");
+      assert(E.stemChoice({ shapes: {}, noteheadRules: [{ apply: { shape: "gone" } }] }) === null, "a missing shape");
+    },
+  },
+  {
+    name: "withStemPlace: swaps both pairs of sets and the place on each shape at the other place, leaves the rest, and swaps back",
+    fn: () => {
+      const { shapes } = twoPlaces();
+      shapes.b = E.withStemPlace({ b: shapes.b }, "side").b;
+      const before = JSON.stringify(shapes);
+      const side = E.withStemPlace(shapes, "side");
+      assert(JSON.stringify(shapes) === before, "the input is unchanged");
+      assertEqual(side.a.anchors, shapes.a.otherAnchors, "a's anchors");
+      assertEqual(side.a.otherAnchors, shapes.a.anchors, "a's other anchors");
+      assertEqual(side.a.lilypondAnchors, shapes.a.lilypondOtherAnchors, "a's LilyPond anchors");
+      assertEqual(side.a.lilypondOtherAnchors, shapes.a.lilypondAnchors, "a's other LilyPond anchors");
+      assert(side.a.anchorsPlace === "side", "a's place");
+      assertEqual(side.b, shapes.b, "b was there already");
+      assertEqual(side["crotchet-minim"], shapes["crotchet-minim"], "a shape with one set");
+      assertEqual(E.withStemPlace(side, "middle").a, shapes.a, "and back");
+      assertThrows(() => E.withStemPlace(shapes, "left"), "an unknown place");
+    },
+  },
+  {
+    name: "withStemPlace: a set without LilyPond's points swaps as null, so the export converts the anchors in use",
+    fn: () => {
+      const cfg = twoPlaces();
+      delete cfg.shapes.a.lilypondOtherAnchors;
+      cfg.shapes.a.lilypondAnchors = { crotchetUp: { x: 0, y: 0 }, crotchetDown: { x: 0, y: 0 } };
+      cfg.shapes = E.withStemPlace(cfg.shapes, "side");
+      assert(cfg.shapes.a.lilypondAnchors === null, "none for the side");
+      const validation = CNBConfig.validate(cfg);
+      assert(validation.valid, validation.errors.join("; "));
+      const expected = twoPlaces();
+      expected.shapes = E.withStemPlace(expected.shapes, "side");
+      assert(CNBLilypond.sectionA(cfg) === CNBLilypond.sectionA(expected), "exported as the side's own points");
     },
   },
 
@@ -343,7 +411,7 @@ export const tests = [
       s.engine = {
         lilypondVersion: "2.25.0",
         falseHollow: true,
-        stemsBehindHeads: true,
+        falseHollowColor: "#f4ecd8",
         defaultMagnify: "3/2",
         indent: 5,
         collisionThreshold: 1,
@@ -405,7 +473,7 @@ export const tests = [
       for (const cls of ["cnb-cpe-repeats", "cnb-cpe-repeat-row", "cnb-cpe-repeat-count"]) {
         assert(findAll(root, cls).length === 0, `no ${cls}: the engine's counts are fixed`);
       }
-      assert(findAll(root, "cnb-cpe-engine-row").length === 6, "6 engine rows (§4.10 fields but the stem thickness, session 34, accessible colours, session 37, and multinote padding, session 58; stems behind noteheads, session 99)");
+      assert(findAll(root, "cnb-cpe-engine-row").length === 5, "5 engine rows at the defaults: no Stem for a shape with one set and no Hollow colour while False hollow is off (session 105)");
       assert(findAll(root, "cnb-cpe-row-multinote").length === 0, "no Multinote padding: the overlap is set on the canvas (session 58)");
       assert(findAll(root, "cnb-cpe-valid").length === 1, "validation valid");
     }),
@@ -436,24 +504,64 @@ export const tests = [
     }),
   },
   {
-    name: "render: Stems behind noteheads sits under False hollow with its hint, writes the field and flips its badge (session 99)",
+    name: "render: Hollow colour sits under False hollow only while it is on, with its note, and writes the colour (session 105)",
     fn: () => withDomStub((container) => {
       let last = null;
       const handle = E.render(container, { onChange: (slices) => { last = slices; } });
+      const row = () => findAll(handle.root, "cnb-cpe-row-false-hollow-color")[0];
+      const tick = (checked) => findAll(handle.root, "cnb-cpe-false-hollow")[0].onchange({ target: { checked } });
+      assert(!row(), "hidden while False hollow is off");
+      tick(true);
       const rows = findAll(handle.root, "cnb-cpe-engine-row");
-      const at = (cls) => rows.findIndex(r => r.className.split(" ").includes(cls));
-      assert(at("cnb-cpe-row-stems-behind-heads") === at("cnb-cpe-row-false-hollow") + 1, "under False hollow");
-      const row = () => findAll(handle.root, "cnb-cpe-row-stems-behind-heads")[0];
-      assert(findAll(row(), "cnb-cpe-engine-label")[0].textContent === "Stems behind noteheads", "label");
-      const hint = findAll(handle.root, "cnb-cpe-stems-behind-heads-hint");
-      assert(hint.length === 1 && /anchored at a notehead's centre is then hidden by the notehead/.test(hint[0].textContent),
-        "hint says a centre-anchored stem is hidden");
-      const badge = () => findAll(row(), "cnb-cpe-badge")[0].textContent;
-      assert(badge() === "engine default — omitted at export", "default badge");
-      findAll(handle.root, "cnb-cpe-stems-behind-heads")[0].onchange({ target: { checked: true } });
-      assert(last.engine.stemsBehindHeads === true, "slice");
-      assert(handle.getEngine().stemsBehindHeads === true, "state");
-      assert(badge() === "non-default — will be emitted", "changed badge");
+      assert(rows[rows.indexOf(row()) - 1].className.includes("cnb-cpe-row-false-hollow"), "under False hollow");
+      assert(findAll(row(), "cnb-cpe-engine-label")[0].textContent === "Hollow colour", "label");
+      assert(findAll(row(), "cnb-cpe-note")[0].textContent === "The colour of the page the score is printed on", "note");
+      const input = findAll(row(), "cnb-cpe-false-hollow-color")[0];
+      assert(input.type === "color" && input.value === "#ffffff", "white by default");
+      input.onchange({ target: { value: "#f4ecd8" } });
+      assert(last.engine.falseHollowColor === "#f4ecd8", "slice");
+      assert(!("shapes" in last), "no shapes");
+      tick(false);
+      assert(!row() && last.engine.falseHollowColor === "#f4ecd8", "hidden again, the colour kept");
+      assert(findAll(handle.root, "cnb-cpe-stems-behind-heads").length === 0, "no Stems behind noteheads");
+    }),
+  },
+  {
+    name: "render: Stem sits above False hollow where every shape in use has both places; a pick reports the swapped shapes once (session 105)",
+    fn: () => withDomStub((container) => {
+      const config = twoPlaces();
+      const changes = [];
+      const handle = E.render(container, { config, onChange: (slices) => changes.push(slices) });
+      const row = () => findAll(handle.root, "cnb-cpe-row-stem-place")[0];
+      const options = () => findAll(row(), "cnb-cpe-stem-option");
+      const shown = () => options().map(o => [o.textContent, o.className.includes("selected"), o.attrs["aria-pressed"]]);
+      const rows = findAll(handle.root, "cnb-cpe-engine-row");
+      assert(rows[rows.indexOf(row()) + 1].className.includes("cnb-cpe-row-false-hollow"), "above False hollow");
+      assertEqual(shown(), [["Middle", true, "true"], ["Side", false, "false"]], "Middle on");
+      options()[0].onclick();
+      assert(changes.length === 0, "the place in use changes nothing");
+      options()[1].onclick();
+      assert(changes.length === 1, "one change");
+      assertEqual(changes[0].shapes, E.withStemPlace(config.shapes, "side"), "every shape's stems at the side");
+      assertEqual(changes[0].engine, E.buildEngine(E.stateFromConfig(config)), "the engine as it was");
+      assertEqual(shown(), [["Middle", false, "false"], ["Side", true, "true"]], "Side on");
+      assert(config.shapes.a.anchorsPlace === "middle", "the host's config is not mutated");
+    }),
+  },
+  {
+    name: "render: no Stem row for a shape with one set; where the shapes differ neither is on, with a note, and a pick puts them all there (session 105)",
+    fn: () => withDomStub((container) => {
+      assert(findAll(E.render(container).root, "cnb-cpe-row-stem-place").length === 0, "the default notation");
+      const config = twoPlaces();
+      config.shapes.b = E.withStemPlace({ b: config.shapes.b }, "side").b;
+      let last = null;
+      const handle = E.render(container, { config, onChange: (slices) => { last = slices; } });
+      const row = () => findAll(handle.root, "cnb-cpe-row-stem-place")[0];
+      assert(findAll(row(), "selected").length === 0, "neither is on");
+      assert(findAll(row(), "cnb-cpe-note")[0].textContent === "The shapes in use differ", "note");
+      findAll(row(), "cnb-cpe-stem-option")[0].onclick();
+      assertEqual([last.shapes.a.anchorsPlace, last.shapes.b.anchorsPlace], ["middle", "middle"], "both at the middle");
+      assert(findAll(row(), "cnb-cpe-note").length === 0, "no note");
     }),
   },
   {

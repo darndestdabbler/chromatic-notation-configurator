@@ -438,7 +438,7 @@ for (const [width, height] of [[1440, 900], [1280, 800]]) {
   // used from Export, where it shows.
   await openSection(page, "export");
   const hollows = () => page.evaluate(() => ["clef-preview-host", "key-signature-preview-host"]
-    .map(id => document.getElementById(id).querySelectorAll('path[fill="white"]').length));
+    .map(id => document.getElementById(id).querySelectorAll("path.cnb-hollow").length));
   await page.click('.cnb-pvd-duration-pill[data-duration="minim"]');
   const minims = await hollows();
   check(`${width}: Show › Minims draws the Clef and Key signature panels' partial staffs in minims`,
@@ -760,34 +760,60 @@ for (const [width, height] of [[1440, 900], [1280, 800]]) {
   check(`${width}: the chosen Size survives a reload (Small)`, l.size === "small", String(l.size));
   check(`${width}: at Small the default config is one row`, l.systems === 1, JSON.stringify(l));
 
-  // ── Stems behind noteheads (session 99) ──
-  // Advanced › Durations and engine has the checkbox under False hollow; the
-  // canvas's cards draw each stem after its noteheads (over them), as the
-  // engine layers it, and before them (under them) with it ticked.
-  const stemOrder = () => page.evaluate(() => {
-    const kids = [...document.querySelector('.canvas-card .cnb-pvd-preview .pc-col[data-pc="0"] .note-slice').children];
+  // ── The stems' place and the hollow's colour (session 105) ──
+  // Advanced › Durations and engine offers Stem, Middle or Side, only where
+  // every shape in use has stems for both; a pick moves every stem, and one
+  // undo puts them back. Every stem is drawn before its noteheads.
+  const drawn = () => page.evaluate(() => {
+    const slice = document.querySelector('.canvas-card .cnb-pvd-preview .pc-col[data-pc="0"] .note-slice');
+    const kids = [...slice.children];
     const stem = kids.findIndex(k => k.tagName === "line");
     const heads = kids.flatMap((k, i) => (k.tagName === "g" && k.getAttribute("class") !== "cnb-ledger-set" ? [i] : []));
-    return stem < 0 || heads.length === 0 ? "none" : heads.every(i => stem > i) ? "after" : heads.every(i => stem < i) ? "before" : "mixed";
+    const head = kids[heads[0]].getBoundingClientRect(), line = kids[stem].getBoundingClientRect();
+    return { behind: stem >= 0 && heads.length > 0 && heads.every(i => stem < i),
+      off: Math.abs((line.left + line.right) / 2 - (head.left + head.right) / 2) / head.width };
   });
+  const stemRow = "#props-editor-host .cnb-cpe-row-stem-place";
+  const stemOn = () => page.$$eval(`${stemRow} .cnb-cpe-stem-option`, els => els.map(e => [e.textContent, e.classList.contains("selected")]));
   await openAdvanced(page, "Durations and engine");
-  const stemsRow = await page.evaluate(() => {
-    const rows = [...document.querySelectorAll("#props-editor-host .cnb-cpe-engine-row")];
-    const at = cls => rows.findIndex(r => r.classList.contains(cls));
-    const box = document.querySelector("#props-editor-host .cnb-cpe-stems-behind-heads");
-    return { under: at("cnb-cpe-row-stems-behind-heads") === at("cnb-cpe-row-false-hollow") + 1,
-      visible: !!box && box.getBoundingClientRect().width > 0, checked: !!box && box.checked };
+  check(`${width}: a shape with one set of stems: Durations and engine has no Stem row, and no Hollow colour while False hollow is off`,
+    !(await page.$(stemRow)) && !(await page.$(".cnb-cpe-row-false-hollow-color")) && !(await page.$(".cnb-cpe-stems-behind-heads")));
+  const both = CNBConfig.createDefault();
+  Object.assign(both.shapes["crotchet-minim"], {
+    anchorsPlace: "middle",
+    anchors: { crotchetUp: { x: 0, y: 0 }, crotchetDown: { x: 0, y: 0 } },
+    otherAnchors: both.shapes["crotchet-minim"].anchors,
   });
-  check(`${width}: Advanced › Durations and engine shows Stems behind noteheads under False hollow, unticked`,
-    stemsRow.under && stemsRow.visible && !stemsRow.checked, JSON.stringify(stemsRow));
-  check(`${width}: the canvas draws each stem after its noteheads, over them`, (await stemOrder()) === "after", await stemOrder());
-  await page.click("#props-editor-host .cnb-cpe-stems-behind-heads");
-  const behind = JSON.parse(await page.textContent("#state-json")).engine.stemsBehindHeads;
-  check(`${width}: ticked, the config's engine.stemsBehindHeads is true and the canvas draws each stem before its noteheads`,
-    behind === true && (await stemOrder()) === "before", `${behind} ${await stemOrder()}`);
-  await page.click("#props-editor-host .cnb-cpe-stems-behind-heads");
-  check(`${width}: unticked again, the stems are drawn over the noteheads`, (await stemOrder()) === "after", await stemOrder());
-  await page.screenshot({ path: path.join(SHOT_DIR, `app-stems-behind-${width}.png`), fullPage: true });
+  await page.setInputFiles("#open-file", { name: "both.cnb.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(both)) });
+  await page.waitForSelector(stemRow, { state: "attached" });
+  await openAdvanced(page, "Durations and engine");
+  const middle = await drawn();
+  check(`${width}: opened with both places, Stem shows Middle on, directly above False hollow, the stem at the notehead's middle and behind it`,
+    JSON.stringify(await stemOn()) === '[["Middle",true],["Side",false]]' && middle.behind && middle.off < 0.02 &&
+    !!(await page.$(`${stemRow} + .cnb-cpe-row-false-hollow`)) && (await page.isVisible(stemRow)), JSON.stringify([await stemOn(), middle]));
+  await page.click(`${stemRow} [data-place="side"]`);
+  const side = await drawn();
+  const picked = JSON.parse(await page.textContent("#state-json")).shapes["crotchet-minim"];
+  check(`${width}: Side swaps the shape's two sets and the canvas's stem moves to the notehead's side, still behind it`,
+    JSON.stringify(await stemOn()) === '[["Middle",false],["Side",true]]' && picked.anchorsPlace === "side" &&
+    picked.otherAnchors.crotchetUp.x === 0 && side.behind && side.off > 0.3, JSON.stringify([picked.anchorsPlace, side]));
+  await page.click("#props-editor-host .cnb-cpe-false-hollow");
+  await page.fill("#props-editor-host .cnb-cpe-false-hollow-color", "#f4ecd8");
+  check(`${width}: with False hollow on, Hollow colour shows under it and a pick reaches the config`,
+    !!(await page.$(".cnb-cpe-row-false-hollow + .cnb-cpe-row-false-hollow-color")) &&
+    JSON.parse(await page.textContent("#state-json")).engine.falseHollowColor === "#f4ecd8");
+  await page.screenshot({ path: path.join(SHOT_DIR, `app-stem-place-${width}.png`), fullPage: true });
+  for (let i = 0; i < 3; i++) await page.click("#undo-config");
+  const undone = JSON.parse(await page.textContent("#state-json"));
+  check(`${width}: three undos take back the colour, the false hollow and the place, one each, and Stem shows Middle again`,
+    undone.engine.falseHollowColor === "#ffffff" && undone.engine.falseHollow === false &&
+    undone.shapes["crotchet-minim"].anchorsPlace === "middle" && (await page.isDisabled("#undo-config")) === false &&
+    JSON.stringify(await stemOn()) === '[["Middle",true],["Side",false]]' && (await drawn()).off < 0.02);
+  // A notehead given a shape with one set takes the choice away.
+  await openSection(page, "noteheads");
+  page.once("dialog", d => d.accept());   // it asks before replacing the rules
+  await page.click('[data-design="conventional"] .cnb-nhd-pick');
+  check(`${width}: conventional noteheads, with one set of stems each, take the Stem row away`, !(await page.$(stemRow)));
 
   await context.close();
 }

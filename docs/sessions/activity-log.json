@@ -1812,6 +1812,48 @@
       "decider": "orchestrator",
       "headline": "Session 99's stem-order round trip expects engine 1.13.0 now, ahead of session 105",
       "body": "The engine checkout the suite measures moved to 1.13.0 on 2026-12-22, which draws every stem behind its noteheads and no longer reads cnb:stems-behind-heads, so the round trip failed on an unchanged export. Its expectation is brought forward from session 105 item 6. The preview still draws a stem over its noteheads when engine.stemsBehindHeads is off, so it differs from a 1.13.0 engraving there until session 105 retires the setting."
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 105,
+      "dateTime": "2026-12-23T06:09:53.632000-05:00",
+      "task": "The notation's stem place is chosen, and the preview draws every stem as engine 1.13.0 engraves it. Advanced \u203a Durations and engine gains a Stem control, Middle or Side, beside False hollow, shown only where every shape a notehead rule names has two stem sets; a choice swaps anchors with otherAnchors, their LilyPond pairs and anchorsPlace on each two-set shape at the other place, in one undoable change. The control is mocked up and approved by the operator before it is built. engine.stemsBehindHeads is retired: not a default, dropped silently on load, its checkbox and its export line gone. The cards and the passage draw every stem before its noteheads, masked to the outside of every notehead on it, its attachment, length and thickness unchanged. A hollow is filled with the colour of the card or passage it is drawn on, and engine.falseHollowColor (#ffffff by default) is added, validated and edited while False hollow is on; writing it, and the stem's place, to the export is session 106's. The preview baseline and the Oval-4-48 export baseline are regenerated, session 99's engine round trip runs with the old field true, false and absent, and the LY spec and the architecture plan are updated. The session plan calls the LY spec's new version 1.3.30, a number session 100 already used for the time signature, so this session's change is 1.3.31 and session 106's becomes 1.3.32; the plan's two mentions are corrected. No release.",
+      "releasable": false
+    },
+    {
+      "kind": "amendment",
+      "sessionNumber": 105,
+      "dateTime": "2026-12-23T06:10:32.254000-05:00",
+      "what": "step 'controls': its checks",
+      "reason": "The check's file filter also took the two mock-up test files, whose names it cannot import; it now takes cnb-*-tests.js",
+      "by": "claude-code (anthropic, claude-opus-5-6)"
+    },
+    {
+      "kind": "decision",
+      "decisionId": "D6",
+      "ordinal": 6,
+      "sessionNumber": 105,
+      "decidedOn": "2026-12-23",
+      "recordedAt": "2026-12-23T06:20:07.427000-05:00",
+      "decider": "operator",
+      "headline": "The stem's place is two buttons, Middle and Side, above False hollow; the hollow's colour is a field below it",
+      "body": "Picked from the mock-ups in docs/planning/stem-place-mockups/: form A, two buttons, over B, a dropdown. The Stem row sits directly above False hollow in Advanced \u203a Durations and engine and shows only where every shape a notehead rule names has stems for both places. The Hollow colour row is approved as drawn: directly below False hollow, shown only while it is on, with the note 'The colour of the page the score is printed on'."
+    },
+    {
+      "kind": "amendment",
+      "sessionNumber": 105,
+      "dateTime": "2026-12-23T06:21:53.725000-05:00",
+      "what": "step 'hollow-surface': its files",
+      "reason": "The two key-signature baselines hash whole cards, stems included, so they are regenerated too; and three UAT drivers find a hollow by its fill \"white\", which now is the surface's colour",
+      "by": "claude-code (anthropic, claude-opus-5-6)"
+    },
+    {
+      "kind": "amendment",
+      "sessionNumber": 105,
+      "dateTime": "2026-12-23T06:33:33.806000-05:00",
+      "what": "step 'controls': its files",
+      "reason": "The tutorial's downloadable config carried the retired field, and the tutorial's browser check compares it with what the app saves",
+      "by": "claude-code (anthropic, claude-opus-5-6)"
     }
   ]
 }
