@@ -3620,8 +3620,11 @@ notation of its own: nine sample notations, each offering both, in place
 of one for each place. The Inkscape toolkit names the stems it places
 (`stem-up-side`, `stem-down-side`, `stem-up-middle`, `stem-down-middle`)
 and warns, renaming nothing, when a name and a stem's position disagree.
-This session gives a shape room for both sets and reads them. Waits for
-the toolkit's release that writes the four names. Sessions 104 to 109
+This session gives a shape room for both sets and reads them. It does
+not wait for the toolkit: the four names are fixed here, its tests draw
+their own SVGs, and the toolkit's release that writes the names (its
+sessions 17 and 18, version 1.2.0, planned 2026-12-23) runs beside it
+and is waited for by session 107. Sessions 104 to 109
 make 1.5.0; release version proposed: **1.5.0**, a minor version, since
 fields are added and a config written before loads unchanged. No
 release.
@@ -3779,7 +3782,9 @@ from C, repeating every 4 semitones (`#000000`, `#50b4e9`, `#cc79a7`,
 backslash hollow), with false hollows and both stem places. Oval-4-369,
 Oval-3-3579, Oval-3-48 and Oval-4-48 are rebuilt on it and Oval-3-369
 and Oval-2-3579 are new. The Trainer builds its packs from these
-(its session 134). No release.
+(its session 134). Waits for the toolkit's 1.2.0 release (its sessions
+17 and 18), which writes the four named stems the operator's files
+carry, and for the operator's files of step 2. No release.
 
 1. Register.
 2. **The operator's files.** Before this session the operator imports the
