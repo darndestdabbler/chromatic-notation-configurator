@@ -1,0 +1,116 @@
+{
+  "description": "Pre-change CNBCollection.render preview-DOM baseline (sha256 + length of the stub-DOM JSON serialization per probe), captured at 8b6013a before set-014 s2 consumer rethread. Regenerate only with capturePreviewBaseline() in cnb/tests/cnb-collection-tests.js, and only when an intentional linear-path preview change is approved. The kite-4-369 and Oval-4-369 probes (repeat mode, minims) were re-captured in session 18, when the preview began drawing the engine's repeated heads. Every probe was re-captured in session 33, when the preview began putting a stem's edge (an up stem's right, a down stem's left) on its anchor, as LilyPond engraves it, and the Kite fixture's stem anchors moved to the engine reference's attachment (1.8 / 0.73 semitones). Every probe with stems was re-captured in session 34, when the preview began drawing the engine's stem (0.13 staff spaces thick, 3.5 staff spaces past the far notehead, shortened as LilyPond shortens it). Every probe was re-captured again in session 34 when the preview began drawing staff lines and ledgers as the engine does (black and solid, staff lines 0.1 and ledgers 0.2 staff spaces thick, ledgers 1.5 notehead widths long, so the columns narrowed). The probes with a key signature (default-key-signature and the two Clairnote gallery files) were re-captured once more in session 34, when the signature's gutter began giving the engine's spacing (0.75 staff spaces before the marks, the first notehead centred 4.8636 after them). Every probe with stems was re-captured in session 40, when the preview began drawing a stem centred on its anchor (the centre of the SVG's stem rect), so the Kite and Oval-4-369 stems are centred on the notehead. The default notehead's probes and the gallery files that carry it were re-captured once more in session 40, when its anchors moved so its stems' outer edges sit on its sides. The gallery probes were re-captured once more in session 40 (verification round 1), when each gallery file's default-notehead anchors were set for its own staff, so its stems' outer edges sit on the notehead's sides. The probes with a key signature were re-captured in session 49, when its gold stems took round caps and its ledgers their engraved length, as the engine draws them. The probes with a key signature whose scale stack has a ledger past its marks (default-key-signature, gallery/clairnote-dn.json, gallery/clairnote-sn.json) were re-captured in session 50, when the scale stack came to be spaced by its ink, as engine 1.4.1 engraves it. The Clairnote SN and DN probes were re-captured once more in session 50, when the two gallery files took their own Clairnote-style signatures. capturedAt is provenance: the revision of the original capture, not of the re-captures noted here, which give each probe's current hash. The Clairnote SN and DN probes were re-captured in session 55, when the two gallery files took Clairnote's own signatures (dots with tails, the tails imported shapes placed by their reference points); every other probe matched its hash. The probes in repeat mode (kite-4-369, Oval-4-369) were re-captured in session 58, when the repeated heads came to overlap by a share of the head's width (durations.repeatOverlap, 1/3 by default) in place of engine.multinotePadding; every other probe matched its hash. The probes in repeat mode (kite-4-369, Oval-4-369) were re-captured in session 72, when a repeated minim's stem came to stand on one head of its group (the last when up, the first when down) and the Kite fixture's minim anchors were centred like its crotchet's; every other probe matched its hash. The probes of the gallery files with a clef were re-captured in session 79, when the preview came to draw the clef 0.75 staff spaces after the staff's start, where the engine engraves it, with its gutter padding on its right only; every other probe matched its hash. The Kite 4-369 probes were re-captured in session 89, when the fixture lost its ledger line (4-369 needs none); every other probe matched its hash. The kite-4-369 and Oval-4-369 probes were re-captured in session 94, when the fixtures took the staff extensions (ledgers.beyondStaff \"octave-pattern\"): the cards draw each note's continued lines like the staff lines, and the rows' grid grows to hold them; every other probe matched its hash. Every probe with a stemmed card was re-captured in session 99, when the cards came to draw each stem over its noteheads, after them, as the engine layers it (and under them, before them, with engine.stemsBehindHeads, engine 1.12.0's cnb:stems-behind-heads). Session 105: every drawn probe was re-captured, when the cards came to draw each stem before its noteheads, clipped by a mask to the outside of their outlines as engine 1.13.0 engraves it, and to fill a hollow with the card's own background, its path classed cnb-hollow; with those undone in the drawn tree, every probe matched its earlier hash, so no notehead, stem end or line moved.",
+  "capturedAt": "8b6013a",
+  "probes": [
+    {
+      "id": "default",
+      "sha256": "14f64bc9e30bdcb48099bdda830f6eb2545870f15cccfa1031b27f79302d3e00",
+      "length": 120736
+    },
+    {
+      "id": "default-debug-grid",
+      "sha256": "b4d00a4d32d2f6a8cf1117e5bdb0866cf7a5ce4809332b0389212cd020d46e96",
+      "length": 70487
+    },
+    {
+      "id": "default-key-signature",
+      "sha256": "786b074388d787192297fe318a8ea3db6ead6b0cb564597f63c422fb2f854ede",
+      "length": 132144
+    },
+    {
+      "id": "kite-4-369",
+      "sha256": "e09f58ca0d28e60f95b09f218d2b08dba96fdad88d306e6b02f06f47db02bca0",
+      "length": 98622
+    },
+    {
+      "id": "Oval-4-369",
+      "sha256": "54f085f35b57b50ece48fe57ef6dd5af4201434fdf905234a01c32862543225c",
+      "length": 143849
+    },
+    {
+      "id": "gallery/0-5-7-notation.json",
+      "sha256": "4b137ba29119a665119c80ae0b57c8c34a4ab9b07d4802405a39f994bfd3ddcd",
+      "length": 114394
+    },
+    {
+      "id": "gallery/6-6-trigram-notation.json",
+      "sha256": "b8604bac0d2e8af3ef738972bfa87a0a739a41537198d6aad0179cb3b302002b",
+      "length": 124378
+    },
+    {
+      "id": "gallery/ambros-system.json",
+      "sha256": "2a438c8f52c259a5ca4db0a33de7d9b439ead8377a9057445dfa39cc153b1e3f",
+      "length": 114642
+    },
+    {
+      "id": "gallery/avique-notation.json",
+      "sha256": "afbe28998460894688fbb7aa70690205831dc7c8e39da62594c2c30620f99da6",
+      "length": 115008
+    },
+    {
+      "id": "gallery/axlomafi.json",
+      "sha256": "84a57de9e761461cfd71f04a8902499ddc26e09c1fa9b8c892aef5753019d1a1",
+      "length": 113886
+    },
+    {
+      "id": "gallery/chromatic-lyre-notation.json",
+      "sha256": "b167a42d53b7ae45867dac359bd08d87ce54c872b77c1c0b3a846d593c657ef9",
+      "length": 125000
+    },
+    {
+      "id": "gallery/clairnote-dn.json",
+      "sha256": "85d5080f4b0cac2c8b99ade35ab5c6ff154b07847f68708e2b65d9fc581c170a",
+      "length": 130984
+    },
+    {
+      "id": "gallery/clairnote-sn.json",
+      "sha256": "38a66e05a7828db07a5975b2d6fb0f84d0205179c2ac237827f0340bc055aae9",
+      "length": 125952
+    },
+    {
+      "id": "gallery/express-stave-jazz-6-6.json",
+      "sha256": "581cc257aa36838a10f27a6f833cda331639c23be7578bfb5976821cb1dc9198",
+      "length": 110064
+    },
+    {
+      "id": "gallery/express-stave-original.json",
+      "sha256": "2ea190854fb107bbde599e40be2996299b8818a1847b3f6a77552e11fbfeac44",
+      "length": 124626
+    },
+    {
+      "id": "gallery/express-stave-pianoforte.json",
+      "sha256": "7bcd19c7bb01dec15b04632255b97411541d6b8b16e51a20399809a90bbe7a47",
+      "length": 120414
+    },
+    {
+      "id": "gallery/hass-notation-3-line.json",
+      "sha256": "0268d3131f5d5b0fd04e676e0ff21382da6393723a5a855961b1056142e49841",
+      "length": 94100
+    },
+    {
+      "id": "gallery/lautus-notation.json",
+      "sha256": "aa1d8201fcc0fbb33d675065891a45a86d52be1c35bec58de9330948bd2e8e79",
+      "length": 114708
+    },
+    {
+      "id": "gallery/notagraph.json",
+      "sha256": "2a438c8f52c259a5ca4db0a33de7d9b439ead8377a9057445dfa39cc153b1e3f",
+      "length": 114642
+    },
+    {
+      "id": "gallery/numbered-notes-notes-only.json",
+      "sha256": "474918a64eee70d57fee018f85a87eb5b05e849c1b69fa815a5087de6031b11b",
+      "length": 115978
+    },
+    {
+      "id": "gallery/schoenberg-untitled.json",
+      "sha256": "f157d046e5852113ec27c6b2af9046cd374f46cec3650a53a9dd6089f7c0a620",
+      "length": 114418
+    },
+    {
+      "id": "gallery/trilinear-notation.json",
+      "sha256": "b21ed148bc36eed6d903c0fb00adc2be2b446fe43528dd1530adff2a07ec6166",
+      "length": 91048
+    }
+  ]
+}

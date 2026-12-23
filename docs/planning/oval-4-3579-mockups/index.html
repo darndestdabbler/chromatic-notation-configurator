@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oval-4-3579 rotations</title>
+<link rel="stylesheet" href="../../../cnb/assets/fonts/oswald.css">
+<style>
+  :root { --bg: #f4f3ef; --surface: #ffffff; --ink: #1c1c1e; --ink-2: #5b5d63; --line: #e2e0da; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 14px/1.45 system-ui, "Segoe UI", Roboto, sans-serif; }
+  .intro { padding: 24px 32px 8px; max-width: 1100px; }
+  .intro h1 { font-size: 22px; margin: 0 0 6px; }
+  .intro p { margin: 0 0 10px; color: var(--ink-2); }
+  .mock { padding: 8px 32px 24px; }
+  .notation { background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px 16px 16px; margin-bottom: 14px; }
+  .notation h3 { font-size: 16px; margin: 0 0 4px; }
+  .notation .numbers { margin: 0 0 4px; }
+  .notation .note { margin: 0 0 8px; color: var(--ink-2); }
+  .variants { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: flex-start; }
+  .variant { margin-bottom: 8px; }
+  .caption { font-size: 12.5px; color: var(--ink-2); margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Oval-4-3579: the oval's rotation and proportions</h1>
+  <p>Session 83, for the operator's decisions (<code>docs/planning/oval-4-3579-investigation.md</code>).
+    Drawn with the Configurator's own cards: one chromatic octave, the ovals solid and hollow by turns, on
+    the 3-5-7-9 staff and on the 3-6-9 staff of Oval-4-369, with each staff's automatic ledgers and the
+    dozenal clef. The oval has the operator's mockup's proportions (axes 1.42 : 1) unless a case says
+    otherwise, turned and then scaled to its height, so a steeper oval comes out narrower.</p>
+</div>
+
+<section class="mock" id="rotations">
+  <div id="rotation-cases"></div>
+</section>
+
+<script type="module" src="mockup.js"></script>
+</body>
+</html>
