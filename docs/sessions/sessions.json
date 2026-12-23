@@ -2322,9 +2322,9 @@
     {
       "number": 109,
       "title": "The changelog and version 1.5.0",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-23T16:06:29.365000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-23T16:18:16.206000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
