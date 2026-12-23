@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 084 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 084 transcript</h1>
+<p class="stamp">Rendered 2026-11-29T20:49:29.166Z by dabbler-ai-router 3.40.0 at 653ab159dbd5905d29e57b950ce957a0acce49ce.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-11-29T14:02:58.540-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 84: Ovals at five angles among the built-in noteheads</h3>
+<p><strong>Why.</strong> A designer looking for the balance between legibility drawn small and room on the staff chooses an oval's angle: held to its height, a turned oval changes its width and its stacking (session 83's investigation, §2.2, §2.4). The investigation's §5 proposed a *Turn* control, and the operator first chose to build it. The operator set it aside the same day (2026-11-29): a turned copy has to guess where each stem anchor goes, and a stem on the head's side and one through its middle need different answers. Instead the notehead panel offers the oval drawn at 20, 25, 30, 45 and 60 degrees, each with its stems through the middle and with its stems on its sides, placed in its SVG. The unturned oval's proportions are fixed, and so is the turned oval's height, at the target height in semitones (operator, 2026-11-29). Release version proposed: with 1.2.0, a minor version, since it adds built-in shapes and breaks no config.</p>
+<ol><li>Register.</li><li>A mock-up sheet in <code>docs/planning/oval-angles-mockups/</code>: the ten ovals on the 4-8, 3-6-9 and 3-5-7-9 staffs, solid and hollow, crotchet and minim, stems up and down, at 3 and at 4 semitones tall. The operator confirms them before they are built in.</li><li>One oval, axes 1.42 : 1, its hole as <code>ellipse-45deg</code>'s, turned 20, 25, 30, 45 and 60 degrees and each drawn 4 semitones tall, as SVGs in <code>cnb/assets/shapes/ovals/</code>:</li></ol>
+<ul><li><code>ellipse-20deg</code>, <code>ellipse-25deg</code>, <code>ellipse-30deg</code> and <code>ellipse-60deg</code>, stems through the middle as <code>ellipse-45deg</code>, which is unchanged;</li><li><code>ellipse-20deg-side</code>, <code>ellipse-25deg-side</code>, <code>ellipse-30deg-side</code>, <code>ellipse-45deg-side</code> and <code>ellipse-60deg-side</code>, the up stem's right edge on the head's right side and the down stem's left edge on its left, where the outline is widest, placed for a staff of 3 semitones per staff space. On another staff or at another height the stem's edge is off the side by at most about 0.07 semitones, as the default notehead's is.</li></ul>
+<p>All are built in and offered among the noteheads. A rule's height resizes each as it does any shape. Tests hold each shape's angle, its height, its width ÷ height against the investigation's §2.2, and its stems in an engine round trip against the preview, the side stems' edges on the head's sides on the 3-6-9 staff.</p>
+<ol><li>The tutorial and the README say what the angle does to a head's width and stacking, after the investigation's §2, and that another angle is drawn in Inkscape and imported.</li><li>The operator's two reference drawings, <code>D:\45DegNoteheads.svg</code> and <code>D:\60DegNoteheads.svg</code> (added 2026-11-29), are checked in beside the mockup in <code>docs/planning/oval-4-3579-mockups/</code>. Each shows &quot;3 - 48, 2/3 pitch point&quot; and &quot;4 - 369, 1/2 pitch point&quot;, at 45 and at 60 degrees. A line in the investigation says what they show: a head an odd number of semitones tall takes its pitch 2/3 of the way up, and an even one in its middle. A note there says its decision 4, to build a rotation control, was reversed in this session, and why.</li></ol>
+<p><strong>Non-goals.</strong> No control that turns a shape in the Configurator. No change to the export or the engine.</p>
+<h2>Work Plan</h2>
+<p>Offer ovals at five angles among the built-in noteheads, in place of a Turn control. One oval, axes 1.42 : 1 with its hole in ellipse-45deg's proportions, is turned 20, 25, 30, 45 and 60 degrees and drawn 4 semitones tall as toolkit-format SVGs in cnb/assets/shapes/ovals/, written by a small generator: ellipse-20deg, -25deg, -30deg and -60deg with their stems through the middle as ellipse-45deg (unchanged), and ellipse-20deg-side … ellipse-60deg-side with the up stem's right edge on the head's right side and the down stem's left edge on its left, where the outline is widest, placed for a staff of 3 semitones per staff space. Before they are built in, a mock-up sheet in docs/planning/oval-angles-mockups/ draws the ten ovals on the 4-8, 3-6-9 and 3-5-7-9 staffs, solid and hollow, crotchet and minim, stems up and down, at 3 and 4 semitones tall, and the operator confirms it. Then the nine new shapes are built in (cnb/ui/builtin-shapes.js, offered by the notehead panel), with tests holding each one's angle, height, width ÷ height against the investigation's §2.2, its equality with its SVG as imported, and its stems in an engine round trip against the preview, the side stems' edges on the head's sides on the 3-6-9 staff. The tutorial, README, CHANGELOG (1.2.0, a minor version) and architecture plan say what the angle does to a head's width and stacking and that another angle is drawn in Inkscape and imported. Finally the operator's two reference drawings, 45DegNoteheads.svg and 60DegNoteheads.svg, are checked in beside the Oval-4-3579 mockup, and the investigation gains a line on what they show (an odd-height head takes its pitch 2/3 of the way up, an even one in its middle) and a note that its decision 4, a rotation control, was reversed in this session, and why.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-configurator/commit/741cf99d70643542067cd509caa48eb049bed167"><code>741cf99d70643542067cd509caa48eb049bed167</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Oval svgs</td><td><p>Write cnb/assets/shapes/ovals/build-ovals.mjs, a small generator that draws one oval (an ellipse, axes 1.42 : 1, its hole an ellipse at the same angle in ellipse-45deg's proportions to the oval, each quarter one cubic Bézier) turned 20, 25, 30, 45 and 60 degrees up to the right and scaled to 4 semitones tall, and writes nine SVGs in music-glyph-toolkit format (100 units a semitone, origin at the oval's centre, viewBox its box, notehead and hollow paths with their data-semitone-height and data-lilypond-* attributes, stem-up and stem-down rects): ellipse-20deg, ellipse-25deg, ellipse-30deg and ellipse-60deg with stems through the middle as ellipse-45deg's (centred on x 0, ending on the outline), and ellipse-20deg-side, ellipse-25deg-side, ellipse-30deg-side, ellipse-45deg-side and ellipse-60deg-side with stem rects 0.13 staff spaces wide at 3 semitones a staff space, the up stem's right edge on the head's right side and the down stem's left edge on its left, ending where the outline is widest. Run it to write the SVGs; <code>--check</code> exits non-zero when a written SVG differs from what it would write. The SVGs are not built in yet.</p></td><td></td><td><code>node cnb/assets/shapes/ovals/build-ovals.mjs --check</code></td><td>yes</td></tr>
+<tr><td>Mockup</td><td><p>Make the mock-up sheet in docs/planning/oval-angles-mockups/: index.html and mockup.js drawing, with the Configurator's own cards, the ten ovals (the nine SVGs of cnb/assets/shapes/ovals/ as the SVG importer reads them, and the built-in ellipse-45deg) on the 4-8, 3-6-9 and 3-5-7-9 staffs, solid and hollow, crotchet and minim, stems up and down, at 3 and at 4 semitones tall (a rule's heightSemis), each case captioned with its angle, stems and width ÷ height; screenshot.mjs (after the Oval-4-3579 mock-ups' script) and the shot it takes, shots/ovals.png. Tests for mockup.js in cnb/tests/oval-angles-mockup-tests.js, registered in run-tests.js: each case's config is valid and names the shape, staff and height it says. Show the operator the sheet and get their confirmation before reporting; if they ask for changes, amend the oval-svgs step's files on the record and make them here.</p></td><td></td><td><code>node cnb/tests/run-tests.js</code><br><code>node -e require('fs').statSync('docs/planning/oval-angles-mockups/shots/ovals.png')</code></td><td>yes</td></tr>
+<tr><td>Builtin</td><td><p>Build the nine new ovals in: add them to cnb/ui/builtin-shapes.js's SHAPES (so NAMES and the notehead panel offer them) as the SVG importer reads each SVG of cnb/assets/shapes/ovals/, with display names saying the angle and where the stems are, and its header comment updated. In cnb/tests/cnb-builtin-shapes-tests.js: NAMES; each shape equals its SVG as imported; each one's angle (from its path), its height 4 semitones, and its width ÷ height against the investigation's §2.2 formula; a rule's height resizes each as any shape; the centre stems on the vertical centre line and the side stems' edges on the head's sides on the 3-6-9 staff in the preview; and, with the engine present, an engine round trip holding each shape's engraved stems (crotchet and minim, up and down) to the preview within 0.001 staff spaces, the side stems' edges on the head's sides. Update the notehead panel test's list of thumbnails in cnb/tests/cnb-notehead-panel-tests.js.</p></td><td></td><td><code>node cnb/tests/run-tests.js</code></td><td>yes</td></tr>
+<tr><td>Docs</td><td><p>In the tutorial (docs/playbook/tutorial/index.html) and the README, say what the angle does to a head's width and stacking, after the investigation's §2 (held to its height, a steeper oval is narrower with less ink; at 45° it is as wide as tall and stacks closest), that the notehead panel offers the oval at 20, 25, 30, 45 and 60 degrees with stems through the middle or on its sides, and that another angle is drawn in Inkscape and imported. Add the built-in ovals to CHANGELOG.md's 1.2.0 entry and to the architecture plan (the built-in shapes and the file structure's cnb/assets/shapes/ovals/).</p></td><td></td><td><code>node -e const fs=require('fs');for(const f of ['README.md','docs/playbook/tutorial/index.html','CHANGELOG.md','docs/CNB-ARCHITECTURE-PLAN-v2.md']){const t=fs.readFileSync(f,'utf8');if(!/ellipse-20deg|20, 25, 30, 45 and 60/.test(t))throw new Error(f+' does not name the built-in ovals')}</code><br><code>node cnb/tests/run-tests.js</code></td><td>yes</td></tr>
+<tr><td>References</td><td><p>Check in the operator's reference drawings D:\45DegNoteheads.svg and D:\60DegNoteheads.svg as docs/planning/oval-4-3579-mockups/45DegNoteheads.svg and 60DegNoteheads.svg, reading each first. In docs/planning/oval-4-3579-investigation.md, add a line saying what they show (&quot;3 - 48, 2/3 pitch point&quot; and &quot;4 - 369, 1/2 pitch point&quot;, at 45 and 60 degrees: a head an odd number of semitones tall takes its pitch 2/3 of the way up, an even one in its middle) and a note under decision 4 that building a rotation control was reversed in session 84, and why (a turned copy has to guess where each stem anchor goes, and a stem on the head's side and one through its middle need different answers), so the ovals are offered at five angles instead.</p></td><td></td><td><code>node -e const fs=require('fs');for(const f of ['45DegNoteheads.svg','60DegNoteheads.svg'])fs.statSync('docs/planning/oval-4-3579-mockups/'+f);const t=fs.readFileSync('docs/planning/oval-4-3579-investigation.md','utf8');if(!/45DegNoteheads\.svg/.test(t)||!/60DegNoteheads\.svg/.test(t)||!/session 84/i.test(t))throw new Error('the investigation does not cite the drawings and session 84')</code></td><td>yes</td></tr>
+</table>
+<p>Non-goals:</p>
+<ul><li>No control that turns a shape in the Configurator: angles other than the five are drawn in Inkscape and imported.</li><li>No change to the export or the engine: the new shapes are ordinary path data, and every existing export baseline stays byte-identical.</li><li>ellipse-45deg, its file cnb/fixtures/45deg.svg and the Oval-4-369 and Oval-3-3579 fixtures are not changed.</li></ul>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[19:02:58]</span> <span class="muted">run-started</span> session=084 mode=pull</div>
+<div class="line"><span class="at">[19:02:58]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[19:04:43]</span> <span class="muted">run-resumed</span> session=084 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[19:04:43]</span> <span class="muted">answer-taken</span> steps=5</div>
+<div class="line"><span class="at">[19:04:43]</span> <span class="muted">plan-accepted</span> steps=[&quot;oval-svgs&quot;,&quot;mockup&quot;,&quot;builtin&quot;,&quot;docs&quot;,&quot;references&quot;] non_goals=3</div>
+<div class="line"><span class="at">[19:04:43]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[19:04:43]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=oval-svgs</div>
+<div class="line"><span class="at">[19:06:23]</span> <span class="muted">run-resumed</span> session=084 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[19:06:23]</span> <span class="muted">answer-taken</span> seq=2 step=oval-svgs status=done notes=build-ovals.mjs draws the 1.42:1 oval (hole 0.9/0.5 as ellipse-45deg's) at 20-60 deg, 4 semitones tall, and writes nine toolkit SVGs; each imports cleanly with centre or side stem anchors; --check passes</div>
+<div class="line"><span class="at">[19:06:23]</span> <span class="muted">check-started</span> step=oval-svgs argv=[&quot;node&quot;,&quot;cnb/assets/shapes/ovals/build-ovals.mjs&quot;,&quot;--check&quot;]</div>
+<div class="line"><span class="at">[19:06:23]</span> <span class="muted">check-ended</span> step=oval-svgs argv=[&quot;node&quot;,&quot;cnb/assets/shapes/ovals/build-ovals.mjs&quot;,&quot;--check&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[19:06:23]</span> <span class="muted">report-accepted</span> seq=2 step=oval-svgs files=[] notes=build-ovals.mjs draws the 1.42:1 oval (hole 0.9/0.5 as ellipse-45deg's) at 20-60 deg, 4 semitones tall, and writes nine toolkit SVGs; each imports cleanly with centre or side stem anchors; --check passes</div>
+<div class="line"><span class="at">[19:06:23]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=mockup</div>
+<div class="line"><span class="at">[19:44:55]</span> <span class="muted">run-resumed</span> session=084 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[19:44:55]</span> <span class="muted">answer-taken</span> seq=3 step=mockup status=done notes=Mock-up sheet (the SVGs drawn large; each oval on 3-6-9 at 4 tall and on 4-8 and 3-5-7-9 at 3 tall, pitch 2/3 up) slimmed at the operator's request and confirmed; per decision D2 a tenth oval, ellipse-45deg-1p42, is generated beside the unchanged ellipse-45deg</div>
+<div class="line"><span class="at">[19:44:56]</span> <span class="muted">check-started</span> step=mockup argv=[&quot;node&quot;,&quot;cnb/tests/run-tests.js&quot;]</div>
+<div class="line"><span class="at">[19:46:59]</span> <span class="muted">check-ended</span> step=mockup argv=[&quot;node&quot;,&quot;cnb/tests/run-tests.js&quot;] outcome=<span class="good">passed</span> seconds=123</div>
+<div class="line"><span class="at">[19:46:59]</span> <span class="muted">check-started</span> step=mockup argv=[&quot;node&quot;,&quot;-e&quot;,&quot;require('fs').statSync('docs/planning/oval-angles-mockups/shots/ovals.png')&quot;]</div>
+<div class="line"><span class="at">[19:46:59]</span> <span class="muted">check-ended</span> step=mockup argv=[&quot;node&quot;,&quot;-e&quot;,&quot;require('fs').statSync('docs/planning/oval-angles-mockups/shots/ovals.png')&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[19:47:00]</span> <span class="muted">report-accepted</span> seq=3 step=mockup files=[] notes=Mock-up sheet (the SVGs drawn large; each oval on 3-6-9 at 4 tall and on 4-8 and 3-5-7-9 at 3 tall, pitch 2/3 up) slimmed at the operator's request and confirmed; per decision D2 a tenth oval, ellipse-45deg-1p42, is generated beside the unchanged ellipse-45deg</div>
+<div class="line"><span class="at">[19:47:00]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=builtin</div>
+<div class="line"><span class="at">[20:35:54]</span> <span class="muted">run-resumed</span> session=084 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[20:35:54]</span> <span class="muted">answer-taken</span> seq=4 step=builtin status=done notes=Ten ovals built in (decision D2), reached by name and offered under the notehead panel's collapsed More ovals (operator's choice, so the Shape row stays four thumbnails); tests pin each to its SVG, its angle, height and width/height per 2.2, sized variants, preview stems on 3-6-9, and an engine round trip of every stem</div>
+<div class="line"><span class="at">[20:35:54]</span> <span class="muted">check-started</span> step=builtin argv=[&quot;node&quot;,&quot;cnb/tests/run-tests.js&quot;]</div>
+<div class="line"><span class="at">[20:38:08]</span> <span class="muted">check-ended</span> step=builtin argv=[&quot;node&quot;,&quot;cnb/tests/run-tests.js&quot;] outcome=<span class="good">passed</span> seconds=134</div>
+<div class="line"><span class="at">[20:38:09]</span> <span class="muted">report-accepted</span> seq=4 step=builtin files=[] notes=Ten ovals built in (decision D2), reached by name and offered under the notehead panel's collapsed More ovals (operator's choice, so the Shape row stays four thumbnails); tests pin each to its SVG, its angle, height and width/height per 2.2, sized variants, preview stems on 3-6-9, and an engine round trip of every stem</div>
+<div class="line"><span class="at">[20:38:09]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=docs</div>
+<div class="line"><span class="at">[20:41:19]</span> <span class="muted">run-resumed</span> session=084 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[20:41:19]</span> <span class="muted">answer-taken</span> seq=5 step=docs status=done notes=README, tutorial, CHANGELOG 1.2.0 and the architecture plan say what the angle does to width and stacking, that More ovals offers the oval at 20-60 degrees with middle or side stems, and that another angle is drawn in Inkscape and imported</div>
+<div class="line"><span class="at">[20:41:19]</span> <span class="muted">check-started</span> step=docs argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');for(const f of ['README.md','docs/playbook/tutorial/index.html','CHANGELOG.md','docs/CNB-ARCHITECTURE-PLAN-v2.md']){const t=fs.readFileSync(f,'utf8');if(!/ellipse-20deg|20, 25, 30, 45 and 60/.test(t))throw new Error(f+' does not name the built-in ovals')}&quot;]</div>
+<div class="line"><span class="at">[20:41:19]</span> <span class="muted">check-ended</span> step=docs argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');for(const f of ['README.md','docs/playbook/tutorial/index.html','CHANGELOG.md','docs/CNB-ARCHITECTURE-PLAN-v2.md']){const t=fs.readFileSync(f,'utf8');if(!/ellipse-20deg|20, 25, 30, 45 and 60/.test(t))throw new Error(f+' does not name the built-in ovals')}&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[20:41:19]</span> <span class="muted">check-started</span> step=docs argv=[&quot;node&quot;,&quot;cnb/tests/run-tests.js&quot;]</div>
+<div class="line"><span class="at">[20:43:35]</span> <span class="muted">check-ended</span> step=docs argv=[&quot;node&quot;,&quot;cnb/tests/run-tests.js&quot;] outcome=<span class="good">passed</span> seconds=135</div>
+<div class="line"><span class="at">[20:43:35]</span> <span class="muted">report-accepted</span> seq=5 step=docs files=[] notes=README, tutorial, CHANGELOG 1.2.0 and the architecture plan say what the angle does to width and stacking, that More ovals offers the oval at 20-60 degrees with middle or side stems, and that another angle is drawn in Inkscape and imported</div>
+<div class="line"><span class="at">[20:43:35]</span> <span class="muted">instruction-issued</span> seq=6 kind=step step=references</div>
+<div class="line"><span class="at">[20:44:24]</span> <span class="muted">run-resumed</span> session=084 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[20:44:24]</span> <span class="muted">answer-taken</span> seq=6 step=references status=done notes=The operator's 45DegNoteheads.svg and 60DegNoteheads.svg (read first: paths, lines and three labels each) are checked in beside the mockup; the investigation lists them with what they show (odd heights take the pitch 2/3 up, even in the middle) and notes decision 4 reversed in session 84, and why</div>
+<div class="line"><span class="at">[20:44:24]</span> <span class="muted">check-started</span> step=references argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');for(const f of ['45DegNoteheads.svg','60DegNoteheads.svg'])fs.statSync('docs/planning/oval-4-3579-mockups/'+f);const t=fs.readFileSync('docs/planning/oval-4-3579-investigation.md','utf8');if(!/45DegNoteheads\\.svg/.test(t)||!/60DegNoteheads\\.svg/.test(t)||!/session 84/i.test(t))throw new Error('the investigation does not cite the drawings and session 84')&quot;]</div>
+<div class="line"><span class="at">[20:44:24]</span> <span class="muted">check-ended</span> step=references argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');for(const f of ['45DegNoteheads.svg','60DegNoteheads.svg'])fs.statSync('docs/planning/oval-4-3579-mockups/'+f);const t=fs.readFileSync('docs/planning/oval-4-3579-investigation.md','utf8');if(!/45DegNoteheads\\.svg/.test(t)||!/60DegNoteheads\\.svg/.test(t)||!/session 84/i.test(t))throw new Error('the investigation does not cite the drawings and session 84')&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[20:44:25]</span> <span class="muted">report-accepted</span> seq=6 step=references files=[] notes=The operator's 45DegNoteheads.svg and 60DegNoteheads.svg (read first: paths, lines and three labels each) are checked in beside the mockup; the investigation lists them with what they show (odd heights take the pitch 2/3 up, even in the middle) and notes decision 4 reversed in session 84, and why</div>
+<div class="line"><span class="at">[20:44:25]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[20:44:25]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[20:44:25]</span> <span class="muted">job-started</span> name=verification pid=34336 log=.dabbler/runs/s84/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[20:45:26]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s84/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[20:45:26]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[20:45:26]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[20:45:26]</span> <span class="muted">run-of-record</span> suite=cnb-unit stage=final-full why=cnb-unit declares whole_at_close command=node cnb/tests/run-tests.js</div>
+<div class="line"><span class="at">[20:45:26]</span> <span class="muted">job-started</span> name=run of record: cnb-unit pid=14816 log=.dabbler/runs/s84/driver/jobs/run-of-record-cnb-unit.log</div>
+<div class="line"><span class="at">[20:47:50]</span> <span class="muted">job-finished</span> name=run of record: cnb-unit exit=<span class="good">0</span> log=.dabbler/runs/s84/driver/jobs/run-of-record-cnb-unit.log</div>
+<div class="line"><span class="at">[20:47:50]</span> <span class="muted">run-of-record</span> suite=cnb-uat stage=final-full why=cnb-uat declares whole_at_close command=npm run uat</div>
+<div class="line"><span class="at">[20:47:50]</span> <span class="muted">job-started</span> name=run of record: cnb-uat pid=49092 log=.dabbler/runs/s84/driver/jobs/run-of-record-cnb-uat.log</div>
+<div class="line"><span class="at">[20:49:20]</span> <span class="muted">job-finished</span> name=run of record: cnb-uat exit=<span class="good">0</span> log=.dabbler/runs/s84/driver/jobs/run-of-record-cnb-uat.log</div>
+<div class="line"><span class="at">[20:49:20]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[20:49:21]</span> <span class="muted">committing</span> subject=Session 84: Ovals at five angles among the built-in noteheads</div>
+<div class="line"><span class="at">[20:49:21]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[20:49:24]</span> <span class="muted">landed</span> commit=741cf99d70643542067cd509caa48eb049bed167</div>
+<div class="line"><span class="at">[20:49:24]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[20:49:24]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[20:49:24]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[20:49:24]</span> <span class="muted">job-started</span> name=close pid=3528 log=.dabbler/runs/s84/driver/jobs/close.log</div>
+<div class="line"><span class="at">[20:49:29]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s84/driver/jobs/close.log</div>
+<div class="line"><span class="at">[20:49:29]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[20:49:29]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gpt-5.6-terra</td><td>openai</td><td>api</td><td>0</td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>cnb-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>143s</td><td></td><td></td><td></td><td><span class="mono">node cnb/tests/run-tests.js</span></td></tr>
+<tr><td>cnb-uat</td><td>final-full</td><td><span class="good">passed</span></td><td>90s</td><td></td><td></td><td></td><td><span class="mono">npm run uat</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-cnb-uat</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-cnb-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
