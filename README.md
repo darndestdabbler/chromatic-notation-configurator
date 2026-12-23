@@ -221,6 +221,19 @@ notation and a picture of each step.
    repeated, a minim's stem attaches to one head as on a single one, so
    the rects are placed for one head.
 
+   A notehead can carry stems for two places, in the middle of the head
+   and at its side. Name the rects for their place:
+
+   | Place | Stem up | Stem down |
+   |---|---|---|
+   | In the middle | `stem-up-middle` | `stem-down-middle` |
+   | At the side | `stem-up-side` | `stem-down-side` |
+
+   Draw one of these pairs or both, each pair whole, and no `stem-up`,
+   `stem-down` or minim rects beside them: a file that mixes them, or has
+   half of a named pair, is refused. The names say where the stems are; the
+   Configurator does not judge it from their position.
+
 ### 2. Import the shape into the Configurator
 
 Open the app (see Usage above), go to step 5, **Noteheads**, and choose
@@ -258,6 +271,15 @@ mask or filter (Object > Clip > Release, Object > Mask > Release, Filters >
 Remove Filters). The tutorial's C clef,
 [`docs/playbook/tutorial/downloads/c-clef.svg`](docs/playbook/tutorial/downloads/c-clef.svg),
 is such a file: a layer moved by a transform, relative commands and arcs.
+
+A shape with stems for two places is stored with the middle pair in use:
+`anchors` holds it and `anchorsPlace` is `"middle"`, with the side pair
+in `otherAnchors` (and, in semitones for the export, `lilypondAnchors` and
+`lilypondOtherAnchors`). With one named pair, `anchors` is that pair and
+`anchorsPlace` its place, `"middle"` or `"side"`. The notehead panel says
+the place, and shows both pairs on the enlarged shape, the one in use solid
+and the other outlined. A shape with `stem-up` and `stem-down` imports as
+it always has, with no place.
 
 ### 3. Design the notation system
 

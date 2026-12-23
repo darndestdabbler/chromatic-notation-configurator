@@ -426,6 +426,47 @@ export const tests = [
       });
     }},
 
+  { name: "stem places (session 104): a shape with two sets shows both on it, the one in use solid, and a click on it still sets the same point", fn: () => {
+      const config = CNBConfig.createDefault();
+      const shape = config.shapes["crotchet-minim"];
+      Object.assign(shape, { anchorsPlace: "side",
+        otherAnchors: { crotchetUp: { x: 0, y: -60 }, crotchetDown: { x: 0, y: 60 } } });
+      withPanel(config, [0], (h) => {
+        const line = () => findOne(h.api.root, "cnb-nhp-stem-place").textContent;
+        eq(line(), "This shape has stems for two places. In use: at the side. Also: in the middle.", "the place, picker closed");
+        findOne(h.api.root, "cnb-nhp-reference-pick").onclick();
+        assert(/solid, at the side, in use; outlined, in the middle/.test(findOne(h.api.root, "cnb-nhp-stem-key").textContent), "the key");
+        const svg = referenceSvg(h.api.root);
+        const g = KSE.referenceGeometry(shape);
+        const rise = (Number(svg.getAttribute("height")) - Math.ceil(g.height)) / 2;
+        assert(rise > 0, "room for the stems");
+        const stems = svg.children.filter(c => /cnb-nhp-stem/.test(c.getAttribute("class") || ""));
+        deepEq(stems.map(s => [s.getAttribute("class").split("cnb-nhp-stem-")[1], s.getAttribute("data-place"), s.getAttribute("data-end")]),
+          [["other", "middle", "up"], ["other", "middle", "down"], ["in-use", "side", "up"], ["in-use", "side", "down"]], "both sets, the one in use on top");
+        const at = (s) => ["x", "y", "width", "height"].map(k => Number(s.getAttribute(k)));
+        const near = (a, b, msg) => assert(Math.abs(a - b) < 1e-6, `${msg}: ${a}, expected ${b}`);
+        for (const [i, a] of [shape.otherAnchors.crotchetUp, shape.otherAnchors.crotchetDown, shape.anchors.crotchetUp, shape.anchors.crotchetDown].entries()) {
+          const [x, y, w, height] = at(stems[i]);
+          near(x + w / 2, g.ox + a.x * g.k, `stem ${i} centred on its point`);
+          near(i % 2 ? y : y + height, g.oy + rise + a.y * g.k, `stem ${i} starts at its point`);
+        }
+        svg.onclick({ clientX: g.ox, clientY: g.oy + rise + 40 * g.k });
+        deepEq(h.config.shapes["crotchet-minim"].reference, { x: 0, y: 40 }, "the height clicked");
+      });
+    }},
+
+  { name: "stem places: a shape with one set and a place says the place; one with no place says nothing", fn: () => {
+      for (const [place, text] of [["middle", "This shape's stems are in the middle."], ["side", "This shape's stems are at the side."], [undefined, null]]) {
+        const config = CNBConfig.createDefault();
+        if (place) config.shapes["crotchet-minim"].anchorsPlace = place;
+        withPanel(config, [0], (h) => {
+          deepEq(findAll(h.api.root, "cnb-nhp-stem-place").map(e => e.textContent), text ? [text] : [], String(place));
+          findOne(h.api.root, "cnb-nhp-reference-pick").onclick();
+          assert(!referenceSvg(h.api.root).children.some(c => /cnb-nhp-stem/.test(c.getAttribute("class") || "")), "no stems drawn");
+        });
+      }
+    }},
+
   { name: "reference point: pickReference opens the picker on a shape the notehead does not use (an import), a built-in one entering the config with it", fn: () => {
       withPanel(CNBConfig.createDefault(), [3], (h) => {
         h.api.pickReference("kite-up");

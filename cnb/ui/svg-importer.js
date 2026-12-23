@@ -22,6 +22,13 @@
  *     `<rect id="stem-minim-down">`, user-drawn, read with the same rule into
  *     anchors.minimUp/minimDown. Absent (or only half present, with a
  *     warning) → the minim anchors copy the crotchet anchors.
+ *   - Named pairs (session 104): `stem-up-side` / `stem-down-side` and
+ *     `stem-up-middle` / `stem-down-middle` say where on the notehead the
+ *     stems are, and are read with the same rule. Both pairs give the shape
+ *     two sets (anchors the middle one, otherAnchors the side one), one pair
+ *     its set, with anchorsPlace naming where anchors is. A named pair with
+ *     a rect missing, or named and unnamed stems together, is refused; the
+ *     minim pair goes with the unnamed pair only.
  *   - A stem rect's own `transform` attribute, composed with its ancestors'
  *     (session 62), is applied before its anchor is read (toolkit audit M8:
  *     Inkscape stores a flipped rect as raw geometry plus scale(-1)); the
@@ -65,6 +72,9 @@
  */
 
 import { CNBScheme } from "../src/cnb-scheme.js";
+
+/** The named stem pairs' places (session 104), the one drawn from first. */
+const STEM_PLACES = ["middle", "side"];
 
 // SVG units per semitone in Music Glyph Toolkit output (TARGET_HEIGHT = S × 100)
 const TOOLKIT_UNITS_PER_SEMITONE = 100;
@@ -873,7 +883,10 @@ export const CNBSvgImporter = {
     const down = readStemRect("stem-down");
     const minimUp = readStemRect("stem-minim-up");
     const minimDown = readStemRect("stem-minim-down");
-    const rectError = [up, down, minimUp, minimDown].find(r => r.error);
+    const named = Object.fromEntries(STEM_PLACES.map(place => [place,
+      { up: readStemRect(`stem-up-${place}`), down: readStemRect(`stem-down-${place}`) }]));
+    const rectError = [up, down, minimUp, minimDown,
+      ...Object.values(named).flatMap(pair => [pair.up, pair.down])].find(r => r.error);
     if (rectError) return { error: rectError.error };
 
     const semitoneHeightStr = noteheadEl.getAttribute("data-semitone-height");
@@ -936,6 +949,7 @@ export const CNBSvgImporter = {
       stemMinimDownRect: minimDown.rect,
       stemMinimUpNonRect: minimUp.nonRect,
       stemMinimDownNonRect: minimDown.nonRect,
+      namedStems: named,
       stemUpPoint: stemPoint("data-stem-up-x", "data-stem-up-y"),
       stemDownPoint: stemPoint("data-stem-down-x", "data-stem-down-y"),
       viewBoxWidth: viewBox ? viewBox.width : null,
@@ -999,6 +1013,25 @@ export const CNBSvgImporter = {
         : "Missing viewBox — natural height assumed from semitone height");
     }
 
+    // The named pairs (session 104): each whole or absent, and not beside
+    // unnamed stems, which say no place.
+    const named = extracted.namedStems || {};
+    const drawn = stem => !!stem && (!!stem.rect || stem.nonRect);
+    const places = STEM_PLACES.filter(place => named[place] && (drawn(named[place].up) || drawn(named[place].down)));
+    for (const place of places) {
+      const missing = ["up", "down"].filter(end => !named[place][end].rect).map(end => `stem-${end}-${place}`);
+      if (missing.length) {
+        return { shape: null, warnings, error: `No stem placemarker rect found with id="${missing.join('" or id="')}" — ` +
+          `stems named for the ${place} need both "stem-up-${place}" and "stem-down-${place}"` };
+      }
+    }
+    if (places.length && ["stemUp", "stemDown", "stemMinimUp", "stemMinimDown"]
+        .some(key => extracted[`${key}Rect`] || extracted[`${key}NonRect`])) {
+      return { shape: null, warnings, error: "Both named and unnamed stem placemarker rects found " +
+        `("stem-up-${places[0]}" beside "stem-up", "stem-down", "stem-minim-up" or "stem-minim-down") — ` +
+        "name every stem for its place, or none" };
+    }
+
     if (extracted.stemUpNonRect || extracted.stemDownNonRect ||
         extracted.stemMinimUpNonRect || extracted.stemMinimDownNonRect) {
       warnings.push(
@@ -1021,9 +1054,13 @@ export const CNBSvgImporter = {
       warnings.push("Minim stem placemarkers without stem-up/stem-down rects — ignored");
     }
 
-    // Anchor sources in order: stem placemarker rects (current toolkit
-    // contract), then LY spec §7.1 data-stem-* attributes (legacy contract).
-    let anchors = CNBSvgImporter.anchorsFromStemRects(
+    // Anchor sources in order: the named stem rects, the unnamed ones
+    // (current toolkit contract), then LY spec §7.1 data-stem-* attributes
+    // (legacy contract).
+    const [anchorsPlace, otherPlace] = places;
+    const namedAnchors = place => CNBSvgImporter.anchorsFromStemRects(named[place].up.rect, named[place].down.rect);
+    const otherAnchors = otherPlace ? namedAnchors(otherPlace) : null;
+    let anchors = anchorsPlace ? namedAnchors(anchorsPlace) : CNBSvgImporter.anchorsFromStemRects(
       extracted.stemUpRect, extracted.stemDownRect, minimUpRect, minimDownRect);
     if (!anchors) {
       anchors = CNBSvgImporter.anchorsFromStemPoints(
@@ -1069,6 +1106,11 @@ export const CNBSvgImporter = {
       lilypondHollowPath: hollow.path,
       lilypondAnchors: CNBSvgImporter.toLilypondAnchors(anchors, naturalHeight, semitoneHeight),
     };
+    if (anchorsPlace) shape.anchorsPlace = anchorsPlace;
+    if (otherAnchors) {
+      shape.otherAnchors = otherAnchors;
+      shape.lilypondOtherAnchors = CNBSvgImporter.toLilypondAnchors(otherAnchors, naturalHeight, semitoneHeight);
+    }
     return { shape, warnings, error: null };
   },
 

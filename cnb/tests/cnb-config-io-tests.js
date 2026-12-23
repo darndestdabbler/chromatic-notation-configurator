@@ -827,6 +827,20 @@ export const tests = [
     }),
   },
   {
+    name: "save and load keep a shape's two stem places, and add none to a shape without them (session 104)",
+    fn: () => {
+      const config = CNBConfig.createDefault();
+      const plain = config.shapes["crotchet-minim"];
+      const points = { crotchetUp: { x: 0, y: -43 }, crotchetDown: { x: 0, y: 43 } };
+      config.shapes.both = { ...CNBConfig.clone(plain), anchorsPlace: "side", otherAnchors: points,
+        lilypondOtherAnchors: { crotchetUp: { x: 0, y: 0.43 }, crotchetDown: { x: 0, y: -0.43 } } };
+      const loaded = IO.loadFromText(IO.buildSaveFile(config, { now: NOW_1 }).json);
+      assertEqual(loaded.config.shapes, config.shapes, "shapes");
+      assertEqual(loaded.validation.errors, [], "errors");
+      assert(!("anchorsPlace" in loaded.config.shapes["crotchet-minim"]), "no place added");
+    },
+  },
+  {
     name: "render load: a wrong-kinded file shows the field in the error area without calling onLoad",
     fn: () => withDomStub((container) => {
       let loads = 0;

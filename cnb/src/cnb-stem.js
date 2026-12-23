@@ -74,10 +74,9 @@ export const CNBStem = {
     // only crotchet/minim have stems
     if (duration !== "crotchet" && duration !== "minim") return null;
 
-    const key = direction === "up"
-      ? (duration === "crotchet" ? "crotchetUp" : "minimUp")
-      : (duration === "crotchet" ? "crotchetDown" : "minimDown");
-    const anchor = shape.anchors[key];
+    // A minim point left out is the crotchet's (session 104).
+    const suffix = direction === "up" ? "Up" : "Down";
+    const anchor = (duration === "minim" && shape.anchors["minim" + suffix]) || shape.anchors["crotchet" + suffix];
     if (!anchor) return null;
 
     // The head is drawn with its shape's reference point on its pitch

@@ -464,6 +464,21 @@ export const CNBConfig = {
       if (shape.ledgers !== undefined && typeof shape.ledgers !== "boolean") {
         errors.push(`Shape "${name}" ledgers must be true or false (got ${JSON.stringify(shape.ledgers)})`);
       }
+      // The stems' place (session 104): anchorsPlace names where anchors is,
+      // and otherAnchors holds the same points at the other place.
+      const place = shape.anchorsPlace ?? null;
+      if (place !== null && place !== "middle" && place !== "side") {
+        errors.push(`Shape "${name}" anchorsPlace must be "middle" or "side" (got ${JSON.stringify(place)})`);
+      }
+      const other = shape.otherAnchors ?? null;
+      if (other !== null) {
+        if (place === null) {
+          errors.push(`Shape "${name}" has otherAnchors but no anchorsPlace to say where its anchors are`);
+        }
+        for (const key of ["crotchetUp", "crotchetDown"]) {
+          if (!other[key]) errors.push(`Shape "${name}" otherAnchors is missing ${key}`);
+        }
+      }
     }
 
     // 2. Shapes referenced with hollow:true must have svgHollowPath
@@ -1144,25 +1159,24 @@ export const CNBConfig = {
       }
       // The anchors the exporter converts: lilypondAnchors (missing
       // coordinates count as 0), else the SVG-unit anchors scaled by the
-      // shape's natural and semitone heights.
+      // shape's natural and semitone heights. The other place's set
+      // (session 104) is held to the same.
       const pointKeys = ["crotchetUp", "crotchetDown", "minimUp", "minimDown"];
-      if (isPlainObject(shape.lilypondAnchors)) {
+      let scaled = false;
+      for (const [lyField, svgField] of [["lilypondAnchors", "anchors"], ["lilypondOtherAnchors", "otherAnchors"]]) {
+        const fromLy = isPlainObject(shape[lyField]);
+        const field = fromLy ? lyField : svgField;
+        if (!isPlainObject(shape[field])) continue;
+        if (!fromLy) scaled = true;
         for (const key of pointKeys) {
-          const pt = shape.lilypondAnchors[key];
+          const pt = shape[field][key];
           for (const c of ["x", "y"]) {
-            if (pt && present(pt[c]) && !CNBScheme.isNumber(pt[c])) numberError(`Shape "${name}" lilypondAnchors.${key}.${c}`, pt[c]);
+            if (pt && !(fromLy && !present(pt[c])) && !CNBScheme.isNumber(pt[c])) numberError(`Shape "${name}" ${field}.${key}.${c}`, pt[c]);
           }
         }
-      } else if (isPlainObject(shape.anchors)) {
-        for (const key of pointKeys) {
-          const pt = shape.anchors[key];
-          for (const c of ["x", "y"]) {
-            if (pt && !CNBScheme.isNumber(pt[c])) numberError(`Shape "${name}" anchors.${key}.${c}`, pt[c]);
-          }
-        }
-        for (const key of ["naturalHeight", "semitoneHeight"]) {
-          if (present(shape[key]) && !CNBScheme.isNumber(shape[key])) numberError(`Shape "${name}" ${key}`, shape[key]);
-        }
+      }
+      for (const key of scaled ? ["naturalHeight", "semitoneHeight"] : []) {
+        if (present(shape[key]) && !CNBScheme.isNumber(shape[key])) numberError(`Shape "${name}" ${key}`, shape[key]);
       }
     }
 

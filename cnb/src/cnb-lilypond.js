@@ -311,6 +311,7 @@ function usedColors(config) {
  * the anchor moved outward by half the engine's stem (CNBStem.THICKNESS
  * staff spaces). That half stem does not scale with a sized variant (§4.1c),
  * so a variant's points are computed at its scale. Y is the anchor's.
+ * A minim point left out is the crotchet's (session 104).
  * Returns null for stemless shapes (both anchor sets null).
  *
  * @param {object} shape  config.shapes entry
@@ -347,11 +348,13 @@ function attachmentPoints(shape, scale, staffSpaceSemis) {
     y: relative(pt.y || 0, extent.y),
   });
 
+  const up = anchors.crotchetUp || { x: 0, y: 0 };
+  const down = anchors.crotchetDown || { x: 0, y: 0 };
   return {
-    crotchetUp:   toLy(anchors.crotchetUp   || { x: 0, y: 0 }, 1),
-    crotchetDown: toLy(anchors.crotchetDown || { x: 0, y: 0 }, -1),
-    minimUp:      toLy(anchors.minimUp      || { x: 0, y: 0 }, 1),
-    minimDown:    toLy(anchors.minimDown    || { x: 0, y: 0 }, -1),
+    crotchetUp:   toLy(up, 1),
+    crotchetDown: toLy(down, -1),
+    minimUp:      toLy(anchors.minimUp || up, 1),
+    minimDown:    toLy(anchors.minimDown || down, -1),
   };
 }
 

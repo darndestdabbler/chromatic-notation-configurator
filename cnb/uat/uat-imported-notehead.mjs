@@ -33,6 +33,9 @@
  * on the new shape; a click on it puts that point of the shape on the pitch,
  * so the heads move and the ledger stays.
  *
+ * Session 104: a file with stems named for two places imports with both, and
+ * the panel shows both on the enlarged shape, the middle ones in use.
+ *
  * Dependency resolution, env vars and exit codes are the same as
  * uat-kite-pipeline.mjs (playwright-core plus ms-playwright cache Chromium;
  * exit 2 = missing dependency, 1 = check failure, 0 = all passed).
@@ -320,6 +323,35 @@ for (const route of ROUTES) {
     `before ${JSON.stringify(before.ledgers)} after ${JSON.stringify(after.ledgers)}`);
   await page.click(".cnb-nhp-reference-done");
   check("reference: Done closes the picker", !(await page.isVisible(picker)));
+  await page.close();
+}
+
+// ── Session 104: a shape with stems for two places ──────────────────────────
+{
+  const page = await openApp();
+  await selectNotehead(page, 0);
+  const both = svgText.replace('id="stem-up"', 'id="stem-up-middle"').replace('id="stem-down"', 'id="stem-down-middle"')
+    .replace("</svg>", '<rect id="stem-up-side" x="150" y="-450" width="44" height="350"/>' +
+      '<rect id="stem-down-side" x="-194" y="100" width="44" height="350"/></svg>');
+  await page.setInputFiles('#svg-importer-host input[type="file"]', {
+    name: "both.svg", mimeType: "image/svg+xml", buffer: Buffer.from(both),
+  });
+  await page.waitForFunction(() => /"both"|failed/.test(document.getElementById("import-status").textContent));
+  const shape = (await fullConfig(page)).shapes.both;
+  check("stem places: the middle set is in use, the side set beside it",
+    shape && shape.anchorsPlace === "middle" && shape.anchors.crotchetUp.x === 0 && shape.otherAnchors.crotchetUp.x === 172,
+    JSON.stringify(shape && [shape.anchorsPlace, shape.anchors, shape.otherAnchors]));
+  const stems = await page.$$eval(".cnb-nhp-reference-svg .cnb-nhp-stem", els => {
+    const box = els[0].ownerSVGElement.getBoundingClientRect();
+    return els.map(e => {
+      const r = e.getBoundingClientRect();
+      return { use: e.getAttribute("class"), place: e.dataset.place, height: r.height,
+        inside: r.left >= box.left && r.right <= box.right && r.top >= box.top && r.bottom <= box.bottom };
+    });
+  });
+  check("stem places: both sets are drawn within the enlarged shape's picture, the middle one in use",
+    stems.length === 4 && stems.every(s => s.inside && s.height > 20) &&
+    stems.every(s => s.use.includes("in-use") === (s.place === "middle")), JSON.stringify(stems));
   await page.close();
 }
 

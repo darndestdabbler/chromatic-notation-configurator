@@ -138,6 +138,21 @@ function toolkitDoc(overrides = {}) {
 
 // ─── Tests ───────────────────────────────────────────────────────────────────
 
+// Stems named for their place (session 104): id → x, y, width, height, transform.
+const SIDE_STEMS = { "stem-up-side": ["100", "-360", "20", "350"], "stem-down-side": ["-120", "10", "20", "350"] };
+const MIDDLE_STEMS = { "stem-up-middle": ["-10", "-414", "20", "350"], "stem-down-middle": ["-10", "64", "20", "350"] };
+
+/** The toolkit document with these stems in place of its unnamed pair, imported. */
+function importStems(...sets) {
+  const els = { "stem-up": null, "stem-down": null };
+  for (const [id, rect] of Object.entries(Object.assign({}, ...sets))) {
+    if (!rect) continue;
+    const [x, y, width, height, transform] = rect;
+    els[id] = stubEl("rect", { id, x, y, width, height, ...(transform ? { transform } : {}) });
+  }
+  return CNBSvgImporter.buildShape(CNBSvgImporter.extract(toolkitDoc(els)), "X");
+}
+
 export const tests = [
 
   // — name helpers —
@@ -518,6 +533,59 @@ export const tests = [
       assert(warnings.some(w => /minim/.test(w) && /stem-minim-down/.test(w)), "names the missing rect: " + warnings.join("; "));
       assertSame(shape.anchors.minimUp, shape.anchors.crotchetUp, "minimUp falls back");
     }},
+
+  // — stems named for their place (session 104) —
+  { name: "named stems: both pairs give the middle set in use and the side set beside it", fn: () => {
+      const { shape, warnings, error } = importStems(SIDE_STEMS, MIDDLE_STEMS);
+      assert(!error && warnings.length === 0, "clean import: " + error + warnings.join("; "));
+      assert(shape.anchorsPlace === "middle", "the middle set is in use");
+      assertSame(shape.anchors.crotchetUp, { x: 0, y: -64 }, "middle up: the rect's bottom-centre");
+      assertSame(shape.anchors.crotchetDown, { x: 0, y: 64 }, "middle down: the rect's top-centre");
+      assertSame(shape.anchors.minimUp, shape.anchors.crotchetUp, "middle minim");
+      assertSame(shape.otherAnchors.crotchetUp, { x: 110, y: -10 }, "side up");
+      assertSame(shape.otherAnchors.crotchetDown, { x: -110, y: 10 }, "side down");
+      assertSame(shape.lilypondAnchors.crotchetUp, { x: 0, y: 0.64 }, "middle, semitones");
+      assertSame(shape.lilypondOtherAnchors.crotchetDown, { x: -1.1, y: -0.1 }, "side, semitones");
+      const config = CNBConfig.createDefault();
+      config.shapes.both = shape;
+      assert(CNBConfig.validate(config).valid, "the shape validates: " + CNBConfig.validate(config).errors);
+    }},
+  { name: "named stems: one pair gives its set and place, and no other set", fn: () => {
+      for (const [stems, place, x] of [[SIDE_STEMS, "side", 110], [MIDDLE_STEMS, "middle", 0]]) {
+        const { shape, warnings } = importStems(stems);
+        assert(warnings.length === 0, "no warnings: " + warnings.join("; "));
+        assert(shape.anchorsPlace === place, place);
+        assert(shape.anchors.crotchetUp.x === x, place + " up x");
+        assert(!("otherAnchors" in shape) && !("lilypondOtherAnchors" in shape), "no other set");
+      }
+    }},
+  { name: "named stems: the unnamed pair imports as before, with no place", fn: () => {
+      const { shape } = CNBSvgImporter.buildShape(CNBSvgImporter.extract(toolkitDoc()), "X");
+      for (const key of ["anchorsPlace", "otherAnchors", "lilypondOtherAnchors"]) assert(!(key in shape), key);
+    }},
+  { name: "named stems: a rect read through its transform, as an unnamed one", fn: () => {
+      const { shape } = importStems({ ...SIDE_STEMS, "stem-down-side": ["100", "-110", "20", "100", "scale(-1)"] });
+      assertSame(shape.anchors.crotchetDown, { x: -110, y: 10 }, "flipped");
+      const bad = importStems({ ...SIDE_STEMS, "stem-down-side": ["0", "0", "20", "100", "perspective(3)"] });
+      assert(/"stem-down-side" rect has a transform/.test(bad.error), bad.error);
+    }},
+  { name: "named stems: a pair missing a rect is refused, naming it, whole pair beside it or not", fn: () => {
+      for (const id of [...Object.keys(SIDE_STEMS), ...Object.keys(MIDDLE_STEMS)]) {
+        const { shape, error } = importStems(SIDE_STEMS, MIDDLE_STEMS, { [id]: null });
+        assert(shape === null && error.startsWith(`No stem placemarker rect found with id="${id}"`), `${id}: ${error}`);
+      }
+      const path = toolkitDoc({ "stem-up": null, "stem-down": null,
+        "stem-up-side": stubEl("path", { id: "stem-up-side", d: "M 0 0 L 0 -100" }) });
+      const { error } = CNBSvgImporter.buildShape(CNBSvgImporter.extract(path), "X");
+      assert(/id="stem-up-side" or id="stem-down-side"/.test(error), "a path is no rect: " + error);
+    }},
+  { name: "named stems: named and unnamed stems together are refused, a minim pair among them", fn: () => {
+      for (const id of ["stem-up", "stem-down", "stem-minim-up", "stem-minim-down"]) {
+        const { shape, error } = importStems(SIDE_STEMS, { [id]: ["0", "0", "20", "100"] });
+        assert(shape === null && /Both named and unnamed stem placemarker rects/.test(error), `${id}: ${error}`);
+      }
+    }},
+
   { name: "buildShape: non-rect minim placemarker warns like the regular pair", fn: () => {
       const doc = toolkitDoc({
         "stem-minim-up": stubEl("path", { id: "stem-minim-up", d: "M 0 0 L 0 -100" }),

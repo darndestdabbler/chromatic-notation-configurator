@@ -1794,6 +1794,24 @@
       "dateTime": "2026-12-23T04:29:32.847000-05:00",
       "reason": "Rollback to Start of This Session from the Work Explorer",
       "by": "operator"
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 104,
+      "dateTime": "2026-12-23T04:46:06.232000-05:00",
+      "task": "Give a notehead shape room for two stem places. A shape may carry anchorsPlace (\"middle\" or \"side\"), naming where its anchors are, and otherAnchors with lilypondOtherAnchors, the same points at the other place; validation refuses the three malformed cases, and a minim point left out is read as the crotchet point in the preview and the export. The SVG importer reads the toolkit's four named stem rects into those fields, the notehead panel shows both sets of stems and which is in use, and the architecture plan and README name the fields and the ids. A shape with anchors alone validates, loads, previews and exports as before. The four names are fixed by the session plan, so this does not wait for the toolkit release that writes them (session 107 does); the tests draw their own SVGs. No choice of place, no other export change and no built-in shape with two sets.",
+      "releasable": false
+    },
+    {
+      "kind": "decision",
+      "decisionId": "D5",
+      "ordinal": 5,
+      "sessionNumber": 104,
+      "decidedOn": "2026-12-23",
+      "recordedAt": "2026-12-23T04:55:27.352000-05:00",
+      "decider": "orchestrator",
+      "headline": "Session 99's stem-order round trip expects engine 1.13.0 now, ahead of session 105",
+      "body": "The engine checkout the suite measures moved to 1.13.0 on 2026-12-22, which draws every stem behind its noteheads and no longer reads cnb:stems-behind-heads, so the round trip failed on an unchanged export. Its expectation is brought forward from session 105 item 6. The preview still draws a stem over its noteheads when engine.stemsBehindHeads is off, so it differs from a 1.13.0 engraving there until session 105 retires the setting."
     }
   ]
 }

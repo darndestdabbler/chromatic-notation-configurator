@@ -1195,6 +1195,20 @@ export const tests = [
       contains(out, "(cons 'minim-down    '(0.2675 . -0.9))");
     }},
 
+  { name: "attachmentPoints: a minim point left out is the crotchet's, from either anchor set (session 104)", fn: () => {
+      const { "crotchet-minim": shape } = CNBConfig.createDefault().shapes;
+      const semis = { crotchetUp: { x: 1.2, y: 0.4 }, crotchetDown: { x: -1.1, y: -0.3 } };
+      const { crotchetUp, crotchetDown } = shape.anchors;
+      for (const s of [{ ...shape, anchors: { crotchetUp, crotchetDown } }, { ...shape, lilypondAnchors: semis }]) {
+        const pts = _internals.attachmentPoints(s, null, 4);
+        eq(JSON.stringify(pts.minimUp), JSON.stringify(pts.crotchetUp), "minimUp");
+        eq(JSON.stringify(pts.minimDown), JSON.stringify(pts.crotchetDown), "minimDown");
+        assert(pts.minimUp.x > 0 && pts.minimDown.x < 0, "not the origin");
+      }
+      const given = _internals.attachmentPoints({ ...shape, lilypondAnchors: { ...semis, minimUp: { x: 0, y: 0.4 } } }, null, 4);
+      assert(given.minimUp.x < given.crotchetUp.x, "a minim point given is kept");
+    }},
+
   { name: "sectionA marks stemless shapes and skips attachment registration", fn: () => {
       const cfg = CNBConfig.createDefault();
       cfg.shapes["crotchet-minim"].anchors = null;
@@ -1430,12 +1444,13 @@ export const tests = [
       assert(failures.length === 0, failures.join("\n"));
     }},
 
-  { name: "stems behind noteheads (engine): with the setting each stem is engraved before its noteheads, without it after, true and false hollow (session 99, engine 1.12.0)", fn: async () => {
+  { name: "stems behind noteheads (engine): each stem is engraved before its noteheads, with the setting and without it, true and false hollow (session 99; engine 1.13.0)", fn: async () => {
       // The default notation's C is solid and its C♯ hollow; each is engraved
-      // stem up and stem down. The engine layers every Stem at 997 with the
-      // setting, under the noteheads (999), and at 1000 without it, so the
-      // SVG draws every stem before every head, or after them: the order the
-      // cards draw them in (cnb-card-tests.js).
+      // stem up and stem down. Since 1.13.0 the engine layers every Stem at
+      // 997, under the noteheads (999), and no longer reads the setting, so
+      // the SVG draws every stem before every head. The cards still draw a
+      // stem over its noteheads without the setting, as engine 1.12.0 did,
+      // until session 105 retires it.
       const engine = findEngine();
       if (engine.skip) { console.log(`      (skipped: ${engine.skip})`); return; }
       const runs = [];
@@ -1455,8 +1470,8 @@ export const tests = [
         const heads = order.flatMap((g, i) => (g === "head" ? [i] : []));
         eq(stems.length, 4, `${label}: four stems`);
         eq(heads.length, 4, `${label}: four noteheads`);
-        assert(behind ? Math.max(...stems) < Math.min(...heads) : Math.min(...stems) > Math.max(...heads),
-          `${label}: every stem ${behind ? "before" : "after"} every notehead, got ${order.join(" ")}`);
+        assert(Math.max(...stems) < Math.min(...heads),
+          `${label}: every stem before every notehead, got ${order.join(" ")}`);
       }
     }},
 

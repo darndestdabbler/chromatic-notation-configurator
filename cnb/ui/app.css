@@ -826,6 +826,9 @@ button.cnb-kse-spelled-note:hover { border-color: var(--line); }
 }
 .cnb-nhp-reference-svg { align-self: center; cursor: crosshair; background: var(--bg); border-radius: var(--radius-s); }
 .cnb-nhp-reference-line { stroke: var(--accent); stroke-width: 1.5; fill: none; }
+/* A shape's two sets of stems on it (session 104): in use solid, the other outlined. */
+.cnb-nhp-stem-in-use { fill: var(--ink); }
+.cnb-nhp-stem-other { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 3 2; }
 .cnb-nhp-reference-buttons { display: flex; gap: var(--space-2); }
 .cnb-nhp-reference-buttons button { font-size: 13px; }
 .cnb-nhp-import { flex-basis: 100%; }

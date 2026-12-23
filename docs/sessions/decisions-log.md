@@ -51,3 +51,9 @@ The operator asked that the UI not be crowded with noteheads. The Shape row keep
 ### D4 · 2026-11-29 · Operator · Oval-3-48, the fourth reference notation, is drawn as the reference drawings' '3 - 48, 2/3 pitch point' system
 
 Confirmed from 45DegNoteheads.svg and 60DegNoteheads.svg during session 85's planning (2026-11-29): the oval at 45 degrees (Oval-3-3579's, axes 1.42 : 1, 3 semitones tall) with the pitch 2/3 of the way up the head; the 4-8 staff's ledgers as drawn, B, C, C-sharp and D on the C ledger, through one override template at C for pitch classes 11, 0, 1 and 2, rather than the Automatic ones, which give D none; solid and hollow by turns as drawn, the odd pitch classes solid and C hollow; the dozenal clef. Recorded in docs/planning/oval-4-3579-investigation.md, 'Oval-3-48 (session 85)'.
+
+## Session 104 — Two stem places in one shape
+
+### D5 · 2026-12-23 · Orchestrator · Session 99's stem-order round trip expects engine 1.13.0 now, ahead of session 105
+
+The engine checkout the suite measures moved to 1.13.0 on 2026-12-22, which draws every stem behind its noteheads and no longer reads cnb:stems-behind-heads, so the round trip failed on an unchanged export. Its expectation is brought forward from session 105 item 6. The preview still draws a stem over its noteheads when engine.stemsBehindHeads is off, so it differs from a 1.13.0 engraving there until session 105 retires the setting.

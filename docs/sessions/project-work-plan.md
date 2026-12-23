@@ -115,7 +115,13 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 101 | Oval-4-48, the fifth reference notation | no | 2026-12-20 |
 | 102 | The changelog and version 1.4.0 | no | 2026-12-20 |
 | 103 | Release 1.4.0 (release: 1.4.0) | yes | 2026-12-20 |
-| 104 | Session 104 | — | not declared |
+| 104 | Two stem places in one shape | no | 2026-12-23 |
+| 105 | The stem's place chosen, every stem behind its notehead and clipped to it | — | not declared |
+| 106 | Both stem places and the hollow's colour reach LilyPond | — | not declared |
+| 107 | The six oval reference notations on the new notehead | — | not declared |
+| 108 | Kite with both stem places, Heart-4-369 and Para-3-3579 | — | not declared |
+| 109 | The changelog and version 1.5.0 | — | not declared |
+| 110 | Release 1.5.0 (release: 1.5.0) | — | not declared |
 
 ### Session 2 — Consumer rethread (P3)
 
@@ -1035,7 +1041,11 @@ Set the trunk to version 1.4.0 for the release the next session publishes. CHANG
 
 Release 1.4.0: the framework packs and publishes what is on the trunk.
 
-### Session 104 — Session 104
+### Session 104 — Two stem places in one shape
+
+**Releasable: no.**
+
+Give a notehead shape room for two stem places. A shape may carry anchorsPlace ("middle" or "side"), naming where its anchors are, and otherAnchors with lilypondOtherAnchors, the same points at the other place; validation refuses the three malformed cases, and a minim point left out is read as the crotchet point in the preview and the export. The SVG importer reads the toolkit's four named stem rects into those fields, the notehead panel shows both sets of stems and which is in use, and the architecture plan and README name the fields and the ids. A shape with anchors alone validates, loads, previews and exports as before. The four names are fixed by the session plan, so this does not wait for the toolkit release that writes them (session 107 does); the tests draw their own SVGs. No choice of place, no other export change and no built-in shape with two sets.
 
 **Rolled back:**
 

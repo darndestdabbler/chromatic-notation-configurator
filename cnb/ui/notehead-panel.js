@@ -127,6 +127,28 @@ function thumbnail(shape, { stem = false } = {}) {
   return svg;
 }
 
+/** Where a shape's stems are, in words, by anchorsPlace (session 104). */
+const STEM_PLACE = { middle: "in the middle", side: "at the side" };
+const otherPlace = (place) => (place === "middle" ? "side" : "middle");
+
+/**
+ * Both sets of a shape's stems on its enlarged drawing (session 104), up and
+ * down, each from its point to STEM_RISE px past the drawing's box, as wide
+ * as the thumbnail's: the set in use solid, the other outlined beneath it.
+ */
+const STEM_RISE = 36;
+function drawStems(svg, shape, g) {
+  const width = 0.39 * shape.naturalHeight / shape.semitoneHeight * g.k;
+  for (const [set, place, use] of [[shape.otherAnchors, otherPlace(shape.anchorsPlace), "other"],
+                                   [shape.anchors, shape.anchorsPlace, "in-use"]]) {
+    for (const [end, a] of [["up", set.crotchetUp], ["down", set.crotchetDown]]) {
+      const y = g.oy + a.y * g.k;
+      svg.appendChild(svgEl("rect", { class: `cnb-nhp-stem cnb-nhp-stem-${use}`, "data-place": place, "data-end": end,
+        x: g.ox + a.x * g.k - width / 2, y: end === "up" ? 2 : y, width, height: end === "up" ? y - 2 : g.height - 2 - y }));
+    }
+  }
+}
+
 /** The colours in use, lower-cased, in pitch-class order. */
 function coloursInUse(table) {
   const out = [];
@@ -700,7 +722,14 @@ export const CNBNoteheadPanel = {
       group.appendChild(list);
       group.appendChild(drawOvals(table));
       // The selected notehead's shape, or the one being picked (an import).
-      group.appendChild(drawReference(config, picking && shapeOf(config, picking) ? picking : table[pc].shape));
+      const shown = picking && shapeOf(config, picking) ? picking : table[pc].shape;
+      const { anchorsPlace, otherAnchors } = shapeOf(config, shown);
+      if (STEM_PLACE[anchorsPlace]) {
+        group.appendChild(el("p", "cnb-nhp-hint cnb-nhp-stem-place", otherAnchors
+          ? `This shape has stems for two places. In use: ${STEM_PLACE[anchorsPlace]}. Also: ${STEM_PLACE[otherPlace(anchorsPlace)]}.`
+          : `This shape's stems are ${STEM_PLACE[anchorsPlace]}.`));
+      }
+      group.appendChild(drawReference(config, shown));
       if (importControl) {
         const slot = el("div", "cnb-nhp-import");
         importControl(slot);
@@ -769,10 +798,19 @@ export const CNBNoteheadPanel = {
       wrap.appendChild(el("p", "cnb-nhp-hint",
         "Click the shape at the height that sits on the pitch, such as its centre of mass. " +
         "The staff lines and ledger lines stay where they are."));
-      const g = CNBKeySignatureEditor.referenceGeometry(shape);
+      let g = CNBKeySignatureEditor.referenceGeometry(shape);
+      // A shape with two sets of stems shows both, its head paler so that
+      // they are seen over it (session 104).
+      const stems = !!(shape.anchors && shape.otherAnchors);
+      if (stems) {
+        g = { ...g, oy: g.oy + STEM_RISE, height: g.height + 2 * STEM_RISE };
+        wrap.appendChild(el("p", "cnb-nhp-hint cnb-nhp-stem-key",
+          `Stems: solid, ${STEM_PLACE[shape.anchorsPlace]}, in use; outlined, ${STEM_PLACE[otherPlace(shape.anchorsPlace)]}.`));
+      }
       const svg = svgEl("svg", { width: Math.ceil(g.width), height: Math.ceil(g.height), class: "cnb-nhp-reference-svg" });
-      svg.appendChild(svgEl("path", { d: shape.svgPath, fill: "#1c1c1e",
+      svg.appendChild(svgEl("path", { d: shape.svgPath, fill: stems ? "#b4b6bd" : "#1c1c1e",
         transform: `translate(${g.ox} ${g.oy}) scale(${g.k})` }));
+      if (stems) drawStems(svg, shape, g);
       const y = g.oy + (ref ? ref.y : 0) * g.k;
       svg.appendChild(svgEl("path", { class: "cnb-nhp-reference-line", d: `M 0 ${y} H ${Math.ceil(g.width)}` }));
       svg.onclick = (e) => {

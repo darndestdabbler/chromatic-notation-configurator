@@ -870,6 +870,32 @@ export const tests = [
     assert(CNBConfig.validate(warned).warnings.some(w => /looks\.flat\.added\[0\]\.widthSemis is 9/.test(w)), "added size warning");
   }},
 
+  { name: "validate: a shape's stems at two places (session 104)", fn: () => {
+    const result = (fields) => {
+      const cfg = CNBConfig.createDefault();
+      Object.assign(cfg.shapes["crotchet-minim"], fields);
+      return CNBConfig.validate(cfg);
+    };
+    const up = { x: 0, y: -43 }, down = { x: 0, y: 43 };
+    const plain = JSON.stringify(CNBConfig.validate(CNBConfig.createDefault()));
+    for (const good of [{ anchorsPlace: "side" }, { anchorsPlace: "middle" },
+                        { anchorsPlace: "side", otherAnchors: { crotchetUp: up, crotchetDown: down } }]) {
+      assert(JSON.stringify(result(good)) === plain, "accepted: " + JSON.stringify(good));
+    }
+    const refused = (fields, message) => {
+      const { errors } = result(fields);
+      assert(errors.length === 1 && errors[0].startsWith(message), `${message}: got ${JSON.stringify(errors)}`);
+    };
+    refused({ anchorsPlace: "left" }, 'Shape "crotchet-minim" anchorsPlace must be "middle" or "side" (got "left")');
+    refused({ otherAnchors: { crotchetUp: up, crotchetDown: down } }, 'Shape "crotchet-minim" has otherAnchors but no anchorsPlace');
+    refused({ anchorsPlace: "side", otherAnchors: { crotchetDown: down } }, 'Shape "crotchet-minim" otherAnchors is missing crotchetUp');
+    refused({ anchorsPlace: "side", otherAnchors: { crotchetUp: up, minimDown: down } }, 'Shape "crotchet-minim" otherAnchors is missing crotchetDown');
+    // Its numbers are held to the first set's rule.
+    const other = { crotchetUp: up, crotchetDown: { x: "0", y: 43 } };
+    refused({ anchorsPlace: "side", otherAnchors: other }, 'Shape "crotchet-minim" otherAnchors.crotchetDown.x');
+    refused({ anchorsPlace: "side", otherAnchors: { crotchetUp: up, crotchetDown: down }, lilypondOtherAnchors: other },
+      'Shape "crotchet-minim" lilypondOtherAnchors.crotchetDown.x');
+  }},
   { name: "validate: a shape's reference point and ledgers (session 54)", fn: () => {
     const cfg = CNBConfig.createDefault();
     const shape = Object.values(cfg.shapes)[0];

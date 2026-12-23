@@ -841,3 +841,17 @@ Twinline compact fixtures): each changed in two places, and nowhere else.
 
 - Judged by: gemini-3.8-flash (google) over api
 - Round 2 finding 0: OVERRULED — The project specification in `docs/sessions/project-work-plan.md` explicitly defines `version.json` as the sole product version file and affirms that "package.json is dev tooling and carries none, and the page shows none" with "No code, fixture or export changes"; requiring version fields in `package.json` or UI exposure in `cnb/index.html` contradicts the explicit release specification.
+
+## Session 104 verification — VERIFIED after 1 round(s)
+
+- Verifier: gpt-5.6-terra (openai) over api
+- Orchestrator provider (excluded): anthropic
+- Verifier's read surface: agency: none — this round's verifier could not look at the tree
+- Raw round output: `.dabbler/runs/s104/`
+
+## Session 104 verification — VERIFIED after 2 round(s)
+
+- Verifier: gpt-5.6-terra (openai) over api
+- Orchestrator provider (excluded): anthropic
+- Verifier's read surface: agency: none — this round's verifier could not look at the tree
+- Raw round output: `.dabbler/runs/s104/`

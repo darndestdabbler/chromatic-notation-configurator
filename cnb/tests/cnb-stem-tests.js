@@ -259,6 +259,16 @@ export const tests = [
       eq(group.y1, plain.y1, "y1 unchanged");
       eq(group.y2, plain.y2, "y2 unchanged");
     }},
+  { name: "geometry: a minim point left out is the crotchet's (session 104)", fn: () => {
+      const cfg = CNBConfig.createDefault();
+      const s = { anchors: { crotchetUp:{x:10,y:-4}, crotchetDown:{x:-8,y:3}, minimDown:{x:-6,y:4} }, semitoneHeight:2 };
+      const stem = (direction, duration) => CNBStem.geometry(cfg,
+        { gridContext: grid(cfg), shape:s, scaleFactor:1.5, centerX:50, noteYPositions:[100, 40], direction, duration });
+      eq(JSON.stringify(stem("up", "minim")), JSON.stringify(stem("up", "crotchet")), "minimUp left out");
+      approx(stem("down", "minim").x, 50 - 6 * 1.5, "minimDown given");
+      delete s.anchors.minimDown;
+      eq(JSON.stringify(stem("down", "minim")), JSON.stringify(stem("down", "crotchet")), "minimDown left out");
+    }},
   { name: "geometry scaleX (session 22): default scaleFactor is unchanged; a sized notehead's scaleX moves the anchor x only", fn: () => {
       const cfg = CNBConfig.createDefault();
       const s = { anchors: { crotchetUp:{x:10,y:-4}, crotchetDown:{x:-10,y:4}, minimUp:{x:6,y:-4}, minimDown:{x:-6,y:4} }, semitoneHeight:2 };
