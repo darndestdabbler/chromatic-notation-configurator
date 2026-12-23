@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300.025" height="300.025" viewBox="-150.012 -150.012 300.025 300.025">
+  <!-- Session 83: the Oval-3-3579 notehead in music-glyph-toolkit output
+       format, 100 SVG units a semitone, origin at the oval's centre, the
+       viewBox its box. An
+       ellipse with the operator's mockup's proportions (major to minor axis
+       1.42), turned 45 degrees up to the right and scaled to
+       3 semitones tall; its hole an ellipse at the same angle, 0.828 of the
+       major axis and 0.515 of the minor (docs/planning/oval-4-3579-mockups/
+       mockup.js, ovalShape, and docs/planning/oval-4-3579-investigation.md).
+       Each curve is a quarter of the ellipse as one cubic Bezier. The
+       data-lilypond-* values are the paths in the toolkit's units: SEMITONES,
+       Y up (SVG units / 100, Y negated). The stem rects are 0.13 staff spaces
+       wide at 2 semitones a staff space, centred on x 0, their ends on the
+       hole's edge, y -/+81.484, where the stems start, so a stem never
+       crosses the hollow. The pitch sits 2/3 of the way up the head, half a
+       semitone above the oval's centre: oval-3-3579-config.json sets that
+       as the shape's reference point, as the notehead panel does. -->
+  <g id="layer1">
+    <rect id="stem-down" x="-13" y="81.484" width="26" height="350" style="fill:#00FFFF;stroke:none"/>
+    <rect id="stem-up" x="-13" y="-431.484" width="26" height="350" style="fill:#FF00FF;stroke:none"/>
+    <path id="notehead"
+          d="M 122.641 -122.641 C 170.34 -74.942 154.099 18.634 86.367 86.367 C 18.634 154.099 -74.942 170.34 -122.641 122.641 C -170.34 74.942 -154.099 -18.634 -86.367 -86.367 C -18.634 -154.099 74.942 -170.34 122.641 -122.641 Z"
+          data-semitone-height="3"
+          data-lilypond-notehead="'(&#10;    (moveto 1.2264 1.2264)&#10;    (curveto 1.7034 0.7494 1.541 -0.1863 0.8637 -0.8637)&#10;    (curveto 0.1863 -1.541 -0.7494 -1.7034 -1.2264 -1.2264)&#10;    (curveto -1.7034 -0.7494 -1.541 0.1863 -0.8637 0.8637)&#10;    (curveto -0.1863 1.541 0.7494 1.7034 1.2264 1.2264)&#10;    (closepath))"
+          style="fill:#000000;stroke:none"/>
+    <path id="hollow"
+          d="M 101.547 -101.547 C 126.112 -76.982 100.562 -11.604 44.479 44.479 C -11.604 100.562 -76.982 126.112 -101.547 101.547 C -126.112 76.982 -100.562 11.604 -44.479 -44.479 C 11.604 -100.562 76.982 -126.112 101.547 -101.547 Z"
+          data-lilypond-hollow="'(&#10;    (moveto 1.0155 1.0155)&#10;    (curveto 1.2611 0.7698 1.0056 0.116 0.4448 -0.4448)&#10;    (curveto -0.116 -1.0056 -0.7698 -1.2611 -1.0155 -1.0155)&#10;    (curveto -1.2611 -0.7698 -1.0056 -0.116 -0.4448 0.4448)&#10;    (curveto 0.116 1.0056 0.7698 1.2611 1.0155 1.0155)&#10;    (closepath))"
+          style="fill:#FFFFFF;stroke:none"/>
+  </g>
+</svg>
