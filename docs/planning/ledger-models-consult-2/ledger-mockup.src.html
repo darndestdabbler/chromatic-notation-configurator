@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledgers on a continuous staff</title>
+<meta name="claude:search" content="A notation mockup comparing ledger-line rules for chromatic staves whose lines repeat by octave: a chromatic sweep and two melodies, engraved by the trainer, with today's ledgers and with lines that continue the staff's pattern, as ordinary ledgers, as thin separate lines and as thin lines joined between neighbouring notes. Pick a notation, a passage and a reveal rule and compare the rows. Sheet-music style drawing on white.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ececea);--mute:light-dark(#5b5b57,#a9a9a3);--plane:light-dark(#d8d8d4,#2b2b29);--accent:#ffe600;--ghost:light-dark(#3b82f6,#7fb0ff);--paper:#ffffff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1240px;margin:0 auto;padding:0 16px}
+header{padding-top:28px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:500;margin:0 0 10px}
+.lede{max-width:72ch;color:var(--mute);margin:0 0 18px}
+.ctl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px 12px;align-items:center;margin:0 0 6px}
+.ctl>b{font-weight:600;font-size:15px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar button{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border:1px solid var(--plane);background:transparent;color:var(--ink);border-radius:6px;cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar button:focus-visible,.bar label:focus-within{outline:3px solid var(--ghost);outline-offset:2px}
+.bar label{display:flex;gap:8px;align-items:center;min-height:44px;padding:0 8px;cursor:pointer}
+.bar input{width:20px;height:20px}
+.rule{margin:10px 0 0;padding:10px 14px;border-left:6px solid var(--accent);max-width:90ch}
+.rule b{font-weight:600}
+.row{border-top:1px solid var(--plane);padding:12px 0 6px}
+.row h2{font-size:18px;font-weight:600;margin:0}
+.row p{margin:2px 0 8px;color:var(--mute);max-width:85ch}
+.cost{font-weight:600;color:var(--ink)}
+.scroll{overflow-x:auto;background:var(--paper);border-radius:6px;padding:6px 0}
+svg{display:block}
+footer{max-width:1240px;margin:24px auto 40px;padding:0 16px;color:var(--mute);font-size:14px}
+@media(max-width:600px){.ctl{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<h1>Ledgers on a continuous staff</h1>
+<p class="lede">Beyond the staff, lines are drawn only where the staff's own pattern would continue, octave by octave. Choose how the next group is revealed; the rows compare how the lines are drawn. The notes, stems, beams and rests are the trainer's own engraving of the bundled packs; only the lines beyond the staff are added here.</p>
+<p class="lede">Precedent, from the operator's copies of their books: Dodeka and Muto both draw continuous, staff-styled lines in place of traditional ledgers where those ledgers would coincide with the next octave group.</p>
+<div class="ctl"><b>Notation</b><div class="bar" id="notation"></div></div>
+<div class="ctl"><b>Passage</b><div class="bar" id="passage"></div></div>
+<div class="ctl"><b>Reveal</b><div class="bar" id="rule"></div></div>
+<div class="ctl"><b>Options</b><div class="bar">
+  <label><input type="checkbox" id="cap"> Joined lines break where heads are more than 2 head widths apart (Sol)</label>
+  <label><input type="checkbox" id="ghost"> Show the continuous staff faintly</label>
+</div></div>
+<div class="rule" id="ruleText"></div>
+</header>
+<main id="rows"></main>
+<footer>Mockup for choosing the rule and the line style; nothing here is built. Joined lines break at a rest and at a note that does not need the line, and run on across bar lines (both consultants). Notes inside the staff, its middle gap included, keep whatever the pack draws today, which these melodies do not reach.</footer>
+<script>
+{
+const DATA = __DATA__;
+const NAMES = ["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
+const PASSAGES = [{id:"sweep", name:"Chromatic sweep"}, {id:"above", name:"Melody above"}, {id:"below", name:"Melody below"}];
+const RULES = [
+  {id:"B", name:"B · line by line", text:"<b>B, line by line.</b> Every continued line between the staff and the note, the one it is on, and for a note in a gap the next continued line beyond it, so it sits between two lines."},
+  {id:"Bf", name:"B · with the float trigger", text:"<b>B with the float trigger</b> (Argon). As B, but a note in a gap takes the next line only once its head floats clear of the last line, or it is at least as close to the next line. A note still touching the last line takes nothing more."},
+  {id:"D", name:"D · whole group", text:"<b>D, the whole group.</b> A note in a gap takes nothing while its head touches the last line; once it floats clear, or is at least as close to the next group, the whole next group is drawn. A group once drawn is drawn whole (both consultants' recommendation for beginners)."}
+];
+const STYLES = [
+  {id:"ledger", name:"Ledger-styled", text:"Each head its own ledger, 1.5 head widths long, twice a staff line's thickness: the trainer's ledgers today."},
+  {id:"thin", name:"Thin, separate", text:"As thin as a staff line, 2 head widths long, each note its own; shortened where neighbours would touch. Session 91's group lines, and Sol's control for the comparison below."},
+  {id:"joined", name:"Thin, joined", text:"As thin as a staff line, one line across neighbouring notes that need it, reaching half a head width past the first and last heads."}
+];
+const mod = (a,b) => ((a%b)+b)%b;
+const nameOf = m => NAMES[m%12] + (Math.floor(m/12)-1);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function rules(N){
+  const P = new Set(N.lines.map(l => mod(l,12)));
+  const top = Math.max(...N.lines), bot = Math.min(...N.lines), sp = N.space;
+  const onY = y => P.has(mod(y,12));
+  function ledgers(e, rule){
+    const dir = e.p > top ? 1 : e.p < bot ? -1 : 0;
+    if (!dir) return [];
+    const T = dir > 0 ? top : -bot, q = dir * e.p, on = u => onY(dir * u);
+    const ht = N.shapes[e.s].ht, inner = dir > 0 ? e.y - ht/2 : -(e.y + ht/2);
+    const set = new Set();
+    for (let u = T+1; u <= q; u++) if (on(u)) set.add(u);
+    let prev = T; for (let u = q; u > T; u--) if (on(u)) { prev = u; break; }
+    let next = q+1; while (!on(next)) next++;
+    const inGap = next - prev > sp, trigger = inner > prev + 1e-6 || next - q <= q - prev;
+    if (rule === "B") { if (!on(q) && inGap) set.add(next); }
+    else if (rule === "Bf") { if (!on(q) && inGap && trigger) set.add(next); }
+    else {
+      if (inGap && trigger) set.add(next);
+      if (set.size) { let hi = Math.max(...set); while (on(hi + sp)) { hi += sp; set.add(hi); } }
+    }
+    return [...set].map(u => dir * u);
+  }
+  return {onY, top, bot, sp, ledgers};
+}
+
+// The lines beyond the staff as SVG <line>s, in a group's coordinates (y down = -semitones).
+function linesSvg(N, events, per, style, cap){
+  const sp = N.space, out = [];
+  const w = e => N.shapes[e.s].w;
+  const line = (x1, x2, y, t) => out.push(`<line x1="${x1.toFixed(3)}" x2="${x2.toFixed(3)}" y1="${-y}" y2="${-y}" stroke="#000" stroke-width="${(t*sp).toFixed(3)}"/>`);
+  const notes = events.map((e, i) => ({e, L: per[i]}));
+  if (style === "ledger") {
+    for (const {e, L} of notes) if (e.kind === "note") for (const y of L) for (const x of e.xs) line(x - 0.75*w(e), x + 0.75*w(e), y, 0.2);
+    return out.join("");
+  }
+  const ys = new Set(per.flat());
+  for (const y of ys) {
+    const segs = [];
+    let run = null;
+    for (const {e, L} of notes) {
+      if (e.kind === "rest" || !L.includes(y)) { run = null; continue; }
+      const x1 = Math.min(...e.xs) - w(e)/2, x2 = Math.max(...e.xs) + w(e)/2;
+      if (style === "joined" && run && !(cap && x1 - run.last > 2*w(e))) { run.x2 = x2 + 0.5*w(e); run.last = x2; continue; }
+      run = {x1: x1 - 0.5*w(e), x2: x2 + 0.5*w(e), last: x2, gapAfter: false};
+      segs.push(run);
+      if (style !== "joined") run = null;
+    }
+    // Separate lines (and capped runs) shortened where neighbours would touch.
+    for (let i = 1; i < segs.length; i++) {
+      const a = segs[i-1], b = segs[i], g = 0.4 * N.shapes[Object.keys(N.shapes)[0]].w;
+      if (a.x2 > b.x1 - g) { const m = (a.x2 + b.x1)/2; a.x2 = m - g/2; b.x1 = m + g/2; }
+    }
+    for (const s of segs) line(s.x1, s.x2, y, 0.1);
+  }
+  return out.join("");
+}
+
+function ghostSvg(N, R, x1, x2, ylo, yhi){
+  const out = [];
+  for (let y = Math.ceil(ylo); y <= yhi; y++) if (R.onY(y) && (y > R.top || y < R.bot))
+    out.push(`<line x1="${x1}" x2="${x2}" y1="${-y}" y2="${-y}" stroke="var(--ghost)" stroke-width="${0.06*N.space}" stroke-dasharray="0.8 0.8" opacity="0.7"/>`);
+  return out.join("");
+}
+
+// The chromatic sweep: notes outside the staff, C3 to C7, drawn here.
+function sweep(N){
+  const R = rules(N);
+  const heads = N.heads.filter(h => h.p > R.top || h.p < R.bot);
+  const w = Math.max(...Object.values(N.shapes).map(s => s.w));
+  const step = w * 1.9, gap = step * 2.2;
+  let x = step, last = null;
+  const events = heads.map(h => {
+    if (last !== null && last < R.bot && h.p > R.top) x += gap;
+    const e = {kind:"note", p:h.p, y:h.y, s:h.s, xs:[x], h}; x += step; last = h.p; return e;
+  });
+  const width = x, parts = [];
+  for (const y of N.lines) parts.push(`<line x1="0" x2="${width}" y1="${-y}" y2="${-y}" stroke="#000" stroke-width="${0.1*N.space}"/>`);
+  const heads2 = [], labels = [];
+  for (const e of events) {
+    const s = N.shapes[e.s], t = `transform="translate(${e.xs[0]} ${-e.y}) scale(${s.k})"`;
+    heads2.push(e.h.o ? `<path d="${s.d}" fill="#fff" ${t}/><path d="${s.d} ${s.h}" fill="${e.h.c}" fill-rule="evenodd" ${t}/>` : `<path d="${s.d}" fill="${e.h.c}" ${t}/>`);
+    labels.push({x: e.xs[0], text: nameOf(e.h.m)});
+  }
+  return {events, width, staff: parts.join(""), heads: heads2.join(""), labels, today: events.map(e => e.h.l)};
+}
+
+function sweepSvg(N, R, S, per, style, cap, ghost){
+  const ext = extents(N, S.events, per);
+  const hi = Math.max(ext.hi, 30) + 2, lo = Math.min(ext.lo, -30) - 5;
+  const lines = style === "today" ? linesSvg(N, S.events, S.today, "ledger", cap) : linesSvg(N, S.events, per, style, cap);
+  const labels = S.labels.map(l => `<text x="${l.x}" y="${-lo - 1.2}" font-size="1.9" text-anchor="middle" fill="#5b5b57" font-family="Hanken Grotesk, sans-serif">${l.text}</text>`).join("");
+  const h = hi - lo, px = 7;
+  return `<svg viewBox="0 ${-hi} ${S.width} ${h}" width="${Math.round(S.width*px)}" height="${Math.round(h*px)}" role="img">${ghost ? ghostSvg(N, R, 0, S.width, lo, hi) : ""}${S.staff}${lines}${S.heads}${labels}</svg>`;
+}
+
+function extents(N, events, per){
+  let hi = -Infinity, lo = Infinity, hiH = -Infinity, loH = Infinity;
+  events.forEach((e, i) => {
+    if (e.kind !== "note") return;
+    const ht = N.shapes[e.s].ht;
+    hiH = Math.max(hiH, e.y + ht/2); loH = Math.min(loH, e.y - ht/2);
+    hi = Math.max(hi, ...per[i]); lo = Math.min(lo, ...per[i]);
+  });
+  return {hi: Math.max(hi, hiH), lo: Math.min(lo, loH), past: Math.max(0, hi - hiH) + Math.max(0, loH - lo)};
+}
+
+// A melody: the trainer's SVG with the lines added under its first group's content.
+function phraseSvg(N, R, P, per, style, cap, ghost){
+  const src = style === "today" ? P.today : P.plain;
+  const vb = src.match(/viewBox="([^"]+)"/)[1].split(" ").map(Number);
+  const off = Number(src.match(/<g transform="translate\(0 ([^)]+)\)">/)[1]);
+  let top = vb[1], bottom = vb[1] + vb[3];
+  let add = "";
+  if (style !== "today") {
+    const ext = extents(N, P.events, per);
+    top = Math.min(top, off - ext.hi - 1); bottom = Math.max(bottom, off - ext.lo + 1);
+    add = linesSvg(N, P.events, per, style, cap);
+  }
+  if (ghost) add = ghostSvg(N, R, vb[0], vb[0] + vb[2], off - bottom, off - top) + add;
+  const px = 6, h = bottom - top;
+  return src
+    .replace(/viewBox="[^"]+"/, `viewBox="${vb[0]} ${top} ${vb[2]} ${h}" width="${Math.round(vb[2]*px)}" height="${Math.round(h*px)}"`)
+    .replace(/(<g transform="translate\(0 [^)]+\)">)/, `$1${add}`);
+}
+
+const state = {n: 0, passage: "sweep", rule: "D"};
+const sweeps = DATA.map(sweep);
+const el = id => document.getElementById(id);
+const buttons = (id, items, key, label) => el(id).innerHTML = items.map(it => `<button type="button" data-v="${it.id}" aria-pressed="${String(state[key]) === String(it.id)}">${esc(label(it))}</button>`).join("");
+
+function render(){
+  const N = DATA[state.n], R = rules(N), cap = el("cap").checked, ghost = el("ghost").checked;
+  buttons("notation", DATA.map((d, i) => ({id: i, name: d.name})), "n", it => it.name);
+  buttons("passage", PASSAGES, "passage", it => it.name);
+  buttons("rule", RULES, "rule", it => it.name);
+  const rule = RULES.find(r => r.id === state.rule);
+  el("ruleText").innerHTML = rule.text;
+  const isSweep = state.passage === "sweep";
+  const S = sweeps[state.n], P = N.passages.find(p => p.id === state.passage);
+  const events = isSweep ? S.events : P.events;
+  const per = events.map(e => e.kind === "note" ? R.ledgers(e, state.rule) : []);
+  const past = extents(N, events, per).past / N.space;
+  const draw = style => isSweep ? sweepSvg(N, R, S, per, style, cap, ghost) : phraseSvg(N, R, P, per, style, cap, ghost);
+  const todayText = "What the pack draws now: Kite 4-369 and Oval-4-369 nothing beyond the staff; Oval-3-3579 a ledger for each C and C♯; Oval-3-48 a ledger at each C, for B, C, C♯ and D.";
+  el("rows").innerHTML =
+    `<section class="row"><h2>Today, for reference</h2><p>${todayText}</p><div class="scroll">${draw("today")}</div></section>` +
+    STYLES.map(s => `<section class="row"><h2>${s.name}</h2><p>${s.text}${s.id === "ledger" ? ` <span class="cost">With this rule the lines reach ${past.toFixed(1)} staff spaces past the farthest notes of this passage.</span>` : ""}</p><div class="scroll">${draw(s.id)}</div></section>`).join("");
+}
+el("notation").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { state.n = +b.dataset.v; render(); } });
+el("passage").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { state.passage = b.dataset.v; render(); } });
+el("rule").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { state.rule = b.dataset.v; render(); } });
+el("cap").addEventListener("change", render);
+el("ghost").addEventListener("change", render);
+render();
+}
+</script>
+</body>
+</html>
