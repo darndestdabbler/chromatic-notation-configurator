@@ -3948,8 +3948,12 @@ without the setting, this session stops too and says so. Part of
    default, or a number above 0: heads in a chord that many semitones
    apart or more (axis units under a pitch axis) share a column, and
    closer ones part. `null` keeps LilyPond's comparison and
-   `engine.collisionThreshold`. Validation refuses anything else and
-   warns outside 1 to 6. The common properties editor shows it beside the
+   `engine.collisionThreshold`. A number below the heads' height is
+   allowed and not warned about: 3 on a notation whose heads are 4
+   semitones tall stacks its minor thirds, overlapping, the higher head
+   drawn over the lower as a notehead key signature's stack draws them
+   (operator, 2026-12-24; the engine's session 56). Validation refuses
+   anything else and warns outside 1 to 6. The common properties editor shows it beside the
    collision threshold, in a designer's words, with a note that the
    threshold is not used while it is set.
 3. **The export** (`cnb-lilypond.js`, LY spec 1.3.33): among the engine
@@ -3958,15 +3962,20 @@ without the setting, this session stops too and says so. Part of
    preview draws no chord of close notes, so it draws nothing new.
 4. **The nine fixtures** take their own interval: 4 for Oval-4-369,
    Oval-4-48, Kite 4-369 and Heart-4-369, 3 for Oval-3-369, Oval-3-3579,
-   Oval-3-48 and Para-3-3579, 2 for Oval-2-3579; Kite's and Heart's are
-   settled by looking at a chord of each engraved. Their baselines are
+   Oval-3-48 and Para-3-3579, 2 for Oval-2-3579. For the four at 4 the
+   session engraves the thirds at 4 and at 3, minor thirds parted and
+   minor thirds stacked and overlapping, beside each notation's key
+   signature, and the operator chooses for each; 4 stands until then. Their baselines are
    regenerated, every other baseline changing by the header's line alone,
    and the report says so.
 5. An engine round trip, through `cnb/tests/engine-probe.js`, on the
    nine: chords a semitone, a whole tone, a minor third and a major third
    apart, stem up and down; at the notation's interval and wider the
    heads share a column, closer they part, within 0.001 staff spaces of
-   one column; and at magnifications 1, 7/4 and 5/2.
+   one column; and at magnifications 1, 7/4 and 5/2. On a notation of
+   4-semitone heads set to 3, the overlapping heads of a minor third are
+   drawn in the order the same two notes are drawn in its key signature,
+   read from the page as `measureDrawingOrder` reads it.
 6. The LY spec, the architecture plan's §4.10 and §9, the README and
    `CHANGELOG.md`'s "1.6.0 (unreleased)". The item below is struck as
    done.
@@ -4048,9 +4057,9 @@ them, and changes no config, export or module.
    every picture engraved again; what it finds wrong in a config or the
    engine is written into this plan as work of its own, not fixed here.
    On every sheet a chord of the notation's own interval and wider is one
-   column, and a closer one parts: on a notation whose interval is a
-   major third, the minor thirds' row shows the heads parted, which is
-   right.
+   column, and a closer one parts: a notation of 4-semitone heads shows
+   its minor thirds parted or stacked and overlapping, as the operator
+   chose for it in session 111.
 
 **Non-goals.** No change to a config, an export baseline, a Joy to the
 World score's notes or the engine. No sheet drawn by the preview. No
