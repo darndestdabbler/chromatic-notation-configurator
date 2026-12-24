@@ -14,12 +14,13 @@
     composer = "Isaac Watts & Lowell Mason"    
   }
 
-  \markup  { #cnb:notation-label \footnote "*" #cnb:notation-footnote }
+  \markup  { #cnb:notation-label \footnote "*" \wordwrap-string #cnb:notation-footnote }
 
   \paper {
-    indent = #cnb:indent  
-    left-margin = #5
-    right-margin = #5
+    indent = #cnb:indent
+    short-indent = #cnb:indent
+    left-margin = #10
+    right-margin = #10
     system-system-spacing =
       #'((basic-distance . 12) 
          (minimum-distance . 8)

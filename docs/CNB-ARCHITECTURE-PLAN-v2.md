@@ -2552,7 +2552,10 @@ cnb/
 │                                their export baselines and scores, their heads' SVGs
 │                                (heads/, sessions 107 and 108), the preview
 │                                and key-signature hash baselines, and lines-beyond-the-staff.json
-│                                with lines-beyond-the-staff.mjs, which writes it (session 94)
+│                                with lines-beyond-the-staff.mjs, which writes it (session 94);
+│                                the nine's sheets (sheet-<id>.ly) with engrave-reference-sheets.mjs,
+│                                which writes them and engraves them and the Joy to the World
+│                                scores into docs/reference-notations/ (session 112)
 │
 └── index.html                   Application entry point (Phase 6)
 ```

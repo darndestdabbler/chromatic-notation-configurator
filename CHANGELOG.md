@@ -30,6 +30,13 @@ A chord's heads that just touch can stand in one column. A config saved in
   Until now it was on five. Oval-4-369, Oval-4-48, Kite 4-369 and Heart-4-369,
   whose heads are 4 semitones tall, stack their minor thirds too, overlapping.
 
+### The nine reference notations, engraved
+
+- **A sheet for each**, a chromatic scale and then minor and major thirds,
+  with Joy to the World beside it, as PDFs and pictures, with the stems at the
+  middle and at the side: [`docs/reference-notations/`](docs/reference-notations/README.md).
+- **The Joy to the World scores** no longer run their footnote off the page.
+
 ## 1.5.0 (2026-12-23)
 
 A notehead can carry stems for two places, its middle and its side, and one

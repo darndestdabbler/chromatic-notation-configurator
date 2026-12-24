@@ -1942,6 +1942,21 @@
       "decider": "operator",
       "headline": "Oval-4-369, Oval-4-48, Kite 4-369 and Heart-4-369 stack their minor thirds: engine.collisionSemis 3",
       "body": "Session 111's plan, step 4, leaves the choice of 4 or 3 for each of the four to the operator, 4 standing until then. Shown both beside the key signature in docs/planning/heads-that-touch/index.html, the operator answered on 2026-12-24: \"Let's go with stacked.\" Minor thirds share a column, overlapping by a semitone, the higher head over the lower. The other five keep their intervals."
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 112,
+      "dateTime": "2026-12-24T08:02:35.566000-05:00",
+      "task": "Engrave a sheet for each of the nine reference notations: a chromatic scale over two octaves up and down, the scale in minims and semibreves, and minor and major thirds as chords and as melodic steps, one page each. One script writes the nine sheet-<id>.ly from one template, refuses a config that lacks one of the operator's defaults, and engraves each sheet and each Joy to the World at both stem places on engine 1.14.0 or later into docs/reference-notations/<id>/ as PDF and 300 dpi PNG. The Joy to the World scores change on the page only: the footnote, which ran off the paper, wraps, and the margins and the later systems' indent are set. An index lists the nine with their pictures, the README links to it, and the operator reviews every picture. No config, export baseline, module, engine or note of a score changes, and nothing is released.",
+      "releasable": false
+    },
+    {
+      "kind": "amendment",
+      "sessionNumber": 112,
+      "dateTime": "2026-12-24T09:23:27.590000-05:00",
+      "what": "step 'index': its files",
+      "reason": "The operator, reviewing the pictures, asked that renaming Kite's notation label be planned for a later session",
+      "by": "claude-code (anthropic, claude-opus-5-6)"
     }
   ]
 }

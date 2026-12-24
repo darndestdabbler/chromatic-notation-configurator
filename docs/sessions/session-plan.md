@@ -4145,6 +4145,19 @@ does on Oval-4-369 and Oval-3-3579 only. Two causes, both measured on engine
   Oval-4-48 no value stacks heads their own interval apart and parts those a
   semitone closer. The engine would need its own comparison.
 
+### Kite 4-369's notation label
+
+**Why.** The operator, 2026-12-24, reviewing session 112's pictures: Kite's
+scores are labelled "Kite 4-369 (Procedure)", from its config's
+`meta.notationLabel`, where every other reference notation is labelled with
+its name.
+
+1. Register.
+2. `cnb/fixtures/kite-4-369-config.json`'s `notationLabel` is
+   "Kite 4-369", its export baseline follows, and
+   `node cnb/fixtures/engrave-reference-sheets.mjs` engraves its Joy to the
+   World again. The file suffix stays.
+
 ### Anchor points marked in the SVG
 
 **Why.** The operator, 2026-12-20, reviewing session 100's mock-up: a

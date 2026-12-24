@@ -545,6 +545,10 @@ neighbouring notes that take it; on 4-369 the C just below the staff takes the
 group at A, F♯ and D♯. Any config exports headlessly with `node
 cnb/fixtures/export-config.mjs <config.json> [out.ly]`.
 
+**[See all nine engraved](docs/reference-notations/README.md)**: a sheet of
+scales and thirds and Joy to the World for each, with the stems at the middle
+and at the side.
+
 The first number in a name is the interval, in semitones, at which two of the
 heads just touch, or for the hearts nearly do; the rest is the staff's lines,
 in semitones either side of the middle. Six are one tilted oval, drawn by the
@@ -603,6 +607,9 @@ For each, `<id>` its name in lower case:
 - `cnb/fixtures/joy-to-the-world-<id>.ly` — the Kite score through this
   export; a test engraves it at both stem places with the engine (1.14.0 or
   later) when `lilypond` is on `PATH`
+- `cnb/fixtures/sheet-<id>.ly` — its sheet, a chromatic scale and thirds;
+  `node cnb/fixtures/engrave-reference-sheets.mjs` writes the nine sheets and
+  engraves them and the scores into `docs/reference-notations/`
 - `cnb/fixtures/heads/` — the sixteen heads, from the Music Glyph Toolkit 1.2.0,
   each with its four named stem rects
 
@@ -938,6 +945,7 @@ The same JSON config drives both the live preview and the LilyPond export.
     ├── images/                      The README's screenshot
     ├── planning/                    Design documents, investigations and mock-ups
     ├── playbook/                    The tutorial, the notation-builder and AI-workflow guides
+    ├── reference-notations/         The nine reference notations, engraved
     ├── research/                    Gallery survey and feasibility matrix
     ├── sessions/                    Dabbler session plan and records
     └── session-sets/                Earlier session-set records (history)

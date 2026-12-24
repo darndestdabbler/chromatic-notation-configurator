@@ -123,7 +123,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 109 | The changelog and version 1.5.0 | no | 2026-12-23 |
 | 110 | Release 1.5.0 (release: 1.5.0) | yes | 2026-12-23 |
 | 111 | Heads that just touch, in one column, reach LilyPond | no | 2026-12-24 |
-| 112 | A sheet and Joy to the World for each of the nine reference notations | — | not declared |
+| 112 | A sheet and Joy to the World for each of the nine reference notations | no | 2026-12-24 |
 | 113 | The changelog and version 1.6.0 | — | not declared |
 | 114 | Release 1.6.0 (release: 1.6.0) | — | not declared |
 
@@ -1114,3 +1114,13 @@ Export engine 1.14.0's cnb:collision-semitones, so that two heads a notation's o
 **Rolled back:**
 
 - 2026-12-24 — session 111 — Rollback to Start of This Session from the Work Explorer (operator)
+
+### Session 112 — A sheet and Joy to the World for each of the nine reference notations
+
+**Releasable: no.**
+
+Engrave a sheet for each of the nine reference notations: a chromatic scale over two octaves up and down, the scale in minims and semibreves, and minor and major thirds as chords and as melodic steps, one page each. One script writes the nine sheet-<id>.ly from one template, refuses a config that lacks one of the operator's defaults, and engraves each sheet and each Joy to the World at both stem places on engine 1.14.0 or later into docs/reference-notations/<id>/ as PDF and 300 dpi PNG. The Joy to the World scores change on the page only: the footnote, which ran off the paper, wraps, and the margins and the later systems' indent are set. An index lists the nine with their pictures, the README links to it, and the operator reviews every picture. No config, export baseline, module, engine or note of a score changes, and nothing is released.
+
+**Amended after acceptance:**
+
+- 2026-12-24 — step 'index': its files: The operator, reviewing the pictures, asked that renaming Kite's notation label be planned for a later session (claude-code (anthropic, claude-opus-5-6))

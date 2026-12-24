@@ -39,6 +39,7 @@ import { CNBNotehead } from "../src/cnb-notehead.js";
 import { CNBLedgerSet } from "../src/cnb-ledger-set.js";
 import { CNBAccidentalGlyphs } from "../src/cnb-accidental-glyphs.js";
 import { CNBPreviewDisplay } from "../ui/preview-display.js";
+import { NOTATIONS as SHEETS, missingDefaults, sheet, withStemsAt } from "../fixtures/engrave-reference-sheets.mjs";
 
 const CNB_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -3349,6 +3350,99 @@ export const tests = [
       } finally {
         rmSync(dir, { recursive: true, force: true });
       }
+    }})),
+
+  // The sheets of docs/reference-notations/ (session 112).
+  { name: "reference sheets: sheet() writes each checked-in sheet, which includes its notation's baseline and sets nothing the export sets", fn: () => {
+      eq(SHEETS.map(n => n.id).join(" "), NOTATIONS.join(" "), "the nine, in the reference order");
+      for (const n of SHEETS) {
+        const text = readFileSync(path.join(CNB_DIR, "fixtures", `sheet-${n.id}.ly`), "utf8").replace(/\r\n/g, "\n");
+        eq(text, sheet(n), `sheet-${n.id}.ly`);
+        contains(text, `\\include "${n.id}-export-baseline.ly"`, n.id);
+        const code = text.replace(/%.*/g, "");
+        assert(!/cnb:|set!|\\clef|\\override|\\set\b|\\stem|\\magnify/.test(code), `${n.id}: the sheet sets nothing of the export's`);
+      }
+    }},
+
+  { name: "reference sheets: each holds the chromatic scale and the thirds, at the pitches and durations it names", fn: () => {
+      const names = ["c", "cis", "d", "dis", "e", "f", "fis", "g", "gis", "a", "ais", "b"];
+      const semi = (text) => {
+        const [, name, marks] = /^([a-z]+)('+)$/.exec(text);
+        return names.indexOf(name) + 12 * (marks.length - 1);
+      };
+      const from = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+      const third = k => from(13, i => [i, i + k]);
+      const melodic = k => from(12, i => [[i], [i + k]]).flat();
+      const expected = [
+        ["4", from(25, i => [i])], ["4", from(25, i => [24 - i])], ["2", from(13, i => [i])], ["1", from(13, i => [i])],
+        ["4", third(3)], ["2", third(3)], ["4", third(4)], ["2", third(4)], ["8", melodic(3)], ["8", melodic(4)],
+      ];
+      for (const { id } of SHEETS) {
+        const text = readFileSync(path.join(CNB_DIR, "fixtures", `sheet-${id}.ly`), "utf8");
+        const rows = [...text.matchAll(/\\cadenzaOn\s+(.*?)\s+\\bar/gs)].map(([, music]) => {
+          const tokens = [...music.matchAll(/<([^>]+)>(\d*)|([a-z]+'+)(\d*)/g)];
+          const durations = new Set(tokens.map(t => t[2] || t[4]).filter(Boolean));
+          eq(durations.size, 1, `${id}: one duration in a row`);
+          return [[...durations][0], tokens.map(t => (t[1] || t[3]).split(" ").map(semi))];
+        });
+        eq(JSON.stringify(rows), JSON.stringify(expected), id);
+      }
+    }},
+
+  { name: "reference sheets: missingDefaults() finds each of the nine configs with the reference notations' defaults, and names one that is lost", fn: () => {
+      const load = id => JSON.parse(readFileSync(path.join(CNB_DIR, "fixtures", `${id}-config.json`), "utf8"));
+      for (const n of SHEETS) eq(missingDefaults(n, load(n.id)).join("; "), "", n.id);
+      const losses = {
+        "longer notes as repeated heads": c => { c.durations.representationMode = "shape"; },
+        "repeated heads overlapping by 33%": c => { c.durations.repeatOverlap = 0.1; },
+        "a key signature of noteheads in seventh chords": c => { c.keys.keySignature.stacking = "fifths"; },
+        "the dozenal clef": c => { c.clef.enabled = false; },
+        "the next staff-line group beyond the staff": c => { c.ledgers.beyondStaff = "ledgers"; },
+        "its gap ledgers": c => { c.ledgers.templates.push({ semiWithinOctave: 0, triggerPCs: [0], triggerMode: "override" }); },
+        "4 colours": c => { c.noteheadRules.at(-1).apply.color = "#cc79a7"; },
+        "3 fills": c => { c.noteheadRules[1].apply.hollow = false; },
+        "false hollows in the page's colour": c => { c.engine.falseHollowColor = "#f4ecd8"; },
+        "stems for both places": c => { Object.values(c.shapes).forEach(s => delete s.otherAnchors); },
+        "a time signature an octave tall on the lowest line": c => { c.timeSignature.anchorSemi = 6; },
+        "heads 3 semitones apart in one column": c => { c.engine.collisionSemis = null; },
+      };
+      for (const [what, lose] of Object.entries(losses)) {
+        const config = load("oval-4-369");
+        lose(config);
+        eq(missingDefaults(SHEETS[0], config).join("; "), what);
+      }
+    }},
+
+  { name: "reference sheets: withStemsAt() changes the export's one stem line, and refuses an export without it", fn: () => {
+      const line = place => `a\n#(set! cnb:stem-place '${place})\nb`;
+      eq(withStemsAt(line("middle"), "side"), line("side"));
+      eq(withStemsAt(line("side"), "middle"), line("middle"));
+      let refused = false;
+      try { withStemsAt("a", "side"); } catch { refused = true; }
+      assert(refused, "no stem line must be refused");
+    }},
+
+  ...SHEETS.map(({ id }) => ({ name: `round trip (engine): reference sheet sheet-${id}.ly engraves at both stem places without a warning (session 112)`, fn: async () => {
+      const engine = findEngine();
+      if (engine.skip) { console.log(`      (skipped: ${engine.skip})`); return; }
+      const fixtures = path.join(CNB_DIR, "fixtures");
+      const baseline = readFileSync(path.join(fixtures, `${id}-export-baseline.ly`), "utf8");
+      const text = readFileSync(path.join(fixtures, `sheet-${id}.ly`), "utf8");
+      await Promise.all(["middle", "side"].map(async (place) => {
+        const dir = mkdtempSync(path.join(os.tmpdir(), `cnb-sheet-${id}-`));
+        try {
+          writeFileSync(path.join(dir, `${id}-export-baseline.ly`), withStemsAt(baseline, place));
+          writeFileSync(path.join(dir, "sheet.ly"), text);
+          const { error, output } = await new Promise((resolve) => {
+            execFile(engine.lilypond, [...NO_PAGES, "-I", engine.dir, "sheet.ly"], { cwd: dir, timeout: 120000, windowsHide: true },
+              (error, stdout, stderr) => resolve({ error, output: `${stdout}\n${stderr}` }));
+          });
+          assert(!error, `${place}: lilypond must exit 0: ${error && error.message}\n${output}`);
+          assert(!/warning:|error:/.test(output), `${place}: lilypond warned:\n${output}`);
+        } finally {
+          rmSync(dir, { recursive: true, force: true });
+        }
+      }));
     }})),
 
 ];
