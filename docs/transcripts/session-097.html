@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 097 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 097 transcript</h1>
+<p class="stamp">Rendered 2026-12-13T09:24:45.979Z by dabbler-ai-router 3.43.3 at 60060f5e1008222a06374c93f2ecc899e16cf3f7.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-13T04:15:24.061-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 97: The changelog and version 1.3.0</h3>
+<p><strong>Why.</strong> 1.3.0 is complete once session 96 lands. No release: the next session publishes.</p>
+<ol><li>Register.</li><li><code>CHANGELOG.md</code>'s &quot;1.3.0 (unreleased)&quot; gains sessions 94–96 and is dated; <code>package.json</code> and the page's version say 1.3.0; the README's reference notations and the tutorial name the staff extensions.</li></ol>
+<p><strong>Non-goals.</strong> No feature work.</p>
+<p><strong>Tests.</strong> Suites <code>cnb-unit</code> and <code>cnb-uat</code>, whole, as before a release.</p>
+<h2>Work Plan</h2>
+<p>Set the trunk to version 1.3.0 for the release the next session publishes. CHANGELOG.md's 1.3.0 entry loses &quot;(unreleased)&quot; and is dated, opens with a sentence saying what the release is, as 1.2.0's does, gains a Before you upgrade section (the four reference notations' exports need engine 1.11.0, checked against their export baselines and the round trips' engine requirement), and covers sessions 94-96: its staff-extensions entry is brought up to date (session 95's Core staff and Staff extensions and gap ledgers steps give the settings their controls, and session 96's export writes the continued lines to their own table, which engine 1.11.0 draws joined across neighbouring notes in the staff line's or a custom style). version.json, the product version (package.json is dev tooling and carries none, and the page shows none), reads 1.3.0; the project plan's releases line follows it. The README's Current Status says 1.3.0 is the latest release and what it brings, its engine requirement says 1.11.0, and its reference notations say the continued lines are engraved by the engine rather than as ledgers; the tutorial's step 4, which already names the staff extensions, says they engrave with engine 1.11.0. No code, fixture or export changes; no tag or deploy.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-configurator/commit/c8e2c6464164166c69b6a64cc253f16a3d67a02d"><code>c8e2c6464164166c69b6a64cc253f16a3d67a02d</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Changelog</td><td><p>In CHANGELOG.md, turn &quot;## 1.3.0 (unreleased)&quot; into &quot;## 1.3.0 (2026-12-13)&quot;, open the entry with a sentence saying what the release is, add a Before you upgrade section (the reference notations' exports need engine 1.11.0 for cnb:continued-lines-by-semitone; a config without ledgers.beyondStaff exports as in 1.2.0), and bring the staff-extensions entry up to sessions 95 and 96: the step-4 editor (Gap ledgers, Staff extensions with Show, A note floating in the gap, A gap ledger the notehead touches and Line style, the picture cards and the strip; step 2 renamed Core staff) and the export of the continued lines to their own table, drawn by the engine joined across neighbouring notes, with the custom style's settings. Remove the stale 'there is no control for them yet'. Each claim checked against the code, the baselines or a test.</p></td><td><span class="mono">CHANGELOG.md</span></td><td><code>node -e const f=require('fs').readFileSync('CHANGELOG.md','utf8');const need=['## 1.3.0 (2026-12-13)','engine 1.11.0','Staff extensions and gap ledgers','Core staff','cnb:continued-lines-by-semitone'];const bad=['(unreleased)','there is no control for them yet'];const miss=need.filter(s=&gt;!f.includes(s)),hit=bad.filter(s=&gt;f.includes(s));if(miss.length||hit.length){console.error('missing',miss,'stale',hit);process.exit(1)}</code></td><td>yes</td></tr>
+<tr><td>Version</td><td><p>Set version.json to 1.3.0. In the README, Current Status says 1.3.0 is the latest release and what it brings (the staff extensions and their step, the continued lines engraved by the engine, Kite 4-369 without its ledger), the engine requirement says engine 1.11.0 or later, and the reference notations' paragraph says the continued lines are engraved by the engine like the staff lines (no longer 'as ledgers for now'). The project plan's releases line says 1.0.0, 1.0.1, 1.1.0 and 1.2.0 are released and the next, 1.3.0, is planned. The tutorial's step 4 adds that the staff extensions engrave with engine 1.11.0 or later. Re-run the README's relative-link check.</p></td><td><span class="mono">version.json</span><br><span class="mono">README.md</span><br><span class="mono">docs/planning/project-plan.md</span><br><span class="mono">docs/playbook/tutorial/index.html</span></td><td><code>node -e const fs=require('fs');const v=JSON.parse(fs.readFileSync('version.json','utf8')).version;const r=fs.readFileSync('README.md','utf8');const p=fs.readFileSync('docs/planning/project-plan.md','utf8');const t=fs.readFileSync('docs/playbook/tutorial/index.html','utf8');const fails=[];if(v!=='1.3.0')fails.push('version.json '+v);if(!r.includes('Version 1.3.0 is the latest release'))fails.push('README status');if(!r.includes('engine 1.11.0 or later'))fails.push('README engine');if(r.includes('as ledgers for now'))fails.push('README stale ledgers');if(r.includes('engine 1.10.0 or later: it engraves everything'))fails.push('README old engine');if(!p.includes('1.2.0 are released'))fails.push('project plan');if(!t.includes('engine 1.11.0'))fails.push('tutorial');if(fails.length){console.error(fails);process.exit(1)}</code><br><code>node -e const fs=require('fs'),path=require('path');const r=fs.readFileSync('README.md','utf8');const bad=[];for(const m of r.matchAll(/\]\(([^)\s#]+)(#[^)]*)?\)/g)){const l=m[1];if(/^[a-z]+:/i.test(l))continue;if(!fs.existsSync(path.join('.',decodeURIComponent(l))))bad.push(l)}if(bad.length){console.error('broken links',bad);process.exit(1)}</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[09:15:24]</span> <span class="muted">run-started</span> session=097 mode=pull</div>
+<div class="line"><span class="at">[09:15:24]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[09:16:32]</span> <span class="muted">run-resumed</span> session=097 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[09:16:32]</span> <span class="muted">answer-taken</span> seq=1 steps=2</div>
+<div class="line"><span class="at">[09:16:32]</span> <span class="muted">plan-accepted</span> steps=[&quot;changelog&quot;,&quot;version&quot;]</div>
+<div class="line"><span class="at">[09:16:32]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[09:16:32]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=changelog</div>
+<div class="line"><span class="at">[09:17:11]</span> <span class="muted">run-resumed</span> session=097 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[09:17:11]</span> <span class="muted">answer-taken</span> seq=2 step=changelog status=done notes=1.3.0 dated with an opening sentence, Before you upgrade (engine 1.11.0 for the continued lines; other exports unchanged), and sessions 95-96: step 4's editor and the engine-drawn continued lines; labels checked against staff-rule-editor.js and steps.js, claims against LY spec 1.3.28 and the baselines</div>
+<div class="line"><span class="at">[09:17:12]</span> <span class="muted">check-started</span> step=changelog argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const f=require('fs').readFileSync('CHANGELOG.md','utf8');const need=['## 1.3.0 (2026-12-13)','engine 1.11.0','Staff extensions and gap ledgers','Core staff','cnb:continued-lines-by-semitone'];const bad=['(unreleased)','there is no control for them yet'];const miss=need.filter(s=&gt;!f.includes(s)),hit=bad.filter(s=&gt;f.includes(s));if(miss.length||hit.length){console.error('missing',miss,'stale',hit);process.exit(1)}&quot;]</div>
+<div class="line"><span class="at">[09:17:13]</span> <span class="muted">check-ended</span> step=changelog argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const f=require('fs').readFileSync('CHANGELOG.md','utf8');const need=['## 1.3.0 (2026-12-13)','engine 1.11.0','Staff extensions and gap ledgers','Core staff','cnb:continued-lines-by-semitone'];const bad=['(unreleased)','there is no control for them yet'];const miss=need.filter(s=&gt;!f.includes(s)),hit=bad.filter(s=&gt;f.includes(s));if(miss.length||hit.length){console.error('missing',miss,'stale',hit);process.exit(1)}&quot;] outcome=<span class="bad">failed</span> seconds=1</div>
+<div class="line"><span class="at">[09:17:13]</span> <span class="muted">report-rejected</span> seq=2 step=changelog rejection=1 reasons=[&quot;[check-failed] check failed: node -e const f=require('fs').readFileSync('CHANGELOG.md','utf8');const need=['## 1.3.0 (2026-12-13)','engine 1.11.0','Staff extensions and gap ledgers','Core staff','cnb:continued-lines-by-semitone'];const bad=['(unreleased)','there is no control for them yet'];const miss=need.filter(s=&gt;!f.includes(s)),hit=bad.filter(s=&gt;f.includes(s));if(miss.length||hit.length){console.error('missing',miss,'stale',hit);process.exit(1)} -&gt; exit 1\nmissing [ 'Core staff' ] stale []\n(the whole output is in .dabbler/runs/s97/driver/check-changelog-1.log)\nA check that no longer describes its step is amended, not fought: dabbler session plan amend --step &lt;id&gt; --checks-file &lt;path&gt; --reason \&quot;&lt;why&gt;\&quot;. A step that cannot be done is reported --status blocked, with the reason in --notes.&quot;]</div>
+<div class="line"><span class="at">[09:17:13]</span> <span class="muted">instruction-issued</span> seq=3 kind=rejection step=changelog reasons=1</div>
+<div class="line"><span class="at">[09:17:21]</span> <span class="muted">run-resumed</span> session=097 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[09:17:21]</span> <span class="muted">answer-taken</span> seq=3 step=changelog status=done notes=Rewrapped so 'Core staff' sits on one line; 1.3.0 dated, Before you upgrade (engine 1.11.0), sessions 95-96 covered</div>
+<div class="line"><span class="at">[09:17:21]</span> <span class="muted">check-started</span> step=changelog argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const f=require('fs').readFileSync('CHANGELOG.md','utf8');const need=['## 1.3.0 (2026-12-13)','engine 1.11.0','Staff extensions and gap ledgers','Core staff','cnb:continued-lines-by-semitone'];const bad=['(unreleased)','there is no control for them yet'];const miss=need.filter(s=&gt;!f.includes(s)),hit=bad.filter(s=&gt;f.includes(s));if(miss.length||hit.length){console.error('missing',miss,'stale',hit);process.exit(1)}&quot;]</div>
+<div class="line"><span class="at">[09:17:22]</span> <span class="muted">check-ended</span> step=changelog argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const f=require('fs').readFileSync('CHANGELOG.md','utf8');const need=['## 1.3.0 (2026-12-13)','engine 1.11.0','Staff extensions and gap ledgers','Core staff','cnb:continued-lines-by-semitone'];const bad=['(unreleased)','there is no control for them yet'];const miss=need.filter(s=&gt;!f.includes(s)),hit=bad.filter(s=&gt;f.includes(s));if(miss.length||hit.length){console.error('missing',miss,'stale',hit);process.exit(1)}&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[09:17:22]</span> <span class="muted">report-accepted</span> seq=3 step=changelog files=[&quot;CHANGELOG.md&quot;] notes=Rewrapped so 'Core staff' sits on one line; 1.3.0 dated, Before you upgrade (engine 1.11.0), sessions 95-96 covered</div>
+<div class="line"><span class="at">[09:17:22]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=version</div>
+<div class="line"><span class="at">[09:17:49]</span> <span class="muted">run-resumed</span> session=097 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[09:17:49]</span> <span class="muted">answer-taken</span> seq=4 step=version status=done notes=version.json 1.3.0; README status, engine requirement 1.11.0 and reference notations' engraving updated; project plan releases line; tutorial step 4 names engine 1.11.0; README relative links checked</div>
+<div class="line"><span class="at">[09:17:50]</span> <span class="muted">check-started</span> step=version argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');const v=JSON.parse(fs.readFileSync('version.json','utf8')).version;const r=fs.readFileSync('README.md','utf8');const p=fs.readFileSync('docs/planning/project-plan.md','utf8');const t=fs.readFileSync('docs/playbook/tutorial/index.html','utf8');const fails=[];if(v!=='1.3.0')fails.push('version.json '+v);if(!r.includes('Version 1.3.0 is the latest release'))fails.push('README status');if(!r.includes('engine 1.11.0 or later'))fails.push('README engine');if(r.includes('as ledgers for now'))fails.push('README stale ledgers');if(r.includes('engine 1.10.0 or later: it engraves everything'))fails.push('README old engine');if(!p.includes('1.2.0 are released'))fails.push('project plan');if(!t.includes('engine 1.11.0'))fails.push('tutorial');if(fails.length){console.error(fails);process.exit(1)}&quot;]</div>
+<div class="line"><span class="at">[09:17:51]</span> <span class="muted">check-ended</span> step=version argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');const v=JSON.parse(fs.readFileSync('version.json','utf8')).version;const r=fs.readFileSync('README.md','utf8');const p=fs.readFileSync('docs/planning/project-plan.md','utf8');const t=fs.readFileSync('docs/playbook/tutorial/index.html','utf8');const fails=[];if(v!=='1.3.0')fails.push('version.json '+v);if(!r.includes('Version 1.3.0 is the latest release'))fails.push('README status');if(!r.includes('engine 1.11.0 or later'))fails.push('README engine');if(r.includes('as ledgers for now'))fails.push('README stale ledgers');if(r.includes('engine 1.10.0 or later: it engraves everything'))fails.push('README old engine');if(!p.includes('1.2.0 are released'))fails.push('project plan');if(!t.includes('engine 1.11.0'))fails.push('tutorial');if(fails.length){console.error(fails);process.exit(1)}&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[09:17:51]</span> <span class="muted">check-started</span> step=version argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs'),path=require('path');const r=fs.readFileSync('README.md','utf8');const bad=[];for(const m of r.matchAll(/\\]\\(([^)\\s#]+)(#[^)]*)?\\)/g)){const l=m[1];if(/^[a-z]+:/i.test(l))continue;if(!fs.existsSync(path.join('.',decodeURIComponent(l))))bad.push(l)}if(bad.length){console.error('broken links',bad);process.exit(1)}&quot;]</div>
+<div class="line"><span class="at">[09:17:51]</span> <span class="muted">check-ended</span> step=version argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs'),path=require('path');const r=fs.readFileSync('README.md','utf8');const bad=[];for(const m of r.matchAll(/\\]\\(([^)\\s#]+)(#[^)]*)?\\)/g)){const l=m[1];if(/^[a-z]+:/i.test(l))continue;if(!fs.existsSync(path.join('.',decodeURIComponent(l))))bad.push(l)}if(bad.length){console.error('broken links',bad);process.exit(1)}&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[09:17:51]</span> <span class="muted">report-accepted</span> seq=4 step=version files=[&quot;version.json&quot;,&quot;README.md&quot;,&quot;docs/planning/project-plan.md&quot;,&quot;docs/playbook/tutorial/index.html&quot;] notes=version.json 1.3.0; README status, engine requirement 1.11.0 and reference notations' engraving updated; project plan releases line; tutorial step 4 names engine 1.11.0; README relative links checked</div>
+<div class="line"><span class="at">[09:17:51]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[09:17:51]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[09:17:52]</span> <span class="muted">job-started</span> name=verification pid=6656 log=.dabbler/runs/s97/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[09:18:51]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s97/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[09:18:51]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[09:18:51]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[09:18:52]</span> <span class="muted">run-of-record</span> suite=cnb-unit stage=final-full why=cnb-unit declares whole_at_close command=node cnb/tests/run-tests.js</div>
+<div class="line"><span class="at">[09:18:52]</span> <span class="muted">job-started</span> name=run of record: cnb-unit pid=9000 log=.dabbler/runs/s97/driver/jobs/run-of-record-cnb-unit.log</div>
+<div class="line"><span class="at">[09:22:38]</span> <span class="muted">job-finished</span> name=run of record: cnb-unit exit=<span class="good">0</span> log=.dabbler/runs/s97/driver/jobs/run-of-record-cnb-unit.log</div>
+<div class="line"><span class="at">[09:22:38]</span> <span class="muted">run-of-record</span> suite=cnb-uat stage=final-full why=cnb-uat declares whole_at_close command=npm run uat</div>
+<div class="line"><span class="at">[09:22:38]</span> <span class="muted">job-started</span> name=run of record: cnb-uat pid=55408 log=.dabbler/runs/s97/driver/jobs/run-of-record-cnb-uat.log</div>
+<div class="line"><span class="at">[09:24:30]</span> <span class="muted">job-finished</span> name=run of record: cnb-uat exit=<span class="good">0</span> log=.dabbler/runs/s97/driver/jobs/run-of-record-cnb-uat.log</div>
+<div class="line"><span class="at">[09:24:30]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[09:24:32]</span> <span class="muted">committing</span> subject=Session 97: The changelog and version 1.3.0</div>
+<div class="line"><span class="at">[09:24:33]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[09:24:35]</span> <span class="muted">landed</span> commit=c8e2c6464164166c69b6a64cc253f16a3d67a02d</div>
+<div class="line"><span class="at">[09:24:35]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[09:24:35]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[09:24:35]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[09:24:36]</span> <span class="muted">job-started</span> name=close pid=42392 log=.dabbler/runs/s97/driver/jobs/close.log</div>
+<div class="line"><span class="at">[09:24:45]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s97/driver/jobs/close.log</div>
+<div class="line"><span class="at">[09:24:45]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[09:24:45]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gpt-5.6-terra</td><td>openai</td><td>api</td><td>0</td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>cnb-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>224s</td><td></td><td></td><td></td><td><span class="mono">node cnb/tests/run-tests.js</span></td></tr>
+<tr><td>cnb-uat</td><td>final-full</td><td><span class="good">passed</span></td><td>110s</td><td></td><td></td><td></td><td><span class="mono">npm run uat</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-cnb-uat</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-cnb-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
