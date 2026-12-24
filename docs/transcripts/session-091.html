@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 091 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 091 transcript</h1>
+<p class="stamp">Rendered 2026-12-11T21:31:20.836Z by dabbler-ai-router 3.43.3 at a79a0f4e03c82ca608bb4e54343c77bc6cab0ef1.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-11T16:01:12.269-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 91: Ledger models: the consult, and mock-ups</h3>
+<p><strong>Why.</strong> The operator's longer-term model (2026-12-11): on a staff whose line groups repeat by octave, beyond the staff a ledger is drawn where the next group's lines would be, as thick as a staff line and longer than a ledger, so the reader sees where the note falls in that group. The operator approves pictures, not a description. No release: the session writes documents and mock-ups.</p>
+<ol><li>Register.</li><li><code>docs/planning/ledger-models-consult.md</code> records the consult as the earlier consults are recorded: how it was run, a synthesis, the brief and both replies verbatim (from <code>.dabbler/scratch/ledger-models-consult/</code>), the measured tables, and the operator's decisions so far (the staff-line thickness, a line for every staff line passed, session 90's interim rule).</li><li>Mock-ups in <code>docs/planning/ledger-models-mockups/</code>, drawn with the app's own modules, a <code>screenshot.mjs</code> and its shots, as the earlier mock-ups are: on the 4-369, 3-48 and 3-3579 staves, at the canvas's size and at 75%, (a) LilyPond's ledgers, (b) the octave groups in ledger style (session 90's rule), (c) the octave groups as group lines (staff-line thickness, at two lengths), and (d) the nearest two lines only, for comparison. The cases the consult asked for: a chromatic sweep across each edge of the staff (about −24 to 48), enlarged strips around 0, 12 and 24, a melody crossing each edge, octave chords and close clusters in the next group, a run of sixteenths there, a leap from inside the staff to the far edge of the next group, and on 3-48 a note that takes both its C gap ledger and a group line.</li><li>The operator's decisions are recorded in the consult document: the model for each staff, the group line's length, how a designer chooses (the consultants' two settings, a gap rule and a beyond-the-staff rule, and their words), and whether the engine is to draw the lines. If it is, <code>docs/planning/ledger-group-lines-brief.md</code> is the engine brief (the engine draws the staff's ledgers itself, a chord's merged, each line with its own thickness and length), as the earlier briefs are. The sessions that build it are planned after this one.</li></ol>
+<p><strong>Non-goals.</strong> Nothing is built in the Configurator or the export; the engine is not changed.</p>
+<p><strong>Tests.</strong> Suites <code>cnb-unit</code> and <code>cnb-uat</code>, whole, as the run of record.</p>
+<p>*Done in session 91 (2026-12-11).* The consult is recorded in <code>docs/planning/ledger-models-consult.md</code>, the mock-ups are <code>docs/planning/ledger-models-mockups/</code>, and the engine brief is <code>docs/planning/ledger-group-lines-brief.md</code>. The operator chose group lines (model c) for the 4-369, 3-48 and 3-3579 staves, 2 notehead widths long, each note column's own and a chord's merged, a notation's gap ledgers staying ledgers; two settings in Sol's words, *Gap guides* and *Outside the staff*; and the engine to draw the lines. The sessions that build it are planned next.</p>
+<p>---</p>
+<h2>Work Plan</h2>
+<p>Design the longer-term ledger model for staves whose line groups repeat by octave, as documents and mock-ups only, for the operator's decisions; no release. docs/planning/ledger-models-consult.md records the consult as the earlier consults are recorded (how it was run, a synthesis, the brief and both replies verbatim from .dabbler/scratch/ledger-models-consult/, the measured tables, and the operator's decisions so far: the staff-line thickness, a line for every staff line passed, session 90's interim rule). Mock-ups under docs/planning/ledger-models-mockups/, drawn with the app's own cnb/src modules and fixtures with a screenshot.mjs adapted from the earlier mock-ups', show on the 4-369, 3-48 and 3-3579 staves, at the canvas's size and at 75%, (a) LilyPond's ledgers, (b) the octave groups in ledger style (session 90's rule), (c) the octave groups as group lines at staff-line thickness, at two lengths, and (d) the nearest two lines only: a chromatic sweep across each edge (about -24 to 48), enlarged strips around 0, 12 and 24, a melody crossing each edge, octave chords and close clusters in the next group, a run of sixteenths there, a leap from inside the staff to the far edge of the next group, and on 3-48 a note taking both its C gap ledger and a group line. The operator looks at them, and their decisions (the model for each staff, the group line's length, how a designer chooses, and whether the engine draws the lines) are recorded in the consult document; if the engine is to draw them, docs/planning/ledger-group-lines-brief.md is the engine brief. Nothing is built in the Configurator, the export or the engine.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-configurator/commit/162d355b119b635b67f65a88648123f8d1441cad"><code>162d355b119b635b67f65a88648123f8d1441cad</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Consult record</td><td><p>Write docs/planning/ledger-models-consult.md as docs/planning/ledger-rule-consult.md records its consult: how the consult was run (the consultants, Sol and Argon, and the probe of the engraved ledgers), a synthesis of the two replies question by question with where they agree and differ, the measured tables of what LilyPond engraves on 4-369, 3-48 and 3-3579, the brief and both replies verbatim from .dabbler/scratch/ledger-models-consult/ (brief.md, sol.md, argon.md), and the operator's decisions so far: group lines at the staff line's thickness, a line for every staff line the note passes, and session 90's interim rule (ledgers.beyondStaff &quot;octave-groups&quot;). Leave a section for the decisions this session takes after the mock-ups.</p></td><td><span class="mono">docs/planning/ledger-models-consult.md</span></td><td><code>node -e const t=require('fs').readFileSync('docs/planning/ledger-models-consult.md','utf8');const need=[/Sol/,/Argon/,/[Ss]ynthesis/,/4-369/,/3-48/,/3-3579/,/[Bb]rief/,/staff line's thickness|staff-line thickness/i,/[Ss]ession 90/,/octave-groups/,/LedgerLineSpanner/,/[Dd]ecisions/];const miss=need.filter(r=&gt;!r.test(t));if(miss.length){console.error('missing: '+miss.join(' '));process.exit(1)}</code></td><td>yes</td></tr>
+<tr><td>Mockups</td><td><p>Build the mock-ups under docs/planning/ledger-models-mockups/ as docs/planning/oval-angles-mockups/ was: an index.html and mockup.js importing cnb/src modules and the kite-4-369, oval-3-48 and oval-3-3579 fixtures, drawing the staff and noteheads with the app's modules and each model's ledgers, and a screenshot.mjs adapted from the earlier one, serving the repository in-process. For each of the three staves, at the canvas's size and at 75%, models (a) LilyPond's ledgers, (b) the octave groups in ledger style (CNBLedgerSet.octaveGroupLedgers), (c) group lines at staff-line thickness at two lengths, and (d) the nearest two lines only. Sections: the chromatic sweep (about -24 to 48), enlarged strips around 0, 12 and 24, and the musical cases (a melody crossing each edge, octave chords and close clusters in the next group, a run of sixteenths there, a leap from inside the staff to the far edge of the next group, and on 3-48 a note taking both its C gap ledger and a group line). Run the screenshot script into shots/, with no page errors or horizontal overflow, and look at every shot before reporting.</p></td><td><span class="mono">docs/planning/ledger-models-mockups/index.html</span><br><span class="mono">docs/planning/ledger-models-mockups/mockup.js</span><br><span class="mono">docs/planning/ledger-models-mockups/screenshot.mjs</span><br><span class="mono">docs/planning/ledger-models-mockups/shots/sweep-4-369.png</span><br><span class="mono">docs/planning/ledger-models-mockups/shots/sweep-3-48.png</span><br><span class="mono">docs/planning/ledger-models-mockups/shots/sweep-3-3579.png</span><br><span class="mono">docs/planning/ledger-models-mockups/shots/edges-4-369.png</span><br><span class="mono">docs/planning/ledger-models-mockups/shots/edges-3-48.png</span><br><span class="mono">docs/planning/ledger-models-mockups/shots/edges-3-3579.png</span><br><span class="mono">docs/planning/ledger-models-mockups/shots/music-4-369.png</span><br><span class="mono">docs/planning/ledger-models-mockups/shots/music-3-48.png</span><br><span class="mono">docs/planning/ledger-models-mockups/shots/music-3-3579.png</span></td><td><code>node -e const fs=require('fs');const d='docs/planning/ledger-models-mockups/';const files=['index.html','mockup.js','screenshot.mjs'];for(const k of ['sweep','edges','music'])for(const s of ['4-369','3-48','3-3579'])files.push('shots/'+k+'-'+s+'.png');for(const f of files){if(!fs.existsSync(d+f)||fs.statSync(d+f).size===0){console.error('missing '+f);process.exit(1)}}const t=fs.readFileSync(d+'index.html','utf8')+fs.readFileSync(d+'mockup.js','utf8');const need=[/cnb\/src\//,/kite-4-369/,/oval-3-48/,/oval-3-3579/,/octaveGroupLedgers/,/75/];const miss=need.filter(r=&gt;!r.test(t));if(miss.length){console.error('missing: '+miss.join(' '));process.exit(1)}</code></td><td>yes</td></tr>
+<tr><td>Operator decisions</td><td><p>Show the operator the mock-ups. Make the changes they ask for (amending the mockups step's files first if the mock-ups change), and record their decisions with the date in docs/planning/ledger-models-consult.md: the model for each staff, the group line's length, how a designer chooses (the gap rule and the beyond-the-staff rule, and their words), and whether the engine is to draw the lines. If it is, write docs/planning/ledger-group-lines-brief.md as docs/planning/shape-mode-breve-brief.md was written: the engine draws the staff's ledgers itself, a chord's merged, each line with its own thickness and length, with what the Configurator will export and how a round trip will measure it; if it is not, amend this step's files to drop the brief. In docs/sessions/session-plan.md note under session 91 that it is done, naming the consult document, the mock-ups and the brief; the sessions that build it are planned afterwards.</p></td><td><span class="mono">docs/planning/ledger-models-consult.md</span><br><span class="mono">docs/planning/ledger-group-lines-brief.md</span><br><span class="mono">docs/sessions/session-plan.md</span></td><td><code>node -e const fs=require('fs');const d=fs.readFileSync('docs/planning/ledger-models-consult.md','utf8');const p=fs.readFileSync('docs/sessions/session-plan.md','utf8');const i=p.indexOf('### Session 91:');const j=p.indexOf('### Session',i+5);const s=p.slice(i,j&lt;0?undefined:j);if(i&lt;0||!/2026-12-\d\d/.test(d)||!/[Oo]perator/.test(d)||!/Done in session 91/.test(s)||!/ledger-models-consult\.md/.test(s)||!/ledger-models-mockups/.test(s)){console.error('decisions not recorded');process.exit(1)}</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[21:01:12]</span> <span class="muted">run-started</span> session=091 mode=pull</div>
+<div class="line"><span class="at">[21:01:12]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[21:01:59]</span> <span class="muted">run-resumed</span> session=091 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[21:01:59]</span> <span class="muted">answer-taken</span> seq=1 steps=3</div>
+<div class="line"><span class="at">[21:01:59]</span> <span class="muted">plan-accepted</span> steps=[&quot;consult-record&quot;,&quot;mockups&quot;,&quot;operator-decisions&quot;]</div>
+<div class="line"><span class="at">[21:01:59]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[21:01:59]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=consult-record</div>
+<div class="line"><span class="at">[21:03:27]</span> <span class="muted">run-resumed</span> session=091 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[21:03:27]</span> <span class="muted">answer-taken</span> seq=2 step=consult-record status=done notes=Consult record: how it was run, synthesis by question, measured tables before and after session 90 (probe re-run), decisions so far, a section for this session's decisions, and the brief and both replies verbatim</div>
+<div class="line"><span class="at">[21:03:28]</span> <span class="muted">check-started</span> step=consult-record argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const t=require('fs').readFileSync('docs/planning/ledger-models-consult.md','utf8');const need=[/Sol/,/Argon/,/[Ss]ynthesis/,/4-369/,/3-48/,/3-3579/,/[Bb]rief/,/staff line's thickness|staff-line thickness/i,/[Ss]ession 90/,/octave-groups/,/LedgerLineSpanner/,/[Dd]ecisions/];const miss=need.filter(r=&gt;!r.test(t));if(miss.length){console.error('missing: '+miss.join(' '));process.exit(1)}&quot;]</div>
+<div class="line"><span class="at">[21:03:28]</span> <span class="muted">check-ended</span> step=consult-record argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const t=require('fs').readFileSync('docs/planning/ledger-models-consult.md','utf8');const need=[/Sol/,/Argon/,/[Ss]ynthesis/,/4-369/,/3-48/,/3-3579/,/[Bb]rief/,/staff line's thickness|staff-line thickness/i,/[Ss]ession 90/,/octave-groups/,/LedgerLineSpanner/,/[Dd]ecisions/];const miss=need.filter(r=&gt;!r.test(t));if(miss.length){console.error('missing: '+miss.join(' '));process.exit(1)}&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[21:03:28]</span> <span class="muted">report-accepted</span> seq=2 step=consult-record files=[&quot;docs/planning/ledger-models-consult.md&quot;] notes=Consult record: how it was run, synthesis by question, measured tables before and after session 90 (probe re-run), decisions so far, a section for this session's decisions, and the brief and both replies verbatim</div>
+<div class="line"><span class="at">[21:03:28]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=mockups</div>
+<div class="line"><span class="at">[21:11:17]</span> <span class="muted">run-resumed</span> session=091 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[21:11:17]</span> <span class="muted">answer-taken</span> seq=3 step=mockups status=done notes=Mock-ups drawn with cnb/src modules and the three fixtures; models (a) and (b) held to the engine's engraving for -12..36 (147/147 notes); screenshot script exits 0, no page errors or overflow; shots inspected</div>
+<div class="line"><span class="at">[21:11:18]</span> <span class="muted">check-started</span> step=mockups argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');const d='docs/planning/ledger-models-mockups/';const files=['index.html','mockup.js','screenshot.mjs'];for(const k of ['sweep','edges','music'])for(const s of ['4-369','3-48','3-3579'])files.push('shots/'+k+'-'+s+'.png');for(const f of files){if(!fs.existsSync(d+f)||fs.statSync(d+f).size===0){console.error('missing '+f);process.exit(1)}}const t=fs.readFileSync(d+'index.html','utf8')+fs.readFileSync(d+'mockup.js','utf8');const need=[/cnb\\/src\\//,/kite-4-369/,/oval-3-48/,/oval-3-3579/,/octaveGroupLedgers/,/75/];const miss=need.filter(r=&gt;!r.test(t));if(miss.length){console.error('missing: '+miss.join(' '));process.exit(1)}&quot;]</div>
+<div class="line"><span class="at">[21:11:18]</span> <span class="muted">check-ended</span> step=mockups argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');const d='docs/planning/ledger-models-mockups/';const files=['index.html','mockup.js','screenshot.mjs'];for(const k of ['sweep','edges','music'])for(const s of ['4-369','3-48','3-3579'])files.push('shots/'+k+'-'+s+'.png');for(const f of files){if(!fs.existsSync(d+f)||fs.statSync(d+f).size===0){console.error('missing '+f);process.exit(1)}}const t=fs.readFileSync(d+'index.html','utf8')+fs.readFileSync(d+'mockup.js','utf8');const need=[/cnb\\/src\\//,/kite-4-369/,/oval-3-48/,/oval-3-3579/,/octaveGroupLedgers/,/75/];const miss=need.filter(r=&gt;!r.test(t));if(miss.length){console.error('missing: '+miss.join(' '));process.exit(1)}&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[21:11:18]</span> <span class="muted">report-accepted</span> seq=3 step=mockups files=[&quot;docs/planning/ledger-models-mockups/index.html&quot;,&quot;docs/planning/ledger-models-mockups/mockup.js&quot;,&quot;docs/planning/ledger-models-mockups/screenshot.mjs&quot;,&quot;docs/planning/ledger-models-mockups/shots/sweep-4-369.png&quot;,&quot;docs/planning/ledger-models-mockups/shots/sweep-3-48.png&quot;,&quot;docs/planning/ledger-models-mockups/shots/sweep-3-3579.png&quot;,&quot;docs/planning/ledger-models-mockups/shots/edges-4-369.png&quot;,&quot;docs/planning/ledger-models-mockups/shots/edges-3-48.png&quot;,&quot;docs/planning/ledger-models-mockups/shots/edges-3-3579.png&quot;,&quot;docs/planning/ledger-models-mockups/shots/music-4-369.png&quot;,&quot;docs/planning/ledger-models-mockups/shots/music-3-48.png&quot;,&quot;docs/planning/ledger-models-mockups/shots/music-3-3579.png&quot;] notes=Mock-ups drawn with cnb/src modules and the three fixtures; models (a) and (b) held to the engine's engraving for -12..36 (147/147 notes); screenshot script exits 0, no page errors or overflow; shots inspected</div>
+<div class="line"><span class="at">[21:11:18]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=operator-decisions</div>
+<div class="line"><span class="at">[21:25:35]</span> <span class="muted">run-resumed</span> session=091 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[21:25:35]</span> <span class="muted">answer-taken</span> seq=4 step=operator-decisions status=done notes=Operator (2026-12-11): group lines (model c) on 4-369, 3-48 and 3-3579, 2 notehead widths, per column, gap ledgers stay ledgers; Sol's two settings; the engine draws the lines (brief written); session 91 noted done in the plan</div>
+<div class="line"><span class="at">[21:25:36]</span> <span class="muted">check-started</span> step=operator-decisions argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');const d=fs.readFileSync('docs/planning/ledger-models-consult.md','utf8');const p=fs.readFileSync('docs/sessions/session-plan.md','utf8');const i=p.indexOf('### Session 91:');const j=p.indexOf('### Session',i+5);const s=p.slice(i,j&lt;0?undefined:j);if(i&lt;0||!/2026-12-\\d\\d/.test(d)||!/[Oo]perator/.test(d)||!/Done in session 91/.test(s)||!/ledger-models-consult\\.md/.test(s)||!/ledger-models-mockups/.test(s)){console.error('decisions not recorded');process.exit(1)}&quot;]</div>
+<div class="line"><span class="at">[21:25:36]</span> <span class="muted">check-ended</span> step=operator-decisions argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');const d=fs.readFileSync('docs/planning/ledger-models-consult.md','utf8');const p=fs.readFileSync('docs/sessions/session-plan.md','utf8');const i=p.indexOf('### Session 91:');const j=p.indexOf('### Session',i+5);const s=p.slice(i,j&lt;0?undefined:j);if(i&lt;0||!/2026-12-\\d\\d/.test(d)||!/[Oo]perator/.test(d)||!/Done in session 91/.test(s)||!/ledger-models-consult\\.md/.test(s)||!/ledger-models-mockups/.test(s)){console.error('decisions not recorded');process.exit(1)}&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[21:25:36]</span> <span class="muted">report-accepted</span> seq=4 step=operator-decisions files=[&quot;docs/planning/ledger-models-consult.md&quot;,&quot;docs/planning/ledger-group-lines-brief.md&quot;,&quot;docs/sessions/session-plan.md&quot;] notes=Operator (2026-12-11): group lines (model c) on 4-369, 3-48 and 3-3579, 2 notehead widths, per column, gap ledgers stay ledgers; Sol's two settings; the engine draws the lines (brief written); session 91 noted done in the plan</div>
+<div class="line"><span class="at">[21:25:36]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[21:25:36]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[21:25:36]</span> <span class="muted">job-started</span> name=verification pid=43884 log=.dabbler/runs/s91/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[21:27:01]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s91/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[21:27:01]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[21:27:01]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[21:27:02]</span> <span class="muted">run-of-record</span> suite=cnb-unit stage=final-full why=cnb-unit declares whole_at_close command=node cnb/tests/run-tests.js</div>
+<div class="line"><span class="at">[21:27:02]</span> <span class="muted">job-started</span> name=run of record: cnb-unit pid=47324 log=.dabbler/runs/s91/driver/jobs/run-of-record-cnb-unit.log</div>
+<div class="line"><span class="at">[21:29:36]</span> <span class="muted">job-finished</span> name=run of record: cnb-unit exit=<span class="good">0</span> log=.dabbler/runs/s91/driver/jobs/run-of-record-cnb-unit.log</div>
+<div class="line"><span class="at">[21:29:36]</span> <span class="muted">run-of-record</span> suite=cnb-uat stage=final-full why=cnb-uat declares whole_at_close command=npm run uat</div>
+<div class="line"><span class="at">[21:29:36]</span> <span class="muted">job-started</span> name=run of record: cnb-uat pid=5984 log=.dabbler/runs/s91/driver/jobs/run-of-record-cnb-uat.log</div>
+<div class="line"><span class="at">[21:31:11]</span> <span class="muted">job-finished</span> name=run of record: cnb-uat exit=<span class="good">0</span> log=.dabbler/runs/s91/driver/jobs/run-of-record-cnb-uat.log</div>
+<div class="line"><span class="at">[21:31:11]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[21:31:12]</span> <span class="muted">committing</span> subject=Session 91: Ledger models: the consult, and mock-ups</div>
+<div class="line"><span class="at">[21:31:12]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[21:31:16]</span> <span class="muted">landed</span> commit=162d355b119b635b67f65a88648123f8d1441cad</div>
+<div class="line"><span class="at">[21:31:16]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[21:31:16]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[21:31:16]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[21:31:16]</span> <span class="muted">job-started</span> name=close pid=55200 log=.dabbler/runs/s91/driver/jobs/close.log</div>
+<div class="line"><span class="at">[21:31:20]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s91/driver/jobs/close.log</div>
+<div class="line"><span class="at">[21:31:20]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[21:31:20]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gpt-5.6-terra</td><td>openai</td><td>api</td><td><details><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** `ledger-group-lines-brief.md`’s example `cnb:group-line-positions` is finite and cannot support its own required measurement range or the chosen cumulative model unless the eventual Configurator expands it for every reachable staff position. For example, on 4-369, a group line at semitone `-33` has staff position `-30`, but the listed positions stop at `-18`; a note at `-39` must retain that passed group line under the documented rule. The brief should explicitly require generation of positions over the exportable pitch range, or define an octave-periodic predicate instead of presenting the finite list as the setting model.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Nit:** `docs/planning/ledger-models-mockups/mockup.js` has no visible semantic test; the screenshots establish that the page rendered, but do not assert model geometry. A focused test should load `kite-4-369`, call `linesFor(config, &quot;c2&quot;, -39)`, and assert that every octave-pattern line returned is styled `&quot;group&quot;` while any notation-owned gap ledger remains `&quot;ledger&quot;`; this distinguishes the selected cumulative group-line model from a fallback uniform-ledger or finite-position implementation.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>cnb-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>154s</td><td></td><td></td><td></td><td><span class="mono">node cnb/tests/run-tests.js</span></td></tr>
+<tr><td>cnb-uat</td><td>final-full</td><td><span class="good">passed</span></td><td>94s</td><td></td><td></td><td></td><td><span class="mono">npm run uat</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-cnb-uat</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-cnb-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

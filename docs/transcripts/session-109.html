@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 109 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 109 transcript</h1>
+<p class="stamp">Rendered 2026-12-23T21:18:19.439Z by dabbler-ai-router 3.46.2 at e7a00b756b69a22df7dc8fbe8e2f222529a95e45.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-23T16:06:36.085-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 109: The changelog and version 1.5.0</h3>
+<p><strong>Why.</strong> 1.5.0 is complete once session 108 lands. No release: the next session publishes.</p>
+<ol><li>Register.</li><li><code>CHANGELOG.md</code>'s &quot;1.5.0 (unreleased)&quot; gains sessions 104 to 108 and is dated; <code>package.json</code> and the page's version say 1.5.0; the README and the tutorial name nine reference notations, the stem's place, the four stem names the toolkit writes, and that every stem is drawn behind its notehead. The changelog says, for whoever reads the configs, that <code>engine.stemsBehindHeads</code> is gone and what <code>anchorsPlace</code> and <code>otherAnchors</code> are.</li></ol>
+<p><strong>Non-goals.</strong> No feature work.</p>
+<p><strong>Tests.</strong> Suites <code>cnb-unit</code> and <code>cnb-uat</code>, whole, as before a release.</p>
+<h2>Work Plan</h2>
+<p>Set the trunk to version 1.5.0 for the release the next session publishes; documentation and the version only. CHANGELOG.md's &quot;1.5.0 (unreleased)&quot; is dated 2026-12-23 and, beside its entries for the reference notations (sessions 107 and 108), gains an opening sentence, a Before you upgrade section (engine 1.13.0; every stem now behind its notehead; for whoever reads the configs, that engine.stemsBehindHeads is gone and what anchorsPlace and otherAnchors are) and sessions 104 to 106: the two stem places in a shape and the four stem names, the Stem choice, stems clipped to their noteheads, the hollow's colour and what the export writes. The product version is version.json, as in sessions 97 and 102: package.json is private dev tooling with no version field and the page shows no version, so version.json is what reads 1.5.0 and neither of those two changes. The project plan's releases line follows. The README and the tutorial already name the nine reference notations; they gain what they lack of the stem's place, the four stem names the toolkit writes and that every stem is drawn behind its notehead, and their toolkit instructions, which describe the dialog of the toolkit before 1.1.0, follow the Notehead Formatter of its 1.2.0, the release that writes the four names. No code, fixture, download or export changes; no tag or deploy.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-configurator/commit/0b3dcbdb8c2990ab738cf1c052caef2f6aa46769"><code>0b3dcbdb8c2990ab738cf1c052caef2f6aa46769</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Changelog and version</td><td><p>Date CHANGELOG.md's 1.5.0 section 2026-12-23 and add its opening, Before you upgrade, and sessions 104 to 106 beside the reference notations' entries; set version.json to 1.5.0; bring the project plan's releases line up to date.</p></td><td></td><td><code>node -e const [f,w,g]=JSON.parse(process.argv[1]);const t=require('fs').readFileSync(f,'utf8').replace(/&lt;[^&gt;]*&gt;/g,'').replace(/\s+/g,' ');const bad=[...w.filter(x=&gt;!t.includes(x)).map(x=&gt;'missing: '+x),...g.filter(x=&gt;t.includes(x)).map(x=&gt;'still there: '+x)];if(bad.length){console.error(bad.join('; '));process.exit(1)} [&quot;CHANGELOG.md&quot;,[&quot;## 1.5.0 (2026-12-23)&quot;,&quot;engine.stemsBehindHeads&quot;,&quot;anchorsPlace&quot;,&quot;otherAnchors&quot;,&quot;lilypondOtherAnchors&quot;,&quot;stem-up-middle&quot;,&quot;stem-down-middle&quot;,&quot;stem-up-side&quot;,&quot;stem-down-side&quot;,&quot;cnb:stem-place&quot;,&quot;engine.falseHollowColor&quot;,&quot;cnb:false-hollow-color&quot;,&quot;Para-3-3579&quot;],[&quot;(unreleased)&quot;]]</code><br><code>node -e if(JSON.parse(require('fs').readFileSync('version.json','utf8')).version!=='1.5.0')process.exit(1)</code><br><code>node -e const [f,w,g]=JSON.parse(process.argv[1]);const t=require('fs').readFileSync(f,'utf8').replace(/&lt;[^&gt;]*&gt;/g,'').replace(/\s+/g,' ');const bad=[...w.filter(x=&gt;!t.includes(x)).map(x=&gt;'missing: '+x),...g.filter(x=&gt;t.includes(x)).map(x=&gt;'still there: '+x)];if(bad.length){console.error(bad.join('; '));process.exit(1)} [&quot;docs/planning/project-plan.md&quot;,[&quot;1.3.0 and 1.4.0 are released&quot;,&quot;next release, 1.5.0&quot;],[]]</code></td><td>yes</td></tr>
+<tr><td>Readme</td><td><p>README: the toolkit's 1.2.0 install and Notehead Formatter with the four stem names it writes; the Stem choice under Advanced; every stem drawn behind its notehead; stemsBehindHeads among the ignored settings; the stem places in the configuration model; Current Status says 1.5.0.</p></td><td><span class="mono">README.md</span></td><td><code>node -e const [f,w,g]=JSON.parse(process.argv[1]);const t=require('fs').readFileSync(f,'utf8').replace(/&lt;[^&gt;]*&gt;/g,'').replace(/\s+/g,' ');const bad=[...w.filter(x=&gt;!t.includes(x)).map(x=&gt;'missing: '+x),...g.filter(x=&gt;t.includes(x)).map(x=&gt;'still there: '+x)];if(bad.length){console.error(bad.join('; '));process.exit(1)} [&quot;README.md&quot;,[&quot;Version 1.5.0 is the latest release&quot;,&quot;Nine reference notations&quot;,&quot;stem-up-side&quot;,&quot;stem-down-side&quot;,&quot;stem-up-middle&quot;,&quot;stem-down-middle&quot;,&quot;behind its notehead&quot;,&quot;Notehead Formatter&quot;,&quot;music_glyph_toolkit_notehead.inx&quot;,&quot;engine.stemsBehindHeads&quot;],[&quot;Version 1.4.0 is the latest&quot;,&quot;music_glyph_toolkit.inx&quot;,&quot;need engine 1.12.0&quot;]]</code></td><td>yes</td></tr>
+<tr><td>Tutorial</td><td><p>Tutorial: the toolkit's 1.2.0 install and Notehead Formatter steps, with Stems to place, the four stem names and the place the diamond uses; the Stem choice in step 5 beside the paragraph on stems behind noteheads; no older engine named.</p></td><td><span class="mono">docs/playbook/tutorial/index.html</span></td><td><code>node -e const [f,w,g]=JSON.parse(process.argv[1]);const t=require('fs').readFileSync(f,'utf8').replace(/&lt;[^&gt;]*&gt;/g,'').replace(/\s+/g,' ');const bad=[...w.filter(x=&gt;!t.includes(x)).map(x=&gt;'missing: '+x),...g.filter(x=&gt;t.includes(x)).map(x=&gt;'still there: '+x)];if(bad.length){console.error(bad.join('; '));process.exit(1)} [&quot;docs/playbook/tutorial/index.html&quot;,[&quot;Nine complete designs&quot;,&quot;stem-up-side&quot;,&quot;stem-down-side&quot;,&quot;stem-up-middle&quot;,&quot;stem-down-middle&quot;,&quot;Stems to place&quot;,&quot;behind its notehead&quot;,&quot;Durations and engine&quot;,&quot;engine 1.13.0&quot;],[&quot;music_glyph_toolkit.inx&quot;,&quot;Update SVG Canvas&quot;,&quot;engine 1.11.0&quot;]]</code><br><code>node --input-type=module -e const {tests}=await import('./cnb/tests/cnb-steps-tests.js');for(const t of tests)await t.fn();console.log(tests.length+' passed')</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[21:06:36]</span> <span class="muted">run-started</span> session=109 mode=pull</div>
+<div class="line"><span class="at">[21:06:36]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[21:07:51]</span> <span class="muted">run-resumed</span> session=109 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[21:07:51]</span> <span class="muted">answer-taken</span> seq=1 steps=3</div>
+<div class="line"><span class="at">[21:07:51]</span> <span class="muted">plan-accepted</span> steps=[&quot;changelog-and-version&quot;,&quot;readme&quot;,&quot;tutorial&quot;]</div>
+<div class="line"><span class="at">[21:07:51]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[21:07:51]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=changelog-and-version</div>
+<div class="line"><span class="at">[21:08:15]</span> <span class="muted">run-resumed</span> session=109 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[21:08:15]</span> <span class="muted">answer-taken</span> seq=2 step=changelog-and-version status=done notes=CHANGELOG 1.5.0 dated with Before you upgrade and sessions 104-106; version.json 1.5.0; project plan's releases line</div>
+<div class="line"><span class="at">[21:08:15]</span> <span class="muted">check-started</span> step=changelog-and-version argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const [f,w,g]=JSON.parse(process.argv[1]);const t=require('fs').readFileSync(f,'utf8').replace(/&lt;[^&gt;]*&gt;/g,'').replace(/\\s+/g,' ');const bad=[...w.filter(x=&gt;!t.includes(x)).map(x=&gt;'missing: '+x),...g.filter(x=&gt;t.includes(x)).map(x=&gt;'still there: '+x)];if(bad.length){console.error(bad.join('; '));process.exit(1)}&quot;,&quot;[\&quot;CHANGELOG.md\&quot;,[\&quot;## 1.5.0 (2026-12-23)\&quot;,\&quot;engine.stemsBehindHeads\&quot;,\&quot;anchorsPlace\&quot;,\&quot;otherAnchors\&quot;,\&quot;lilypondOtherAnchors\&quot;,\&quot;stem-up-middle\&quot;,\&quot;stem-down-middle\&quot;,\&quot;stem-up-side\&quot;,\&quot;stem-down-side\&quot;,\&quot;cnb:stem-place\&quot;,\&quot;engine.falseHollowColor\&quot;,\&quot;cnb:false-hollow-color\&quot;,\&quot;Para-3-3579\&quot;],[\&quot;(unreleased)\&quot;]]&quot;]</div>
+<div class="line"><span class="at">[21:08:16]</span> <span class="muted">check-ended</span> step=changelog-and-version argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const [f,w,g]=JSON.parse(process.argv[1]);const t=require('fs').readFileSync(f,'utf8').replace(/&lt;[^&gt;]*&gt;/g,'').replace(/\\s+/g,' ');const bad=[...w.filter(x=&gt;!t.includes(x)).map(x=&gt;'missing: '+x),...g.filter(x=&gt;t.includes(x)).map(x=&gt;'still there: '+x)];if(bad.length){console.error(bad.join('; '));process.exit(1)}&quot;,&quot;[\&quot;CHANGELOG.md\&quot;,[\&quot;## 1.5.0 (2026-12-23)\&quot;,\&quot;engine.stemsBehindHeads\&quot;,\&quot;anchorsPlace\&quot;,\&quot;otherAnchors\&quot;,\&quot;lilypondOtherAnchors\&quot;,\&quot;stem-up-middle\&quot;,\&quot;stem-down-middle\&quot;,\&quot;stem-up-side\&quot;,\&quot;stem-down-side\&quot;,\&quot;cnb:stem-place\&quot;,\&quot;engine.falseHollowColor\&quot;,\&quot;cnb:false-hollow-color\&quot;,\&quot;Para-3-3579\&quot;],[\&quot;(unreleased)\&quot;]]&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[21:08:16]</span> <span class="muted">check-started</span> step=changelog-and-version argv=[&quot;node&quot;,&quot;-e&quot;,&quot;if(JSON.parse(require('fs').readFileSync('version.json','utf8')).version!=='1.5.0')process.exit(1)&quot;]</div>
+<div class="line"><span class="at">[21:08:17]</span> <span class="muted">check-ended</span> step=changelog-and-version argv=[&quot;node&quot;,&quot;-e&quot;,&quot;if(JSON.parse(require('fs').readFileSync('version.json','utf8')).version!=='1.5.0')process.exit(1)&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[21:08:17]</span> <span class="muted">check-started</span> step=changelog-and-version argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const [f,w,g]=JSON.parse(process.argv[1]);const t=require('fs').readFileSync(f,'utf8').replace(/&lt;[^&gt;]*&gt;/g,'').replace(/\\s+/g,' ');const bad=[...w.filter(x=&gt;!t.includes(x)).map(x=&gt;'missing: '+x),...g.filter(x=&gt;t.includes(x)).map(x=&gt;'still there: '+x)];if(bad.length){console.error(bad.join('; '));process.exit(1)}&quot;,&quot;[\&quot;docs/planning/project-plan.md\&quot;,[\&quot;1.3.0 and 1.4.0 are released\&quot;,\&quot;next release, 1.5.0\&quot;],[]]&quot;]</div>
+<div class="line"><span class="at">[21:08:17]</span> <span class="muted">check-ended</span> step=changelog-and-version argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const [f,w,g]=JSON.parse(process.argv[1]);const t=require('fs').readFileSync(f,'utf8').replace(/&lt;[^&gt;]*&gt;/g,'').replace(/\\s+/g,' ');const bad=[...w.filter(x=&gt;!t.includes(x)).map(x=&gt;'missing: '+x),...g.filter(x=&gt;t.includes(x)).map(x=&gt;'still there: '+x)];if(bad.length){console.error(bad.join('; '));process.exit(1)}&quot;,&quot;[\&quot;docs/planning/project-plan.md\&quot;,[\&quot;1.3.0 and 1.4.0 are released\&quot;,\&quot;next release, 1.5.0\&quot;],[]]&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[21:08:17]</span> <span class="muted">report-accepted</span> seq=2 step=changelog-and-version files=[] notes=CHANGELOG 1.5.0 dated with Before you upgrade and sessions 104-106; version.json 1.5.0; project plan's releases line</div>
+<div class="line"><span class="at">[21:08:17]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=readme</div>
+<div class="line"><span class="at">[21:08:39]</span> <span class="muted">run-resumed</span> session=109 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[21:08:39]</span> <span class="muted">answer-taken</span> seq=3 step=readme status=done notes=README: the toolkit 1.2.0's install, formatter and stem names; the Stem choice; stems behind noteheads; Current Status 1.5.0</div>
+<div class="line"><span class="at">[21:08:39]</span> <span class="muted">check-started</span> step=readme argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const [f,w,g]=JSON.parse(process.argv[1]);const t=require('fs').readFileSync(f,'utf8').replace(/&lt;[^&gt;]*&gt;/g,'').replace(/\\s+/g,' ');const bad=[...w.filter(x=&gt;!t.includes(x)).map(x=&gt;'missing: '+x),...g.filter(x=&gt;t.includes(x)).map(x=&gt;'still there: '+x)];if(bad.length){console.error(bad.join('; '));process.exit(1)}&quot;,&quot;[\&quot;README.md\&quot;,[\&quot;Version 1.5.0 is the latest release\&quot;,\&quot;Nine reference notations\&quot;,\&quot;stem-up-side\&quot;,\&quot;stem-down-side\&quot;,\&quot;stem-up-middle\&quot;,\&quot;stem-down-middle\&quot;,\&quot;behind its notehead\&quot;,\&quot;Notehead Formatter\&quot;,\&quot;music_glyph_toolkit_notehead.inx\&quot;,\&quot;engine.stemsBehindHeads\&quot;],[\&quot;Version 1.4.0 is the latest\&quot;,\&quot;music_glyph_toolkit.inx\&quot;,\&quot;need engine 1.12.0\&quot;]]&quot;]</div>
+<div class="line"><span class="at">[21:08:40]</span> <span class="muted">check-ended</span> step=readme argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const [f,w,g]=JSON.parse(process.argv[1]);const t=require('fs').readFileSync(f,'utf8').replace(/&lt;[^&gt;]*&gt;/g,'').replace(/\\s+/g,' ');const bad=[...w.filter(x=&gt;!t.includes(x)).map(x=&gt;'missing: '+x),...g.filter(x=&gt;t.includes(x)).map(x=&gt;'still there: '+x)];if(bad.length){console.error(bad.join('; '));process.exit(1)}&quot;,&quot;[\&quot;README.md\&quot;,[\&quot;Version 1.5.0 is the latest release\&quot;,\&quot;Nine reference notations\&quot;,\&quot;stem-up-side\&quot;,\&quot;stem-down-side\&quot;,\&quot;stem-up-middle\&quot;,\&quot;stem-down-middle\&quot;,\&quot;behind its notehead\&quot;,\&quot;Notehead Formatter\&quot;,\&quot;music_glyph_toolkit_notehead.inx\&quot;,\&quot;engine.stemsBehindHeads\&quot;],[\&quot;Version 1.4.0 is the latest\&quot;,\&quot;music_glyph_toolkit.inx\&quot;,\&quot;need engine 1.12.0\&quot;]]&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[21:08:40]</span> <span class="muted">report-accepted</span> seq=3 step=readme files=[&quot;README.md&quot;] notes=README: the toolkit 1.2.0's install, formatter and stem names; the Stem choice; stems behind noteheads; Current Status 1.5.0</div>
+<div class="line"><span class="at">[21:08:40]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=tutorial</div>
+<div class="line"><span class="at">[21:08:57]</span> <span class="muted">run-resumed</span> session=109 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[21:08:57]</span> <span class="muted">answer-taken</span> seq=4 step=tutorial status=done notes=Tutorial: the toolkit 1.2.0's formatter, Stems to place and the four stem names; the Stem choice in step 5</div>
+<div class="line"><span class="at">[21:08:57]</span> <span class="muted">check-started</span> step=tutorial argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const [f,w,g]=JSON.parse(process.argv[1]);const t=require('fs').readFileSync(f,'utf8').replace(/&lt;[^&gt;]*&gt;/g,'').replace(/\\s+/g,' ');const bad=[...w.filter(x=&gt;!t.includes(x)).map(x=&gt;'missing: '+x),...g.filter(x=&gt;t.includes(x)).map(x=&gt;'still there: '+x)];if(bad.length){console.error(bad.join('; '));process.exit(1)}&quot;,&quot;[\&quot;docs/playbook/tutorial/index.html\&quot;,[\&quot;Nine complete designs\&quot;,\&quot;stem-up-side\&quot;,\&quot;stem-down-side\&quot;,\&quot;stem-up-middle\&quot;,\&quot;stem-down-middle\&quot;,\&quot;Stems to place\&quot;,\&quot;behind its notehead\&quot;,\&quot;Durations and engine\&quot;,\&quot;engine 1.13.0\&quot;],[\&quot;music_glyph_toolkit.inx\&quot;,\&quot;Update SVG Canvas\&quot;,\&quot;engine 1.11.0\&quot;]]&quot;]</div>
+<div class="line"><span class="at">[21:08:58]</span> <span class="muted">check-ended</span> step=tutorial argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const [f,w,g]=JSON.parse(process.argv[1]);const t=require('fs').readFileSync(f,'utf8').replace(/&lt;[^&gt;]*&gt;/g,'').replace(/\\s+/g,' ');const bad=[...w.filter(x=&gt;!t.includes(x)).map(x=&gt;'missing: '+x),...g.filter(x=&gt;t.includes(x)).map(x=&gt;'still there: '+x)];if(bad.length){console.error(bad.join('; '));process.exit(1)}&quot;,&quot;[\&quot;docs/playbook/tutorial/index.html\&quot;,[\&quot;Nine complete designs\&quot;,\&quot;stem-up-side\&quot;,\&quot;stem-down-side\&quot;,\&quot;stem-up-middle\&quot;,\&quot;stem-down-middle\&quot;,\&quot;Stems to place\&quot;,\&quot;behind its notehead\&quot;,\&quot;Durations and engine\&quot;,\&quot;engine 1.13.0\&quot;],[\&quot;music_glyph_toolkit.inx\&quot;,\&quot;Update SVG Canvas\&quot;,\&quot;engine 1.11.0\&quot;]]&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[21:08:58]</span> <span class="muted">check-started</span> step=tutorial argv=[&quot;node&quot;,&quot;--input-type=module&quot;,&quot;-e&quot;,&quot;const {tests}=await import('./cnb/tests/cnb-steps-tests.js');for(const t of tests)await t.fn();console.log(tests.length+' passed')&quot;]</div>
+<div class="line"><span class="at">[21:08:59]</span> <span class="muted">check-ended</span> step=tutorial argv=[&quot;node&quot;,&quot;--input-type=module&quot;,&quot;-e&quot;,&quot;const {tests}=await import('./cnb/tests/cnb-steps-tests.js');for(const t of tests)await t.fn();console.log(tests.length+' passed')&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[21:08:59]</span> <span class="muted">report-accepted</span> seq=4 step=tutorial files=[&quot;docs/playbook/tutorial/index.html&quot;] notes=Tutorial: the toolkit 1.2.0's formatter, Stems to place and the four stem names; the Stem choice in step 5</div>
+<div class="line"><span class="at">[21:08:59]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[21:08:59]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[21:08:59]</span> <span class="muted">job-started</span> name=verification pid=17192 log=.dabbler/runs/s109/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[21:10:26]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s109/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[21:10:26]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[21:10:26]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[21:10:26]</span> <span class="muted">run-of-record</span> suite=cnb-unit stage=final-full why=cnb-unit declares whole_at_close command=node cnb/tests/run-tests.js</div>
+<div class="line"><span class="at">[21:10:26]</span> <span class="muted">job-started</span> name=run of record: cnb-unit pid=29476 log=.dabbler/runs/s109/driver/jobs/run-of-record-cnb-unit.log</div>
+<div class="line"><span class="at">[21:16:17]</span> <span class="muted">job-finished</span> name=run of record: cnb-unit exit=<span class="good">0</span> log=.dabbler/runs/s109/driver/jobs/run-of-record-cnb-unit.log</div>
+<div class="line"><span class="at">[21:16:17]</span> <span class="muted">run-of-record</span> suite=cnb-uat stage=final-full why=cnb-uat declares whole_at_close command=npm run uat</div>
+<div class="line"><span class="at">[21:16:17]</span> <span class="muted">job-started</span> name=run of record: cnb-uat pid=41508 log=.dabbler/runs/s109/driver/jobs/run-of-record-cnb-uat.log</div>
+<div class="line"><span class="at">[21:18:09]</span> <span class="muted">job-finished</span> name=run of record: cnb-uat exit=<span class="good">0</span> log=.dabbler/runs/s109/driver/jobs/run-of-record-cnb-uat.log</div>
+<div class="line"><span class="at">[21:18:09]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[21:18:10]</span> <span class="muted">committing</span> subject=Session 109: The changelog and version 1.5.0</div>
+<div class="line"><span class="at">[21:18:11]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[21:18:14]</span> <span class="muted">landed</span> commit=0b3dcbdb8c2990ab738cf1c052caef2f6aa46769</div>
+<div class="line"><span class="at">[21:18:14]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[21:18:14]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[21:18:14]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[21:18:14]</span> <span class="muted">job-started</span> name=close pid=23024 log=.dabbler/runs/s109/driver/jobs/close.log</div>
+<div class="line"><span class="at">[21:18:19]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s109/driver/jobs/close.log</div>
+<div class="line"><span class="at">[21:18:19]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[21:18:19]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-neon</td><td>google</td><td>api</td><td><details><summary>1 finding</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** In `docs/playbook/tutorial/index.html` (line 212, under `#drawing`), the parenthetical `(step 5)` in *&quot;and the Configurator then lets you choose the place for the whole notation (step 5)&quot;* reads as if the **Stem** control lives in step 5, whereas the control is under **Advanced › Durations and engine** (as the closing paragraph of step 5 at lines 350–353 correctly states). Changing it to `(see step 5)` or `(under Advanced › Durations and engine, noted in step 5)` would remove the ambiguity.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>cnb-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>350s</td><td></td><td></td><td></td><td><span class="mono">node cnb/tests/run-tests.js</span></td></tr>
+<tr><td>cnb-uat</td><td>final-full</td><td><span class="good">passed</span></td><td>111s</td><td></td><td></td><td></td><td><span class="mono">npm run uat</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-cnb-uat</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-cnb-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
