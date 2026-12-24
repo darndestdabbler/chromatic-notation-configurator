@@ -124,8 +124,9 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 110 | Release 1.5.0 (release: 1.5.0) | yes | 2026-12-23 |
 | 111 | Heads that just touch, in one column, reach LilyPond | no | 2026-12-24 |
 | 112 | A sheet and Joy to the World for each of the nine reference notations | no | 2026-12-24 |
-| 113 | The changelog and version 1.6.0 | — | not declared |
-| 114 | Release 1.6.0 (release: 1.6.0) | — | not declared |
+| 113 | Oval-3-369 takes the pitch point | no | 2026-12-24 |
+| 114 | The changelog and version 1.6.0 | — | not declared |
+| 115 | Release 1.6.0 (release: 1.6.0) | — | not declared |
 
 ### Session 2 — Consumer rethread (P3)
 
@@ -1124,3 +1125,9 @@ Engrave a sheet for each of the nine reference notations: a chromatic scale over
 **Amended after acceptance:**
 
 - 2026-12-24 — step 'index': its files: The operator, reviewing the pictures, asked that renaming Kite's notation label be planned for a later session (claude-code (anthropic, claude-opus-5-6))
+
+### Session 113 — Oval-3-369 takes the pitch point
+
+**Releasable: no.**
+
+Give Oval-3-369 the operator's pitch point: both its shapes take the reference point Oval-3-48's have, half a semitone above the head's centre, so F and G sharp sit exactly in the spaces. Its export baseline, its entries in lines-beyond-the-staff.json and the tests that pin its placement follow. missingDefaults in engrave-reference-sheets.mjs also names a reference notation whose heads are 3 semitones tall and lack the pitch point. pitch-point.md, the README, the changelog's 1.6.0 and the index of the engraved notations say the rule holds for every notation with heads 3 semitones tall. Oval-3-369's four pieces are engraved again at both stem places and the operator reviews them; the other notations' pictures stay as approved. No other notation, head drawing or size, gap ledger or engine change, and no release.

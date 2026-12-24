@@ -1614,7 +1614,7 @@ export const tests = [
   // each repeating from C, and how far its repeated heads overlap.
   ...[
     ["oval-4-369", "Oval-4-369", [3, 6, 9], 4.2533, 1, 0, FOUR_COLOURS, ["split", "backslash"], 1 / 3],
-    ["oval-3-369", "Oval-3-369", [3, 6, 9], 3.19, 450.056 / 319, 0, FOUR_COLOURS, ["split", "backslash"], 1 / 3],
+    ["oval-3-369", "Oval-3-369", [3, 6, 9], 3.19, 450.056 / 319, -50, FOUR_COLOURS, ["split", "backslash"], 1 / 3],
     ["oval-2-3579", "Oval-2-3579", [3, 5, 7, 9], 2.1267, 450.056 / 319, 0, FOUR_COLOURS, ["split", "backslash"], 1 / 3],
     ["oval-3-3579", "Oval-3-3579", [3, 5, 7, 9], 3.19, 1, -50, FOUR_COLOURS, ["split", "backslash"], 1 / 3],
     ["oval-3-48", "Oval-3-48", [4, 8], 3.19, 450.056 / 319, -50, FOUR_COLOURS, ["split", "backslash"], 1 / 3],

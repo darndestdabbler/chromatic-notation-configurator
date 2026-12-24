@@ -18,7 +18,9 @@ notations have them, and at the side.
 
 All but Kite 4-369 have four colours by three fills, so each of the twelve
 pitch classes has its own look. A minim is two heads and a semibreve four.
-What else they share is in the
+Heads 3 semitones tall, on Oval-3-369, Oval-3-3579, Oval-3-48 and Para-3-3579,
+sit on their pitch half a semitone above their centre, their
+[pitch point](../planning/pitch-point.md). What else the nine share is in the
 [project's README](../../README.md#a-worked-example-checked-in).
 
 To engrave them again, with LilyPond on `PATH` and the engine (1.14.0 or
@@ -26,6 +28,12 @@ later) beside this repository or at `CNB_ENGINE_DIR`:
 
 ```
 node cnb/fixtures/engrave-reference-sheets.mjs
+```
+
+To engrave one alone, name it:
+
+```
+node cnb/fixtures/engrave-reference-sheets.mjs oval-3-369
 ```
 
 ## Oval-4-369

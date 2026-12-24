@@ -33,9 +33,14 @@ operator's judgment of what reads better, from drawing it; the reference
 drawing shows the contrast, the 4-semitone heads of 4-369 centred, the
 3-semitone heads of 3-48 and 3-3579 moved.
 
-It applies to the notations whose noteheads are 3 semitones tall: **3-48**
-(Oval-3-48), **3-3579** (Oval-3-3579), and **3-35**, which has extra
-internal ledgers.
+It holds for every notation whose heads are 3 semitones tall. Among the
+reference notations those are **3-369** (Oval-3-369), **3-3579**
+(Oval-3-3579 and Para-3-3579) and **3-48** (Oval-3-48); **3-35**, which has
+extra internal ledgers, is another. Oval-3-369 was added centred on its pitch
+in session 107, with no reason recorded, and took its pitch point in session
+113: F and G♯ then sit exactly in the spaces between its lines.
+`cnb/fixtures/engrave-reference-sheets.mjs` refuses a reference notation with
+heads 3 semitones tall and no pitch point.
 
 ## The term
 
@@ -56,8 +61,8 @@ No engine work is needed: a shape's **reference point**
 on the pitch, in the preview and in the export (LY spec §4.1e, session 60).
 For the 3-semitone ovals the point is half a semitone above the head's
 centre. The notehead panel picks it on the enlarged shape (Pick the point
-that sits on the pitch), and the Oval-3-3579 and Oval-3-48 fixtures carry
-it. The [Oval-4-3579 investigation](oval-4-3579-investigation.md) records
+that sits on the pitch), and the Oval-3-369, Oval-3-3579, Oval-3-48 and
+Para-3-3579 fixtures carry it. The [Oval-4-3579 investigation](oval-4-3579-investigation.md) records
 how the operator's drawings introduced it (its decision 1).
 
 ## Why it bears on the lines beyond the staff

@@ -585,9 +585,11 @@ They share the rest, but for the differences named:
 - **The dozenal clef**, a key signature of real noteheads in seventh chords,
   and a time signature an octave high with its bottom on the lowest line.
 
-On Oval-3-3579, Oval-3-48 and Para-3-3579 the pitch sits half a semitone above
-the head's centre: the operator's [pitch point](docs/planning/pitch-point.md),
-which a staff line then crosses at about 1/3 or 2/3 of the head's height.
+On Oval-3-369, Oval-3-3579, Oval-3-48 and Para-3-3579 the pitch sits half a
+semitone above the head's centre: the operator's
+[pitch point](docs/planning/pitch-point.md), for every notation whose heads are
+3 semitones tall. A staff line then crosses the head at about 1/3 or 2/3 of its
+height.
 
 In a chord, two heads a minor third apart or more engrave in one column, and
 closer ones side by side; on Oval-2-3579, a whole tone or more. Heads that far

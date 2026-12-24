@@ -960,7 +960,7 @@ export const tests = [
   // noteheads sit on a pitch point above their centre (LY spec §4.1e).
   ...[
     ["oval-4-369", "-6 -4 -2 2 4 6", ["()", "()", "()", "()", "()"], -3, [-9, -6, -3], false],
-    ["oval-3-369", "-6 -4 -2 2 4 6", ["()", "(0)", "(0)", "(0)", "()"], -3, [-9, -6, -3], false],
+    ["oval-3-369", "-6 -4 -2 2 4 6", ["()", "(0)", "(0)", "(0)", "()"], -3, [-9, -6, -3], true],
     ["oval-2-3579", "-9 -7 -5 -3 3 5 7 9", ["()", "(0)", "(0)", "(0)", "()"], -3, [-9, -7, -5, -3], false],
     ["oval-3-3579", "-9 -7 -5 -3 3 5 7 9", ["()", "()", "(-1)", "(1)", "()"], -3, [-9, -7, -5, -3], true],
     ["oval-3-48", "-4 -2 2 4", ["()", "(0)", "(0)", "(0)", "(0)"], -2, [-8, -4], true],
@@ -3410,6 +3410,14 @@ export const tests = [
         const config = load("oval-4-369");
         lose(config);
         eq(missingDefaults(SHEETS[0], config).join("; "), what);
+      }
+      // The pitch point is a default of heads 3 semitones tall alone (session 113).
+      const three = SHEETS.find(n => n.id === "oval-3-369");
+      const pitchPoint = "the pitch point half a semitone above its heads' centre";
+      for (const lose of [s => delete s.reference, s => { s.reference.y = 50; }]) {
+        const config = load(three.id);
+        lose(config.shapes["oval-3-split"]);
+        eq(missingDefaults(three, config).join("; "), pitchPoint);
       }
     }},
 

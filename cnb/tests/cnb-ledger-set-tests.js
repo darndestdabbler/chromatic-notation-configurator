@@ -488,9 +488,9 @@ export const tests = [
 
   // ── The staff extensions (session 94, lines-beyond-the-staff design §1) ──
 
-  { name: "nominalHead: −2 to 2 on Kite 4-369; half its height either way on each oval, half a semitone lower on Oval-3-3579 and Oval-3-48 (their pitch point above the centre); −2 to 2 on Heart-4-369 and −2 to 1 on Para-3-3579", fn: () => {
+  { name: "nominalHead: −2 to 2 on Kite 4-369; half its height either way on each oval, half a semitone lower on Oval-3-369, Oval-3-3579 and Oval-3-48 (their pitch point above the centre); −2 to 2 on Heart-4-369 and −2 to 1 on Para-3-3579", fn: () => {
       for (const [fixture, bottom, top] of [
-        ["kite-4-369", -2, 2], ["oval-4-369", -2.1267, 2.1267], ["oval-3-369", -1.595, 1.595], ["oval-2-3579", -1.0634, 1.0634],
+        ["kite-4-369", -2, 2], ["oval-4-369", -2.1267, 2.1267], ["oval-3-369", -2.095, 1.095], ["oval-2-3579", -1.0634, 1.0634],
         ["oval-3-3579", -2.095, 1.095], ["oval-3-48", -2.095, 1.095], ["oval-4-48", -2.1267, 2.1267],
         ["heart-4-369", -2, 2], ["para-3-3579", -2, 1],
       ]) {
@@ -555,6 +555,14 @@ export const tests = [
         eqArr(CNBLedgerSet.lines(def, s).continued, byDefault, `C at ${s}: the next group by default`);
         eqArr(CNBLedgerSet.lines(wait, s).continued, waiting, `C at ${s}: waits`);
       }
+    }},
+
+  { name: "lines: Oval-3-369's B below the staff reaches the next group, its head reaching 2 semitones below its pitch; C, on its ledger, waits (session 113)", fn: () => {
+      const cfg = extended("oval-3-369");
+      for (const [semi, continued] of [[0, []], [-1, [-9, -6, -3]], [-12, [-9, -6, -3]], [-13, [-21, -18, -15, -9, -6, -3]]]) {
+        eqArr(CNBLedgerSet.lines(cfg, semi).continued, continued, `semitone ${semi}`);
+      }
+      eqArr(CNBLedgerSet.lines(cfg, -1).gapLedgers, [0], "B keeps C's ledger");
     }},
 
   { name: "lines: gapLedgersHold false lets Oval-3-48's B to D take the group beside their C ledger, and Oval-3-3579's C and C♯", fn: () => {

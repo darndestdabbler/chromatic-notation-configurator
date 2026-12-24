@@ -14,7 +14,9 @@
  * CNB_ENGINE_DIR says where it is).
  *
  * Usage:
- *   node cnb/fixtures/engrave-reference-sheets.mjs
+ *   node cnb/fixtures/engrave-reference-sheets.mjs [id …]
+ *
+ * With ids (oval-3-369, say) it engraves those notations alone.
  */
 
 import { execFile } from "node:child_process";
@@ -58,6 +60,9 @@ export function missingDefaults(notation, config) {
   // With three fills the head's two hollows are two shapes; Kite has one hollow on two.
   const fill = h => (h.hollow ? (fills === 3 ? h.shape : "hollow") : "solid");
   const cycle = heads.slice(0, fills).map(fill);
+  // A head 3 semitones tall sits on its pitch half a semitone above its centre (docs/planning/pitch-point.md).
+  const onPitchPoint = ({ semitoneHeight, naturalHeight, reference }) => Math.round(semitoneHeight) !== 3 ||
+    Math.abs((reference?.y ?? 0) * semitoneHeight / naturalHeight + 0.5) < 1e-3;
   const checks = {
     "longer notes as repeated heads": durations.representationMode === "repeat",
     [`repeated heads overlapping by ${Math.round(overlap * 100)}%`]: Math.abs(durations.repeatOverlap - overlap) < 1e-3,
@@ -69,6 +74,7 @@ export function missingDefaults(notation, config) {
     "its gap ledgers": JSON.stringify(config.ledgers.templates.map(t => [t.semiWithinOctave, t.triggerPCs])) === JSON.stringify(ledgers),
     [`${colours.length} colours`]: heads.every((h, pc) => (h.color || "#000000").toLowerCase() === colours[pc % colours.length]),
     [`${fills} fills`]: new Set(cycle).size === fills && cycle[0] === "solid" && heads.every((h, pc) => fill(h) === cycle[pc % fills]),
+    "the pitch point half a semitone above its heads' centre": heads.every(h => onPitchPoint(config.shapes[h.shape])),
     "false hollows in the page's colour": engine.falseHollow && engine.falseHollowColor.toLowerCase() === "#ffffff",
     "stems for both places": !!CNBConfig.stemChoice(config)?.place,
     "a time signature an octave tall on the lowest line": timeSignature.sizeSemis === 12 &&
@@ -179,7 +185,9 @@ async function engrave(engine, { id }, piece, place) {
   }
 }
 
-async function main() {
+async function main(ids) {
+  const unknown = ids.filter(id => !NOTATIONS.some(n => n.id === id));
+  if (unknown.length) throw new Error(`no such notation: ${unknown.join(", ")}`);
   const lacking = NOTATIONS.flatMap(n => {
     const config = JSON.parse(readFileSync(join(here, `${n.id}-config.json`), "utf8"));
     return missingDefaults(n, config).map(what => `${n.name} lacks ${what}`);
@@ -193,7 +201,8 @@ async function main() {
   const [major, minor] = version.split(".").map(Number);
   if (major < 1 || (major === 1 && minor < 14)) throw new Error(`the engine at ${engine.dir} is ${version}; 1.14.0 or later is needed`);
 
-  const jobs = NOTATIONS.flatMap(n => ["sheet", "joy-to-the-world"].flatMap(piece =>
+  const chosen = NOTATIONS.filter(n => !ids.length || ids.includes(n.id));
+  const jobs = chosen.flatMap(n => ["sheet", "joy-to-the-world"].flatMap(piece =>
     ["middle", "side"].map(place => () => engrave(engine, n, piece, place))));
   // Six at a time: Ghostscript now and then fails when many run at once.
   await Promise.all(Array.from({ length: 6 }, async () => {
@@ -202,5 +211,5 @@ async function main() {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  main().catch(error => { console.error(error.message); process.exit(1); });
+  main(process.argv.slice(2)).catch(error => { console.error(error.message); process.exit(1); });
 }

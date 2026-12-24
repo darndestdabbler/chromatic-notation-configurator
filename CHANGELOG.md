@@ -36,6 +36,12 @@ A chord's heads that just touch can stand in one column. A config saved in
   with Joy to the World beside it, as PDFs and pictures, with the stems at the
   middle and at the side: [`docs/reference-notations/`](docs/reference-notations/README.md).
 - **The Joy to the World scores** no longer run their footnote off the page.
+- **Oval-3-369's noteheads sit half a semitone lower**, on the
+  [pitch point](docs/planning/pitch-point.md) of every other reference notation
+  whose heads are 3 semitones tall; in 1.5.0 they were centred on their pitch.
+  F and G♯ now sit exactly in the spaces. Below the staff, B takes the next
+  group of lines, which its head now reaches. An export of the 1.5.0 config
+  keeps the old placement: load the new config and export again.
 
 ## 1.5.0 (2026-12-23)
 
