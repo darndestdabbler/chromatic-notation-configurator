@@ -121,7 +121,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 107 | The six oval reference notations on the new notehead | no | 2026-12-23 |
 | 108 | Kite with both stem places, Heart-4-369 and Para-3-3579 | no | 2026-12-23 |
 | 109 | The changelog and version 1.5.0 | no | 2026-12-23 |
-| 110 | Release 1.5.0 (release: 1.5.0) | — | not declared |
+| 110 | Release 1.5.0 (release: 1.5.0) | yes | 2026-12-23 |
 
 ### Session 2 — Consumer rethread (P3)
 
@@ -1090,3 +1090,9 @@ Give Kite 4-369 its side stems and add Heart-4-369 and Para-3-3579, making nine 
 **Releasable: no.**
 
 Set the trunk to version 1.5.0 for the release the next session publishes; documentation and the version only. CHANGELOG.md's "1.5.0 (unreleased)" is dated 2026-12-23 and, beside its entries for the reference notations (sessions 107 and 108), gains an opening sentence, a Before you upgrade section (engine 1.13.0; every stem now behind its notehead; for whoever reads the configs, that engine.stemsBehindHeads is gone and what anchorsPlace and otherAnchors are) and sessions 104 to 106: the two stem places in a shape and the four stem names, the Stem choice, stems clipped to their noteheads, the hollow's colour and what the export writes. The product version is version.json, as in sessions 97 and 102: package.json is private dev tooling with no version field and the page shows no version, so version.json is what reads 1.5.0 and neither of those two changes. The project plan's releases line follows. The README and the tutorial already name the nine reference notations; they gain what they lack of the stem's place, the four stem names the toolkit writes and that every stem is drawn behind its notehead, and their toolkit instructions, which describe the dialog of the toolkit before 1.1.0, follow the Notehead Formatter of its 1.2.0, the release that writes the four names. No code, fixture, download or export changes; no tag or deploy.
+
+### Session 110 — Release 1.5.0 (release: 1.5.0)
+
+**Releasable: yes.**
+
+Release 1.5.0: the framework packs and publishes what is on the trunk.
