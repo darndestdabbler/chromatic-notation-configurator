@@ -4075,7 +4075,49 @@ defaults the Why lists; with the engine, each sheet compiles at both
 places without a warning. The pictures are not pinned by hash: LilyPond
 dates its PDFs. Suite `cnb-unit`, whole.
 
-### Session 113: The changelog and version 1.6.0
+### Session 113: Oval-3-369 takes the pitch point
+
+**Why.** The operator, 2026-12-24, reviewing session 112's sheets: the
+heads of Oval-3-369 that should sit exactly in the spaces do not. The rule
+was settled in session 92 (`docs/planning/pitch-point.md`, 2026-12-12): a
+head 3 semitones tall sits on its pitch half a semitone above its centre, so
+that a line crosses it at 1/3 or 2/3 of its height. Oval-3-3579, Oval-3-48
+and Para-3-3579 have it. Session 107 added Oval-3-369 without it, centred on
+its pitch, and recorded no reason; session 112's check of the defaults did
+not look for it. Placed first so that 1.6.0 does not ship the misplaced
+heads. No release.
+
+1. Register.
+2. **The config.** Both shapes of `cnb/fixtures/oval-3-369-config.json`
+   take the reference point Oval-3-48's have, half a semitone above the
+   centre. F and G♯ then sit exactly in the spaces.
+3. **What follows from it.** Its export baseline, by
+   `cnb/fixtures/export-config.mjs`, and its entries in
+   `cnb/fixtures/lines-beyond-the-staff.json`, by its script, and any hash
+   the tests pin; the report says which notes' continued lines changed.
+   Its gap ledgers stay as they are, unless a note can no longer be told
+   from its neighbour, which goes to the operator.
+4. **The check.** `missingDefaults` in
+   `cnb/fixtures/engrave-reference-sheets.mjs` also names a reference
+   notation whose heads are 3 semitones tall and lack the pitch point, so
+   the script and the tests refuse it.
+5. **The words.** `pitch-point.md` names 3-369 and Para-3-3579 among the
+   notations it applies to, and says the rule holds for every notation with
+   heads 3 semitones tall; the README's sentence on the pitch point, the
+   changelog's 1.6.0 and `docs/reference-notations/README.md` follow.
+6. **The pictures.** `engrave-reference-sheets.mjs` engraves Oval-3-369's
+   four pieces again and the operator reviews them. The other notations'
+   pictures stay as approved.
+
+**Non-goals.** No change to another notation, to the head's drawing or size,
+or to the engine.
+
+**Tests.** `cnb-lilypond-tests.js` (the baseline, the round trips, the
+defaults, one of them a config whose pitch point is lost),
+`cnb-ledger-set-tests.js` and the fixture test, `cnb-card-tests.js`,
+`cnb-config-tests.js`; suites `cnb-unit` and `cnb-uat`, whole.
+
+### Session 114: The changelog and version 1.6.0
 
 **Why.** 1.6.0 is session 111's setting and the nine notations' chords,
 with session 112's sheets beside them; the Trainer builds its packs from
@@ -4092,7 +4134,7 @@ config breaks. The published schemas, proposed for 1.6.0 until
 
 **Tests.** Suites `cnb-unit` and `cnb-uat`, whole, as before a release.
 
-### Session 114: Release 1.6.0 (release: 1.6.0)
+### Session 115: Release 1.6.0 (release: 1.6.0)
 
 The framework packs and publishes what is on the trunk.
 
