@@ -3926,7 +3926,59 @@ and 88, 2026-12-06), and 1.3.0 goes to the lines beyond the staff (operator,
 here, moved before 1.1.0 in session 42 (operator). The session is numbered
 when it is scheduled.
 
-### Session 111: A sheet and Joy to the World for each of the nine reference notations
+### Session 111: Heads that just touch, in one column, reach LilyPond
+
+**Why.** A notation's heads are sized so that two its own interval apart
+just touch, and a chord of that interval should stack them in one column;
+on engine 1.13.0 it does on Oval-4-369 and Oval-3-3579 only (*Heads that
+just touch, in one column*, below, found in session 107). The engine's
+session 56 fixes both causes, released as engine 1.14.0 by its session 57:
+an exported `cnb:collision-threshold` takes effect, and
+`cnb:collision-semitones` compares the heads' pitches in semitones. This
+session exports the new setting and gives each of the nine its interval,
+so that session 112's sheets show their thirds as they should be
+(operator, 2026-12-24). Waits for engine 1.14.0 and reads its handoff
+(`docs/session-sets/056-heads-that-touch/configurator-handoff.md` in the
+engine repository) before anything else: if the engine's session stopped
+without the setting, this session stops too and says so. Part of
+**1.6.0**.
+
+1. Register.
+2. **The setting** (`cnb-config.js`): `engine.collisionSemis`, `null` by
+   default, or a number above 0: heads in a chord that many semitones
+   apart or more (axis units under a pitch axis) share a column, and
+   closer ones part. `null` keeps LilyPond's comparison and
+   `engine.collisionThreshold`. Validation refuses anything else and
+   warns outside 1 to 6. The common properties editor shows it beside the
+   collision threshold, in a designer's words, with a note that the
+   threshold is not used while it is set.
+3. **The export** (`cnb-lilypond.js`, LY spec 1.3.33): among the engine
+   settings, `#(set! cnb:collision-semitones N)` when it is a number,
+   nothing when `null`. The header's engine line names 1.14.0. The
+   preview draws no chord of close notes, so it draws nothing new.
+4. **The nine fixtures** take their own interval: 4 for Oval-4-369,
+   Oval-4-48, Kite 4-369 and Heart-4-369, 3 for Oval-3-369, Oval-3-3579,
+   Oval-3-48 and Para-3-3579, 2 for Oval-2-3579; Kite's and Heart's are
+   settled by looking at a chord of each engraved. Their baselines are
+   regenerated, every other baseline changing by the header's line alone,
+   and the report says so.
+5. An engine round trip, through `cnb/tests/engine-probe.js`, on the
+   nine: chords a semitone, a whole tone, a minor third and a major third
+   apart, stem up and down; at the notation's interval and wider the
+   heads share a column, closer they part, within 0.001 staff spaces of
+   one column; and at magnifications 1, 7/4 and 5/2.
+6. The LY spec, the architecture plan's §4.10 and §9, the README and
+   `CHANGELOG.md`'s "1.6.0 (unreleased)". The item below is struck as
+   done.
+
+**Non-goals.** No chord in the preview's cards or passages. No change to
+how far a parted head moves. No sheets (session 112).
+
+**Tests.** `cnb-config-tests.js`, `cnb-lilypond-tests.js` (the setting,
+the baselines, the round trip), `cnb-common-props-editor-tests.js`; suites
+`cnb-unit` and `cnb-uat`, whole.
+
+### Session 112: A sheet and Joy to the World for each of the nine reference notations
 
 **Why.** The operator, 2026-12-24: each reference notation should have a
 picture of itself to show, as the Trainer's mock-ups of 2026-12-21 did,
@@ -3934,28 +3986,46 @@ only more polished: a chromatic scale, then major and minor thirds, and
 Joy to the World beside it. Sessions 107 and 108 engraved each notation's
 score and looked at it, and kept no picture. The sheets are engraved, not
 drawn by the preview, so they show what a designer who exports a notation
-prints. No release: the session adds documents and the script that makes
+prints. Each is engraved from its notation's checked-in export and
+nothing else, so it carries the defaults the operator settled for the
+nine in sessions 107 and 108, and the session checks each one is there
+before it engraves: minims and longer as repeated heads (double heads
+for a minim, four for a semibreve) overlapping by 33%, Para's by about
+10%; a key signature of real noteheads in seventh chords; the dozenal
+clef; beyond the staff, the next staff-line group continued in place of
+ledger lines; gap ledgers only where notes could not be told apart
+without them, none on the 4-369 staffs; the four colours by three fills
+(Kite its three colours and two fills), false hollows in the page's
+colour; every stem behind its notehead; the time signature an octave
+tall with its bottom on the lowest line of the lower staff-line group;
+and, from session 111, heads the notation's own interval apart in one
+column. No release: the session adds documents and the script that makes
 them, and changes no config, export or module.
 
 1. Register.
 2. **The sheet's score.** `cnb/fixtures/sheet-<id>.ly` for the nine, each
    including its notation's checked-in `<id>-export-baseline.ly`, as the
    Joy to the World scores do, and written by one script from one
-   template, so the nine differ only in the include and the title. Under
-   the notation's label, in rows with a short caption each:
+   template, so the nine differ only in the include and the title. The
+   template sets nothing the export sets: no clef, ledger, stem, hollow
+   or duration setting of its own. Under the notation's label, in rows
+   with a short caption each:
    - the chromatic scale, C to C over two octaves, up and down, in
      crotchets, the pitches the cards draw (engine semitones 0 to 24);
-   - minor thirds as chords, on every semitone from C up an octave;
+   - the chromatic scale up one octave in minims, then in semibreves,
+     so the repeated heads show on every pitch class;
+   - minor thirds as chords, on every semitone from C up an octave, in
+     crotchets, then in minims;
    - major thirds as chords, likewise;
    - minor thirds, then major thirds, as melodic steps, each a beamed
      pair of eighths, up from every semitone of the octave.
    The sheet opens with the notation's clef, its key signature for C and
    its time signature, as its export gives them. Sharps spell the black
-   keys, as the cards' labels do. Whether a row of minims and semibreves
-   belongs on it is settled with the operator at step 5, not added first.
+   keys, as the cards' labels do. A sheet is one page where it fits and
+   two where it does not, never with a row split.
 3. **The script.** `cnb/fixtures/engrave-reference-sheets.mjs` writes the
    nine `sheet-<id>.ly`, then engraves each sheet and each
-   `joy-to-the-world-<id>.ly` on the engine (`CNB_ENGINE_DIR`, 1.13.0 or
+   `joy-to-the-world-<id>.ly` on the engine (`CNB_ENGINE_DIR`, 1.14.0 or
    later) at both stem places, the side by the export's one
    `cnb:stem-place` line changed in a copy, never in the baseline. It
    writes, for each notation, a PDF and a PNG at 300 dpi of each piece at
@@ -3963,7 +4033,8 @@ them, and changes no config, export or module.
    `sheet-middle`, `sheet-side`, `joy-to-the-world-middle`,
    `joy-to-the-world-side`. Kite 4-369, Heart-4-369 and Para-3-3579 are
    engraved as the ovals are. It stops, naming what is missing, without
-   LilyPond or the engine. Polish is the page's: one page a sheet, margins
+   LilyPond or the engine, or when a config lacks one of the defaults
+   above. Polish is the page's: margins
    and system spacing set so no row is crowded or split, the title and
    captions in one face, nothing of the round trips' test ids on the page.
 4. **The index.** `docs/reference-notations/README.md` lists the nine in
@@ -3976,22 +4047,51 @@ them, and changes no config, export or module.
    What the review changes in the template or the page is made here and
    every picture engraved again; what it finds wrong in a config or the
    engine is written into this plan as work of its own, not fixed here.
-   Known before the review (*Heads that just touch, in one column*,
-   below): a chord of a notation's own interval stacks in one column on
-   Oval-4-369 and Oval-3-3579 only, so the thirds' rows on the others show
-   the heads parted, as the engine engraves them today.
+   On every sheet a chord of the notation's own interval and wider is one
+   column, and a closer one parts: on a notation whose interval is a
+   major third, the minor thirds' row shows the heads parted, which is
+   right.
 
 **Non-goals.** No change to a config, an export baseline, a Joy to the
 World score's notes or the engine. No sheet drawn by the preview. No
 pictures on the published site or in the tutorial (a later session, once
 the operator has the sheets as they should be). No gallery notation beyond
-the nine. No fix for the heads that part in a chord.
+the nine. No breves.
 
 **Tests.** `cnb-lilypond-tests.js`: each checked-in `sheet-<id>.ly` is
 what the script's template writes for its notation, includes that
-notation's baseline, and holds the pitches step 2 names; with the engine,
-each sheet compiles at both places without a warning. The pictures are
-not pinned by hash: LilyPond dates its PDFs. Suite `cnb-unit`, whole.
+notation's baseline, sets none of the export's settings, and holds the
+pitches and durations step 2 names; each of the nine configs has the
+defaults the Why lists; with the engine, each sheet compiles at both
+places without a warning. The pictures are not pinned by hash: LilyPond
+dates its PDFs. Suite `cnb-unit`, whole.
+
+### Session 113: The changelog and version 1.6.0
+
+**Why.** 1.6.0 is session 111's setting and the nine notations' chords,
+with session 112's sheets beside them; the Trainer builds its packs from
+the nine. Proposed as 1.6.0, a minor version: one setting is new and no
+config breaks. The published schemas, proposed for 1.6.0 until
+2026-12-24, follow in 1.7.0. No release: the next session publishes.
+
+1. Register.
+2. `CHANGELOG.md`'s "1.6.0 (unreleased)" is dated and says that an export
+   now needs engine 1.14.0; `version.json` and the page's version say
+   1.6.0; the README names the sheets.
+
+**Non-goals.** No feature work.
+
+**Tests.** Suites `cnb-unit` and `cnb-uat`, whole, as before a release.
+
+### Session 114: Release 1.6.0 (release: 1.6.0)
+
+The framework packs and publishes what is on the trunk.
+
+---
+
+## Toward 1.7.0
+
+The published schemas, below, proposed as 1.7.0, a minor version.
 
 ### Published schemas and partial configs
 
@@ -4017,7 +4117,8 @@ have an AI write that part and import it (operator, 2026-11-08).
 
 ### Heads that just touch, in one column
 
-*(Found in session 107; engine work first.)* An oval notation's heads just
+*(Found in session 107; engine work first. Scheduled 2026-12-24: the
+engine's sessions 56 and 57, then session 111 here.)* An oval notation's heads just
 touch at its own interval, and a chord should stack them in one column. It
 does on Oval-4-369 and Oval-3-3579 only. Two causes, both measured on engine
 1.13.0:
