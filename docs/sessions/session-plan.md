@@ -3926,6 +3926,73 @@ and 88, 2026-12-06), and 1.3.0 goes to the lines beyond the staff (operator,
 here, moved before 1.1.0 in session 42 (operator). The session is numbered
 when it is scheduled.
 
+### Session 111: A sheet and Joy to the World for each of the nine reference notations
+
+**Why.** The operator, 2026-12-24: each reference notation should have a
+picture of itself to show, as the Trainer's mock-ups of 2026-12-21 did,
+only more polished: a chromatic scale, then major and minor thirds, and
+Joy to the World beside it. Sessions 107 and 108 engraved each notation's
+score and looked at it, and kept no picture. The sheets are engraved, not
+drawn by the preview, so they show what a designer who exports a notation
+prints. No release: the session adds documents and the script that makes
+them, and changes no config, export or module.
+
+1. Register.
+2. **The sheet's score.** `cnb/fixtures/sheet-<id>.ly` for the nine, each
+   including its notation's checked-in `<id>-export-baseline.ly`, as the
+   Joy to the World scores do, and written by one script from one
+   template, so the nine differ only in the include and the title. Under
+   the notation's label, in rows with a short caption each:
+   - the chromatic scale, C to C over two octaves, up and down, in
+     crotchets, the pitches the cards draw (engine semitones 0 to 24);
+   - minor thirds as chords, on every semitone from C up an octave;
+   - major thirds as chords, likewise;
+   - minor thirds, then major thirds, as melodic steps, each a beamed
+     pair of eighths, up from every semitone of the octave.
+   The sheet opens with the notation's clef, its key signature for C and
+   its time signature, as its export gives them. Sharps spell the black
+   keys, as the cards' labels do. Whether a row of minims and semibreves
+   belongs on it is settled with the operator at step 5, not added first.
+3. **The script.** `cnb/fixtures/engrave-reference-sheets.mjs` writes the
+   nine `sheet-<id>.ly`, then engraves each sheet and each
+   `joy-to-the-world-<id>.ly` on the engine (`CNB_ENGINE_DIR`, 1.13.0 or
+   later) at both stem places, the side by the export's one
+   `cnb:stem-place` line changed in a copy, never in the baseline. It
+   writes, for each notation, a PDF and a PNG at 300 dpi of each piece at
+   each place into `docs/reference-notations/<id>/`:
+   `sheet-middle`, `sheet-side`, `joy-to-the-world-middle`,
+   `joy-to-the-world-side`. Kite 4-369, Heart-4-369 and Para-3-3579 are
+   engraved as the ovals are. It stops, naming what is missing, without
+   LilyPond or the engine. Polish is the page's: one page a sheet, margins
+   and system spacing set so no row is crowded or split, the title and
+   captions in one face, nothing of the round trips' test ids on the page.
+4. **The index.** `docs/reference-notations/README.md` lists the nine in
+   the reference order (Oval-4-369, Oval-3-369, Oval-2-3579, Oval-3-3579,
+   Oval-3-48, Oval-4-48, Kite 4-369, Heart-4-369, Para-3-3579), each with
+   its sheet's picture at the stem place its config uses and links to the
+   other place, the PDFs and its Joy to the World. The repository's README
+   links to it from its reference notations.
+5. **The operator reviews** the eighteen sheets and the eighteen scores.
+   What the review changes in the template or the page is made here and
+   every picture engraved again; what it finds wrong in a config or the
+   engine is written into this plan as work of its own, not fixed here.
+   Known before the review (*Heads that just touch, in one column*,
+   below): a chord of a notation's own interval stacks in one column on
+   Oval-4-369 and Oval-3-3579 only, so the thirds' rows on the others show
+   the heads parted, as the engine engraves them today.
+
+**Non-goals.** No change to a config, an export baseline, a Joy to the
+World score's notes or the engine. No sheet drawn by the preview. No
+pictures on the published site or in the tutorial (a later session, once
+the operator has the sheets as they should be). No gallery notation beyond
+the nine. No fix for the heads that part in a chord.
+
+**Tests.** `cnb-lilypond-tests.js`: each checked-in `sheet-<id>.ly` is
+what the script's template writes for its notation, includes that
+notation's baseline, and holds the pitches step 2 names; with the engine,
+each sheet compiles at both places without a warning. The pictures are
+not pinned by hash: LilyPond dates its PDFs. Suite `cnb-unit`, whole.
+
 ### Published schemas and partial configs
 
 **Why.** With a published schema for each part of a config, a designer can
