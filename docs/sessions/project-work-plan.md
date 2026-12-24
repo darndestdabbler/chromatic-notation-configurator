@@ -122,6 +122,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 108 | Kite with both stem places, Heart-4-369 and Para-3-3579 | no | 2026-12-23 |
 | 109 | The changelog and version 1.5.0 | no | 2026-12-23 |
 | 110 | Release 1.5.0 (release: 1.5.0) | yes | 2026-12-23 |
+| 111 | Session 111 | — | not declared |
 
 ### Session 2 — Consumer rethread (P3)
 
@@ -1096,3 +1097,9 @@ Set the trunk to version 1.5.0 for the release the next session publishes; docum
 **Releasable: yes.**
 
 Release 1.5.0: the framework packs and publishes what is on the trunk.
+
+### Session 111 — Session 111
+
+**Rolled back:**
+
+- 2026-12-24 — session 111 — Rollback to Start of This Session from the Work Explorer (operator)
