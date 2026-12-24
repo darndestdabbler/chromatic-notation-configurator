@@ -955,11 +955,11 @@ The same JSON config drives both the live preview and the LilyPond export.
 
 ## Current Status
 
-Version 1.5.0 is the latest release, and the site runs it. It brings
-stems for two places in one notehead, the middle and the side, with one
-choice that moves every stem in the notation; every stem drawn behind its
-notehead; and nine reference notations, which have both places. Its exports
-need engine 1.13.0.
+Version 1.6.0 is the latest release, and the site runs it. It brings a
+setting for the distance at which two heads of a chord share one column, so
+heads that just touch can stand one above the other, and
+[a sheet for each of the nine reference notations](docs/reference-notations/README.md),
+engraved with Joy to the World beside it. Its exports need engine 1.14.0.
 All rendering, export and UI modules are built and covered by the unit suite
 and the browser UAT, and engine round trips hold the engraving of the
 reference notations and the tutorial's notation to the preview. What changed

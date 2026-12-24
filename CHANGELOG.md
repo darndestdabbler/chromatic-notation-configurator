@@ -1,15 +1,16 @@
 # Changelog
 
-## 1.6.0 (unreleased)
+## 1.6.0 (2026-12-24)
 
-A chord's heads that just touch can stand in one column. A config saved in
-1.5.0 opens as before.
+A chord's heads that just touch can stand in one column, and each of the nine
+reference notations has an engraved sheet to show. A config saved in 1.5.0
+opens as before.
 
 ### Before you upgrade
 
-- **Use engine 1.14.0 or later.** Each export's header names it. An export
-  with the new setting writes `cnb:collision-semitones`; on an earlier engine
-  LilyPond stops on the unbound variable.
+- **Every export now needs engine 1.14.0 or later**, as its header says. An
+  export with the new setting writes `cnb:collision-semitones`; on an earlier
+  engine LilyPond stops on the unbound variable.
 - **A collision threshold you set now takes effect.** Until engine 1.14.0 the
   engine read `cnb:collision-threshold` before an export could set it, so
   every score was engraved at 2, whatever the config said. A config with
