@@ -118,6 +118,7 @@ export const tests = [
         defaultMagnify: "7/4",
         indent: 0,
         collisionThreshold: 2,
+        collisionSemis: null,
       }, "engine defaults");
     },
   },
@@ -255,6 +256,20 @@ export const tests = [
           s.engine[field] = bad;
           assertThrows(() => E.buildEngine(s), `${field} ${String(bad)}`);
         }
+      }
+    },
+  },
+  {
+    name: "buildEngine: collisionSemis is null or a number above 0, none reads as null, and anything else throws (session 111)",
+    fn: () => {
+      const s = defaultState();
+      for (const [given, built] of [[null, null], [undefined, null], [2.5, 2.5]]) {
+        s.engine.collisionSemis = given;
+        assert(E.buildEngine(s).collisionSemis === built, `${given} → ${built}`);
+      }
+      for (const bad of [0, -1, "3", NaN, Infinity]) {
+        s.engine.collisionSemis = bad;
+        assertThrows(() => E.buildEngine(s), `collisionSemis ${String(bad)}`);
       }
     },
   },
@@ -399,6 +414,7 @@ export const tests = [
         defaultMagnify: "3/2",
         indent: 5,
         collisionThreshold: 1,
+        collisionSemis: 3,
       };
       assertEqual(E.stateFromConfig(E.applyToConfig(CNBConfig.createDefault(), s)), s, "state");
     },
@@ -457,7 +473,7 @@ export const tests = [
       for (const cls of ["cnb-cpe-repeats", "cnb-cpe-repeat-row", "cnb-cpe-repeat-count"]) {
         assert(findAll(root, cls).length === 0, `no ${cls}: the engine's counts are fixed`);
       }
-      assert(findAll(root, "cnb-cpe-engine-row").length === 5, "5 engine rows at the defaults: no Stem for a shape with one set and no Hollow colour while False hollow is off (session 105)");
+      assert(findAll(root, "cnb-cpe-engine-row").length === 6, "6 engine rows at the defaults: no Stem for a shape with one set and no Hollow colour while False hollow is off (session 105)");
       assert(findAll(root, "cnb-cpe-row-multinote").length === 0, "no Multinote padding: the overlap is set on the canvas (session 58)");
       assert(findAll(root, "cnb-cpe-valid").length === 1, "validation valid");
     }),
@@ -485,6 +501,29 @@ export const tests = [
       findAll(handle.root, "cnb-cpe-false-hollow")[0].onchange({ target: { checked: true } });
       assert(last.engine.falseHollow === true, "slice");
       assert(badge() === "non-default — will be emitted", "changed badge");
+    }),
+  },
+  {
+    name: "render: Heads share a column from — empty by default, set on leaving the field, a refused value put back, emptied to null, and the threshold's row saying it is not used meanwhile (session 111)",
+    fn: () => withDomStub((container) => {
+      const engines = [];
+      const handle = E.render(container, { onChange: ({ engine }) => engines.push(engine) });
+      const field = () => findAll(handle.root, "cnb-cpe-collision-semis")[0];
+      const leave = (value, validity) => field().onchange({ target: Object.assign(field(), { value, validity }) });
+      const threshold = () => findAll(findAll(handle.root, "cnb-cpe-row-collision")[0], "cnb-cpe-badge")[0].textContent;
+      const unused = 'Not used while "Heads share a column from" is set';
+      assert(field().value === "" && threshold() !== unused, "empty: the threshold decides");
+      leave("3");
+      assert(field().value === "3" && engines.at(-1).collisionSemis === 3, "3 set and reported");
+      assert(threshold() === unused, "the threshold's row says so");
+      for (const bad of ["0", "-2", "x"]) {
+        leave(bad);
+        assert(field().value === "3" && engines.at(-1).collisionSemis === 3, `${bad} puts 3 back`);
+      }
+      leave("", { badInput: true });
+      assert(field().value === "3", "a browser's unreadable number reads as empty text, and is refused");
+      leave("");
+      assert(field().value === "" && engines.at(-1).collisionSemis === null, "emptied: LilyPond decides");
     }),
   },
   {

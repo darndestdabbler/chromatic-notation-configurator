@@ -122,7 +122,10 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 108 | Kite with both stem places, Heart-4-369 and Para-3-3579 | no | 2026-12-23 |
 | 109 | The changelog and version 1.5.0 | no | 2026-12-23 |
 | 110 | Release 1.5.0 (release: 1.5.0) | yes | 2026-12-23 |
-| 111 | Session 111 | — | not declared |
+| 111 | Heads that just touch, in one column, reach LilyPond | no | 2026-12-24 |
+| 112 | A sheet and Joy to the World for each of the nine reference notations | — | not declared |
+| 113 | The changelog and version 1.6.0 | — | not declared |
+| 114 | Release 1.6.0 (release: 1.6.0) | — | not declared |
 
 ### Session 2 — Consumer rethread (P3)
 
@@ -1098,7 +1101,15 @@ Set the trunk to version 1.5.0 for the release the next session publishes; docum
 
 Release 1.5.0: the framework packs and publishes what is on the trunk.
 
-### Session 111 — Session 111
+### Session 111 — Heads that just touch, in one column, reach LilyPond
+
+**Releasable: no.**
+
+Export engine 1.14.0's cnb:collision-semitones, so that two heads a notation's own interval apart share a column in a chord and closer ones part. The engine's session 56 shipped it and its handoff is read. A new config setting, engine.collisionSemis, is null (LilyPond's comparison, by the collision threshold) or a number above 0 in semitones (axis units under a pitch axis); validation refuses anything else and warns outside 1 to 6. The common properties editor shows it beside the collision threshold, which it says is not used while the new setting is on. Each of the nine reference notations takes its own interval: 4, 3 or 2. Every export's header names engine 1.14.0. An engine round trip holds the nine to it, at three magnifications, and holds overlapping heads to the order the key signature draws them in. For the four notations with heads 4 semitones tall, their thirds are engraved at 4 and at 3 beside their key signature for the operator to choose; 4 stands until then. The preview draws no chord of close notes, so it changes nowhere.
+
+**Amended after acceptance:**
+
+- 2026-12-24 — step 'editor': its files: The browser driver counts the engine block's rows, which gained one, and now types into the new field. (claude-code (anthropic, claude-opus-5-6))
 
 **Rolled back:**
 

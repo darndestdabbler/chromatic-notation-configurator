@@ -71,7 +71,8 @@
  *     {"shape","repeat"} and on a non-array definitions list.
  *   - buildEngine(): throws on an empty/non-string lilypondVersion, a
  *     malformed defaultMagnify (see accepted forms above), non-finite
- *     indent / collisionThreshold.
+ *     indent / collisionThreshold, a collisionSemis that is neither null
+ *     nor a number above 0.
  *
  * Editor state model (the render() UI edits this; all builds are pure):
  *   {
@@ -79,7 +80,8 @@
  *     representationMode: "shape" | "repeat",       // passthrough (session 36)
  *     repeatOverlap:      number | undefined,        // passthrough (session 58)
  *     engine:             { lilypondVersion, falseHollow, falseHollowColor,
- *                           defaultMagnify, indent, collisionThreshold }
+ *                           defaultMagnify, indent, collisionThreshold,
+ *                           collisionSemis }
  *   }
  *
  * Rendering contract (same as Modules 12–14): render() builds plain DOM via
@@ -117,6 +119,7 @@ const ENGINE_DEFAULTS = {
   defaultMagnify: "7/4",
   indent: 0,
   collisionThreshold: 2,
+  collisionSemis: null,
 };
 
 // ─── Pure helpers ────────────────────────────────────────────────────────────
@@ -204,6 +207,10 @@ export const CNBCommonPropsEditor = {
         throw new Error(`Invalid ${field} ${JSON.stringify(e[field])} — must be a finite number`);
       }
     }
+    const semis = e.collisionSemis ?? null;
+    if (semis !== null && !(Number.isFinite(semis) && semis > 0)) {
+      throw new Error(`Invalid collisionSemis ${JSON.stringify(semis)} — must be null or a number above 0`);
+    }
     return {
       lilypondVersion: e.lilypondVersion,
       falseHollow: !!e.falseHollow,
@@ -211,6 +218,7 @@ export const CNBCommonPropsEditor = {
       defaultMagnify: e.defaultMagnify,
       indent: e.indent,
       collisionThreshold: e.collisionThreshold,
+      collisionSemis: semis,
     };
   },
 
@@ -449,7 +457,26 @@ export const CNBCommonPropsEditor = {
         numInput("cnb-cpe-collision-threshold", state.engine.collisionThreshold, "1", (v) => {
           state.engine.collisionThreshold = v; changed();
         }),
-        emitBadge("collisionThreshold")));
+        state.engine.collisionSemis === null ? emitBadge("collisionThreshold")
+          : "Not used while \"Heads share a column from\" is set"));
+
+      // How far apart a chord's heads share a column (session 111): empty for
+      // LilyPond's own comparison. Applied once, when the field is left; a
+      // value it can't take puts the last one back.
+      const semis = el("input", "cnb-cpe-collision-semis");
+      semis.type = "number";
+      semis.min = "0";
+      semis.step = "any";
+      semis.value = String(state.engine.collisionSemis ?? "");
+      semis.onchange = (e) => {
+        const raw = String(valueFrom(e, semis)).trim();
+        const v = Number(raw);
+        if (raw === "" && !semis.validity?.badInput) state.engine.collisionSemis = null;
+        else if (raw !== "" && Number.isFinite(v) && v > 0) state.engine.collisionSemis = v;
+        changed();
+      };
+      wrap.appendChild(noteRow("Heads share a column from", "cnb-cpe-row-collision-semis", semis,
+        "semitones apart in a chord; closer ones stand side by side. Empty: LilyPond decides, by the collision threshold"));
 
       return wrap;
     }

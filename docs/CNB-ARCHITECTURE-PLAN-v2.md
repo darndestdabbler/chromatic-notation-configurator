@@ -992,7 +992,8 @@ engine: {
   falseHollowColor: "#ffffff",       // the page's colour, inside a false hollow (session 105): cnb:false-hollow-color
   defaultMagnify: "7/4",             // cnb:default-magnify (string to preserve fraction)
   indent: 0,                         // cnb:indent
-  collisionThreshold: 2              // cnb:collision-threshold
+  collisionThreshold: 2,             // cnb:collision-threshold
+  collisionSemis: null               // semitones from which a chord's heads share a column (session 111): cnb:collision-semitones
 }
 ```
 
@@ -1017,6 +1018,20 @@ cards, the passages and the key signature fill a hollow with their own
 background (`display.card.background`). Since session 106 it is exported as
 engine 1.13.0's `cnb:false-hollow-color`, when false hollows are on and it
 is not white (LY spec 1.3.32 §4.4d).
+
+`collisionSemis` (session 111) is the distance at which two heads of a chord
+share a column: heads that many semitones apart or more (axis units under a
+pitch axis) stand in one column, and closer ones part. `null`, the default,
+is LilyPond's own comparison, in whole half staff spaces by
+`collisionThreshold`, which is not read or exported while `collisionSemis` is
+a number. A number below the heads' height is allowed, and overlaps them, the
+higher head over the lower as in a notehead key signature. Validation refuses
+anything but `null` or a finite number above 0, and warns outside 1 to 6. The
+common properties editor shows it beside the threshold, as *Heads share a
+column from*. The preview draws no chord of close notes, so it draws nothing
+for it. The nine reference notations set 3, Oval-2-3579 2; on the four
+whose heads are 4 semitones tall a minor third overlaps, the operator's choice
+(LY spec 1.3.33 §5.9).
 
 **↔ LY Spec mapping:**
 Each field maps directly to its `cnb:` variable. Fields at default values are omitted from the export (emit-if-changed pattern per LY spec §5.2).
@@ -2052,7 +2067,7 @@ Detailed specifications deferred. Summary:
 | 12 — Palette Editor | *Retired in session 37* (§4.6): the curated sets are suggestions in the notehead panel | `music-color-palettes.js`, palette popup |
 | 13 — Staff/Ledger Rule Editor | Pattern selection (step 2, Core staff); the gap ledgers and the staff extensions (step 4, Staff extensions and gap ledgers, session 95, §4.4), its pictures and strip drawn by `ui/passage.js` (`CNBPassage.render(host, config, notes, opts)`: a short passage of the notation, its core staff, each note's continued lines and gap ledgers, stems and beamed pairs, at a given px a semitone; tested by `cnb-passage-tests.js`) | Staff rules panel |
 | 14 — Notehead Rule Editor | Create/edit rules by pitch/duration/key | Notehead cards |
-| 15 — Common Properties | Durations, representation mode, engine settings; since session 105 the stems' place, where every shape in use has both (`CNBConfig.stemChoice`, `withStemPlace`; reported as the slice `shapes`, §4.2), and the false hollow's colour | Partial |
+| 15 — Common Properties | Durations, representation mode, engine settings; since session 105 the stems' place, where every shape in use has both (`CNBConfig.stemChoice`, `withStemPlace`; reported as the slice `shapes`, §4.2), and the false hollow's colour; since session 111 the semitones from which a chord's heads share a column (`engine.collisionSemis`, §4.10) | Partial |
 | 16 — SVG Shape Importer | Parse SVG for paths, anchors, LY data attributes | SVG importer |
 | 17 — Config Save/Load | JSON export/import | New |
 | 18 — Config Export (LY) | LilyPond file download (wraps Module 11) | LY export button |
@@ -2582,7 +2597,8 @@ This table maps every LilyPond export element (from CNB-LY-EXPORT-SPEC-v1.2) to 
 | `cnb:breve-style` | `'single` | `durations.breveStyle` (session 76) | `'double` or `'tied` in shape mode, `'double` with `cnb:multinote-overlap` (LY spec 1.3.24 §4.1d), engine 1.10.0 |
 | `cnb:default-magnify` | `7/4` | `engine.defaultMagnify` | If changed |
 | `cnb:indent` | `0` | `engine.indent` | If changed |
-| `cnb:collision-threshold` | `2` | `engine.collisionThreshold` | If changed |
+| `cnb:collision-threshold` | `2` | `engine.collisionThreshold` | If changed, and `engine.collisionSemis` is `null` |
+| `cnb:collision-semitones` | `#f` | `engine.collisionSemis` (session 111) | When a number (LY spec 1.3.33 §5.9), engine 1.14.0 |
 | `cnb:default-staff-line-thickness`, `-color`, `cnb:stem-thickness` | — | none: the preview draws the engine's lines and stems (session 34) | Never (LY spec §5.2a) |
 | `cnb:ledgers-by-semitone` + `NoteHead.ledger-positions` / `no-ledgers` | — (the engine's own ledger rule) | `ledgers` resolved for semitones 0–24 and the mark table's marks (`CNBLedgerSet.ledgersFor`); with `ledgers.beyondStaff` `"octave-pattern"` on a linear staff, engine semitones −39 to 48, each pitch's gap ledgers (`CNBLedgerSet.lines`), or with `lineStyle "ledgers"` its continued lines too (`CNBLedgerSet.noteLedgers`) | Always (LY spec 1.3.9 §5.7, 1.3.16; 1.3.27, 1.3.28) |
 | `cnb:continued-lines-by-semitone`, `cnb:note-ledgers-by-semitone` | `'()`, — | `ledgers.beyondStaff` `"octave-pattern"` on a linear staff, not `lineStyle "ledgers"`: each pitch's continued lines (`CNBLedgerSet.lines`), engine semitones −39 to 48; the notes' gap ledgers where a key signature's marks' entries differ | With the setting (LY spec 1.3.28 §5.7), engine 1.11.0; the notes' table only where they differ |
@@ -2824,7 +2840,8 @@ Complete default config for development and testing.
     falseHollowColor: "#ffffff",
     defaultMagnify: "7/4",
     indent: 0,
-    collisionThreshold: 2
+    collisionThreshold: 2,
+    collisionSemis: null
   },
 
   meta: {

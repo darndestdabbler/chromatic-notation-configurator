@@ -1916,6 +1916,32 @@
       "dateTime": "2026-12-24T05:47:15.292000-05:00",
       "reason": "Rollback to Start of This Session from the Work Explorer",
       "by": "operator"
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 111,
+      "dateTime": "2026-12-24T05:59:34.740000-05:00",
+      "task": "Export engine 1.14.0's cnb:collision-semitones, so that two heads a notation's own interval apart share a column in a chord and closer ones part. The engine's session 56 shipped it and its handoff is read. A new config setting, engine.collisionSemis, is null (LilyPond's comparison, by the collision threshold) or a number above 0 in semitones (axis units under a pitch axis); validation refuses anything else and warns outside 1 to 6. The common properties editor shows it beside the collision threshold, which it says is not used while the new setting is on. Each of the nine reference notations takes its own interval: 4, 3 or 2. Every export's header names engine 1.14.0. An engine round trip holds the nine to it, at three magnifications, and holds overlapping heads to the order the key signature draws them in. For the four notations with heads 4 semitones tall, their thirds are engraved at 4 and at 3 beside their key signature for the operator to choose; 4 stands until then. The preview draws no chord of close notes, so it changes nowhere.",
+      "releasable": false
+    },
+    {
+      "kind": "amendment",
+      "sessionNumber": 111,
+      "dateTime": "2026-12-24T06:02:46.235000-05:00",
+      "what": "step 'editor': its files",
+      "reason": "The browser driver counts the engine block's rows, which gained one, and now types into the new field.",
+      "by": "claude-code (anthropic, claude-opus-5-6)"
+    },
+    {
+      "kind": "decision",
+      "decisionId": "D8",
+      "ordinal": 8,
+      "sessionNumber": 111,
+      "decidedOn": "2026-12-24",
+      "recordedAt": "2026-12-24T06:24:21.301000-05:00",
+      "decider": "operator",
+      "headline": "Oval-4-369, Oval-4-48, Kite 4-369 and Heart-4-369 stack their minor thirds: engine.collisionSemis 3",
+      "body": "Session 111's plan, step 4, leaves the choice of 4 or 3 for each of the four to the operator, 4 standing until then. Shown both beside the key signature in docs/planning/heads-that-touch/index.html, the operator answered on 2026-12-24: \"Let's go with stacked.\" Minor thirds share a column, overlapping by a semitone, the higher head over the lower. The other five keep their intervals."
     }
   ]
 }

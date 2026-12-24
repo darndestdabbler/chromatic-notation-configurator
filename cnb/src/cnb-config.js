@@ -261,6 +261,11 @@ function buildDefault() {
       defaultMagnify: "7/4",
       indent: 0,
       collisionThreshold: 2,
+      // Session 111 (engine 1.14.0's cnb:collision-semitones): heads in a
+      // chord this many semitones apart or more (axis units under a pitch
+      // axis) share a column, closer ones part; null keeps LilyPond's
+      // comparison, by collisionThreshold.
+      collisionSemis: null,
     },
 
     meta: {
@@ -1078,6 +1083,13 @@ export const CNBConfig = {
     }
     for (const key of ["indent", "collisionThreshold"]) {
       if (engine[key] !== undefined && !CNBScheme.isNumber(engine[key])) numberError(`engine.${key}`, engine[key]);
+    }
+    if (present(engine.collisionSemis)) {
+      if (!CNBScheme.isNumber(engine.collisionSemis) || engine.collisionSemis <= 0) {
+        errors.push(`engine.collisionSemis must be null or a number above 0 (got ${JSON.stringify(engine.collisionSemis)})`);
+      } else if (engine.collisionSemis < 1 || engine.collisionSemis > 6) {
+        warnings.push(`engine.collisionSemis is ${engine.collisionSemis} semitones, outside 1 to 6: the heads of a chord may share a column, or part, where you don't expect it`);
+      }
     }
     if (engine.falseHollowColor !== undefined && !isValidHex(engine.falseHollowColor)) {
       errors.push(`engine.falseHollowColor has invalid color hex "${engine.falseHollowColor}"`);

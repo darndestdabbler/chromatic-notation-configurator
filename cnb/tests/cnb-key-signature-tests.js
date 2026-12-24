@@ -98,7 +98,11 @@ const STYLES_BASELINE = path.join(FIXTURES, "key-signature-styles-baseline.json"
 // exported, when the notation was rebuilt on the operator's new oval; every
 // other probe matched its hash. In session 108 the Kite 4-369 probes were, in
 // both files, drawn and exported, when it took the operator's new kites, a C
-// solid black, the clef and the time signature; every other probe matched.
+// solid black, the clef and the time signature; every other probe matched. In
+// session 111 every export probe of key-signature-styles-baseline.json was
+// re-captured, when the export's header came to name engine 1.14.0, and the Kite
+// 4-369 and Oval-4-369 ones again, when the two took cnb:collision-semitones;
+// every drawn probe matched its hash.
 
 /** The keys each probe draws: name, pitch classes and tonic. */
 const SIGNATURE_KEYS = [
@@ -1114,16 +1118,18 @@ export const tests = [
         eq(sha(json), hash, `${source} ${variant} in ${key}: drawn as before`);
       }
       for (const [source, variant, hash] of [
-        ["default", "acc-every", "ae7144794c220e0e74db385976e153e787129d02e5fb5e588117784750c344f7"],
+        ["default", "acc-every", "fd4035eb8254289fcfaedcfaee46058bba988308235793d8cf5019485cd02ee6"],
         // Re-captured in session 58: a repeat-mode export (Kite is one) writes cnb:multinote-overlap;
         // and in session 72, when it began writing cnb:multinote-stem-on-head and Kite's minim
         // attachments were centred; and in session 89, when the fixture lost its ledger line;
         // and in session 90, when it took the octave-groups ledgers beyond the staff; and in
         // session 94, when it took the staff extensions in their place; and in session 96,
         // when they split into the gap ledgers and engine 1.11.0's continued lines. All three
-        // were re-captured in session 106, when the header began naming the engine it needs.
-        ["kite", "acc-sized", "c6d2dda6718252fe2bc60c971da34b68879a969caecd2386c7536ab1538a6aa5"],
-        ["twinline", "acc-middle", "938371e6c0786503de3dd8ecbcb483cb19afb51a137fadcf56911aac25907e35"],
+        // were re-captured in session 106, when the header began naming the engine it needs,
+        // and in session 111, when it came to name engine 1.14.0 and Kite took
+        // cnb:collision-semitones.
+        ["kite", "acc-sized", "d111975be943e894bd5fdb413bb6a48207d1ec5d4c931911527011e5f3e6e64f"],
+        ["twinline", "acc-middle", "9a75ad9824c94c303ebf217ba21146a00e60755d20e6cdf2fef2af7f548efebd"],
       ]) {
         const ly = CNBLilypond.generate(saved(source, variant)).replace(/^%% Date: .*$/m, "");
         eq(sha(ly), hash, `${source} ${variant}: exported as before`);

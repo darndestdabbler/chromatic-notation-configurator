@@ -520,11 +520,12 @@ config:
 
 then run `lilypond -dbackend=svg my-score.ly` with LilyPond 2.24.x or
 2.26.x (the engine supports 2.26 from its 1.1.0; other versions are
-untested). Use engine 1.13.0 or later, as each export's header says: it
+untested). Use engine 1.14.0 or later, as each export's header says: it
 engraves everything the Configurator exports, and an export that uses a
 newer feature (repeated heads' overlap, a sized dozenal clef, a Hollows
 breve, the staff extensions' continued lines, a sized or placed time
-signature, stems for two places, a false hollow's colour) stops an older
+signature, stems for two places, a false hollow's colour, heads that share a
+column from a set distance) stops an older
 engine with an unbound variable. See the engine README for engine
 installation, options, and its test tooling.
 
@@ -584,13 +585,15 @@ On Oval-3-3579, Oval-3-48 and Para-3-3579 the pitch sits half a semitone above
 the head's centre: the operator's [pitch point](docs/planning/pitch-point.md),
 which a staff line then crosses at about 1/3 or 2/3 of the head's height.
 
-In a chord, two heads their own interval apart engrave in one column on
-Oval-4-369, Oval-3-3579, Kite 4-369, Heart-4-369 and Para-3-3579. Two hearts a
-major third apart leave a gap of about half a semitone between them, the upper
-one's point in the lower one's cleft. On the other four LilyPond sets them
-side by side: `cnb:collision-threshold`, which decides it, does not reach the
-engraving yet (`docs/sessions/session-plan.md`, *Heads that just touch, in one
-column*).
+In a chord, two heads a minor third apart or more engrave in one column, and
+closer ones side by side; on Oval-2-3579, a whole tone or more. Heads that far
+apart just touch on Oval-3-369, Oval-3-3579, Oval-3-48, Para-3-3579 and
+Oval-2-3579. On Oval-4-369, Oval-4-48, Kite 4-369 and Heart-4-369, whose heads
+are 4 semitones tall, a minor third overlaps by a semitone, the higher head over
+the lower as in the key signature. The distance is each config's `engine.collisionSemis`, which
+the export writes as `cnb:collision-semitones` (LY export spec §5.9). Two hearts
+a major third apart leave a gap of about half a semitone between them, the
+upper one's point in the lower one's cleft.
 
 For each, `<id>` its name in lower case:
 
@@ -598,7 +601,7 @@ For each, `<id>` its name in lower case:
 - `cnb/fixtures/<id>-export-baseline.ly` — its export; tests keep it
   byte-identical
 - `cnb/fixtures/joy-to-the-world-<id>.ly` — the Kite score through this
-  export; a test engraves it at both stem places with the engine (1.13.0 or
+  export; a test engraves it at both stem places with the engine (1.14.0 or
   later) when `lilypond` is on `PATH`
 - `cnb/fixtures/heads/` — the sixteen heads, from the Music Glyph Toolkit 1.2.0,
   each with its four named stem rects
@@ -715,7 +718,8 @@ Two engine behaviours apply only when `pitchAxis` is enabled
 
 - **Collision analysis rounds axis positions to whole numbers**, so on a map
   with fractional positions the collision threshold compares rounded
-  positions, not exact ones.
+  positions, not exact ones. *Heads share a column from*, in axis units,
+  compares exact ones.
 - **Dotted notes in two voices at one axis position lose a dot**: both
   noteheads are drawn, but LilyPond removes the dots of the down-stem head.
 

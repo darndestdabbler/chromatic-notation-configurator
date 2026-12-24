@@ -43,9 +43,9 @@ const ENGINE_DEFAULTS = {
 
 /**
  * The least engine an export needs, which its header names (session 106,
- * LY spec 1.3.32 §3a): the first to read everything written below.
+ * LY spec §3a): the first to read everything written below.
  */
-const ENGINE_NEEDED = "1.13.0";
+const ENGINE_NEEDED = "1.14.0";
 
 /** The repeated heads' overlap when a config sets none (session 58; CNBCard's default). */
 const DEFAULT_REPEAT_OVERLAP = 1 / 3;
@@ -1263,7 +1263,12 @@ export const CNBLilypond = {
     if (engine.indent !== undefined && engine.indent !== d.indent) {
       changed.push(`#(set! cnb:indent ${fmtNum(engine.indent, "engine.indent")})`);
     }
-    if (engine.collisionThreshold !== undefined && engine.collisionThreshold !== d.collisionThreshold) {
+    // How far apart two heads of a chord must be to share a column (session
+    // 111, LY spec 1.3.33 §5.9): engine 1.14.0's cnb:collision-semitones. The
+    // engine does not read the threshold beside it, so only one is written.
+    if (typeof engine.collisionSemis === "number") {
+      changed.push(`#(set! cnb:collision-semitones ${fmtNum(engine.collisionSemis, "engine.collisionSemis")})`);
+    } else if (engine.collisionThreshold !== undefined && engine.collisionThreshold !== d.collisionThreshold) {
       changed.push(`#(set! cnb:collision-threshold ${fmtNum(engine.collisionThreshold, "engine.collisionThreshold")})`);
     }
     // The time signature's size and placement (session 100, LY spec 1.3.30

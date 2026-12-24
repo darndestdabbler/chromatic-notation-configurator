@@ -194,9 +194,9 @@ check("NO MODE CONTROL in the editor: the app chooses the mode on the canvas (se
     document.querySelector('#mode-toggle button[data-mode="shape"]').classList.contains("selected")));
 check("NO REPEAT COUNTS section: the preview and the engine draw fixed counts (session 34)",
   await page.evaluate(() => !document.querySelector(".cnb-cpe-repeats, .cnb-cpe-repeat-count")));
-check("ENGINE block has 5 rows; false-hollow badge reads default-omitted; no stem thickness row (the preview draws the engine's stem), no accessible-colours row (retired, session 37) and no multinote padding row (retired, session 58: the overlap is set on the canvas)",
+check("ENGINE block has 6 rows; false-hollow badge reads default-omitted; no stem thickness row (the preview draws the engine's stem), no accessible-colours row (retired, session 37) and no multinote padding row (retired, session 58: the overlap is set on the canvas)",
   await page.evaluate(() =>
-    document.querySelectorAll(".cnb-cpe-engine-row").length === 5 &&
+    document.querySelectorAll(".cnb-cpe-engine-row").length === 6 &&
     document.querySelector(".cnb-cpe-row-accessible") === null &&
     document.querySelector(".cnb-cpe-row-multinote") === null &&
     document.querySelector(".cnb-cpe-row-false-hollow .cnb-cpe-badge").textContent ===
@@ -273,6 +273,25 @@ const stemOrder = () => page.evaluate(() => {
   return stem < 0 || heads.length === 0 ? "none" : heads.every(i => stem > i) ? "after" : heads.every(i => stem < i) ? "before" : "mixed";
 });
 check("STEMS: each card's stem is drawn before its noteheads, under them", (await stemOrder()) === "before", await stemOrder());
+
+// How far apart a chord's heads share a column (session 111), typed.
+const leaveSemis = async (text) => {
+  await page.click(".cnb-cpe-collision-semis", { clickCount: 3 });
+  await page.keyboard.press("Backspace");
+  await page.keyboard.type(text);
+  await page.keyboard.press("Tab");
+  return { semis: (await readJson()).engine.collisionSemis, shown: await page.inputValue(".cnb-cpe-collision-semis"),
+    threshold: await page.textContent(".cnb-cpe-row-collision .cnb-cpe-badge") };
+};
+let left = await leaveSemis("3");
+check("HEADS SHARE A COLUMN FROM 3: JSON and Section B follow, and the threshold's row says it is not used",
+  left.semis === 3 && left.shown === "3" && left.threshold === 'Not used while "Heads share a column from" is set' &&
+  (await sectionB()).includes("#(set! cnb:collision-semitones 3)"), JSON.stringify(left));
+left = await leaveSemis("-1");
+check("HEADS SHARE A COLUMN FROM -1: refused, 3 put back", left.semis === 3 && left.shown === "3", JSON.stringify(left));
+left = await leaveSemis("");
+check("HEADS SHARE A COLUMN FROM emptied: LilyPond decides, Section B writes nothing for it",
+  left.semis === null && left.shown === "" && !(await sectionB()).includes("cnb:collision-semitones"), JSON.stringify(left));
 
 await setTextInput(".cnb-cpe-default-magnify", "3/2");
 j = await readJson();

@@ -1356,6 +1356,24 @@ export const tests = [
       deepEq(CNBConfig.validate(cfg).errors, [`engine.falseHollowColor has invalid color hex "${v}"`], `${v} refused`);
     }
   }},
+  { name: "engine.collisionSemis (session 111): null by default; null, none or a number above 0 is valid; anything else is refused; outside 1 to 6 it warns", fn: () => {
+    const cfg = CNBConfig.createDefault();
+    eq(cfg.engine.collisionSemis, null, "the default");
+    for (const v of [null, undefined, 1, 2.5, 3, 6]) {
+      cfg.engine.collisionSemis = v;
+      const { errors, warnings } = CNBConfig.validate(cfg);
+      deepEq([errors, warnings.filter(w => w.includes("collisionSemis"))], [[], []], `${v} valid`);
+    }
+    for (const v of [0, -3, "3", NaN, Infinity, true]) {
+      cfg.engine.collisionSemis = v;
+      deepEq(CNBConfig.validate(cfg).errors, [`engine.collisionSemis must be null or a number above 0 (got ${JSON.stringify(v)})`], `${v} refused`);
+    }
+    for (const v of [0.5, 7]) {
+      cfg.engine.collisionSemis = v;
+      const { valid, warnings } = CNBConfig.validate(cfg);
+      assert(valid && warnings.filter(w => w.includes("engine.collisionSemis")).length === 1, `${v} warns`);
+    }
+  }},
   { name: "timeSignature (session 100): LilyPond's size and placement by default, its anchor the bottom, valid with no warning", fn: () => {
     const cfg = CNBConfig.createDefault();
     deepEq(cfg.timeSignature, { sizeSemis: null, anchor: "bottom", anchorSemi: null }, "default section");
@@ -1579,6 +1597,15 @@ export const tests = [
     const w = warned(cfg);
     assert(w.length === 1 && w[0].includes("not applied under a pitch axis"), `the warning: ${JSON.stringify(w)}`);
     assert(!CNBConfig.validate(cfg).errors.some(e => e.includes("beyondStaff")), "a warning, not an error");
+  }},
+
+  { name: "the nine reference notations share a column from a minor third, Oval-2-3579 from a whole tone (session 111; the four with heads 4 semitones tall overlap, the operator's choice)", fn: () => {
+    const semis = id => JSON.parse(readFileSync(new URL(`../fixtures/${id}-config.json`, import.meta.url), "utf8")).engine.collisionSemis;
+    for (const [interval, ids] of [
+      [3, ["oval-4-369", "oval-4-48", "kite-4-369", "heart-4-369"]],
+      [3, ["oval-3-369", "oval-3-3579", "oval-3-48", "para-3-3579"]],
+      [2, ["oval-2-3579"]],
+    ]) for (const id of ids) eq(semis(id), interval, id);
   }},
 
   // The nine reference notations (sessions 107 and 108): the operator's

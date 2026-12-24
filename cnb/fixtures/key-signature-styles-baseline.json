@@ -1,5 +1,5 @@
 {
-  "description": "Session 54 (key-signature design §13.2): every fixture and gallery file, saved with each of session 53's key-signature styles (notehead-chords in the middle; accidentals in the middle and on every line set) in four keys, rendered by CNBCollection.render at crotchet through the stub DOM and exported by CNBLilypond.generate (its date line removed), hashed with session 53's code (commit 5656e8a), before the styles became one model. cnb/tests/cnb-key-signature-tests.js loads the same configs through CNBConfigIO.loadFromText, which converts the style, and holds every render and export to these hashes. The Clairnote SN and DN probes saved with notehead-chords were re-captured in session 55, when the two gallery files took Clairnote's own signatures (dots with tails, the tails imported shapes placed by their reference points), so those probes draw and export the files' new looks; every other probe matched its hash. The export probes of the Kite 4-369 and Oval-4-369 fixtures, which are in repeat mode, were re-captured in session 58, when a repeat-mode export began writing cnb:multinote-overlap (the repeated heads' overlap as a share of the head's width); their signatures are unchanged, and every other probe matched its hash. The export probes of the Kite 4-369 and Oval-4-369 fixtures were re-captured in session 72, when a repeat-mode export began writing cnb:multinote-stem-on-head and the Kite fixture's minim attachments were centred; their signatures are unchanged, and every other probe matched its hash. The drawn probes of the gallery files with a clef were re-captured in session 79, when the preview came to draw the clef 0.75 staff spaces after the staff's start, where the engine engraves it, with its gutter padding on its right only, and to space the marks from a glyph clef's origin; their exports are unchanged, and every other probe matched its hash. The Kite 4-369 probes were re-captured in session 89, when the fixture lost its ledger line (4-369 needs none); every other probe matched its hash. The Kite 4-369 and Oval-4-369 export probes were re-captured in session 90, when the two fixtures took the octave-groups ledgers beyond the staff (ledgers.beyondStaff); their drawn probes are unchanged, and every other probe matched its hash. In session 94 the Kite 4-369 and Oval-4-369 probes that changed were re-captured, drawn and exported, when the fixtures took the staff extensions (ledgers.beyondStaff \"octave-pattern\") in place of session 90's octave-groups ledgers: the cards draw each note's continued lines, the row's grid grows to hold them, a mark beyond the staff takes its continued lines as ledgers, and the export writes them in cnb:ledgers-by-semitone; every other probe matched its hash. The Kite 4-369 and Oval-4-369 export probes were re-captured in session 96, when the staff extensions split into the gap ledgers and engine 1.11.0's continued lines; every other probe matched its hash. In session 99 the 264 drawn probes were re-captured, when the cards came to draw each stem over its noteheads, after them, as the engine layers it; the 66 export probes matched their hashes. Session 105: every drawn probe was re-captured, when the cards came to draw each stem before its noteheads, clipped by a mask to the outside of their outlines as engine 1.13.0 engraves it, and to fill a hollow with the card's own background, its path classed cnb-hollow; with those undone in the drawn tree, every probe matched its earlier hash, so no notehead, stem end or line moved. Every export probe was re-captured in session 106, when the export's header began naming the engine it needs (one line, 61 characters, in each); every drawn probe matched its hash. The Oval-4-369 probes, drawn and exported, were re-captured in session 107, when the notation was rebuilt on the operator's new oval; every other probe matched its hash. The Kite 4-369 probes were re-captured in session 108, when the notation took the operator's new kites with both stem places, its colours from a black C, the clef, the key signature and the time signature; every other probe matched its hash.",
+  "description": "Session 54 (key-signature design §13.2): every fixture and gallery file, saved with each of session 53's key-signature styles (notehead-chords in the middle; accidentals in the middle and on every line set) in four keys, rendered by CNBCollection.render at crotchet through the stub DOM and exported by CNBLilypond.generate (its date line removed), hashed with session 53's code (commit 5656e8a), before the styles became one model. cnb/tests/cnb-key-signature-tests.js loads the same configs through CNBConfigIO.loadFromText, which converts the style, and holds every render and export to these hashes. The Clairnote SN and DN probes saved with notehead-chords were re-captured in session 55, when the two gallery files took Clairnote's own signatures (dots with tails, the tails imported shapes placed by their reference points), so those probes draw and export the files' new looks; every other probe matched its hash. The export probes of the Kite 4-369 and Oval-4-369 fixtures, which are in repeat mode, were re-captured in session 58, when a repeat-mode export began writing cnb:multinote-overlap (the repeated heads' overlap as a share of the head's width); their signatures are unchanged, and every other probe matched its hash. The export probes of the Kite 4-369 and Oval-4-369 fixtures were re-captured in session 72, when a repeat-mode export began writing cnb:multinote-stem-on-head and the Kite fixture's minim attachments were centred; their signatures are unchanged, and every other probe matched its hash. The drawn probes of the gallery files with a clef were re-captured in session 79, when the preview came to draw the clef 0.75 staff spaces after the staff's start, where the engine engraves it, with its gutter padding on its right only, and to space the marks from a glyph clef's origin; their exports are unchanged, and every other probe matched its hash. The Kite 4-369 probes were re-captured in session 89, when the fixture lost its ledger line (4-369 needs none); every other probe matched its hash. The Kite 4-369 and Oval-4-369 export probes were re-captured in session 90, when the two fixtures took the octave-groups ledgers beyond the staff (ledgers.beyondStaff); their drawn probes are unchanged, and every other probe matched its hash. In session 94 the Kite 4-369 and Oval-4-369 probes that changed were re-captured, drawn and exported, when the fixtures took the staff extensions (ledgers.beyondStaff \"octave-pattern\") in place of session 90's octave-groups ledgers: the cards draw each note's continued lines, the row's grid grows to hold them, a mark beyond the staff takes its continued lines as ledgers, and the export writes them in cnb:ledgers-by-semitone; every other probe matched its hash. The Kite 4-369 and Oval-4-369 export probes were re-captured in session 96, when the staff extensions split into the gap ledgers and engine 1.11.0's continued lines; every other probe matched its hash. In session 99 the 264 drawn probes were re-captured, when the cards came to draw each stem over its noteheads, after them, as the engine layers it; the 66 export probes matched their hashes. Session 105: every drawn probe was re-captured, when the cards came to draw each stem before its noteheads, clipped by a mask to the outside of their outlines as engine 1.13.0 engraves it, and to fill a hollow with the card's own background, its path classed cnb-hollow; with those undone in the drawn tree, every probe matched its earlier hash, so no notehead, stem end or line moved. Every export probe was re-captured in session 106, when the export's header began naming the engine it needs (one line, 61 characters, in each); every drawn probe matched its hash. The Oval-4-369 probes, drawn and exported, were re-captured in session 107, when the notation was rebuilt on the operator's new oval; every other probe matched its hash. The Kite 4-369 probes were re-captured in session 108, when the notation took the operator's new kites with both stem places, its colours from a black C, the clef, the key signature and the time signature; every other probe matched its hash. Every export probe was re-captured in session 111, when the header came to name engine 1.14.0; with that line as it was, every one matched its hash, and every drawn probe matched. The Kite 4-369 and Oval-4-369 export probes were re-captured again in session 111, when the two took cnb:collision-semitones, one line in each; every other probe matched its hash. The Kite 4-369 and Oval-4-369 export probes were re-captured again in session 111, when the two took cnb:collision-semitones, one line in each; every other probe matched its hash.",
   "probes": [
     {
       "id": "default · notehead-chords · middle · C major",
@@ -23,7 +23,7 @@
     },
     {
       "id": "default · notehead-chords · middle · export",
-      "sha256": "2fa9765d62dd698cdd93a91af78f2c77d4c7aedee03d61065e807bbc7ca67f33",
+      "sha256": "896599d4898c6cbad21823069c83bb52ff9dca6cb0eaba0f4020c2f338a08b60",
       "length": 4706
     },
     {
@@ -48,7 +48,7 @@
     },
     {
       "id": "default · accidentals · middle · export",
-      "sha256": "c7c08e71b094458b7c45d62fa9e5dc9c459eb93bd2b29d118843a7c0cae979fc",
+      "sha256": "b6f5bc28c34121cfd133c5a298f3d3eaf11248381a23dd8208c408c0315a16e6",
       "length": 31423
     },
     {
@@ -73,7 +73,7 @@
     },
     {
       "id": "default · accidentals · every-set · export",
-      "sha256": "ae7144794c220e0e74db385976e153e787129d02e5fb5e588117784750c344f7",
+      "sha256": "fd4035eb8254289fcfaedcfaee46058bba988308235793d8cf5019485cd02ee6",
       "length": 45212
     },
     {
@@ -98,8 +98,8 @@
     },
     {
       "id": "kite-4-369-config.json · notehead-chords · middle · export",
-      "sha256": "21e7d6616328866fbb231e8836d38dbf50285604bba7ecacb965bbd734d04855",
-      "length": 13330
+      "sha256": "188daefee36d7b1784f8418a0468b8e40d31b03f2b7124ef64f08052bff34f5b",
+      "length": 13364
     },
     {
       "id": "kite-4-369-config.json · accidentals · middle · C major",
@@ -123,8 +123,8 @@
     },
     {
       "id": "kite-4-369-config.json · accidentals · middle · export",
-      "sha256": "74dbf29cc5fa98716a3e7764b619415e2cc001e510e2e9b16f933c2955f886ca",
-      "length": 38819
+      "sha256": "fb5724510951db5e699d6f50af0cc8c0691c46656de14e7050a4de0bc9ac4e90",
+      "length": 38853
     },
     {
       "id": "kite-4-369-config.json · accidentals · every-set · C major",
@@ -148,8 +148,8 @@
     },
     {
       "id": "kite-4-369-config.json · accidentals · every-set · export",
-      "sha256": "4da5593ebe92a09e5c97b372c7f4cd5c7b0dce92fde2ae6ea43530185fca5496",
-      "length": 52608
+      "sha256": "c739d3f68f6ed6ef6831c14d279ab8272a7908d4e9e4b80aec543cc4f5a10db8",
+      "length": 52642
     },
     {
       "id": "oval-4-369-config.json · notehead-chords · middle · C major",
@@ -173,8 +173,8 @@
     },
     {
       "id": "oval-4-369-config.json · notehead-chords · middle · export",
-      "sha256": "fb80c3373da30cc41cb0740f87e738d378cab1973d91db5257b1b8bc1e5f5112",
-      "length": 15330
+      "sha256": "8bc99f4973676fcb4a75a63695719cb0c17e1d70dd47a2df7e7ba691912f679d",
+      "length": 15364
     },
     {
       "id": "oval-4-369-config.json · accidentals · middle · C major",
@@ -198,8 +198,8 @@
     },
     {
       "id": "oval-4-369-config.json · accidentals · middle · export",
-      "sha256": "a2384ff6458f60efa8fa7173e5a24258970b014ae3c0d6ed0f69e2990fbc1102",
-      "length": 40819
+      "sha256": "612d4bd158eec68fa0a9e09b03594b5813c56d964875315fa81944ed9ff43fbe",
+      "length": 40853
     },
     {
       "id": "oval-4-369-config.json · accidentals · every-set · C major",
@@ -223,8 +223,8 @@
     },
     {
       "id": "oval-4-369-config.json · accidentals · every-set · export",
-      "sha256": "2e889c27236dee47c94ce38f4784b37d49940f01d654aec8e0e1578d11e6cd43",
-      "length": 54608
+      "sha256": "c2d598ed5523124aad1dc6eec94e1acd1ff7c61f569cb9940c31a16bfacc1bab",
+      "length": 54642
     },
     {
       "id": "sized-config.json · notehead-chords · middle · C major",
@@ -248,7 +248,7 @@
     },
     {
       "id": "sized-config.json · notehead-chords · middle · export",
-      "sha256": "de5eae87e5920e0cd9b03bd913d20ed111952c7318583235acaa916880446f8d",
+      "sha256": "040117a573b7d664533215ef7dbacc712fa8bf7563d540f8f2e7d199e898cffa",
       "length": 7654
     },
     {
@@ -273,7 +273,7 @@
     },
     {
       "id": "sized-config.json · accidentals · middle · export",
-      "sha256": "4b6d13d157149436a59e7c44b62bf48d8dc3f2bc645689dc5306799f0ee84cac",
+      "sha256": "a36fd81511074f6e12b89f5592790ecde969675937242efc7c4ebfded614d841",
       "length": 34420
     },
     {
@@ -298,7 +298,7 @@
     },
     {
       "id": "sized-config.json · accidentals · every-set · export",
-      "sha256": "2712d0142b4f9c6b39e42432cf3dc26ac1d93373f4166e0d854dd8a9925cd408",
+      "sha256": "32f7337b01bf5fc118c88838ee4c9410011b1ecb1f916b8053d65144a7e2bf33",
       "length": 48209
     },
     {
@@ -323,7 +323,7 @@
     },
     {
       "id": "gallery/0-5-7-notation.json · notehead-chords · middle · export",
-      "sha256": "d5018b190ba92ae5432928baa689a1e3dd7b69ea52b9945a612e8b0965bd4833",
+      "sha256": "b9362c42b022f9b6b01564796fb930140385abba1362bafa683f29d525b1a851",
       "length": 4509
     },
     {
@@ -348,7 +348,7 @@
     },
     {
       "id": "gallery/0-5-7-notation.json · accidentals · middle · export",
-      "sha256": "98d300f8878383a45728a33c6f9f1808ce3275c63e64914ea4bb1d4b0bc544e9",
+      "sha256": "707b120b04a22b37d68f4df363a7707499f7216767055bc56600aa3043d9309b",
       "length": 31207
     },
     {
@@ -373,7 +373,7 @@
     },
     {
       "id": "gallery/0-5-7-notation.json · accidentals · every-set · export",
-      "sha256": "4585513bb56f02411f7d952dd8ef5095a5d8fbf58d443a1e07a1230138672e6b",
+      "sha256": "1bebd51e53d61ef2b3e5dcf2decc7d4098c39912de3e2c1b7ddfd5884c998a5e",
       "length": 52977
     },
     {
@@ -398,7 +398,7 @@
     },
     {
       "id": "gallery/6-6-trigram-notation.json · notehead-chords · middle · export",
-      "sha256": "52d2f11873954582fd06d3f7801c6cf42291f927765324cf63b358f4345526b6",
+      "sha256": "516672df9491365a55127d5a9a733e5de95ed29249416f1b93f45bdfa1f031c9",
       "length": 4591
     },
     {
@@ -423,7 +423,7 @@
     },
     {
       "id": "gallery/6-6-trigram-notation.json · accidentals · middle · export",
-      "sha256": "4fd1c065ea6529a81f09486f80d695e51df36af4dce3a2768cac2a375d1213e7",
+      "sha256": "b4d8b44d460287f874aa6a63824aa896f7dc2affdfb79bee094ac6cc2b1bb230",
       "length": 31290
     },
     {
@@ -448,7 +448,7 @@
     },
     {
       "id": "gallery/6-6-trigram-notation.json · accidentals · every-set · export",
-      "sha256": "8dc6c2fa873a207a28a0f89455acedfd551690b3ad28c1265879c3daf704858e",
+      "sha256": "54c0276ad573df84dcee2a746b47cc1ef2d10f55a72db1c10a72a5a6cb2ffff0",
       "length": 45116
     },
     {
@@ -473,7 +473,7 @@
     },
     {
       "id": "gallery/ambros-system.json · notehead-chords · middle · export",
-      "sha256": "e61d86e136da00d44ee350b4cc4ed8f1454829a23bae0fe284392c4be0deb7a5",
+      "sha256": "fef2cff1a950d14f72c33af9ec1ed97ef01e063c0d9fdf8152f3d24df0c02a12",
       "length": 4507
     },
     {
@@ -498,7 +498,7 @@
     },
     {
       "id": "gallery/ambros-system.json · accidentals · middle · export",
-      "sha256": "21545a521cb36f4d80da89d6e9c53c5d0a59f9e1897e29b329ef59c1896ac675",
+      "sha256": "5b054adca01bb83282d51efa8d8fdd1dbd558da3098af7dffb22cd92c285b7d6",
       "length": 31206
     },
     {
@@ -523,7 +523,7 @@
     },
     {
       "id": "gallery/ambros-system.json · accidentals · every-set · export",
-      "sha256": "69536eef97c1856f1a81d3ad07be600f65ddce8878f29259b9072b525206662e",
+      "sha256": "d353f0aafe1ab861d70c46c013bab89db3fd6477f10062b19ba8c816b4e6d620",
       "length": 31189
     },
     {
@@ -548,7 +548,7 @@
     },
     {
       "id": "gallery/avique-notation.json · notehead-chords · middle · export",
-      "sha256": "9644d346207b78e4e94bd60862415517a981fef4dc433da45b8093c9bb87eefe",
+      "sha256": "c5900dc63328fea0dd487906e660560592be61055998cf4bec174c924792e15f",
       "length": 4521
     },
     {
@@ -573,7 +573,7 @@
     },
     {
       "id": "gallery/avique-notation.json · accidentals · middle · export",
-      "sha256": "5cd7564b5ebd9e8a1ed1026220cfd4e76f28e0f423a6c52f435aa0cd75850c82",
+      "sha256": "d91f8aa671dc859515d2889f66cdd7c9c0e12d432a628e1d76ee7608018e5b9b",
       "length": 31219
     },
     {
@@ -598,7 +598,7 @@
     },
     {
       "id": "gallery/avique-notation.json · accidentals · every-set · export",
-      "sha256": "732c82c40da672eb7cc914c09e3167fe0e3ab4773a63ba4914d6fbc6e7dc70ca",
+      "sha256": "2562d44b6d3b51d2370a82cedf68d22dd24e114a1d3ce4e5cf7533eb69a53226",
       "length": 58068
     },
     {
@@ -623,7 +623,7 @@
     },
     {
       "id": "gallery/axlomafi.json · notehead-chords · middle · export",
-      "sha256": "9abb7109209389adecae04b0973f96898d39da70f25677e5afcbfe1ff5196e1e",
+      "sha256": "e2f975fb6ccbf3983804009fc2466fc4e49bc090f434227b08859691d36ac098",
       "length": 4989
     },
     {
@@ -648,7 +648,7 @@
     },
     {
       "id": "gallery/axlomafi.json · accidentals · middle · export",
-      "sha256": "d85dea82934f895f1a8075f43b4fcc6151ccf3d0797f77c30b346f0225e02e5e",
+      "sha256": "399d94d44d3172ed3622a159ec0ce1db8e6975f54e4ce47eac1119194e760103",
       "length": 31720
     },
     {
@@ -673,7 +673,7 @@
     },
     {
       "id": "gallery/axlomafi.json · accidentals · every-set · export",
-      "sha256": "7de5bea06ec36343151689f7f58892a814a9fba7083de716ae965d3ddf377d9f",
+      "sha256": "668360d883b89a7947c7ae9a1e9341942e9a470b5cba5812767a792b68a9cd03",
       "length": 45509
     },
     {
@@ -698,7 +698,7 @@
     },
     {
       "id": "gallery/chromatic-lyre-notation.json · notehead-chords · middle · export",
-      "sha256": "ac07548ae5e3e819c18356707d38dc2d0488011903bed455f939934f8f6dbc1f",
+      "sha256": "6d9275023836b5533923bad301d8173f1ee2db0b217bc6b89aa6e3ae886057e4",
       "length": 4967
     },
     {
@@ -723,7 +723,7 @@
     },
     {
       "id": "gallery/chromatic-lyre-notation.json · accidentals · middle · export",
-      "sha256": "71294a954729dec75725dc6e7ea590e763c8bea323659d8316e8821c948339ea",
+      "sha256": "7c400a2953bfae0cea6247c465725d5d78876c6fd5f37d2768dda1e6ea37ae9e",
       "length": 31698
     },
     {
@@ -748,7 +748,7 @@
     },
     {
       "id": "gallery/chromatic-lyre-notation.json · accidentals · every-set · export",
-      "sha256": "e73297572cda3bb55eb68e1f2faf9cb83604e94901dd51f3544ab575966657ad",
+      "sha256": "1c75de68adf234088905214479758ed4fbc2030988062255233a482d1059f112",
       "length": 45487
     },
     {
@@ -773,7 +773,7 @@
     },
     {
       "id": "gallery/clairnote-dn.json · notehead-chords · middle · export",
-      "sha256": "488d5fe0b5bbc7726d522dd207ae6828b11c34d18aec1bbfd49cd2cfd0873a29",
+      "sha256": "7331f73fde414893f7e821cab2cbc3d57277dd0d14c3a333c06a6ecd07992449",
       "length": 96897
     },
     {
@@ -798,7 +798,7 @@
     },
     {
       "id": "gallery/clairnote-dn.json · accidentals · middle · export",
-      "sha256": "92dd4f0614f740609f885c0cb940c657e8a522343ef21084a6c3f047822dd000",
+      "sha256": "5e3e1399f9e6264e7482d8e4e087d20d693ddf1a182c9d4e894032d98023da4e",
       "length": 31481
     },
     {
@@ -823,7 +823,7 @@
     },
     {
       "id": "gallery/clairnote-dn.json · accidentals · every-set · export",
-      "sha256": "c052fc8d518ac28bff0a8d280d327e9c1576a46c50ee4f0e0748b22df4c3bbbc",
+      "sha256": "2d07115c21ccef692de3fa70a9ce4092e732d6d146c294fe8cbbd81dbf55ba41",
       "length": 45270
     },
     {
@@ -848,7 +848,7 @@
     },
     {
       "id": "gallery/clairnote-sn.json · notehead-chords · middle · export",
-      "sha256": "6f4d3856e99310114b9625febea7b9e0a1fdea54a9c125c723e0e3c7ff5e5cb9",
+      "sha256": "ebe8eda4a2ed631b8013293076a40f64db8e07ba9d39af864193c5faead1c520",
       "length": 96593
     },
     {
@@ -873,7 +873,7 @@
     },
     {
       "id": "gallery/clairnote-sn.json · accidentals · middle · export",
-      "sha256": "c861edbaf571791d248e1f2f9f6f84c49ebc448e4c2231df802984a4eb1d1767",
+      "sha256": "c013797b11bc6874495cdfb5096c7f407b4063b31db1871e3a80299468f9172b",
       "length": 31177
     },
     {
@@ -898,7 +898,7 @@
     },
     {
       "id": "gallery/clairnote-sn.json · accidentals · every-set · export",
-      "sha256": "7c62aa61906e090089425301c4df32f626eff736586a3488023f399c85beed69",
+      "sha256": "8f9c858b5a5e3f78f1aa3c64d360af120c5b11d0d24fadd456e10eefbe976d40",
       "length": 44966
     },
     {
@@ -923,7 +923,7 @@
     },
     {
       "id": "gallery/express-stave-jazz-6-6.json · notehead-chords · middle · export",
-      "sha256": "5d4dc3b4eeba3079b46a4384f1949accf0a395e179141a92b2c69fce647aeca3",
+      "sha256": "31ac9ec403dc6693aa401df7d792e62d62d3ffbdc56562ada5d935bc1930e14e",
       "length": 6420
     },
     {
@@ -948,7 +948,7 @@
     },
     {
       "id": "gallery/express-stave-jazz-6-6.json · accidentals · middle · export",
-      "sha256": "94615aec8aaab0ebba05a23c85505a7fae338c6595e405333f851502dbd9959e",
+      "sha256": "f60220dc3d23bc90cfc9b36871dc402ff62cb03b1f62d011211ad30751801e79",
       "length": 33114
     },
     {
@@ -973,7 +973,7 @@
     },
     {
       "id": "gallery/express-stave-jazz-6-6.json · accidentals · every-set · export",
-      "sha256": "c10c4f9aa783a60062e27553ee6c891fb722f2fc7981824de63042a0de12a77d",
+      "sha256": "9b6e842a0628bac81d4403238345605dabcc2bb55c622e810d2103bd2899fc1b",
       "length": 33097
     },
     {
@@ -998,7 +998,7 @@
     },
     {
       "id": "gallery/express-stave-original.json · notehead-chords · middle · export",
-      "sha256": "ff5e7f5d38e2744529342407d5982d54105ab4507136325721b446bb21bc0af9",
+      "sha256": "099432a6611856e1ba1fa1bd25a1000222b5b9b9d6baab72e523be8950797b56",
       "length": 5057
     },
     {
@@ -1023,7 +1023,7 @@
     },
     {
       "id": "gallery/express-stave-original.json · accidentals · middle · export",
-      "sha256": "7ec8c7cba0697d804043d9e7373461a940884df8804cfcc6c1081d4d9df08ddf",
+      "sha256": "12ced7f6dd0de4f7744f27a3d3eadb26fabe12e397ac3cd53e3c56a3429628d3",
       "length": 31751
     },
     {
@@ -1048,7 +1048,7 @@
     },
     {
       "id": "gallery/express-stave-original.json · accidentals · every-set · export",
-      "sha256": "3f2fad06fcbc5f786aa03fba22d28af7dfc2118ffecf2933968af58772c8e78a",
+      "sha256": "b9326765fac25e648585dc8c0648a0b8082b703eed7057ba0f6a77a8a92eadaf",
       "length": 31734
     },
     {
@@ -1073,7 +1073,7 @@
     },
     {
       "id": "gallery/express-stave-pianoforte.json · notehead-chords · middle · export",
-      "sha256": "781ccbb8afffae69fd3316668167f914556da9418a13a142f45ae8f4fb5533cf",
+      "sha256": "ee50bab3d8a89efe7b0b0758d89e7853c3b0102166b3e0c057ba044e4921f411",
       "length": 5067
     },
     {
@@ -1098,7 +1098,7 @@
     },
     {
       "id": "gallery/express-stave-pianoforte.json · accidentals · middle · export",
-      "sha256": "77b296c113221ec10a624d3dd4c7f9cdd873b9f8eb8bb027dd6ace1f9571d946",
+      "sha256": "ae5c96a6595626ad120b948c29151317890fd0dea653c2816af6b82411fbfc66",
       "length": 31761
     },
     {
@@ -1123,7 +1123,7 @@
     },
     {
       "id": "gallery/express-stave-pianoforte.json · accidentals · every-set · export",
-      "sha256": "5e92bf69df790e2b4c15aec4ab59f0bf6f6f194b819da2abf15a269c8dea0724",
+      "sha256": "8095723012a9d01d29a9bb261abd17679f50d21db652a3676ac5c855cba9b81c",
       "length": 31744
     },
     {
@@ -1148,7 +1148,7 @@
     },
     {
       "id": "gallery/hass-notation-3-line.json · notehead-chords · middle · export",
-      "sha256": "feb6453c38c9fa005e46efd390fa9ad5879154e4ef588a28b20bec5a677f2611",
+      "sha256": "e6fd3cd852f66e2ecc13f66b782f4bdf5fcf15bd10a1917287f153126b0d3ea8",
       "length": 5949
     },
     {
@@ -1173,7 +1173,7 @@
     },
     {
       "id": "gallery/hass-notation-3-line.json · accidentals · middle · export",
-      "sha256": "5b71927367a13e0b8c95c76b208d279fcb12143aaeb27d29f46c927c9e4c1fc6",
+      "sha256": "b18eb54d43c93c57f3f9df3377fe38ae82bae139ad079349e97b0d794d6be5d9",
       "length": 32601
     },
     {
@@ -1198,7 +1198,7 @@
     },
     {
       "id": "gallery/hass-notation-3-line.json · accidentals · every-set · export",
-      "sha256": "6dc055631a4fe72d96191c0915037470320b52bc1fd702664e2e28cb2e001d96",
+      "sha256": "b25bcfe6361cd2223483594eebf32df54d0627ea2f3f34a4ee9e25f2d81265d1",
       "length": 46397
     },
     {
@@ -1223,7 +1223,7 @@
     },
     {
       "id": "gallery/lautus-notation.json · notehead-chords · middle · export",
-      "sha256": "4243d8bb19d921543c18d616623cb9b536ce666dbefe4cf067951ff18873f980",
+      "sha256": "2438e11b4dc57476a9ae552a14ab6f30fb1b8d65b4fa7859e06ef46a101c7051",
       "length": 4713
     },
     {
@@ -1248,7 +1248,7 @@
     },
     {
       "id": "gallery/lautus-notation.json · accidentals · middle · export",
-      "sha256": "55371a0da4fec780cf741176a29b2101a4960ae79c38f648afd5ce72d701a960",
+      "sha256": "b238aae3cce2e32e317ce21c3466534cc40515bb58b917e309ba172faeba2277",
       "length": 31365
     },
     {
@@ -1273,7 +1273,7 @@
     },
     {
       "id": "gallery/lautus-notation.json · accidentals · every-set · export",
-      "sha256": "55371a0da4fec780cf741176a29b2101a4960ae79c38f648afd5ce72d701a960",
+      "sha256": "b238aae3cce2e32e317ce21c3466534cc40515bb58b917e309ba172faeba2277",
       "length": 31365
     },
     {
@@ -1298,7 +1298,7 @@
     },
     {
       "id": "gallery/notagraph.json · notehead-chords · middle · export",
-      "sha256": "92cb56028d04145f0139ce1bfda2d88c4925031343143b1720808aa84f547198",
+      "sha256": "6e0711f5f02941a2b1362f93928eec297c0ffc005add71424211b71bfcef922f",
       "length": 4492
     },
     {
@@ -1323,7 +1323,7 @@
     },
     {
       "id": "gallery/notagraph.json · accidentals · middle · export",
-      "sha256": "b728d0f22f80f5ae18cad17c144d2e5a13f93f60c47ff83acd4f8b865364779b",
+      "sha256": "c7b085724343179557f68c8f2520da8996710b9318ab2a1e44b74a924f7e1c9a",
       "length": 31191
     },
     {
@@ -1348,7 +1348,7 @@
     },
     {
       "id": "gallery/notagraph.json · accidentals · every-set · export",
-      "sha256": "eb215a708dd2e1a5848d435f290ae35dd3f0c254607148a06619bf43d4c1fd06",
+      "sha256": "22363f6fcaa2e3cd039118635c9e5c4e0abca5669059114e334f10b20ea0f87e",
       "length": 31174
     },
     {
@@ -1373,7 +1373,7 @@
     },
     {
       "id": "gallery/numbered-notes-notes-only.json · notehead-chords · middle · export",
-      "sha256": "f08418c5b9d7b0bf6cd74490d60f2d9e4c8595c2114ef6d576062688e09bd043",
+      "sha256": "0247d7c8073e2182785de0cb88c0ae8d096d7bad18b37ba1157226e1e016406e",
       "length": 4609
     },
     {
@@ -1398,7 +1398,7 @@
     },
     {
       "id": "gallery/numbered-notes-notes-only.json · accidentals · middle · export",
-      "sha256": "96381cb471c81dfdd4e933221b7a8113e9d33a90374f54be450bebb20f97868c",
+      "sha256": "bb1b205dfca6f1bcda6c6cb06a488254d945fa91144f2f7466fe3b2ca031a6b2",
       "length": 31261
     },
     {
@@ -1423,7 +1423,7 @@
     },
     {
       "id": "gallery/numbered-notes-notes-only.json · accidentals · every-set · export",
-      "sha256": "2a7b88b2ffbd71d45a96e0b0b6df72abbbb7a0e97ecada39d33a8af1811465cb",
+      "sha256": "f4d26dbedcdcf7662ffc9e2546a3bb09a5f28a5d30fc36b5cd686a191c4ed56e",
       "length": 45057
     },
     {
@@ -1448,7 +1448,7 @@
     },
     {
       "id": "gallery/schoenberg-untitled.json · notehead-chords · middle · export",
-      "sha256": "4a85f2ee9803ea73cc8ffbdf4adf5af47345dc702d4e2e24b1072ceccc16a125",
+      "sha256": "75c3bb684fda2b045ba13413cd1697ec57823cbda80db8d069d12d0ad285b17f",
       "length": 7955
     },
     {
@@ -1473,7 +1473,7 @@
     },
     {
       "id": "gallery/schoenberg-untitled.json · accidentals · middle · export",
-      "sha256": "9d635f6a4eda0592c0c101d3c2fdfa3d1b32a0e0c0548a79a358c928e466115e",
+      "sha256": "b86b87dfe164b0c10eb5a795ac67b53cb074922b94b345d376516676b0d2dfbb",
       "length": 34686
     },
     {
@@ -1498,7 +1498,7 @@
     },
     {
       "id": "gallery/schoenberg-untitled.json · accidentals · every-set · export",
-      "sha256": "fd811f66a1cbced69c91f9bf33c0a7712205a2760fb71663bb4452b019117ab8",
+      "sha256": "935d279656e6d8babe6f1c4fcbb58b84f4b6440a93fd1c001d0f994c7c32be74",
       "length": 34641
     },
     {
@@ -1523,7 +1523,7 @@
     },
     {
       "id": "gallery/trilinear-notation.json · notehead-chords · middle · export",
-      "sha256": "57efef1add8fe259f9f51f1a2683d45d32daffdab3871e6145993c3a7270690a",
+      "sha256": "76815676ed4cf95875c08218d72617526cd84e1cc812e838b4bc3f6d6d4e88c9",
       "length": 5902
     },
     {
@@ -1548,7 +1548,7 @@
     },
     {
       "id": "gallery/trilinear-notation.json · accidentals · middle · export",
-      "sha256": "8eb7a6d9b93a574eafdf84e317c2c9eb51c48b811a6fe3e84ac39f6c91135b59",
+      "sha256": "4b150b49f4f7eb6e4eb366a0b756993d923a75c60a9dcf56cac8beb08f2a4a81",
       "length": 32554
     },
     {
@@ -1573,7 +1573,7 @@
     },
     {
       "id": "gallery/trilinear-notation.json · accidentals · every-set · export",
-      "sha256": "5ce33d2c103c6a8ff12e99f4212f3c99fe5e7fc490024d7330e2aa8a90d760fc",
+      "sha256": "ba91950947707663f50d09eaf5a086890a5a1c917fe58b56d1e9c7e63b366486",
       "length": 46350
     },
     {
@@ -1598,7 +1598,7 @@
     },
     {
       "id": "gallery/twinline-compact.json · notehead-chords · middle · export",
-      "sha256": "c866986e4e02982d679c0e63b6c0d622d01e335619784525835a2815c76abe70",
+      "sha256": "8fa082504ef5a44f0e3a3c6b43b003c6f942ab6323afe3d647a3c12148aef0c7",
       "length": 6134
     },
     {
@@ -1623,7 +1623,7 @@
     },
     {
       "id": "gallery/twinline-compact.json · accidentals · middle · export",
-      "sha256": "938371e6c0786503de3dd8ecbcb483cb19afb51a137fadcf56911aac25907e35",
+      "sha256": "9a75ad9824c94c303ebf217ba21146a00e60755d20e6cdf2fef2af7f548efebd",
       "length": 32723
     },
     {
@@ -1648,7 +1648,7 @@
     },
     {
       "id": "gallery/twinline-compact.json · accidentals · every-set · export",
-      "sha256": "ceedd1f5e36d720b4228da7112f515501c4a257f07530f02bd3d2cbe2a834543",
+      "sha256": "0ce931761fc2d9321d25b45364b829a529e29d41582419a1017d82d9cafcd62f",
       "length": 55459
     }
   ]

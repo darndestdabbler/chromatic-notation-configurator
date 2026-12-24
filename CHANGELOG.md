@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.6.0 (unreleased)
+
+A chord's heads that just touch can stand in one column. A config saved in
+1.5.0 opens as before.
+
+### Before you upgrade
+
+- **Use engine 1.14.0 or later.** Each export's header names it. An export
+  with the new setting writes `cnb:collision-semitones`; on an earlier engine
+  LilyPond stops on the unbound variable.
+- **A collision threshold you set now takes effect.** Until engine 1.14.0 the
+  engine read `cnb:collision-threshold` before an export could set it, so
+  every score was engraved at 2, whatever the config said. A config with
+  another number may engrave its close chords differently.
+- **If you read the configs with a program of your own:**
+  `engine.collisionSemis` is new, `null` by default or a number above 0.
+
+### Heads that touch, in one column
+
+- **Heads share a column from** (Advanced › Durations and engine): how many
+  semitones apart two heads of a chord must be to stand in one column. Closer
+  ones stand side by side. Use the distance at which two of your noteheads
+  just touch. With less they overlap, the higher over the lower, as in a key
+  signature of noteheads. Left empty, LilyPond decides, by the collision
+  threshold.
+- **The nine reference notations use it**, at 3 semitones, and Oval-2-3579 at
+  2, so a chord of heads that just touch is one column on every one of them.
+  Until now it was on five. Oval-4-369, Oval-4-48, Kite 4-369 and Heart-4-369,
+  whose heads are 4 semitones tall, stack their minor thirds too, overlapping.
+
 ## 1.5.0 (2026-12-23)
 
 A notehead can carry stems for two places, its middle and its side, and one

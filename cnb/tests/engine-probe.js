@@ -299,13 +299,63 @@ export function measureStems(engine, ly, music) {
   });
 }
 
-/** A score of the music with every NoteHead and Stem tagged in the SVG. */
+/**
+ * Compile an exported config (.ly text) under a score of the given music
+ * (e.g. "\\stemUp <c' e'>4") and report where the heads of each stem stand
+ * across the staff (session 111): { stems: [{ direction, heads: [{ semitone,
+ * left, right }] }] }, in engraving order, semitone the engine's (middle
+ * C = 0), left and right each head's X extent from the first head's left
+ * edge, in staff spaces. Or { error } with LilyPond's output when it fails
+ * or prints no stem.
+ *
+ * @param {{lilypond:string, dir:string}} engine  from findEngine()
+ * @param {string} ly  the exported config
+ * @param {string} music  LilyPond music for the score's one staff
+ * @returns {Promise<{stems?:{direction:number, heads:{semitone:number,left:number,right:number}[]}[], error?:string}>}
+ */
+export function measureHeadColumns(engine, ly, music) {
+  const score = `\\version "2.24.2"
+\\include "config.ly"
+{
+  \\override Stem.after-line-breaking = #(lambda (stem)
+    (let* ((heads (ly:grob-array->list (ly:grob-object stem 'note-heads)))
+           (common (ly:grob-common-refpoint-of-array stem (ly:grob-object stem 'note-heads) X))
+           (space (ly:staff-symbol-staff-space stem))
+           (from (car (ly:grob-extent (car heads) common X))))
+      (format #t "CNB-COLUMN ~a" (ly:grob-property stem 'direction))
+      (for-each (lambda (head)
+          (let ((x (ly:grob-extent head common X)))
+            (format #t " ~a ~a ~a"
+              (ly:pitch-semitones (ly:event-property (event-cause head) 'pitch))
+              (exact->inexact (/ (- (car x) from) space))
+              (exact->inexact (/ (- (cdr x) from) space)))))
+        heads)
+      (format #t "\\n")))
+  ${music}
+}
+`;
+  return compile(engine, ly, score).then(({ error, output }) => {
+    const stems = [...output.matchAll(/^CNB-COLUMN (-?\d+) (.*)$/gm)].map(([, direction, rest]) => {
+      const n = rest.trim().split(" ").map(Number);
+      const heads = [];
+      for (let i = 0; i < n.length; i += 3) heads.push({ semitone: n[i], left: n[i + 1], right: n[i + 2] });
+      return { direction: Number(direction), heads };
+    });
+    if (error || stems.length === 0) {
+      return { error: `${error ? error.message : "no stem was measured"}\n${output}` };
+    }
+    return { stems };
+  });
+}
+
+/** A score of the music with every NoteHead, Stem and KeySignature tagged in the SVG. */
 function taggedScore(music) {
   return `\\version "2.24.2"
 \\include "config.ly"
 {
   \\override NoteHead.output-attributes = #'((class . "cnb-probe-head"))
   \\override Stem.output-attributes = #'((class . "cnb-probe-stem"))
+  \\override Staff.KeySignature.output-attributes = #'((class . "cnb-probe-signature"))
   ${music}
 }
 `;
@@ -366,8 +416,9 @@ export function pathPolygons(d) {
 /**
  * Compile an exported config (.ly text) under a score of the given music,
  * print the page as SVG, and read what is drawn of each stem and notehead
- * (session 106): { stems: [[{ polygons, fill }]], heads: [[{ polygons, fill }]] },
- * a list of drawn paths for each, in drawing order (a false hollow's overlay
+ * (session 106), and of each key signature (session 111): { stems:
+ * [[{ polygons, fill }]], heads: [[{ polygons, fill }]], signatures:
+ * [[{ polygons, fill }]] }, a list of drawn paths for each, in drawing order (a false hollow's overlay
  * after its head), polygons of [x, y] in staff spaces, y up from the staff's
  * middle line, and fill "#rrggbb" (null where none is set, black). The staff
  * is one system, its lines as far above the middle as below. Or { error }
@@ -379,7 +430,7 @@ export function pathPolygons(d) {
  */
 export function measureDrawnShapes(engine, ly, music) {
   return compile(engine, ly, taggedScore(music), 1, { svg: true }).then(({ error, output, svg }) => {
-    const found = { stem: [], head: [] };
+    const found = { stem: [], head: [], signature: [] };
     const lines = [];
     const stack = [{ m: [1, 1, 0, 0], fill: null, paths: null }];
     for (const [, close, tag, attributes] of (svg || "").matchAll(/<(\/?)(g|path|line)\b([^>]*)>/g)) {
@@ -388,7 +439,7 @@ export function measureDrawnShapes(engine, ly, music) {
       const top = stack.at(-1);
       const m = svgTransform(top.m, attr("transform"));
       if (tag === "g") {
-        const kind = (/^cnb-probe-(head|stem)$/.exec(attr("class") || "") || [])[1];
+        const kind = (/^cnb-probe-(head|stem|signature)$/.exec(attr("class") || "") || [])[1];
         const paths = kind ? [] : top.paths;
         if (kind) found[kind].push(paths);
         const rgb = /^rgb\(([\d.]+)%, ([\d.]+)%, ([\d.]+)%\)$/.exec(attr("color") || "");
@@ -409,7 +460,7 @@ export function measureDrawnShapes(engine, ly, music) {
     const middle = (Math.min(...lines.map(l => l.y)) + Math.max(...lines.map(l => l.y))) / 2;
     const placed = (paths) => paths.map(p => ({ ...p,
       polygons: p.polygons.map(q => q.map(([x, y]) => [x / space, (middle - y) / space])) }));
-    return { stems: found.stem.map(placed), heads: found.head.map(placed) };
+    return { stems: found.stem.map(placed), heads: found.head.map(placed), signatures: found.signature.map(placed) };
   });
 }
 

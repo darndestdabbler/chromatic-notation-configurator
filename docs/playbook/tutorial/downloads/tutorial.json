@@ -364,7 +364,8 @@
     "falseHollowColor": "#ffffff",
     "defaultMagnify": "7/4",
     "indent": 0,
-    "collisionThreshold": 2
+    "collisionThreshold": 2,
+    "collisionSemis": null
   },
   "meta": {
     "configName": "Tutorial 3-5-7-9",
@@ -373,7 +374,7 @@
     "notationFootnote": "",
     "author": "",
     "description": "Two staff lines per octave at semitones 4 (E) and 8 (G♯)",
-    "created": "2026-12-20T09:12:50.585Z",
-    "modified": "2026-12-20T09:12:50.585Z"
+    "created": "2026-12-24T12:25:03.497Z",
+    "modified": "2026-12-24T12:25:03.497Z"
   }
 }

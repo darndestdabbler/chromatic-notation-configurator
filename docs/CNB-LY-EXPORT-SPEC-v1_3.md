@@ -1,7 +1,7 @@
 # CNB LilyPond Export Format Specification — v1.3 (Pitch Axis)
 
-**Version:** 1.3.32 (Pitch axis / I2 relaxation; engine-handoff reconciliation; path units; preview-only settings; sized shape variants; the staff's range follows its middle; engine behaviours under an axis; the clef and the key signature; stem attachment units; ledger lines and key-scoped rules; colours on the noteheads; stems where the notehead's SVG puts them; the breve as tied semibreves; clefs to choose from; the breve's tie below the noteheads; the key signature's mark table; the signature's ledgers; sharps and flats; sharps and flats sized in semitones; the key signature's placed, coloured and layered symbols; the repeated heads' overlap and the breve's tie between its groups; clefs sized about an anchor; noteheads placed by their shape's reference point; a repeated minim's stem on one of its noteheads; the breve in shape mode, a double notehead or two tied semibreves; the preview's clef where the engine engraves it; the 4-369 ledgers beyond the staff; the staff extensions; the staff extensions' continued lines; stems behind the noteheads; the time signature's size and placement; every stem behind its noteheads; the stems' two places, the false hollow's colour and the engine an export needs)
-**Date:** December 23, 2026 (1.3.31, 1.3.32); December 20, 2026 (1.3.30); December 19, 2026 (1.3.29); December 13, 2026 (1.3.28); December 12, 2026 (1.3.27); December 11, 2026 (1.3.26); November 18, 2026 (1.3.25); November 17, 2026 (1.3.24); November 15, 2026 (1.3.23); November 13, 2026 (1.3.20, 1.3.21, 1.3.22); November 12, 2026 (1.3.19); November 11, 2026 (1.3.14, 1.3.15, 1.3.16, 1.3.17, 1.3.18); November 10, 2026 (1.3.12, 1.3.13); November 9, 2026 (1.3.11); November 8, 2026 (1.3.10); November 7, 2026 (1.3.5, 1.3.6, 1.3.7, 1.3.8, 1.3.9); November 6, 2026 (1.3.4); November 3, 2026 (1.3.2, 1.3.3); October 31, 2026 (1.3.1); July 12, 2026 (1.3 adopted; drafted July 10, 2026)
+**Version:** 1.3.33 (Pitch axis / I2 relaxation; engine-handoff reconciliation; path units; preview-only settings; sized shape variants; the staff's range follows its middle; engine behaviours under an axis; the clef and the key signature; stem attachment units; ledger lines and key-scoped rules; colours on the noteheads; stems where the notehead's SVG puts them; the breve as tied semibreves; clefs to choose from; the breve's tie below the noteheads; the key signature's mark table; the signature's ledgers; sharps and flats; sharps and flats sized in semitones; the key signature's placed, coloured and layered symbols; the repeated heads' overlap and the breve's tie between its groups; clefs sized about an anchor; noteheads placed by their shape's reference point; a repeated minim's stem on one of its noteheads; the breve in shape mode, a double notehead or two tied semibreves; the preview's clef where the engine engraves it; the 4-369 ledgers beyond the staff; the staff extensions; the staff extensions' continued lines; stems behind the noteheads; the time signature's size and placement; every stem behind its noteheads; the stems' two places, the false hollow's colour and the engine an export needs; heads that touch, in one column)
+**Date:** December 24, 2026 (1.3.33); December 23, 2026 (1.3.31, 1.3.32); December 20, 2026 (1.3.30); December 19, 2026 (1.3.29); December 13, 2026 (1.3.28); December 12, 2026 (1.3.27); December 11, 2026 (1.3.26); November 18, 2026 (1.3.25); November 17, 2026 (1.3.24); November 15, 2026 (1.3.23); November 13, 2026 (1.3.20, 1.3.21, 1.3.22); November 12, 2026 (1.3.19); November 11, 2026 (1.3.14, 1.3.15, 1.3.16, 1.3.17, 1.3.18); November 10, 2026 (1.3.12, 1.3.13); November 9, 2026 (1.3.11); November 8, 2026 (1.3.10); November 7, 2026 (1.3.5, 1.3.6, 1.3.7, 1.3.8, 1.3.9); November 6, 2026 (1.3.4); November 3, 2026 (1.3.2, 1.3.3); October 31, 2026 (1.3.1); July 12, 2026 (1.3 adopted; drafted July 10, 2026)
 **Status:** **CANONICAL.** Drafted by
 `docs/session-sets/013-pitch-axis-engine-discovery/` session 2 as
 `docs/planning/CNB-LY-EXPORT-SPEC-v1_3-draft.md`; adopted (renamed into
@@ -141,7 +141,13 @@ gains one line naming engine 1.13.0; a shape that names its stems' place
 writes it, one with stems for both places the other place's points too, and
 a notation whose shapes all have both `cnb:stem-place`; a false hollow
 whose colour is not white writes `cnb:false-hollow-color`. The eight export
-baselines change by the header's line alone.)*
+baselines change by the header's line alone. 1.3.33, for both: heads that
+touch, in one column, §5.9. A config whose `engine.collisionSemis` is a
+number writes `cnb:collision-semitones`, and not `cnb:collision-threshold`,
+which needs engine 1.14.0, the engine every header now names. The nine
+reference notations' baselines gain that line, and the two that had a
+`cnb:collision-threshold` lose it; the default, sized and Twinline baselines
+change by the header's line alone.)*
 
 Summary of additions:
 
@@ -174,7 +180,8 @@ Summary of additions:
 | Every stem behind its noteheads (1.3.31, linear and axis alike) | `cnb:stems-behind-heads #t` with `engine.stemsBehindHeads` | nothing written, the setting retired: engine 1.13.0 engraves every stem behind its noteheads and only outside their outlines, and the preview draws the same (§4.4d) |
 | The stems' two places (1.3.32, linear and axis alike) | four points in every attachment record | the record's `place` and, for a shape with stems for both, the `other` place's points; a minim point the config leaves out is left out; `cnb:stem-place`, the one line that moves every stem, where every shape in use has both, as engine 1.13.0 reads them (§4.4e) |
 | The false hollow's colour (1.3.32, linear and axis alike) | white | `engine.falseHollowColor` as `cnb:false-hollow-color`, when false hollows are on and it is not white (§4.4d) |
-| The engine an export needs (1.3.32, linear and axis alike) | not named | the header names it, 1.13.0 (§3a) |
+| The engine an export needs (1.3.32, linear and axis alike) | not named | the header names it, 1.14.0 since 1.3.33 (§3a) |
+| Heads that touch (1.3.33, linear and axis alike) | `cnb:collision-threshold`, whole half staff spaces | `engine.collisionSemis` as `cnb:collision-semitones`: a chord's heads that many semitones apart or more share a column, closer ones part, as engine 1.14.0 compares them; the threshold is then not written (§5.9) |
 | Validation | v1.2.1 §8 | pitch-axis checks + the fail-loud gate (§8a) |
 
 ---
@@ -186,11 +193,12 @@ Configurator's version:
 
 ```lilypond
 %% Configurator version: 1.0
-%% Needs the Chromatic Notation Base engine 1.13.0 or later.
+%% Needs the Chromatic Notation Base engine 1.14.0 or later.
 ```
 
 It is one version for every export, the first engine to read everything the
-Configurator writes and to draw every stem as the preview does (§4.4d). An
+Configurator writes (1.13.0 in 1.3.32; 1.14.0 since 1.3.33, for §5.9) and to
+draw every stem as the preview does (§4.4d). An
 earlier engine stops with an unbound variable at a setting it lacks, or
 draws the stems over the noteheads. It is a comment: nothing checks it.
 
@@ -1089,6 +1097,8 @@ same as in 1.3.5; this section only records them.
   number can be treated as colliding, or as not colliding, differently
   from what their exact positions would give. Keep this in mind when
   fractional positions are combined with a tight collision threshold.
+  *(1.3.33: `cnb:collision-semitones`, §5.9, compares exact axis positions,
+  not rounded ones.)*
 - **Dotted notes in two voices at one axis position lose a dot.** When two
   voices put notes of the same duration at one axis position, both
   noteheads are drawn (no head is merged away; the `x-offset` field, §6.3,
@@ -2008,6 +2018,65 @@ emmentaler-26 is 1.5717 wide at magnification 1.26, its design size, and
 1.5608 at 7/4); heights are not rounded. The preview draws the unrounded
 width, under a pixel at the canvas's sizes; the round trip holds it to 0.02.
 
+### 5.9 Heads that touch, in one column (new in 1.3.33, linear and axis configs alike)
+
+LilyPond parts the heads of a chord that are close together, one to each
+side of the stem, and compares them in whole half staff spaces
+(`cnb:collision-threshold`, 2 by default). A chromatic notation's heads just
+touch at an interval of their own, 3 or 4 semitones on a staff of 3 or 4
+semitones to the staff space, which no whole half staff space need name: on
+Oval-3-369 and Oval-4-48 no threshold stacks heads their own interval apart
+and parts those a semitone closer. Since engine 1.14.0 (engine session 56, its
+handoff in
+`docs/session-sets/056-heads-that-touch/configurator-handoff.md`; released by
+engine session 57) a second setting compares the pitches in semitones, and
+since session 111 the Configurator sets it.
+
+**The config.** `engine.collisionSemis`: `null`, the default, LilyPond's own
+comparison; or a finite number above 0. Validation refuses anything else and
+warns outside 1 to 6.
+
+**The export.** Among the engine settings, when it is a number:
+
+```lilypond
+%% Engine settings (non-default)
+#(set! cnb:collision-semitones 4)
+```
+
+- **Heads that many semitones apart or more share a column; closer ones
+  part.** The comparison is exact, and holds across an up-stem and a
+  down-stem voice too. Under a pitch axis the number is in axis units.
+- **The threshold is not written beside it**: engine 1.14.0 does not read
+  `cnb:collision-threshold` when the setting is a number. With `null`, a
+  threshold other than 2 is written as before, and since engine 1.14.0 it
+  takes effect; until then the engine read it before the export set it, so
+  every export engraved at 2.
+- **A number below the heads' height overlaps them**, and is allowed: 3 on
+  heads 4 semitones tall stacks a minor third, the higher head drawn whole
+  over the lower, a false hollow's overlay included, in the order the key
+  signature draws its own stack.
+- **Unchanged:** how far a parted head moves, and which side it takes.
+- **The preview** draws no chord of close notes, so it draws nothing new.
+- **It needs engine 1.14.0**: on an earlier engine the variable is unbound
+  and LilyPond stops.
+
+The nine reference notations set 3, and Oval-2-3579 2. On Oval-3-369,
+Oval-3-3579, Oval-3-48, Para-3-3579 and Oval-2-3579 heads that far apart just
+touch. On Oval-4-369, Oval-4-48, Kite 4-369 and Heart-4-369, whose heads are 4
+semitones tall, a minor third overlaps by a semitone: the operator chose 3
+over 4 from both engraved (2026-12-24,
+`docs/planning/heads-that-touch/index.html`).
+
+**Verified** by engine round trips (`cnb/tests/cnb-lilypond-tests.js`,
+through `cnb/tests/engine-probe.js`'s `measureHeadColumns` and
+`measureDrawnShapes`), against engine 1.14.0. On the nine, chords of two
+heads 1, 2, 3 and 4 semitones apart on every pitch class, stem up and down,
+at `cnb:default-magnify` 1, 7/4 and 5/2: at the notation's setting and
+wider the heads are within 0.001 staff spaces of one column, and closer they
+part. On the four with heads 4 semitones tall the overlapping
+heads of a minor third are drawn in the order the same two notes are drawn in
+the key signature.
+
 ## 6. SECTION C — ADDITIONS
 
 ### 6.3 The `(x-offset . N)` field
@@ -2175,6 +2244,7 @@ engine round-trip test as evidence.
 | `cnb:stems-behind-heads` | boolean | `#f` | Never since **1.3.31** (§4.4d): engine 1.13.0 does not read it; `#t` with `engine.stemsBehindHeads` in 1.3.29 and 1.3.30 |
 | `cnb:stem-place` | `#f` \| `'middle` \| `'side` | `#f`, each record's own points | Where every shape a rule names has stems for both places, all at one (§4.4e) — **new 1.3.32**, engine 1.13.0 |
 | `cnb:false-hollow-color` | `"#RRGGBB"` | `"#ffffff"` | After `cnb:false-hollow`, when it is on and the colour is not white (§4.4d) — **new 1.3.32**, engine 1.13.0 |
+| `cnb:collision-semitones` | `#f` or number (semitones) | `#f`, LilyPond's comparison by `cnb:collision-threshold` | When `engine.collisionSemis` is set, in the threshold's place (§5.9) — **new 1.3.33**, engine 1.14.0 |
 | `cnb:time-signature-size-semitones` | `#f` or number (semitones) | `#f`, LilyPond's own size | When `timeSignature.sizeSemis` is set (§5.8) — **new 1.3.30**, engine 1.12.0 |
 | `cnb:time-signature-centre-semitones` | `#f` or number (semitones above the staff's middle) | `#f`, LilyPond's own placement | When `timeSignature.anchorSemi` is set, 0 included (§5.8) — **new 1.3.30**, engine 1.12.0 |
 | `cnb:semitones-per-staff-space` | Integer | `2` | Always; `pitchAxis.axisUnitsPerStaffSpace` under an axis (§5.4a) — **clarified 1.3.1** |
@@ -2191,7 +2261,8 @@ engine round-trip test as evidence.
 
 | Version | Date | Changes |
 |---------|------|---------|
-| **1.3.32** | **Dec 23, 2026** | **The stems' two places, the false hollow's colour and the engine an export needs (session 106, engine 1.13.0): new §3a and §4.4e, §4.4d. An attachment record names its stems' `place` and carries the `other` place's points where the shape has both, and leaves out a minim point the config leaves out. Where every shape in use has both places, `cnb:stem-place` writes the one in use under a comment naming the other, so one line moves every stem. `engine.falseHollowColor` writes `cnb:false-hollow-color` when false hollows are on and it is not white. The header names engine 1.13.0 as the least an export needs. Engine round trips hold the stems at each place, and each drawn piece of a clipped stem, to the preview within 0.001 staff spaces. Output changes for every config by the header's line; the eight export baselines change by that line alone.** |
+| **1.3.33** | **Dec 24, 2026** | **Heads that touch, in one column (session 111, engine sessions 56 and 57): new §5.9. `engine.collisionSemis`, `null` or a number above 0, writes `cnb:collision-semitones` in place of `cnb:collision-threshold`: a chord's heads that many semitones apart or more share a column, and closer ones part. The header names engine 1.14.0. Engine round trips hold the heads to one column within 0.001 staff spaces on the nine reference notations, and overlapping heads to the key signature's drawing order. The nine's baselines gain the line, and Oval-2-3579's and Oval-3-48's lose their `cnb:collision-threshold`; the default, sized and Twinline baselines change by the header's line alone. Needs engine 1.14.0.** |
+| 1.3.32 | Dec 23, 2026 | The stems' two places, the false hollow's colour and the engine an export needs (session 106, engine 1.13.0): new §3a and §4.4e, §4.4d. An attachment record names its stems' `place` and carries the `other` place's points where the shape has both, and leaves out a minim point the config leaves out. Where every shape in use has both places, `cnb:stem-place` writes the one in use under a comment naming the other, so one line moves every stem. `engine.falseHollowColor` writes `cnb:false-hollow-color` when false hollows are on and it is not white. The header names engine 1.13.0 as the least an export needs. Engine round trips hold the stems at each place, and each drawn piece of a clipped stem, to the preview within 0.001 staff spaces. Output changes for every config by the header's line; the eight export baselines change by that line alone. |
 | 1.3.31 | Dec 23, 2026 | Every stem behind its noteheads (session 105, engine 1.13.0): §4.4d. `engine.stemsBehindHeads` is retired, dropped on load without a warning, and `cnb:stems-behind-heads` is never written. The preview draws every stem before its noteheads and only outside their outlines, as engine 1.13.0 engraves it, and fills a hollow's overlay with its own background. `engine.falseHollowColor`, the engraved page's fill, is a setting, exported since 1.3.32. The engraved drawing order holds with the retired field `true`, `false` and absent. Output changes only for a config that set the field: the Oval-4-48 baseline loses its line; every other export baseline is byte-identical. |
 | 1.3.30 | Dec 20, 2026 | The time signature's size and placement (session 100, engine sessions 51 and 52): new §5.8. `timeSignature { sizeSemis, anchor, anchorSemi }` writes `cnb:time-signature-size-semitones` when the size is set and `cnb:time-signature-centre-semitones`, the center above the staff's middle computed from the anchor (bottom, middle or top) on its semitone, when that is set, 0 included, which engine 1.12.0 reads. The preview draws LilyPond's digits at that size and center and spaces them as LilyPond does. Engine round trips hold every height and center to the preview within 0.001 staff spaces and the spacing within 0.005; LilyPond's rounding of the digits' positions moves the width by up to 0.016, a known divergence. Output changes only for a config with the settings; every export baseline is byte-identical. Needs engine 1.12.0. |
 | 1.3.29 | Dec 19, 2026 | Stems behind the noteheads (session 99, engine sessions 50 and 52): new §4.4d. `engine.stemsBehindHeads`, a boolean, `false` by default, writes `#(set! cnb:stems-behind-heads #t)` after `cnb:false-hollow` when set, which engine 1.12.0 reads to layer every stem under its noteheads and a false hollow's overlay. The preview layers the stem as the engine does: over the noteheads, or under them with the setting; until now it drew the stem under them. An engine round trip holds the engraved drawing order to the preview's, solid and hollow, true and false hollow. Output changes only for a config with the setting; no fixture sets it, and every export baseline is byte-identical. Needs engine 1.12.0. |

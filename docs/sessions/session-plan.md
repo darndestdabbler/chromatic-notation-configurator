@@ -4124,7 +4124,12 @@ have an AI write that part and import it (operator, 2026-11-08).
    `validate`, `export` and `render` (to an image, through the UAT's server
    and Chromium), for an agent working in the repository.
 
-### Heads that just touch, in one column
+### ~~Heads that just touch, in one column~~
+
+*(Done in session 111, 2026-12-24, with engine 1.14.0:
+`engine.collisionSemis`, LY spec 1.3.33 §5.9. The operator chose 3 for
+Oval-4-369, Oval-4-48, Kite 4-369 and Heart-4-369, so their minor thirds
+stack and overlap.)*
 
 *(Found in session 107; engine work first. Scheduled 2026-12-24: the
 engine's sessions 56 and 57, then session 111 here.)* An oval notation's heads just
