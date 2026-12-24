@@ -1971,6 +1971,13 @@
       "dateTime": "2026-12-24T15:23:33.268000-05:00",
       "task": "Set the trunk to version 1.6.0 for the release the next session publishes; documentation and the version only. CHANGELOG.md's \"1.6.0 (unreleased)\", which sessions 111 to 113 wrote, is dated 2026-12-24 and says plainly that every export now needs engine 1.14.0, names the engraved sheets in its opening, and keeps its entries. The product version is version.json, as in sessions 97, 102 and 109: package.json is private dev tooling with no version field and the page shows no version, so version.json is what reads 1.6.0 and neither of those two changes. The project plan's releases line follows. The README already links the nine engraved sheets beside the reference notations; its Current Status says 1.6.0, names the sheets and the engine 1.14.0 its exports need. No code, fixture, picture, download or export changes; no tag or deploy.",
       "releasable": false
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 115,
+      "dateTime": "2026-12-24T15:54:28.314000-05:00",
+      "task": "Release 1.6.0: the framework packs and publishes what is on the trunk.",
+      "releasable": true
     }
   ]
 }

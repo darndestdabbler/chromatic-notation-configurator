@@ -126,7 +126,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 112 | A sheet and Joy to the World for each of the nine reference notations | no | 2026-12-24 |
 | 113 | Oval-3-369 takes the pitch point | no | 2026-12-24 |
 | 114 | The changelog and version 1.6.0 | no | 2026-12-24 |
-| 115 | Release 1.6.0 (release: 1.6.0) | — | not declared |
+| 115 | Release 1.6.0 (release: 1.6.0) | yes | 2026-12-24 |
 
 ### Session 2 — Consumer rethread (P3)
 
@@ -1137,3 +1137,9 @@ Give Oval-3-369 the operator's pitch point: both its shapes take the reference p
 **Releasable: no.**
 
 Set the trunk to version 1.6.0 for the release the next session publishes; documentation and the version only. CHANGELOG.md's "1.6.0 (unreleased)", which sessions 111 to 113 wrote, is dated 2026-12-24 and says plainly that every export now needs engine 1.14.0, names the engraved sheets in its opening, and keeps its entries. The product version is version.json, as in sessions 97, 102 and 109: package.json is private dev tooling with no version field and the page shows no version, so version.json is what reads 1.6.0 and neither of those two changes. The project plan's releases line follows. The README already links the nine engraved sheets beside the reference notations; its Current Status says 1.6.0, names the sheets and the engine 1.14.0 its exports need. No code, fixture, picture, download or export changes; no tag or deploy.
+
+### Session 115 — Release 1.6.0 (release: 1.6.0)
+
+**Releasable: yes.**
+
+Release 1.6.0: the framework packs and publishes what is on the trunk.
