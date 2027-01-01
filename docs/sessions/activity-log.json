@@ -2095,6 +2095,13 @@
       "dateTime": "2027-01-01T10:14:00.608000-05:00",
       "task": "Release 1.7.2: the framework packs and publishes what is on the trunk.",
       "releasable": true
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 128,
+      "dateTime": "2027-01-01T13:57:31.715000-05:00",
+      "task": "Bring the Configurator's README up to date with the Chromatic Notation Trainer as released (1.1.0): its row in the table of companions drops 'a work in progress' and says in one sentence what it does, naming no count; the sentence under the table links 'Make your own notation and lessons' at its own address as the page that takes a reader through the four tools; and the README's diagram and the other documents the plan names are looked through for the same description or link and brought into line. Documentation only: no code, schema, fixture, site page, changelog, version or new test.",
+      "releasable": false
     }
   ]
 }

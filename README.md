@@ -13,9 +13,9 @@ A web page for designing your own chromatic music notation. You choose the staff
 |---|---|
 | [Music Glyph Toolkit](https://github.com/darndestdabbler/inkscape-music-glyph-toolkit) | makes the shapes: an Inkscape extension. You draw a notehead or a clef and mark where its stems attach, and it writes the SVG this page imports, with the LilyPond path code and the false hollows (cut-outs filled with white, so a small hollow notehead stays visible on a thick staff line) |
 | [LilyPond Chromatic Notation Base](https://github.com/darndestdabbler/lilypond-chromatic-notation-base) | the engine: given an exported configuration, LilyPond engraves any score in the notation it describes |
-| [Chromatic Notation Trainer](https://github.com/darndestdabbler/chromatic-notation-trainer) | a work in progress: an app for the phone and the web that reads the same configuration ([which parts of it](docs/trainer-contract.md)) and drills a student a bar or two at a time, above a piano keyboard or a mandolin fretboard |
+| [Chromatic Notation Trainer](https://github.com/darndestdabbler/chromatic-notation-trainer) | an app for the phone and the web that reads the same configuration ([which parts of it](docs/trainer-contract.md)) and teaches a student to play from the notation on their own instrument: each bar is heard and then played, with the fingering shown on a picture of the instrument |
 
-[The guide to the four tools](https://notationtrainer.darndestdabbler.org/guide/), on the Trainer's site, says how they fit together.
+[Make your own notation and lessons](https://notationtrainer.darndestdabbler.org/guide/make-your-own.html), on the Trainer's site, takes you through the four tools in order.
 
 **On this page:** [What it does](#what-it-does) · [Four projects](#four-projects) · [Getting started](#getting-started) · [From a terminal](#from-a-terminal) · [From shape to score](#end-to-end-walkthrough-from-shape-to-rendered-score) · [The reference notations](#a-worked-example-checked-in) · [Guides](#designing-a-notation-system) · [Known limitations](#known-limitations) · [The configuration](#configuration-model) · [Status](#current-status) · [Contributing](#contributing) · [License](#license)
 
@@ -80,7 +80,7 @@ Chromatic Notation Configurator     (design the notation)  ← YOU ARE HERE
     ├──────────────────────────────────────┐
     ↓                                      ↓
 LilyPond + Chromatic Notation Base       Chromatic Notation Trainer
-    (renders scores)                         (teaches the notation, a bar or two at a time)
+    (renders scores)                         (teaches the notation: hear a bar, then play it)
     ↓
 PDF / SVG / PNG
 ```
