@@ -1673,6 +1673,11 @@ export const tests = [
     ]) for (const id of ids) eq(semis(id), interval, id);
   }},
 
+  { name: "Oval-4-48 has Oval-4-369's heads (session 126)", fn: () => {
+    const shapes = id => JSON.parse(readFileSync(new URL(`../fixtures/${id}-config.json`, import.meta.url), "utf8")).shapes;
+    deepEq(shapes("oval-4-48"), shapes("oval-4-369"), "one head, two staffs");
+  }},
+
   // The nine reference notations (sessions 107 and 108): the operator's
   // heads, and the defaults of 2026-12-23. Each row: its name, staff, head's
   // height, width over height and pitch point, its colours and its heads,
@@ -1683,7 +1688,7 @@ export const tests = [
     ["oval-2-3579", "Oval-2-3579", [3, 5, 7, 9], 2.1267, 450.056 / 319, 0, FOUR_COLOURS, ["split", "backslash"], 1 / 3],
     ["oval-3-3579", "Oval-3-3579", [3, 5, 7, 9], 3.19, 1, -50, FOUR_COLOURS, ["split", "backslash"], 1 / 3],
     ["oval-3-48", "Oval-3-48", [4, 8], 3.19, 450.056 / 319, -50, FOUR_COLOURS, ["split", "backslash"], 1 / 3],
-    ["oval-4-48", "Oval-4-48", [4, 8], 4.2533, 450.056 / 319, 0, FOUR_COLOURS, ["split", "backslash"], 1 / 3],
+    ["oval-4-48", "Oval-4-48", [4, 8], 4.2533, 1, 0, FOUR_COLOURS, ["split", "backslash"], 1 / 3],
     ["kite-4-369", "Kite 4-369 (Configurator)", [3, 6, 9], 4, 1, 0, FOUR_COLOURS.slice(0, 3), null, 1 / 3],
     ["heart-4-369", "Heart-4-369", [3, 6, 9], 4, 450.878 / 400, 0, FOUR_COLOURS, ["left", "right"], 1 / 3],
     ["para-3-3579", "Para-3-3579", [3, 5, 7, 9], 3, 1, -50, FOUR_COLOURS, ["split", "backslash"], 0.1],

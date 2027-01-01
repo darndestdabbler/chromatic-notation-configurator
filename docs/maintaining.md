@@ -101,7 +101,10 @@ For each, `<id>` its name in lower case:
   `node cnb/fixtures/engrave-reference-sheets.mjs` writes the nine sheets and
   engraves them and the scores into `docs/reference-notations/`
 - `cnb/fixtures/heads/` — the sixteen heads, from the Music Glyph Toolkit 1.2.0,
-  each with its four named stem rects
+  each with its four named stem rects. Oval-4-369 and Oval-4-48 share
+  `oval-4-narrow-split.svg` and `oval-4-narrow-backslash.svg`. The wide
+  `oval-4-split.svg` and `oval-4-backslash.svg`, Oval-4-48's until 1.7.2, are
+  in no notation now
 
 **Kite 4-369, the golden one.** This is also the system reproduction used for
 release-gate verification:

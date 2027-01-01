@@ -2081,6 +2081,13 @@
       "dateTime": "2027-01-01T08:40:02.883000-05:00",
       "task": "Release 1.7.1: the framework packs and publishes what is on the trunk.",
       "releasable": true
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 126,
+      "dateTime": "2027-01-01T09:51:40.196000-05:00",
+      "task": "Put Oval-4-48 on Oval-4-369's head: its config takes the shapes oval-4-narrow-split and oval-4-narrow-backslash, 4.25 semitones tall and as wide, in place of the 6-semitone-wide ovals, with its staff, ledgers, colours, fills and every other setting unchanged. Make again what is made from it (export baseline, scores, lines-beyond-the-staff.json, the reference-notation pictures and PDFs), correct the documents that describe its head, hold it with tests, and head 1.7.2 in the changelog and version.json with a rehearsed package. No other notation's file, no Configurator code and no schema changes, and nothing is published.",
+      "releasable": false
     }
   ]
 }

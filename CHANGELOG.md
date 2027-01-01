@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.7.2 (2027-01-01)
+
+Oval-4-48's noteheads were the widest of the nine reference notations. They
+are now as wide as they are tall.
+
+- **Oval-4-48 has Oval-4-369's noteheads**: 4.25 semitones tall, as before,
+  and 4.25 wide where they were 6. Its staff, ledger lines, colours, fills,
+  clef and signatures are as they were. Its
+  [sheet and its tune](docs/reference-notations/README.md#oval-4-48) are
+  engraved again.
+
+### Before you upgrade
+
+- **A score engraved from the new Oval-4-48 example looks different**: its
+  noteheads are narrower, and so are its ledger lines and key signature.
+- **A config you saved from the old Oval-4-48 keeps its wide noteheads**,
+  which are in the file. For the new ones, open the
+  [example](https://configurator.darndestdabbler.org/assets/examples/reference-notations/oval-4-48.json)
+  again.
+- **An export needs engine 1.14.0 or later**, as in 1.7.1.
+
 ## 1.7.1 (2027-01-01)
 
 A notehead rule that did not name its durations or its keys did nothing, and

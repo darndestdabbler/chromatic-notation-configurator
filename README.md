@@ -526,8 +526,9 @@ and at the side.
 The first number in a name is the interval, in semitones, at which two of the
 heads just touch, or for the hearts nearly do; the rest is the staff's lines,
 in semitones either side of the middle. Six are one tilted oval, drawn by the
-operator, at three sizes on three staffs; the last three show that a head need
-not be an oval.
+operator, at three sizes on three staffs, and on Oval-4-369, Oval-3-3579 and
+Oval-4-48 narrowed until it is as wide as it is tall; the last three show that a
+head need not be an oval.
 
 | Notation | Head | Staff | Ledgers in the gap |
 |---|---|---|---|
@@ -536,7 +537,7 @@ not be an oval.
 | Oval-2-3579 | 2.13 tall, 3 wide | ±3, 5, 7, 9 | C's, for B, C and C♯ |
 | Oval-3-3579 | 3.19 tall and as wide | ±3, 5, 7, 9 | B's for C, C♯'s for C♯ |
 | Oval-3-48 | 3.19 tall, 4.5 wide | ±4, 8 | C's, for B, C, C♯ and D |
-| Oval-4-48 | 4.25 tall, 6 wide | ±4, 8 | C's, for B, C and C♯ |
+| Oval-4-48 | 4.25 tall and as wide | ±4, 8 | C's, for B, C and C♯ |
 | Kite 4-369 | a kite, 4 tall and as wide | ±3, 6, 9 | none |
 | Heart-4-369 | a heart, 4 tall, 4.5 wide | ±3, 6, 9 | none |
 | Para-3-3579 | a parallelogram, 3 tall and as wide | ±3, 5, 7, 9 | B's for C, C♯'s for C♯ |
@@ -723,8 +724,8 @@ Configurator checks those, and each schema's description lists its own.
 
 ## Current Status
 
-Version 1.7.1 is the latest release, and the site runs it. It corrects one
-fault in 1.7.0, which brought
+Version 1.7.2 is the latest release, and the site runs it. It narrows
+Oval-4-48's noteheads. 1.7.1 corrected one fault in 1.7.0, which brought
 [a schema for every setting](https://configurator.darndestdabbler.org/schemas/),
 [a command](#from-a-terminal) that checks, exports and draws a config,
 *Import this part…* for one part of a notation at a time, and

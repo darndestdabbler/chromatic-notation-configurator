@@ -36,7 +36,7 @@ three colours, two fills and two directions.
 | [Oval-2-3579](https://configurator.darndestdabbler.org/assets/examples/reference-notations/oval-2-3579.json) | D♯, F, G, A | ovals, 2.13 tall | on C, for B, C and C♯ |
 | [Oval-3-3579](https://configurator.darndestdabbler.org/assets/examples/reference-notations/oval-3-3579.json) | D♯, F, G, A | round ovals, 3.19 tall | on B, for C alone, and on C♯, for C♯ alone |
 | [Oval-3-48](https://configurator.darndestdabbler.org/assets/examples/reference-notations/oval-3-48.json) | E, G♯ | ovals, 3.19 tall | on C, for B, C, C♯ and D |
-| [Oval-4-48](https://configurator.darndestdabbler.org/assets/examples/reference-notations/oval-4-48.json) | E, G♯ | ovals, 4.25 tall | on C, for B, C and C♯ |
+| [Oval-4-48](https://configurator.darndestdabbler.org/assets/examples/reference-notations/oval-4-48.json) | E, G♯ | round ovals, 4.25 tall | on C, for B, C and C♯ |
 | [Kite 4-369](https://configurator.darndestdabbler.org/assets/examples/reference-notations/kite-4-369.json) | D♯, F♯, A | kites pointing up or down, 4 tall | none in the gap |
 | [Heart-4-369](https://configurator.darndestdabbler.org/assets/examples/reference-notations/heart-4-369.json) | D♯, F♯, A | hearts, hollow on the left or the right half or solid, 4 tall | none in the gap |
 | [Para-3-3579](https://configurator.darndestdabbler.org/assets/examples/reference-notations/para-3-3579.json) | D♯, F, G, A | parallelograms, 3 tall | on B, for C alone, and on C♯, for C♯ alone |

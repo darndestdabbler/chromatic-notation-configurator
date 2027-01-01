@@ -990,7 +990,7 @@ export const tests = [
           assert(shape.anchorsPlace === "middle" && shape.otherAnchors, `${name}: stems in the middle, and for the side`);
         }
       }
-      assert(seen.size === 16, `sixteen heads: ${[...seen].join()}`);
+      assert(seen.size === 14, `fourteen of the sixteen heads, the wide 4-semitone ovals in no notation (session 126): ${[...seen].join()}`);
     }},
   { name: "fixtures/oval-3-3579.svg as imported measures 3 semitones tall and as wide in the preview, its stems starting at the hole (session 83)", fn: () => {
       const { shape } = CNBSvgImporter.parseSvgText(

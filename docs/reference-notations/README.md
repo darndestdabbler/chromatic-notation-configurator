@@ -93,7 +93,7 @@ Tilted ovals 3.19 semitones tall, on lines at 4 and 8. B, C, C♯ and D take C's
 
 ## Oval-4-48
 
-Tilted ovals 4.25 semitones tall, on lines at 4 and 8. B, C and C♯ take C's ledger in the gap. A minor third overlaps by a semitone.
+Ovals 4.25 semitones tall and as wide, on lines at 4 and 8. B, C and C♯ take C's ledger in the gap. A minor third overlaps by a semitone.
 
 | | Stems at the middle | Stems at the side |
 |---|---|---|
