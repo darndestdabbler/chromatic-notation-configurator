@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 122 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 122 transcript</h1>
+<p class="stamp">Rendered 2027-01-01T12:54:27.013Z by dabbler-ai-router 4.3.0 at 78b4b1fb61e591b9c459c745b41e5d7062c17a80.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2027-01-01T07:49:59.823-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 122: The changelog and version 1.7.0</h3>
+<p><strong>Why.</strong> 1.7.0 is the schemas, the command, *Import this part…*, the guide for an AI, the contracts and the community files. Proposed as 1.7.0, a minor version: all of it is added and no config breaks. No release: the next session publishes.</p>
+<ol><li>Register.</li><li><code>CHANGELOG.md</code>'s &quot;1.7.0 (unreleased)&quot; is written and dated, and says which engine an export needs and which <code>render --engrave</code> needs; <code>version.json</code> and the page's version say 1.7.0.</li><li><code>dabbler packaging --rehearse</code>, and the archive's list read: the schemas, the command, the guide and the community files in.</li></ol>
+<p><strong>Non-goals.</strong> No feature work.</p>
+<p><strong>Tests.</strong> Suites <code>cnb-unit</code> and <code>cnb-uat</code>, whole, as before a release.</p>
+<h2>Work Plan</h2>
+<p>Set the trunk to version 1.7.0 for the release session 123 publishes; documentation and the version only. CHANGELOG.md's &quot;1.7.0 (unreleased)&quot;, which sessions 116 to 121 wrote, gets an opening paragraph and today's date, says plainly that an export needs engine 1.14.0 or later, as in 1.6.0, and that <code>render --engrave</code> needs engine 1.15.0 or later, and gains the two things it lacks, the contracts in one place each (session 120) and the community files (session 121). The product version is version.json, as in sessions 97, 102, 109 and 114: package.json is private dev tooling with no version field and the page shows no version, so version.json is what reads 1.7.0 and neither of those two changes. The README's Current Status and the project plan's releases line follow. Then <code>dabbler packaging --rehearse</code> is run and the archive's list read for the schemas, the command, the guide and the community files. No feature, fixture, export, tag or deploy.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-configurator/commit/5e36ddd1d7239be3a3d379cf4ae625502c52b5f2"><code>5e36ddd1d7239be3a3d379cf4ae625502c52b5f2</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Reported</th></tr>
+<tr><td>Changelog</td><td><p>In CHANGELOG.md, date 1.7.0 (2027-01-01), open it with a short paragraph, say under Before you upgrade that an export needs engine 1.14.0 or later, as in 1.6.0, and render --engrave engine 1.15.0 or later, and add entries for the contracts (docs/CNB-LY-EXPORT-SPEC.md, docs/trainer-contract.md) and for the community files (CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md, the issue forms). Check each existing entry against what is on the trunk.</p></td><td><span class="mono">CHANGELOG.md</span></td><td>done</td></tr>
+<tr><td>Version</td><td><p>Set version.json to 1.7.0, the one place the product version is kept (the page shows none and package.json has none), and bring the README's Current Status and the project plan's releases line to 1.7.0.</p></td><td><span class="mono">README.md</span><br><span class="mono">docs/planning/project-plan.md</span><br><span class="mono">version.json</span></td><td>done</td></tr>
+<tr><td>Rehearse</td><td><p>Run dabbler packaging --rehearse, and read the list of files the same git archive makes: the schemas, the command, the guide for an AI, the contracts and the community files are in, and the session records and AI-engine instructions are out. Correct .gitattributes only if something is wrong.</p></td><td></td><td>done</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[12:49:59]</span> <span class="muted">run-started</span> session=122 mode=pull model=claude-opus-5-6 effort=engine default context_size=engine default</div>
+<div class="line"><span class="at">[12:49:59]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[12:50:34]</span> <span class="muted">run-resumed</span> session=122 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[12:50:34]</span> <span class="muted">answer-taken</span> seq=1 steps=3</div>
+<div class="line"><span class="at">[12:50:34]</span> <span class="muted">plan-accepted</span> steps=[&quot;changelog&quot;,&quot;version&quot;,&quot;rehearse&quot;]</div>
+<div class="line"><span class="at">[12:50:35]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[12:50:35]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=changelog</div>
+<div class="line"><span class="at">[12:51:45]</span> <span class="muted">run-resumed</span> session=122 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[12:51:45]</span> <span class="muted">answer-taken</span> seq=2 step=changelog status=done notes=1.7.0 dated 2027-01-01 with an opening, the engine an export needs (1.14.0) and render --engrave needs (1.15.0), the contracts and the community files; entries checked against the trunk, Import this part narrowed to the steps that edit a part</div>
+<div class="line"><span class="at">[12:51:45]</span> <span class="muted">report-accepted</span> seq=2 step=changelog files=[&quot;CHANGELOG.md&quot;] notes=1.7.0 dated 2027-01-01 with an opening, the engine an export needs (1.14.0) and render --engrave needs (1.15.0), the contracts and the community files; entries checked against the trunk, Import this part narrowed to the steps that edit a part</div>
+<div class="line"><span class="at">[12:51:45]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=version</div>
+<div class="line"><span class="at">[12:52:33]</span> <span class="muted">run-resumed</span> session=122 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[12:52:33]</span> <span class="muted">answer-taken</span> seq=3 step=version status=done notes=version.json says 1.7.0, the one place the product version is kept (the page shows none, package.json has none); README Current Status and the project plan's releases line follow</div>
+<div class="line"><span class="at">[12:52:34]</span> <span class="muted">report-accepted</span> seq=3 step=version files=[&quot;README.md&quot;,&quot;docs/planning/project-plan.md&quot;,&quot;version.json&quot;] notes=version.json says 1.7.0, the one place the product version is kept (the page shows none, package.json has none); README Current Status and the project plan's releases line follow</div>
+<div class="line"><span class="at">[12:52:34]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=rehearse</div>
+<div class="line"><span class="at">[12:53:29]</span> <span class="muted">run-resumed</span> session=122 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[12:53:29]</span> <span class="muted">answer-taken</span> seq=4 step=rehearse status=done notes=packaging --rehearse passed and packs chromatic-notation-configurator-1.7.0.zip; of its 679 entries the schemas, the command, the guide, llms.txt, the contracts, CONTRIBUTING, CODE_OF_CONDUCT and SECURITY are in, and .github, AGENTS.md, CLAUDE.md, docs/sessions, docs/transcripts and docs/planning are out; validate, export and render run from the unpacked archive after npm install; .gitattributes unchanged</div>
+<div class="line"><span class="at">[12:53:29]</span> <span class="muted">report-accepted</span> seq=4 step=rehearse files=[] notes=packaging --rehearse passed and packs chromatic-notation-configurator-1.7.0.zip; of its 679 entries the schemas, the command, the guide, llms.txt, the contracts, CONTRIBUTING, CODE_OF_CONDUCT and SECURITY are in, and .github, AGENTS.md, CLAUDE.md, docs/sessions, docs/transcripts and docs/planning are out; validate, export and render run from the unpacked archive after npm install; .gitattributes unchanged</div>
+<div class="line"><span class="at">[12:53:29]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[12:53:29]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[12:53:30]</span> <span class="muted">job-started</span> name=verification pid=56968 log=.dabbler/runs/s122/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[12:54:15]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s122/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[12:54:15]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[12:54:15]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[12:54:16]</span> <span class="muted">suite-not-run</span> suite=cnb-unit reason=the session changed no file it covers</div>
+<div class="line"><span class="at">[12:54:16]</span> <span class="muted">suite-not-run</span> suite=cnb-uat reason=the session changed no file it covers</div>
+<div class="line"><span class="at">[12:54:16]</span> <span class="muted">run-of-record-none</span> reason=no suite covers what the session changed, so none ran</div>
+<div class="line"><span class="at">[12:54:16]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[12:54:17]</span> <span class="muted">committing</span> subject=Session 122: The changelog and version 1.7.0</div>
+<div class="line"><span class="at">[12:54:18]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[12:54:20]</span> <span class="muted">landed</span> commit=5e36ddd1d7239be3a3d379cf4ae625502c52b5f2</div>
+<div class="line"><span class="at">[12:54:20]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[12:54:20]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[12:54:20]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[12:54:20]</span> <span class="muted">job-started</span> name=close pid=76664 log=.dabbler/runs/s122/driver/jobs/close.log</div>
+<div class="line"><span class="at">[12:54:26]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s122/driver/jobs/close.log</div>
+<div class="line"><span class="at">[12:54:26]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[12:54:26]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>mai-code-2</td><td>microsoft</td><td>copilot-cli</td><td>0</td></tr>
+</table>
+<h2>Test runs</h2>
+<p>No test run was recorded.</p>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

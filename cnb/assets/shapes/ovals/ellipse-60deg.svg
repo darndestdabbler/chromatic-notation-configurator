@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="337.352" height="399.999" viewBox="-168.676 -199.999 337.352 399.999">
+  <!-- Session 84: a built-in oval, written by build-ovals.mjs beside this
+       file; do not edit by hand. music-glyph-toolkit output format, 100 SVG
+       units a semitone, origin at the oval's centre, the viewBox its box.
+       An ellipse with axes 1.42 : 1, turned 60 degrees up to the right
+       and scaled to 4 semitones tall; its hole an ellipse at the same angle,
+       0.9 of the major axis and 0.5 of the minor, as ellipse-45deg's. Each
+       curve is a quarter of the ellipse as one cubic Bezier. The
+       data-lilypond-* values are the paths in SEMITONES, Y up. The stem
+       rects are 0.13 staff spaces wide at 3 semitones a staff space,
+       centred on x 0, each ending on the outline where both of its corners
+       are inside it, as ellipse-45deg's. -->
+  <g id="layer1">
+    <rect id="stem-down" x="-19.5" y="182.86" width="39" height="350" style="fill:#00FFFF;stroke:none"/>
+    <rect id="stem-up" x="-19.5" y="-532.86" width="39" height="350" style="fill:#FF00FF;stroke:none"/>
+    <path id="notehead"
+          d="M 106.938 -185.222 C 178.977 -143.631 189.499 -26.987 130.438 75.309 C 71.378 177.604 -34.899 226.814 -106.938 185.222 C -178.977 143.631 -189.499 26.987 -130.438 -75.309 C -71.378 -177.604 34.899 -226.814 106.938 -185.222 Z"
+          data-semitone-height="4"
+          data-lilypond-notehead="'(&#10;    (moveto 1.0694 1.8522)&#10;    (curveto 1.7898 1.4363 1.895 0.2699 1.3044 -0.7531)&#10;    (curveto 0.7138 -1.776 -0.349 -2.2681 -1.0694 -1.8522)&#10;    (curveto -1.7898 -1.4363 -1.895 -0.2699 -1.3044 0.7531)&#10;    (curveto -0.7138 1.776 0.349 2.2681 1.0694 1.8522)&#10;    (closepath))"
+          style="fill:#000000;stroke:none"/>
+    <path id="hollow"
+          d="M 96.244 -166.7 C 132.264 -145.904 118.374 -54.412 65.219 37.654 C 12.065 129.72 -60.225 187.496 -96.244 166.7 C -132.264 145.904 -118.374 54.412 -65.219 -37.654 C -12.065 -129.72 60.225 -187.496 96.244 -166.7 Z"
+          data-lilypond-hollow="'(&#10;    (moveto 0.9624 1.667)&#10;    (curveto 1.3226 1.459 1.1837 0.5441 0.6522 -0.3765)&#10;    (curveto 0.1207 -1.2972 -0.6023 -1.875 -0.9624 -1.667)&#10;    (curveto -1.3226 -1.459 -1.1837 -0.5441 -0.6522 0.3765)&#10;    (curveto -0.1206 1.2972 0.6023 1.875 0.9624 1.667)&#10;    (closepath))"
+          style="fill:#FFFFFF;stroke:none"/>
+  </g>
+</svg>

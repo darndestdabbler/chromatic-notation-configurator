@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time signature mock-ups</title>
+<link rel="stylesheet" href="../../../cnb/assets/fonts/oswald.css">
+<link rel="stylesheet" href="../../../cnb/ui/app.css">
+<style>
+  body { background: var(--bg, #f4f3ef); }
+  .intro { padding: 24px 32px 8px; max-width: 1100px; }
+  .intro h1 { font-size: 22px; margin: 0 0 6px; }
+  .intro p { margin: 0 0 10px; color: var(--ink-2, #5b5d63); }
+  .mock { padding: 8px 32px 24px; display: flex; flex-direction: column; gap: 16px; }
+  .notation-title { font-size: 16px; margin: 18px 0 0; }
+  .variant-note { font-size: 13px; color: var(--ink-2, #5b5d63); margin: 0 0 -8px; }
+  /* The proposed section: laid out as the Clef steps are, its options on the
+     left and its picture on the right, one above the other when narrow. */
+  .ts-fields { display: flex; flex-direction: column; gap: 10px; }
+  .ts-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ts-row input[type=number] { width: 72px; }
+  .ts-hint { font-size: 12px; color: var(--ink-2, #5b5d63); margin: -6px 0 0 80px; }
+  .ts-pictures { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
+  .ts-picture { background: #fff; border: 1px solid var(--line, #e2e0da); border-radius: 6px; padding: 4px; }
+  .ts-picture-caption { font-size: 12px; color: var(--ink-2, #5b5d63); text-align: center; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>The time signature's size and placement</h1>
+  <p>Session 100, for the operator's review before it is built. Step 10, <b>Clef symbol import and
+    sizing</b>, as it is today, with a new <b>Time signature</b> card under the clef's. Its two settings,
+    <b>Size</b> (the height of the whole signature, both digits) and <b>Placement</b> (the height of its
+    centre above the staff's middle, negative below), are each <i>As LilyPond sets it</i> or a number of
+    semitones. Beside them, a picture of the staff's opening (the clef, the key signature where it is
+    shown, a 2/4 and a 6/8 signature, a first note) follows the fields. Drawn with the Configurator's own
+    modules: the digits are LilyPond's own (Emmentaler), placed as engine 1.12.0 engraves them.</p>
+  <p>Each notation is shown with the time signature as LilyPond sets it, and at the consultation's trial:
+    10 semitones high (about two thirds of the 4-8 staff), its centre 3 semitones below the middle, as
+    <code>docs/planning/oval-4-48/time-signature-trial.png</code> shows.</p>
+</div>
+
+<section class="mock" id="mock"></section>
+
+<script type="module" src="mockup.js"></script>
+</body>
+</html>
