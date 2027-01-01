@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lines beyond the staff</title>
+<link rel="stylesheet" href="../../../cnb/assets/fonts/oswald.css">
+<link rel="stylesheet" href="../../../cnb/ui/app.css">
+<style>
+  .intro { padding: 24px 32px 8px; max-width: 1200px; }
+  .intro h1 { font-size: 22px; margin: 0 0 6px; }
+  .intro p, .intro li { color: var(--ink-2); }
+  .sheet { padding: 12px 32px 24px; }
+  .sheet > h2 { font-size: 18px; margin: 4px 0 6px; }
+  .sheet > h3 { font-size: 15px; margin: 18px 0 8px; color: var(--ink-2); }
+  .sheet > .note { color: var(--ink-2); margin: 0 0 10px; max-width: 1100px; }
+  .sheet > .panel { display: inline-block; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 8px; padding: 6px 10px 8px; margin: 0 0 10px; vertical-align: top; }
+  .sheet > .panel + .panel { margin-left: 0; }
+  .caption { font-size: 13px; color: var(--ink-2); margin-bottom: 4px; }
+  .panel svg { display: block; }
+  .sheet { display: flex; flex-direction: column; align-items: flex-start; }
+
+  /* The editor's steps: the app's own shell, drawn inside a section. */
+  .editor { padding: 0; display: block; }
+  .mock-app .shell { min-height: 0; }
+  .mock-app .topbar { position: static; }
+  .mock-app .sidebar-inner { position: static; }
+  .mock-canvas { padding: var(--space-3); overflow: hidden; }
+  .mock-canvas svg { display: block; max-width: 100%; height: auto; }
+  .mock-beyond { border-top: 1px solid var(--line); padding-top: var(--space-4); }
+  .mock-h { font-size: 16px; margin: 0 0 var(--space-3); }
+  .mock-field .segmented { margin: 4px 0; }
+  .mock-custom { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); align-items: center; margin-top: var(--space-2); }
+  .mock-num { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .mock-num input[type=number] { width: 70px; }
+  .mock-unit { color: var(--ink-2); font-size: 13px; }
+  .mock-check { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .mock-strip-row { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-2); }
+  .mock-strip-row svg { border: 1px solid var(--line); border-radius: var(--radius-s); }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Lines beyond the staff</h1>
+  <p>Session 93, for the operator's review of <code>docs/planning/lines-beyond-the-staff-design.md</code>. Drawn with
+    the Configurator's modules and stylesheet; which lines a note takes is the design's rule (<code>rule.js</code>).
+    Semitones count 12 as the staff's middle.</p>
+  <ul>
+    <li><b>D, the whole group</b> (the default): a note in a gap brings in the whole next group once its notehead
+      floats clear of the last line, or it is at least as near the next line.</li>
+    <li><b>B, line by line</b>: the same trigger, the next line only.</li>
+    <li><b>Line styles</b>: like the staff lines (0.1 staff spaces, joined across neighbouring notes, 2 notehead widths
+      on its own), like ledger lines (0.2, one per note, 1.5 notehead widths), and custom, shown here thin and not
+      joined. Gap guides (Oval-3-48's C, Oval-3-3579's B and C♯) are ledgers in every style.</li>
+  </ul>
+</div>
+
+<section class="sheet editor" id="editor-staff"></section>
+<section class="sheet editor" id="editor-ledgers"></section>
+<section class="sheet" id="cards-kite-4-369"></section>
+<section class="sheet" id="cards-oval-4-369"></section>
+<section class="sheet" id="cards-oval-3-3579"></section>
+<section class="sheet" id="cards-oval-3-48"></section>
+<section class="sheet" id="music-kite-4-369"></section>
+<section class="sheet" id="music-oval-4-369"></section>
+<section class="sheet" id="music-oval-3-3579"></section>
+<section class="sheet" id="music-oval-3-48"></section>
+
+<script type="module" src="mockup.js"></script>
+</body>
+</html>
