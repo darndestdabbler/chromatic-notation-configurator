@@ -4388,7 +4388,10 @@ dabbler-ai-orchestration or its equivalent, strongly preferred and not
 required), or that the code may be cloned and taken elsewhere; the
 README says development runs as Dabbler sessions; no test runs on a pull
 request; and a visitor's AI that opens the repository reads `AGENTS.md`
-and takes itself for the orchestrator. No release.
+and takes itself for the orchestrator. The Music Glyph Toolkit has its
+guidelines already (`../inkscape-music-glyph-toolkit/CONTRIBUTING.md`),
+and the operator's word of 2027-01-01 is that this repository's are
+modelled on them. No release.
 
 **Before it starts**, the operator: turns GitHub Discussions on for the
 repository; gives the address the Code of Conduct names for reports; and
@@ -4396,13 +4399,23 @@ confirms or changes the rule for outside pull requests proposed in
 step 2.
 
 1. Register.
-2. **`CONTRIBUTING.md`.** How to set up (Node, no build step), run
+2. **`CONTRIBUTING.md`**, modelled on the Music Glyph Toolkit's
+   (`../inkscape-music-glyph-toolkit/CONTRIBUTING.md`): read it first,
+   and keep its sections, their order, their headings and its manner,
+   with a list of them at the top. *Where to ask, and where to report*
+   (Discussions, Issues, `SECURITY.md`, the Code of Conduct); *The
+   licence: CC0 1.0*; *Setting up*; *Running the tests*, a table of the
+   suites in `dabbler.yaml`, each with what it covers and its command;
+   *Adding a test*; *How the maintainer would have the work done*; *A
+   pull request from outside*. What differs is what this repository is:
+   how to set up (Node, no build step), run
    `npm test` and `npm run uat` with what the UAT needs, and add a test
    beside the file it tests. That the licence is CC0 1.0, with the
    bundled fonts and glyphs under their own, so a contribution is given
    to the public domain and anyone may clone the code and build
    something else from it, with no permission asked.
-   **How the work is done**, a section of its own, in the operator's
+   **How the maintainer would have the work done**, a section of its
+   own, worded as the toolkit's is, in the operator's
    words of 2027-01-01: the maintainer strongly prefers that a
    contributor work with dabbler-ai-orchestration, linked, or with
    something equivalent, which is to say something that ensures three
@@ -4419,19 +4432,26 @@ step 2.
    cover it and which documents it changed; CI runs the unit suite, the
    maintainer runs the UAT, reviews it and merges it between sessions,
    and a change too large to review in one reading is asked for in
-   parts. Where to ask a question
-   (Discussions) and report a fault (Issues). A short map of the source
+   parts. A change that alters what the tool does also says so in the
+   changelog and in the document that describes it. This repository's
+   one section more than the toolkit's: a short map of the source
    for a newcomer: `cnb/src`, `cnb/ui`, `cnb/cli`, `cnb/schemas`, the
    fixtures and the tests.
 3. **`CODE_OF_CONDUCT.md`**, the Contributor Covenant 2.1, with the
    operator's address for reports. **`SECURITY.md`**, short: the page
    runs in the browser and sends nothing; how to report a fault
-   privately.
-4. **`.github/`**: issue forms for a fault (the browser, the config, what
-   happened) and for an idea or a notation to support; a pull request
+   privately. Each follows the toolkit's file of the same name where it
+   fits.
+4. **`.github/`**, after the toolkit's (`ISSUE_TEMPLATE/fault.yml`,
+   `idea.yml` and `config.yml`, `pull_request_template.md`,
+   `workflows/tests.yml`): issue forms for a fault (the browser, the
+   config, what happened) and for an idea or a notation to support, with
+   blank issues off and links to Discussions and the security policy; a
+   pull request
    template, which asks the three things of step 2 (how the work was
    cross-verified and with what, the tests that cover it, the documents
-   changed); and a workflow, apart from `pages.yml`, that runs
+   changed) and has the contributor dedicate the change under CC0 1.0;
+   and a workflow, apart from `pages.yml`, that runs
    `node cnb/tests/run-tests.js` on every pull request and every push to
    `main`.
 5. **`AGENTS.md`, outside the managed fence**, and `CLAUDE.md`: a
