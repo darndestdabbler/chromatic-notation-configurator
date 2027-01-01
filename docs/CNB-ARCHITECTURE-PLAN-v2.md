@@ -2536,6 +2536,7 @@ cnb/
 │   ├── cnb-config-tests.js
 │   ├── cnb-schema-tests.js     the schemas and the validator, one answer (session 116)
 │   ├── cnb-cli-tests.js        the command (session 117)
+│   ├── ai-assisted-workflow-tests.js what an AI is given: addresses, commands, prompts (session 119)
 │   ├── cnb-music-tests.js
 │   ├── cnb-color-tests.js      (session 37)
 │   ├── cnb-grid-tests.js
@@ -2589,7 +2590,13 @@ cnb/
 ├── schemas/                     The config's JSON Schemas (session 116): index.html, their page at
 │                                /schemas/, and 1.0/, the whole config's and its five parts'
 │
+├── site/                        assemble-site.mjs, which copies the page, the schemas, the tutorial, the AI guide
+│                                (docs/playbook/ai-assisted-workflow.md, at /guide/) and the reference configs into
+│                                the site, and llms.txt, its root's list for an AI (session 119)
+│
 ├── assets/
+│   ├── examples/                The examples' index (README.md, session 119), the gallery's configs (gallery/)
+│   │                            and the AI guide's answers, one for each prompt (ai/)
 │   ├── shapes/conventional/     The conventional noteheads' SVGs (session 75)
 │   ├── shapes/ovals/            The built-in ovals at five angles and build-ovals.mjs, which writes them (session 84)
 │   └── fonts/                   The Oswald label font; the clef glyphs' licences

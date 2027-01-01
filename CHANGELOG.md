@@ -31,6 +31,21 @@
   `--engrave` a sample sheet engraved by the engine, 1.15.0 or later. The
   README's *From a terminal* has an example of each.
 
+### For an AI
+
+- **The guide for an AI is new**:
+  [Making a notation with an AI](https://configurator.darndestdabbler.org/guide/ai-assisted-workflow.md)
+  says what to give it, how it checks what it wrote, and what it should not
+  make up, with a prompt for each part, one for a whole notation, and an
+  answer to each.
+- **An index of the examples**, on
+  [the site](https://configurator.darndestdabbler.org/assets/examples/README.md):
+  each config with its staff, its noteheads and what is unusual in it. The
+  nine reference notations' configs are on the site too.
+- **`llms.txt`** at the site's root tells an AI where the guide, the schemas,
+  the examples and the command are.
+- The playbook's walkthrough gives way to the tutorial.
+
 ### Before you upgrade
 
 - **Open no longer takes a file that holds one part of a notation alone**, and

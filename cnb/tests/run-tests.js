@@ -26,6 +26,7 @@ const TEST_FILES = [
   "./cnb-config-tests.js",
   "./cnb-schema-tests.js",
   "./cnb-cli-tests.js",
+  "./ai-assisted-workflow-tests.js",
   "./cnb-pitch-axis-tests.js",
   "./cnb-grid-tests.js",
   "./cnb-staff-tests.js",

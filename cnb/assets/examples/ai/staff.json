@@ -1,0 +1,18 @@
+{
+  "$schema": "https://configurator.darndestdabbler.org/schemas/1.0/staff.schema.json",
+  "staff": {
+    "semitonePattern": [3, 6, 9],
+    "semitonesPerStaffSpace": 3
+  },
+  "ledgers": {
+    "templates": [
+      {
+        "semiWithinOctave": 0,
+        "triggerPCs": [11, 0, 1],
+        "triggerMode": "override"
+      }
+    ],
+    "beyondStaff": "octave-pattern",
+    "reveal": "group"
+  }
+}

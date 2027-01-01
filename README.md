@@ -110,7 +110,10 @@ live site and these commands.
 
 The site is published by `.github/workflows/pages.yml` on each `v*` release
 tag. It copies the app with `node cnb/site/assemble-site.mjs <outDir>`
-(`index.html`, `src/`, `ui/`, `assets/`; no build).
+(`index.html`, `src/`, `ui/`, `assets/`; no build), with the schemas, the
+tutorial, the guide for an AI, the reference notations' configs beside the
+gallery's, and [`llms.txt`](cnb/site/llms.txt), which tells an AI where each
+is.
 
 ### Supported browsers
 
@@ -531,7 +534,7 @@ changes not saved to a file.
   Advanced › Durations and engine, takes a file holding that part of a
   notation alone: the noteheads, the staff, the key signature, the clef or
   the engine settings, such as one an AI wrote from
-  [the part's schema](#configuration-model). It says what the file would
+  [the guide's prompt](docs/playbook/ai-assisted-workflow.md). It says what the file would
   replace and waits for **Replace**, which is one step of Undo. Each section
   in the file replaces yours whole; one it leaves out stays. Shapes are
   added: one you have already is left alone, and a different one under the
@@ -722,16 +725,14 @@ workflow:
   current.
 - **[Notation-builder playbook](docs/playbook/notation-builder-playbook.md)** —
   the platform model, what the platform can and cannot express (five
-  architectural invariants, with exemplar systems and evidence), how much of the
-  published-systems gallery it reproduces, and a 12-step build walkthrough
-  with a checked-in fixture as the worked example. The walkthrough was
-  written for the editors before the stepped page, so it names editors by
-  module, and its palette step predates colours on the noteheads; most of
-  those editors now live in the steps and under Advanced.
-- **[AI-assisted workflow guide](docs/playbook/ai-assisted-workflow.md)** —
-  where an AI assistant is high-value across that same walkthrough, prompt
-  templates for the high-value steps, and the verification/sign-off points that
-  keep AI output honest.
+  architectural invariants, with exemplar systems and evidence), and how much
+  of the published-systems gallery it reproduces.
+- **[Making a notation with an AI](docs/playbook/ai-assisted-workflow.md)** —
+  what to give an AI, how it checks what it wrote, a prompt for each part and
+  one for a whole notation with an answer to each, and what an AI should not
+  make up.
+- **[The examples](cnb/assets/examples/README.md)** — every example config,
+  with its staff, its noteheads and what is unusual in it.
 
 ## Known limitations
 
@@ -996,7 +997,7 @@ Configurator checks those, and each schema's description lists its own.
 │   ├── cli/                         The command: validate, export, render (cnb.mjs)
 │   ├── schemas/                     The config's JSON Schemas and their page
 │   ├── assets/
-│   │   ├── examples/gallery/        Gallery example configs (*.json)
+│   │   ├── examples/                The examples' index, the gallery's configs (gallery/) and an AI's (ai/)
 │   │   ├── shapes/                  Built-in noteheads' SVGs (conventional/, ovals/)
 │   │   └── fonts/                   The Oswald label font and the font licences
 │   ├── tests/
@@ -1005,7 +1006,7 @@ Configurator checks those, and each schema's description lists its own.
 │   ├── test-pages/
 │   │   └── test-*.html              Visual test pages per module
 │   ├── fixtures/                    Reference notations, export baselines and round-trip scores
-│   ├── site/assemble-site.mjs       Copies the app into the GitHub Pages site
+│   ├── site/                        assemble-site.mjs, which copies the app into the GitHub Pages site, and llms.txt
 │   └── uat/                         Browser UAT drivers (Playwright)
 ├── .github/workflows/pages.yml      Deploys the site on each release tag
 ├── CHANGELOG.md                     What changed in each release
@@ -1017,7 +1018,7 @@ Configurator checks those, and each schema's description lists its own.
     ├── CNB-LY-EXPORT-SPEC-v1_3.md   Current export spec (v1.2 kept for history)
     ├── images/                      The README's screenshot
     ├── planning/                    Design documents, investigations and mock-ups
-    ├── playbook/                    The tutorial, the notation-builder and AI-workflow guides
+    ├── playbook/                    The tutorial, the notation-builder playbook and the guide for an AI
     ├── reference-notations/         The nine reference notations, engraved
     ├── research/                    Gallery survey and feasibility matrix
     ├── sessions/                    Dabbler session plan and records

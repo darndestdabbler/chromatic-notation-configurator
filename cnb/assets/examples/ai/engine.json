@@ -1,0 +1,9 @@
+{
+  "$schema": "https://configurator.darndestdabbler.org/schemas/1.0/engine.schema.json",
+  "engine": {
+    "defaultMagnify": "3/2",
+    "falseHollow": true,
+    "falseHollowColor": "#F4ECD8",
+    "collisionSemis": 3
+  }
+}

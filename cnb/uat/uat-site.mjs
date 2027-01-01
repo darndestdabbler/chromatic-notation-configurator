@@ -17,6 +17,9 @@
  *    and every relative link names a file that exists.
  * 4. The config's schemas (session 116): /schemas/ lists the six, and every
  *    link on it answers, each schema as JSON whose $id is its address.
+ * 5. What an AI is given (session 119): /llms.txt answers, as do the guide,
+ *    the examples' index and every address of the site the three name; and
+ *    the guide's --png command, which needs the Chromium, draws its picture.
  *
  * Usage: node cnb/uat/uat-site.mjs
  *
@@ -283,6 +286,38 @@ const tutorialParts = (page) => page.evaluate(async () => {
     found.length === 6 && found.every(a => a.id === a.url.replace(origin, LIVE_URL)), JSON.stringify(found));
   check("SCHEMAS: no page errors, console errors or failed requests", errors.length === 0, errors.join(" | "));
   await page.close();
+}
+
+// ── 5. What an AI is given (session 119) ────────────────────────────────────
+{
+  const origin = `http://localhost:${PORT}/`;
+  const seen = new Map();   // an address of the site → its answer's status
+  const visit = async (address) => {
+    const res = await fetch(address.replace(LIVE_URL, origin), { signal: AbortSignal.timeout(15000) });
+    seen.set(address, res.status);
+    return res.text();
+  };
+  const named = (text) => [...new Set(text.match(/https:\/\/[^\s)<>"'`|]+/g) || [])]
+    .map(a => a.replace(/[.,;:]$/, "")).filter(a => a.startsWith(LIVE_URL));
+  const fromLlms = named(await visit(`${LIVE_URL}llms.txt`));
+  const guide = `${LIVE_URL}guide/ai-assisted-workflow.md`, index = `${LIVE_URL}assets/examples/README.md`;
+  check("AI: /llms.txt names the guide, the schemas and the examples' index",
+    [guide, `${LIVE_URL}schemas/`, index].every(a => fromLlms.includes(a)), fromLlms.join(" "));
+  const guideText = await visit(guide);
+  const all = [...fromLlms, ...named(guideText), ...named(await visit(index))];
+  for (const address of all) if (!seen.has(address)) await visit(address);
+  const bad = [...seen].filter(([, status]) => status !== 200);
+  check("AI: every address of the site that llms.txt, the guide and the index name answers 200",
+    seen.size > 40 && bad.length === 0, `${seen.size}: ${bad.map(b => b.join(" ")).join(" | ")}`);
+
+  // node cnb/cli/cnb.mjs render <config> <picture> --png …, the picture put beside the site
+  const command = guideText.split(/\r?\n/).find(l => /^\s*node .* --png/.test(l)).trim().split(" ").slice(1);
+  const picture = path.join(SITE, command[3]);
+  command[3] = picture;
+  const drawn = spawnSync(process.execPath, command,
+    { cwd: path.join(CNB, ".."), encoding: "utf8", timeout: 60000, env: { ...process.env, CNB_UAT_CHROMIUM: EXE } });
+  const isPng = existsSync(picture) && (await readFile(picture)).subarray(1, 4).toString() === "PNG";
+  check("AI: the guide's --png command draws its picture", drawn.status === 0 && isPng, `exit ${drawn.status}: ${drawn.stderr}`);
 }
 
 await browser.close();

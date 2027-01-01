@@ -5,13 +5,18 @@ Notation Configurator.**
 
 > **Audience.** A human operator who wants to design a custom chromatic
 > staff-notation system — their own, or a reproduction study of a published
-> one — and export it for engraving. This is the human playbook; a companion
-> AI-assisted workflow guide (`ai-assisted-workflow.md`) covers where an AI
-> assistant helps at specific steps.
+> one — and export it for engraving. To have an AI write the config with you,
+> see [Making a notation with an AI](ai-assisted-workflow.md).
 >
 > **New to the Configurator?** Start with the [tutorial](tutorial/index.html):
 > one notation built from start to finish, through each of the Configurator's
 > twelve steps, with a picture of each.
+>
+> **Where this playbook is older than the Configurator.** Parts 1 and 5 were
+> written for earlier versions, and some settings they name are gone, the
+> palette among them. What a config holds now, setting by setting, is in its
+> [schemas](https://configurator.darndestdabbler.org/schemas/); where the two
+> differ, the schemas are right.
 >
 > **How claims are grounded.** Every "the platform can do X" statement below
 > cites the config schema, a source module, or a checked-in example fixture.
@@ -390,95 +395,14 @@ support").
 
 ## Part 4 — Build walkthrough
 
-This section is **executable**: every step names the real editor and file as it
-exists today, and the worked example is a checked-in fixture you can load and
-follow. Serve the app over HTTP (`cnb/index.html`; see the
-[README](../../README.md) "Getting Started") and open the editors alongside
-this text.
+The walkthrough that stood here built a notation in the editors as they were
+before the Configurator had its twelve steps. The
+[tutorial](tutorial/index.html) has taken its place: it builds one notation
+from a notehead drawn in Inkscape to an engraved score, one section for each
+step, and a test builds it again at every change, so it stays current.
 
-**Worked example — Hass Notation, 3-Line (a set-011 reproduction study).**
-Fixture: `cnb/assets/examples/gallery/hass-notation-3-line.json`. It is a
-minor-third 3-line staff at E/G/A♯ with C♯ on a ledger, three notehead shapes
-assigned by the three diminished-7th pitch-class sets, and centered stems —
-enough to touch every core step below. You can load it at any point (**Config
-Save/Load → Load**) to see the finished state, or build it from the default
-config by following along.
-
-Design a config in **config-composition order** — each step's output is the
-next step's input.
-
-**1. Staff pattern → stem direction.** In the **Staff/Ledger Rule Editor**
-(`cnb/ui/staff-rule-editor.js`) set `semitonePattern` to `[4, 7, 10]` (lines E,
-G, A♯) and `semitonesPerStaffSpace` to 3. Leave `midpoint` at 12 unless your
-range or the desired stem-flip point differs. The derived panel shows the exact
-LilyPond staff-line positions the export will emit. *(For a bold or dashed line,
-add a `lineOverrides` entry now — e.g. Ambros sets `style: "dashed"` on
-positions 6/8/10.)*
-
-**2. Ledger templates.** Still in the Staff/Ledger editor, add one override
-template: `semiWithinOctave: 1` (the C♯ position), `triggerPCs: [0, 1]`, so a C
-or C♯ note brings out the ledger. Watch the preview: the ledger should appear
-under C and C♯ and nowhere else. *(Beware the octave-region rule — gap A — if
-you try to trigger a ledger from a note below a C boundary.)*
-
-**3. Shape authoring / import.** Hass uses three shapes: an oval
-(`crotchet-minim`, which carries a hollow cutout path) and two triangles. Real
-glyphs come from the **Music Glyph Toolkit** and are brought in through the
-**SVG Shape Importer** (`cnb/ui/svg-importer.js`, Module 16); the importer reads
-the toolkit's `data-*` contract — `data-semitone-height`, stem-anchor
-placemarkers, and pre-baked `data-lilypond-notehead`/`-hollow` path strings (see
-the [README](../../README.md) end-to-end walkthrough, step 1–2). The set-011
-triangles are simple geometric approximations authored inline; set
-`semitoneHeight: 2` per the two-semitone notehead-height convention, and — for
-center-attached stems like Hass's — anchor points with `x: 0`.
-
-**4. Notehead rules.** In the **Notehead Rule Editor**
-(`cnb/ui/notehead-rule-editor.js`, Module 14) build three cumulative rules by
-pitch-class set: ovals on `{1,4,7,10}` (the on-line diminished-7th set),
-up-triangles on `{2,5,8,11}`, down-triangles on `{0,3,6,9}`. Because rules are
-cumulative, a later hollow- or color-only rule would layer over these without
-restating the shape (§1.5).
-
-**5. Palette.** Hass is monochrome, so leave the palette empty. For a colored
-system, use the **Palette Editor** (`cnb/ui/palette-editor.js`) — every palette
-you pick carries a colorblind-safe alternative that the exported file switches
-to at render time (§1.6).
-
-**6. Durations.** In **Common Properties** (`cnb/ui/common-props-editor.js`,
-Module 15) confirm the duration set and `representationMode` (Hass uses the
-default traditional `shape` mode).
-
-**7. Clef / key signature (optional).** Hass has neither. If your system does,
-enable the **Clef Editor** (`cnb/ui/clef-editor.js`) — e.g. a text register
-label like Lautus's octave numeral — and/or the **Key Signature Editor**
-(`cnb/ui/key-signature-editor.js`), whose notehead-chord signature you can see
-in the Clairnote fixtures (§1.8). Both are default-off.
-
-**8. Validate.** Run **Export**'s validation (or `CNBConfig.validate()`); it
-must report no blocking errors. The checks and their meanings are in Part 5.
-
-**9. Preview.** The **Preview Display** (`cnb/ui/preview-display.js`, Module 19)
-re-renders live from the same JSON your export reads — controls choose the pitch
-range, duration, and (example-data) key. Confirm the staff, ledgers, and shapes
-look right across the whole chromatic row.
-
-**10. Save JSON.** **Config Save/Load** (`cnb/ui/config-io.js`) writes the
-editable design; load it back any time. Add attribution to `meta` now if this
-is a reproduction study (`systemName`, `systemCreator`, `systemYear`,
-`sourceUrl`, and a `reproductionStudy: true` / "inspired by" description).
-
-**11. Export `.ly`.** **Config Export** (`cnb/ui/config-export.js`, Module 18)
-validates and produces the LilyPond config file (blocking errors are listed in
-the panel). This is the one-way artifact (§1.9).
-
-**12. Render through the engine.** The render half is documented once, in the
-[README end-to-end walkthrough](../../README.md#end-to-end-walkthrough-from-shape-to-rendered-score)
-(steps 4–5) and the [engine
-repository](https://github.com/darndestdabbler/lilypond-chromatic-notation-base) —
-place the exported `.ly` next to a score that `\include`s it and run
-`lilypond -dbackend=svg`. The checked-in Kite 4-369 fixtures
-(`cnb/fixtures/`) are a complete worked round-trip if you want a reference that
-renders pixel-identical to the engine's golden baseline.
+For a finished notation to start from or to read, see the
+[examples](../../cnb/assets/examples/README.md).
 
 ---
 
@@ -565,12 +489,7 @@ sets `anchors: null` and draws no stem.
 
 ## Using an AI assistant
 
-Much of the walkthrough above — characterizing a published system into a draft
-config, translating a prose notehead scheme into `noteheadRules` JSON, drafting
-SVG glyph geometry, running the export-render-diff loop — is work an AI
-assistant can accelerate, provided its output is checked by the platform's own
-validator and your eyes before you trust it. The companion
-**[AI-assisted workflow guide](ai-assisted-workflow.md)** maps each step above
-to its AI value, gives ready-to-fill prompt templates for the high-value steps,
-and states the verification and human-sign-off points that keep AI output
-honest.
+An AI can write a config, or one part of it, from your description, and the
+Configurator says what is wrong with it. **[Making a notation with an
+AI](ai-assisted-workflow.md)** says what to give the AI, has a prompt for each
+part and one for a whole notation, and says what an AI should not make up.

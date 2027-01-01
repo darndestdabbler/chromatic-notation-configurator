@@ -1,379 +1,403 @@
-# AI-assisted workflow guide
+# Making a notation with an AI
 
-**Where an AI assistant helps — and where it must not — when designing a
-chromatic notation system with the Configurator.**
+You describe a notation in your own words, an AI writes it as a file, and the
+[Configurator](https://configurator.darndestdabbler.org/) checks the file,
+draws it and exports it for LilyPond. This guide is for you and for the AI:
+give it the whole page.
 
-> **Audience.** An operator who has read the
-> [notation-builder playbook](notation-builder-playbook.md) and wants to use
-> an AI assistant (a chat model, a coding agent) to move faster through
-> specific steps of that same build. This guide is the companion to the
-> playbook: it does not re-teach the platform model — it annotates the
-> playbook's own 12-step walkthrough (its Part 4) with *where AI earns its
-> keep, where it doesn't, and what you check before you trust its output*.
->
-> **How claims are grounded.** As in the playbook, every "the platform can do
-> X" statement cites the config schema, a source module, or a checked-in
-> fixture; every "cannot" statement cites a named invariant (playbook Part 2)
-> and an exemplar system from the
-> [feasibility matrix](../research/gallery-survey/feasibility-matrix.md) and
-> [reproduction report](../research/gallery-survey/reproduction-report.md).
-> The AI cannot lift those limits — so the constraints in the playbook apply
-> unchanged to anything AI drafts.
->
-> **IP posture (carries through unchanged —
-> [`docs/planning/project-plan.md`](../planning/project-plan.md) §5).** An AI
-> asked to "make me Clairnote" will happily oblige; you must not let it. Any
-> reproduction of a published system is a *reproduction study*: build from the
-> public description or image, attribute the original in `meta`
-> (`systemName`/`systemCreator`/`systemYear`/`sourceUrl`), frame it "inspired
-> by", and **never let the AI ingest or port that system's own implementation
-> code** (Clairnote SN's design is CC BY-SA 4.0 but `clairnote.ly` is GPL v3;
-> Chromatic Lyre's `lyrebird.ly` carries no license — treat as
-> all-rights-reserved). If you paste a system's source into a prompt, you have
-> created a derivative-work problem the platform's own code carefully avoids.
+- [What to give the AI](#what-to-give-the-ai)
+- [How a notation is written](#how-a-notation-is-written)
+- [The loop](#the-loop)
+- [An AI without a terminal](#an-ai-without-a-terminal)
+- [A prompt for each part](#a-prompt-for-each-part)
+- [A prompt for a whole notation](#a-prompt-for-a-whole-notation)
+- [What not to invent](#what-not-to-invent)
 
----
+## What to give the AI
 
-## Part 1 — The core discipline: AI drafts, the platform and the human verify
+| What | Address |
+|---|---|
+| This guide | <https://configurator.darndestdabbler.org/guide/ai-assisted-workflow.md> |
+| The whole config's schema | <https://configurator.darndestdabbler.org/schemas/1.0/config.schema.json> |
+| The schema of one part | its address is in the part's prompt below |
+| The examples' index | <https://configurator.darndestdabbler.org/assets/examples/README.md> |
 
-The Configurator was built with a single validation philosophy, stated across
-every session of its construction and encoded in the code itself: **never emit
-a value you cannot derive — validate it, or record it as unknown and ask.**
-`CNBConfig.validate()` blocks the export on malformed input
-(`cnb/src/cnb-config.js`); the SVG importer warns rather than guesses when a
-shape lacks `data-lilypond-*` attributes (`cnb/ui/svg-importer.js`); the whole
-gallery-reproduction effort recorded deviations as gaps instead of forcing them
-(playbook Part 3). AI assistance fits this philosophy exactly when — and only
-when — you treat it the same way:
+An AI that cannot open an address needs the files themselves: save the schema
+and one example from your browser and attach them.
 
-- **AI is a drafting accelerator, not an authority.** It turns a description,
-  an image, or a prose rule into a *candidate* config, path, or rule set. That
-  candidate is untrusted until the platform's own machinery accepts it.
-- **Two verifiers already exist; use them on every AI output.** `CNBConfig.validate()`
-  (the same checks the exporter runs, playbook Part 5) and your own eyes on the
-  live preview / the module test pages (`cnb/test-pages/test-*.html`). An
-  AI-drafted config that has not passed both is not done.
-- **The human keeps the aesthetic and the sign-off.** Which shapes *look*
-  right, whether a color reads, whether a reproduction is faithful — these are
-  reserved to you, mirroring this repo's own UAT discipline (a human operator
-  attested every one of the 17 set-011 fixtures; reproduction report).
+Starting from the nearest example is better than starting from nothing. The
+index says what each one shows.
 
-Everything below is an application of that one rule.
+## How a notation is written
 
----
+A notation is one JSON file, its **config**. Five parts of it can be written
+and brought in alone. Each has its own schema, which says what every setting
+means, its unit and its default.
 
-## Part 2 — Pipeline map: AI value per walkthrough step
+| Part | Sections | Its name in the command |
+|---|---|---|
+| Staff | `staff`, `ledgers`, `pitchAxis` | `staff` |
+| Noteheads | `shapes`, `noteheadRules`, `durations` | `noteheads` |
+| Key signature | `keys` | `key-signature` |
+| Clef and time signature | `clef`, `timeSignature` | `clef` |
+| Engraving settings | `engine` | `engine` |
 
-The playbook's Part 4 lists 12 build steps in config-composition order. Here is
-each, tagged **High** (AI drafts a first pass you then verify), **Lower** (a
-mechanical UI action AI can't do for you, or where drafting saves little), or
-**Human** (a judgment reserved to you). The "verify with" column is the
-platform machinery that turns the AI draft from candidate into config.
+What the schemas say setting by setting is easier to follow with this in mind:
 
-| # | Walkthrough step | AI value | What AI produces | Verify with |
-|---|---|---|---|---|
-| — | **Characterize an existing system** (before step 1) | **High** | A draft config skeleton from a system's image/description — staff pattern, notehead scheme, palette guess | `CNBConfig.validate()` + preview; the [feasibility matrix](../research/gallery-survey/feasibility-matrix.md) for the tier/invariant check |
-| 1 | Staff pattern → stem direction | **High** | A `staff.semitonePattern` + `midpoint` + `semitonesPerStaffSpace` from a described line layout | Staff/Ledger editor's derived LilyPond-geometry panel; preview |
-| 2 | Ledger templates | **High** | `ledgers.templates` entries (`semiWithinOctave`/`triggerPCs`/`triggerMode`) from a described ledger behavior | Preview: ledgers appear only under the intended pitch classes (mind gap A) |
-| 3 | Shape authoring / import | **High (geometry draft) / Human (final glyph)** | Draft SVG path `d` strings and toolkit `data-*` attributes for a described glyph | Import through `cnb/ui/svg-importer.js`; **visual** check on `test-notehead.html`; anchor check on `test-stem.html` |
-| 4 | Notehead rules | **High** | `noteheadRules` JSON translating a prose scheme ("black keys hollow", "three shapes by diminished-7th set") into cumulative rules | `CNBConfig.resolveNotehead` per PC; preview across all 12 |
-| 5 | Palette | **Lower / Human** | A candidate 12-color mapping; but color *choice* and CB-safe adequacy are aesthetic | Palette editor; the exporter's CB-safe ΔE warning (LY spec §8) |
-| 6 | Durations | **Lower** | Confirming `representationMode`; little to draft | Common Properties editor |
-| 7 | Clef / key signature (optional) | **High (config) / Human (glyph)** | A `clef` or `keys.keySignature` config block from a description | Clef/Key-signature editors; preview; `validate()` (enabled-only checks) |
-| 8 | Validate | **High (interpret)** | An explanation of a validation error and the fix | `CNBConfig.validate()` must return no errors — the AI's explanation is not a substitute for a clean run |
-| 9 | Preview | **Human** | — (AI cannot see your screen) | Your eyes on `cnb/ui/preview-display.js` output |
-| 10 | Save JSON | **Lower** | Draft `meta` attribution fields for a reproduction study | Config Save/Load round-trip |
-| 11 | Export `.ly` | **Lower** | — (mechanical); AI can *explain* the emitted Scheme | Config Export panel; the export is deterministic from the config |
-| 12 | Render through the engine + diff | **High** | The export→render→diff verification loop as a runnable script | Actual render + pixel/section diff against the target (playbook step 12) |
+- **Pitches are semitones.** A pitch class counts from C = 0 to B = 11. On the
+  staff, 0 is the lowest C drawn, 12 the C above it, and 12 is the usual
+  middle.
+- **Whatever is left out takes its default**, and the default is a notation of
+  its own: lines on E and G♯, three ledger lines an octave, the sharps hollow.
+  So a config for another staff writes `ledgers.templates` too, as `[]` when
+  the staff has no ledger lines in its gaps, and a config whose sharps are not
+  hollow writes `noteheadRules`.
+- **A list is replaced whole**, and so is `shapes`. A config that writes
+  `shapes` holds every shape its rules name.
+- **`semitonesPerStaffSpace`** is the largest whole number of semitones that
+  divides every distance between neighbouring lines, the one to the next
+  octave included: 3 for lines on 3, 6, 9 (distances 3, 3, 6), and 2 for 3, 5,
+  7, 9 (2, 2, 2, 6).
+- **A ledger line leads to the staff.** It is drawn for a note only when no
+  staff line stands between the two.
+- **Rules add up.** They are read from the lowest `priority` to the highest,
+  and each changes only what its `apply` sets. Write a first rule for every
+  note, then the exceptions. Write all three of `match`: `pitchClasses`,
+  `durations` and `keys`, each `"all"` or a list. A rule that leaves one out
+  matches nothing.
+- **Longer notes need telling apart.** Either a rule makes the minims,
+  semibreves and breves hollow, or `durations.representationMode` is
+  `"repeat"` and the notehead is repeated. Where hollow already tells pitches
+  apart, use `"repeat"`.
+- **A rule's `heightSemis` and `widthSemis` are set apart.** One alone
+  stretches the notehead, so give both to keep its proportions. The
+  Configurator's own oval, `crotchet-minim`, is 2.724 semitones tall and 3.449
+  wide. A shape's own `semitoneHeight` is different: the width follows it.
+- **A stem starts at its anchor** and is drawn only outside the notehead. For a
+  stem at the middle of a head, x is 0 and y is a little inside the top of the
+  outline for an up stem, and a little inside the bottom for a down stem:
+  −180 and 180 for a diamond whose tips are at −200 and 200. In an SVG path, y
+  goes down.
+- **Two things are off until they are turned on.** A clef needs `clef.enabled`
+  and its name in `clef.active`; a key signature needs both `keys.enabled` and
+  `keys.keySignature.enabled`, and is then the key's scale in noteheads unless
+  its settings say otherwise.
 
-Three bands, in one line: **AI is high-value wherever the work is
-"description or prose → structured JSON/SVG that the platform can then check"
-(the characterization, staff, ledger, rule, and geometry-draft steps and the
-verification loop); it is lower-value on the mechanical UI clicks; and it is
-reserved from the aesthetic choices and the final visual sign-off.**
+## The loop
 
----
+The command runs from a clone of the
+[repository](https://github.com/darndestdabbler/chromatic-notation-configurator#from-a-terminal),
+with Node.js 18 or later:
 
-## Part 3 — Prompt templates for the high-value steps
+```bash
+git clone https://github.com/darndestdabbler/chromatic-notation-configurator.git
+cd chromatic-notation-configurator
+npm install
+```
 
-Each template embeds the schema excerpt or doc pointer the model needs, states
-the expected output shape, and ends with the **verification instruction** — the
-platform check you run before trusting the result. Fill the `‹angle-bracket›`
-slots. The templates assume the model has no repo access; if you are using a
-coding agent that can read the repo, replace the pasted excerpts with file
-pointers (they are named in each template).
+1. **Write** the config, or one part of it, with its schema's address as
+   `$schema`.
+2. **Validate** it. Each finding gives the setting's path and what is wrong
+   with it, and the command exits 1 while the file is refused. An unknown
+   setting is refused too, with the nearest known name.
 
-### 3.1 Characterize an existing system → draft config skeleton
+   ```bash
+   node cnb/cli/cnb.mjs validate cnb/assets/examples/ai/whole-notation.json
+   node cnb/cli/cnb.mjs validate cnb/assets/examples/ai/staff.json --part staff
+   ```
 
-> You are drafting a **reproduction-study** config for the Chromatic Notation
-> Configurator. This is a study of a *published* system: attribute it, frame it
-> "inspired by", and **do not** use or request that system's own
-> implementation code — work only from the description below.
->
-> System description / image notes: ‹paste the public description; describe the
-> staff lines, notehead shapes, any colors, any clef/key-signature device›.
->
-> The platform model (authoritative): staff is `staff.semitonePattern` —
-> semitone offsets 0–11 within an octave that carry a line, repeating every
-> octave. Noteheads are assigned by cumulative priority-ordered
-> `noteheadRules`, each with a `match` (`pitchClasses`/`durations`/`keys`) and
-> an `apply` (`shape`/`hollow`/`color`/`offKeyMark`). Pitch class 0 = C.
-> Full schema: `docs/CNB-ARCHITECTURE-PLAN-v2.md` §4.
->
-> **Before drafting, check the design against the five invariants** in
-> `docs/playbook/notation-builder-playbook.md` Part 2 (I1 horizontal only, I2
-> one pitch per row, I3 duration-in-notehead only, I4 per-octave periodic, I5
-> absolute pitch). If the described system violates one, say so and stop — do
-> not invent a representation for it.
->
-> Output: a JSON config skeleton (staff, ledgers, noteheadRules, palette,
-> meta) as partial-over-default JSON. For any value you cannot derive from the
-> description, **omit that field and list it under a separate `"_unknowns"`
-> note** — do not guess and do not emit a `null` placeholder for a field that
-> is not nullable (a `null` sentinel would fail validation).
->
-> **Verification:** I first resolve every `_unknowns` item you flag by hand, so
-> no underivable value is invented. I then load the completed config through
-> `CNBConfig.validate()` and the live preview; it must validate with no errors
-> and resolve a notehead for all 12 pitch classes.
+   `--json` prints the findings for a program to read.
+3. **Correct** the file from the findings, and validate again until it is
+   valid. A warning does not refuse the file, but read each one. That a shape
+   has no `lilypondPath` is harmless: the path is made from `svgPath`.
+4. **Look at it.** A valid file can still be an ugly or a wrong notation. An
+   AI that can see pictures renders a PNG and looks; otherwise a person opens
+   the SVG. `--sample all` draws every note length.
 
-### 3.2 Staff pattern → `semitonePattern` / `midpoint`
+   ```bash
+   node cnb/cli/cnb.mjs render cnb/assets/examples/ai/whole-notation.json whole-notation.svg
+   node cnb/cli/cnb.mjs render cnb/assets/examples/ai/whole-notation.json whole-notation.png --png --sample all
+   ```
 
-> Convert this described staff into the platform's `staff` config. Lines are
-> placed by `semitonePattern`: the within-octave semitone offsets (0=C, 1=C♯, …
-> 11=B) that carry a line; the pattern repeats every octave
-> (`cnb/src/cnb-staff.js`). `semitonesPerStaffSpace` is the informational
-> spacing; `midpoint` is the absolute semitone where stems flip (up below,
-> down at/above).
->
-> Described staff: ‹e.g. "three lines on E, G, and A♯; a minor-third staff"›.
->
-> Output: `{ "staff": { "semitonePattern": [...], "semitonesPerStaffSpace": N,
-> "midpoint": M, "lineOverrides": { ... } } }`. Put any bold/dashed/colored line
-> in `lineOverrides` keyed by the within-octave position (`style` is
-> `solid`/`dashed`/`dotted`).
->
-> Expected: `[4,7,10]` for "E, G, A♯". Note that overrides apply to *every*
-> octave's instance of a position — if the description needs a line to differ
-> per octave, flag it (invariant I4-adjacent; not expressible).
->
-> **Verification:** the Staff/Ledger editor's derived panel shows the exact
-> `cnb:staff-line-positions` the export will emit (half-staff-space units,
-> `2 × (S − midpoint) / sps`); I confirm it matches the intended layout in the
-> preview.
+   Each column is one note from C to C, drawn twice, an octave apart. Check it
+   against the description, note by note. `--png` needs a browser, which
+   `npx playwright-core install chromium` installs.
 
-### 3.3 Prose ledger behavior → `ledgers.templates`
+   A part is rendered inside a whole config: put its sections in one.
 
-> Translate this ledger behavior into `ledgers.templates`. Each template:
-> `{ "semiWithinOctave": ‹where the ledger LINE sits, 0–11›, "triggerPCs":
-> [‹which pitch classes bring it out›], "triggerMode": "override" | "proximity" }`.
-> `override` shows the ledger whenever a trigger-PC note is displayed;
-> `proximity` shows it when the note is strictly closer to it than to any staff
-> line. A ledger only renders when it lies between the note and the nearest
-> staff line (`cnb/src/cnb-ledger-set.js`).
->
-> Described behavior: ‹e.g. "a single ledger below the staff for C and C♯"›.
->
-> Expected: the ledger's own position and its triggers are **different fields** —
-> "a ledger at C♯ that appears for C and C♯" is
-> `{ "semiWithinOctave": 1, "triggerPCs": [0,1], "triggerMode": "override" }`,
-> NOT `triggerPCs` equal to the ledger position. **Constraint (gap A,
-> `docs/playbook/notation-builder-playbook.md` Part 3):** ledger octave-regions
-> align to C, so a note just below a C boundary (A♯, B) cannot be connected
-> upward to the next C's ledger. If the description needs that, flag it and trim
-> the trigger rather than emitting a ledger at the wrong C.
->
-> **Verification:** in the preview, the ledger must appear under exactly the
-> intended notes and nowhere else, across the whole chromatic row.
+   Some of a notation is not in this picture. The key signature is C major's,
+   so one that marks only sharps or flats is empty: open the file in the
+   Configurator, whose step 9 shows every key. The time signature is at its
+   step 10. The staff's lines are drawn here in every octave, whatever
+   `beyondStaff` says: what a note beyond the staff takes is at step 4. And a
+   hollow notehead is white inside here, while in the engraving a staff line
+   shows through it unless `engine.falseHollow` is on. With LilyPond
+   and the engine installed, `render` with `--engrave` engraves a sample
+   sheet; `render --help` says what it needs.
+5. **Export** it for LilyPond.
 
-### 3.4 Prose notehead scheme → `noteheadRules`
+   ```bash
+   node cnb/cli/cnb.mjs export cnb/assets/examples/ai/whole-notation.json whole-notation.ly
+   ```
 
-> Translate this notehead scheme into cumulative `noteheadRules`. Resolution
-> (`cnb/src/cnb-config.js` `resolveNotehead`) starts from defaults
-> `{ shape: firstShape, hollow: false, color: null, offKeyMark: false }` and
-> walks rules in ascending `priority`, each `apply` **merging over** the running
-> state — so only name the fields a rule changes. Each rule:
-> `{ "name": "...", "priority": N, "match": { "pitchClasses": "all" | [...],
-> "durations": "all" | [...], "keys": "all" | [...] }, "apply": { "shape": "...",
-> "hollow": true|false, "color": "#RRGGBB"|null, "offKeyMark": false } }`.
-> `color: null` means "use the palette color for this PC". Schema:
-> `docs/CNB-ARCHITECTURE-PLAN-v2.md` §4.5.
->
-> Described scheme: ‹e.g. "ovals on the on-line diminished-7th set {1,4,7,10},
-> up-triangles on {2,5,8,11}, down-triangles on {0,3,6,9}"; or "one shape
-> everywhere, black keys hollow"›.
->
-> Expected: a base rule matching `pitchClasses: "all"` (so all 12 are covered),
-> then higher-priority rules that set only the differing field. For "black keys
-> hollow" that second rule is `{ "match": { "pitchClasses": [1,3,6,8,10] },
-> "apply": { "hollow": true } }` — no `shape` (it would clobber the base).
-> Every `apply.shape` must name a shape that exists in `config.shapes`; every
-> `apply.color` must be `#RRGGBB` or `null`.
->
-> **Verification:** I will call `CNBConfig.resolveNotehead(config, pc,
-> "crotchet", null)` for pc 0–11 and confirm each resolves to the intended
-> shape/hollow/color, then eyeball the preview. `validate()` must report all 12
-> pitch classes covered and no unknown-shape/invalid-hex errors.
+   It checks a little more than `validate` does, such as whether the marks of
+   a key signature touch. With tall noteheads they often do: look at step 9,
+   and leave it if the keys can be read.
 
-### 3.5 Described glyph → draft SVG path + toolkit `data-*` attributes
+Then the person opens the file in the Configurator, and decides. Whether a
+notehead looks right, and whether two notes are easy to tell apart, is theirs
+to say.
 
-> Draft an SVG notehead for import into the Configurator's Shape Importer
-> (`cnb/ui/svg-importer.js`). The toolkit contract (LY spec §7, README
-> walkthrough step 1): the glyph is normalized to **100 units per semitone**;
-> set `data-semitone-height` (convention: **2** for a two-semitone notehead),
-> stem-anchor placemarkers (`data-stem-up-x/y`, `data-stem-down-x/y` in SVG
-> units — use **x: 0** for a center-attached stem), and, if you can, pre-baked
-> `data-lilypond-notehead` / `data-lilypond-hollow` path strings; without them
-> the exporter falls back to automatic conversion (a warning, not an error).
->
-> Described glyph: ‹e.g. "an equilateral up-triangle, two semitones tall,
-> center-attached stem"›.
->
-> Output: the `<path d="...">` (and a hollow-cutout path if the design is
-> hollow), plus the `data-*` attribute values. Keep it a single normalized
-> glyph — no rotation/scale transforms (each variant is its own path).
->
-> **Verification (mandatory visual — AI cannot self-verify geometry):** I import
-> it and *look* at it on `cnb/test-pages/test-notehead.html`, and I check the
-> stem attaches correctly on `test-stem.html`. Anchor points are trusted only
-> after this visual check — the 4-point anchor model assumes a stem width of
-> ~1/5 semitone (playbook Part 5); a wrong anchor looks off-center even when the
-> JSON is valid.
+## An AI without a terminal
 
-### 3.6 Described clef / key signature → `clef` or `keys.keySignature` config
+A chat assistant can write the file but not check it. The Configurator does:
 
-> Draft the optional clef or key-signature config block from this description.
-> Both sections are **default-off** and, when unused, change neither the preview
-> nor the export (`docs/CNB-ARCHITECTURE-PLAN-v2.md` §4.9, §4.12).
->
-> - **Clef** (`config.clef`, `cnb/src/cnb-clef.js`): set `enabled: true`,
->   `active: "‹name›"`, and a `glyphs["‹name›"]` definition. Use `kind: "text"`
->   for an octave-numeral or register-letter clef (`text`, `textHeightSemis`),
->   `kind: "glyph"` for an imported SVG. Every definition needs a numeric
->   `anchorSemi` (the semitone position of the glyph's top edge).
-> - **Key signature** (`config.keys.keySignature`,
->   `cnb/src/cnb-key-signature.js`): set `keys.enabled: true`, define at least
->   one key in `keys.definitions` (`name`, `pitchClasses`, optional `tonicPc`),
->   and set `keySignature.enabled: true` with `style: "notehead-chords"` and
->   `placement.rule: "scale-from-tonic"`. The signature marks resolve through
->   your existing `noteheadRules`, so a fill scheme carries into it.
->
-> Described device: ‹e.g. "an octave register numeral '4' in the left gutter",
-> or "a G-major notehead-chord key signature"›.
->
-> Output: the `clef` and/or `keys` config block as partial-over-default JSON.
-> Do not invent a `svgPath`/`anchorSemi` you cannot derive — flag it under
-> `_unknowns` (a glyph clef needs a real imported SVG; §3.5 drafts that).
->
-> **Constraint:** neither section emits anything to the LilyPond export today
-> (the engine renders its own clef and engraves key signatures from the score's
-> `\key`), so an enabled clef/keysig exports byte-identically to a disabled one.
-> Do not claim otherwise.
->
-> **Verification:** I enable it in the Clef Editor / Key Signature Editor and
-> confirm the gutter renders in the preview; `CNBConfig.validate()` must pass
-> (its clef/keysig checks fire only when the sections are enabled — an active
-> clef must name a real glyph with a numeric `anchorSemi`; an enabled signature
-> needs a valid style, placement rule, and ≥1 key definition).
+1. The AI writes one part, or a whole notation, and the person saves the
+   answer as a `.json` file.
+2. For a part, the person goes to its step and presses **Import this part…**.
+   The page says what the file would replace, and nothing changes until
+   **Replace**, which one Undo takes back. A whole notation is opened with
+   **Open…**.
+3. When a part is refused, the page lists what is wrong, and **copies** the
+   list. The person pastes it back to the AI, which corrects the file.
+4. After **Open…**, the checks in the top bar list what is wrong or doubtful.
 
-### 3.7 A `CNBConfig.validate()` error → interpretation and fix
+The AI should say that it has not checked the file, and not that the file is
+valid.
 
-> I ran `CNBConfig.validate()` and got the error(s) below. Explain what each
-> means and the minimal config change that clears it. The validation checks and
-> their meanings are in `docs/playbook/notation-builder-playbook.md` Part 5 and
-> `docs/CNB-LY-EXPORT-SPEC-v1_2.md` §8; do not invent checks that are not in
-> those lists.
->
-> Validator output: ‹paste the `errors` (and `warnings`) array verbatim›.
-> Relevant config excerpt: ‹paste the rule / shape / staff section the error
-> names›.
->
-> Output: for each error, one sentence on the cause and the exact edit to make
-> (which field, what value). Common cases: an `apply.shape` naming a shape not
-> in `config.shapes` (import/define it, or fix the name — remember `shapes` is
-> replaced wholesale on load, so a fixture must re-include any shape its
-> `durations.defaultShape` references); `hollow: true` on a shape with no
-> `svgHollowPath`; a color not matching `#RRGGBB`; a pitch class covered by no
-> rule (keep a `pitchClasses: "all"` base rule); fewer than 2 staff positions;
-> a `meta.fileSuffix` not starting with `-`.
->
-> **Verification:** your explanation is not the pass — I apply the edit and
-> **re-run `CNBConfig.validate()`**; it must return `{ valid: true }` with an
-> empty `errors` array before I trust the fix.
+## A prompt for each part
 
-### 3.8 The export → render → diff verification loop
+The parts are in the order of the Configurator's steps where they are set:
+the staff from step 2, the noteheads at step 5, the key signature from step 6
+and the clef from step 10. Only the noteheads' height comes earlier, at
+step 1, because the staff is fitted to it. Each prompt is ready to paste:
+change the description, and leave the rest. The file under each is what an AI
+answered to the prompt as it stands here.
 
-> Write a runnable script for the reproduction verification loop
-> (playbook Part 4 step 12; README end-to-end walkthrough). Given a config JSON,
-> it should: (1) export `.ly` headlessly via `cnb/src/cnb-lilypond.js`
-> `CNBLilypond.generate(config)` (see `cnb/fixtures/export-kite-4-369.mjs` for
-> the driver pattern); (2) render it through the engine with
-> `lilypond -dbackend=svg` against a score that `\include`s it; (3) diff the
-> result against the target — section-by-section for the `.ly`, and/or a raster
-> pixel-compare for the SVG.
->
-> Output: a Node script plus the `lilypond` command line. Do not invent engine
-> internals — the engine repo is
-> `https://github.com/darndestdabbler/lilypond-chromatic-notation-base`; the
-> checked-in `cnb/fixtures/` Kite 4-369 round-trip is the reference that renders
-> pixel-identical to the engine's golden baseline.
->
-> **Verification:** the loop is itself the verification. A clean section diff (or
-> zero differing pixels) is the pass; any diff is a real discrepancy to
-> catalog — do not explain it away.
+### Staff
 
----
+Steps 2 to 4, *Core staff*, *Pitch* and *Staff extensions and gap ledgers*.
+Import it at step 2.
 
-## Part 4 — Cautions
+Say which notes have a line, which notes take a ledger line in the gaps, and
+what happens beyond the staff.
 
-The failure modes an AI assistant introduces, and the guardrail for each. All
-of them are the same rule (Part 1) in a specific place.
+```text
+Write the staff of a chromatic notation for the Chromatic Notation
+Configurator.
 
-- **Every AI-drafted config must pass `CNBConfig.validate()` with no errors
-  before you trust it** — the same checks the exporter runs (playbook Part 5,
-  LY spec §8). A model that says "this config is valid" is not a substitute for
-  the run. Treat validation output, not the model's assurance, as truth.
-- **Geometry needs eyes, not just a valid schema.** A syntactically valid SVG
-  path and a valid anchor block can still render a lopsided glyph or an
-  off-center stem. Import every AI-drafted shape and view it on
-  `cnb/test-pages/test-notehead.html` / `test-stem.html` before using it. This
-  is the one step no validator covers and no model can self-check.
-- **Never let an AI guess a value it cannot derive.** This is the platform's
-  own philosophy turned on the assistant: if the source description doesn't
-  determine a color, an anchor coordinate, a `semitoneHeight`, the model must
-  emit `null` / an `_unknowns` note and let you resolve it — not fabricate a
-  plausible number. A guessed anchor or a guessed hex that *validates* is worse
-  than a flagged unknown, because it passes silently. (The set-011 build treated
-  every underivable value this way; the importer itself warns rather than
-  guesses.)
-- **The AI cannot lift a platform limit.** If a design hits an invariant (I1–I5,
-  playbook Part 2), no amount of prompting produces a faithful config — the
-  schema has no representation for it. A model asked to "make the staff
-  vertical" or "encode duration as note width" will emit something that
-  validates and is *structurally wrong*. Check the design against Part 2
-  *before* prompting, and take the model's "I can't represent this" as a
-  correct answer, not an obstacle to prompt around.
-- **Aesthetic and fidelity judgment stay with you.** Whether colors read,
-  whether a reproduction is faithful to the published system, whether the result
-  is *good* — reserved to the human, exactly as this repo reserves final visual
-  sign-off to its operator (every set-011 fixture was human-attested;
-  reproduction report). The AI proposes; you dispose.
-- **IP: keep the model away from implementation code.** Do not paste a target
-  system's `.ly`/JS source into a prompt or point an agent at it; work from the
-  public *design*. Attribute reproductions in `meta` and frame them "inspired
-  by" (project-plan §5). The platform's own code was built by studying published
-  designs, never porting the prior-art implementations — hold AI-assisted work
-  to the same line.
+Description: three staff lines in each octave, on D♯, F♯ and A. In the wide
+gap between A and the next D♯, one ledger line on C, for the notes B, C and
+C♯. Beyond the staff, its own lines continue, a whole group at a time.
 
----
+Read https://configurator.darndestdabbler.org/guide/ai-assisted-workflow.md
+and follow this schema, which is the whole of what the file may hold:
+https://configurator.darndestdabbler.org/schemas/1.0/staff.schema.json
 
-## See also
+Answer with one JSON file that holds only this part, with that address as its
+"$schema". Write ledgers.templates even if it is empty. If the description
+leaves something open, take the default and tell me; if a setting for
+something does not exist, say so and do not make one up.
 
-- [Notation-builder playbook](notation-builder-playbook.md) — the platform
-  model, the five invariants, the reproduction evidence, and the 12-step build
-  walkthrough this guide annotates.
-- [Feasibility matrix](../research/gallery-survey/feasibility-matrix.md) and
-  [reproduction report](../research/gallery-survey/reproduction-report.md) — the
-  evidence base for every capability and constraint claim.
-- [README end-to-end walkthrough](../../README.md#end-to-end-walkthrough-from-shape-to-rendered-score)
-  — the full three-tool pipeline including the render half.
+If you can run commands, validate the file with --part staff and correct it
+until it is valid. If you cannot, say that it is not checked.
+```
+
+The answer: <https://configurator.darndestdabbler.org/assets/examples/ai/staff.json>
+
+### Noteheads
+
+Step 1, *Notehead height*, and step 5, *Noteheads*. Import it at either.
+
+Say what shape each note has, its colour and whether it is hollow, and how
+the longer notes are told apart. A shape of your own is better drawn than
+described: draw it in Inkscape and import it at step 5, and have the AI write
+the rules. An AI can write a simple one, such as a diamond or a triangle.
+
+```text
+Write the noteheads of a chromatic notation for the Chromatic Notation
+Configurator.
+
+Description: every note is the Configurator's own slanted oval, "crotchet-minim",
+3 semitones tall and 3.8 wide. The five sharps are blue (#1F6FB2) and the other notes
+black. Crotchets are solid; minims, semibreves and breves are hollow, and a
+breve is two noteheads joined by a tie.
+
+Read https://configurator.darndestdabbler.org/guide/ai-assisted-workflow.md
+and follow this schema, which is the whole of what the file may hold:
+https://configurator.darndestdabbler.org/schemas/1.0/noteheads.schema.json
+
+Answer with one JSON file that holds only this part, with that address as its
+"$schema". Leave "shapes" out if every rule uses "crotchet-minim". Write
+pitchClasses, durations and keys in every rule's match. If the description
+leaves something open, take the default and tell me; if a setting for
+something does not exist, say so and do not make one up.
+
+If you can run commands, validate the file with --part noteheads and correct
+it until it is valid. If you cannot, say that it is not checked.
+```
+
+The answer: <https://configurator.darndestdabbler.org/assets/examples/ai/noteheads.json>
+
+### Key signature
+
+Steps 6 to 8, *Key signature symbol type*, *Custom key signature symbols* and
+*Key signature designer*. Import it at any of them. Step 9 then shows it in
+every key.
+
+Say which notes of the key are marked, what the marks are, and how they
+stand.
+
+```text
+Write the key signature of a chromatic notation for the Chromatic Notation
+Configurator.
+
+Description: a traditional key signature. Only the key's sharps or flats are
+marked, with LilyPond's own signs, one to a column in the cycle of fifths,
+around the middle of the staff. The sharps are red (#C0392B) and the flats
+blue (#1F6FB2).
+
+Read https://configurator.darndestdabbler.org/guide/ai-assisted-workflow.md
+and follow this schema, which is the whole of what the file may hold:
+https://configurator.darndestdabbler.org/schemas/1.0/key-signature.schema.json
+
+Answer with one JSON file that holds only this part, with that address as its
+"$schema". Turn on both keys.enabled and keys.keySignature.enabled. If the
+description leaves something open, take the default and tell me; if a setting
+for something does not exist, say so and do not make one up.
+
+If you can run commands, validate the file with --part key-signature and
+correct it until it is valid. If you cannot, say that it is not checked.
+```
+
+The answer: <https://configurator.darndestdabbler.org/assets/examples/ai/key-signature.json>
+
+### Clef and time signature
+
+Step 10, *Clef symbol import and sizing*, and step 11, *Clef semitone/staff
+assignment*. Import it at step 10.
+
+Say what the clef is, which pitch it sits on and how tall it is. An AI can
+write a letter or a number, or ask for the engine's dozenal clef. A drawn clef
+is imported from its SVG at step 10, where LilyPond's treble, bass and alto
+clefs are offered too.
+
+A letter's height is its font size. A capital fills about 70% of it, standing
+on the bottom edge, and `anchorSemi` is the top edge: a letter 5 semitones
+tall needs a height of about 7, and a top edge about 0.65 of that height above
+the letter's middle. The preview shows it there; LilyPond engraves
+it at that size, but at a height on the staff that the engine chooses.
+
+```text
+Write the clef and the time signature of a chromatic notation for the
+Chromatic Notation Configurator.
+
+Description: the clef is the letter C. The letter itself is about 5 semitones
+tall, and its middle is on the middle of the staff, semitone 12. The time
+signature is 10 semitones tall, its bottom on semitone 4.
+
+Read https://configurator.darndestdabbler.org/guide/ai-assisted-workflow.md
+and follow this schema, which is the whole of what the file may hold:
+https://configurator.darndestdabbler.org/schemas/1.0/clef.schema.json
+
+Answer with one JSON file that holds only this part, with that address as its
+"$schema". Turn on clef.enabled and name the clef shown in clef.active. If the
+description leaves something open, take the default and tell me; if a setting
+for something does not exist, say so and do not make one up.
+
+If you can run commands, validate the file with --part clef and correct it
+until it is valid. If you cannot, say that it is not checked.
+```
+
+The answer: <https://configurator.darndestdabbler.org/assets/examples/ai/clef.json>
+
+### Engraving settings
+
+*Advanced*, below the steps: *Durations and engine*. Import it there.
+
+Say how large the music is printed, what fills a hollow notehead, and how far
+apart two notes of a chord are when they share a column. Most of this shows
+only in the engraving.
+
+```text
+Write the engraving settings of a chromatic notation for the Chromatic
+Notation Configurator.
+
+Description: the staff is printed at one and a half times LilyPond's own
+size. Hollow noteheads are filled with the colour of the paper, cream
+(#F4ECD8), so that no staff line shows through them. Notes of a chord 3
+semitones apart or more stand in one column.
+
+Read https://configurator.darndestdabbler.org/guide/ai-assisted-workflow.md
+and follow this schema, which is the whole of what the file may hold:
+https://configurator.darndestdabbler.org/schemas/1.0/engine.schema.json
+
+Answer with one JSON file that holds only this part, with that address as its
+"$schema". If the description leaves something open, take the default and
+tell me; if a setting for something does not exist, say so and do not make
+one up.
+
+If you can run commands, validate the file with --part engine and correct it
+until it is valid. If you cannot, say that it is not checked.
+```
+
+The answer: <https://configurator.darndestdabbler.org/assets/examples/ai/engine.json>
+
+## A prompt for a whole notation
+
+Open the answer with **Open…**. Describe what you care about, and let the
+rest be the default.
+
+```text
+Write a chromatic notation for the Chromatic Notation Configurator.
+
+Description: it is called "Diamond 3-6-9". The staff has lines on D♯, F♯ and
+A in every octave, and no ledger lines in the gaps; beyond the staff its own
+lines continue. Every notehead is a diamond, 4 semitones tall and 4 wide, with
+the stem at its middle; a hollow one is cut out to half its size. Four colours repeat every 4 semitones from C: black,
+sky blue (#50B4E9), puce (#CC79A7) and green (#1B9E77). The notes of the
+whole-tone scale on C are solid and the others hollow. Longer notes repeat the
+notehead. The clef is the dozenal clef, and the key signature is the key's
+scale in noteheads.
+
+Read https://configurator.darndestdabbler.org/guide/ai-assisted-workflow.md
+and follow this schema, which is the whole of what the file may hold:
+https://configurator.darndestdabbler.org/schemas/1.0/config.schema.json
+Pick the nearest example to start from:
+https://configurator.darndestdabbler.org/assets/examples/README.md
+
+Answer with one JSON file, with the schema's address as its "$schema" and, in
+"meta", a name, a label, a file suffix that begins with a hyphen, and a
+description. If the description leaves something open, take the default and tell me; if a setting for something does
+not exist, say so and do not make one up.
+
+If you can run commands, validate the file, correct it until it is valid,
+render it with --sample all and compare the picture with the description, note
+by note. If you cannot, say that it is not checked.
+```
+
+The answer: <https://configurator.darndestdabbler.org/assets/examples/ai/whole-notation.json>
+
+## What not to invent
+
+- **A setting the schema lacks.** The schema is the whole list. What it has no
+  setting for cannot be had by writing one: the file is refused, or the
+  setting does nothing.
+- **A palette.** There is none. A colour is on a notehead rule, as
+  `apply.color`, and a version for colour-blind readers is a second config
+  with other colours.
+- **A style for the staff lines, the ledger lines or the stems.** They are
+  drawn as LilyPond draws them, black and solid, and no line can be bold,
+  dashed or coloured. Only the lines continued beyond the staff have a style.
+- **A shape's outline copied from memory.** A path that is wrong is still
+  valid. Take a shape from an example, or compute a simple one, and look at
+  it.
+- **A number nobody gave.** Say what the description leaves open.
+- **What a notation here cannot be.** The staff is horizontal and its lines
+  repeat in every octave; a note's length is shown by its notehead, and not by
+  its width or its spacing; and a line means a fixed pitch, not a degree of
+  the key. For a design that needs otherwise, say so and stop.
+- **Someone else's work as your own.** A config that reproduces a published
+  notation is written from its public description, not from its program code,
+  and says whose it is in `meta`: `reproductionStudy`, `systemName`,
+  `systemCreator`, `systemYear` and `sourceUrl`.

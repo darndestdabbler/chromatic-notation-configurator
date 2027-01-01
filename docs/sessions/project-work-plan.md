@@ -130,11 +130,13 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 116 | The schemas, published, and unknown keys said | no | 2027-01-01 |
 | 117 | One command: validate, export, render | no | 2027-01-01 |
 | 118 | Import this part | no | 2027-01-01 |
-| 119 | The guide for an AI, and the examples named | — | not declared |
+| 119 | The guide for an AI, and the examples named | no | 2027-01-01 |
 | 120 | The contracts, each in one place | — | not declared |
 | 121 | Contributing, CI, and a word for a visiting AI | — | not declared |
 | 122 | The changelog and version 1.7.0 | — | not declared |
 | 123 | Release 1.7.0 (release: 1.7.0) | — | not declared |
+| 124 | A rule that leaves out its durations or keys | — | not declared |
+| 125 | Release 1.7.1 (release: 1.7.1) | — | not declared |
 
 ### Session 2 — Consumer rethread (P3)
 
@@ -1169,3 +1171,9 @@ Add one command, node cnb/cli/cnb.mjs (npm run cnb --), that does from a termina
 **Releasable: no.**
 
 Add "Import this part..." to each editing step of the page. A designer opens a JSON file that holds one part of a notation (the noteheads, staff, clef or key-signature part of cnb/schemas/1.0). The page checks it as the part's schema does (through cnb-config-keys.js, which the page already uses in the schema's place, held to the schema by a test) and then checks the whole notation with the part in it. It says section by section what will be replaced, and replaces it on the designer's word as one step of undo. Shapes are added by name and never removed: the same drawing is left alone and a different one under the same name is refused. A shape the part names that the notation lacks is said before anything changes. The top bar's Open refuses a file that holds one part alone, and names the step that takes it. A mock-up comes first, for the operator to approve before anything is built. No merging of two whole configs, and no import from an address.
+
+### Session 119 — The guide for an AI, and the examples named
+
+**Releasable: no.**
+
+Write docs/playbook/ai-assisted-workflow.md again as the guide an AI is given: the addresses to hand it, the loop (write, validate, read, correct, render, export), one prompt for each part in the step registry's order and words and one for a whole notation, what an AI without a terminal does, and what not to invent; run each prompt against the schemas with a fresh AI and keep the results as examples. Add the examples' index (cnb/assets/examples/README.md), llms.txt at the site's root, and the site's copies of the guide and the reference notations' configs. Let the playbook's outdated walkthrough give way to the tutorial. Hold all of it with tests: every address is a file the assembled site holds or a companion's page named in full, every command in the guide runs, and no removed feature is named. No change to the page, no MCP server, no skill, no release.

@@ -2010,6 +2010,13 @@
       "decider": "operator",
       "headline": "Import this part\u2026 is built as the mock-up draws it, with the engine part in Advanced, and a shape's name already used for another drawing is refused",
       "body": "Shown docs/planning/import-part-mockups/, the operator approved it as drawn: the button beside Next, a dialog with each section now and from the file, Replace and Cancel, a refusal that lists every problem and changes nothing, and Open naming the step that takes a partial file. Steps 1-8, 10 and 11 have the button; steps 9 and 12 do not. Advanced, Durations and engine, has it for the engine part. A file's shape whose name the notation uses for a different drawing is refused, not offered as a replacement."
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 119,
+      "dateTime": "2027-01-01T06:40:51.484000-05:00",
+      "task": "Write docs/playbook/ai-assisted-workflow.md again as the guide an AI is given: the addresses to hand it, the loop (write, validate, read, correct, render, export), one prompt for each part in the step registry's order and words and one for a whole notation, what an AI without a terminal does, and what not to invent; run each prompt against the schemas with a fresh AI and keep the results as examples. Add the examples' index (cnb/assets/examples/README.md), llms.txt at the site's root, and the site's copies of the guide and the reference notations' configs. Let the playbook's outdated walkthrough give way to the tutorial. Hold all of it with tests: every address is a file the assembled site holds or a companion's page named in full, every command in the guide runs, and no removed feature is named. No change to the page, no MCP server, no skill, no release.",
+      "releasable": false
     }
   ]
 }
