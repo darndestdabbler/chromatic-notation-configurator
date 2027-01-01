@@ -2758,9 +2758,9 @@
     {
       "number": 126,
       "title": "Oval-4-48 on the 45\u00b0 head",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2027-01-01T09:51:00.417000-05:00",
-      "completedAt": null,
+      "completedAt": "2027-01-01T10:11:05.361000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
@@ -2777,6 +2777,13 @@
         "verifierModel": "mai-code-2",
         "verifierProvider": "microsoft",
         "transport": "copilot-cli"
+      },
+      "outcome": {
+        "finished": true,
+        "passed": true,
+        "approved": false,
+        "committed": "72bacf097e26376d6a4f4832b19d624d86475cb0",
+        "pushed": true
       }
     },
     {
@@ -2790,7 +2797,7 @@
     }
   ],
   "outsideCommits": {
-    "lookedAt": "95939193f78aed84b732248823fdf3025a8c0b9c",
+    "lookedAt": "72bacf097e26376d6a4f4832b19d624d86475cb0",
     "commits": []
   }
 }
