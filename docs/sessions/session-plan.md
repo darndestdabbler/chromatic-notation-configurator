@@ -4382,8 +4382,10 @@ Suites `cnb-unit` and `cnb-uat`, whole.
 
 ### Session 121: Contributing, CI, and a word for a visiting AI
 
-**Why.** Nothing tells a person how to contribute, that Dabbler is not
-needed to do so, or that the code may be cloned and taken elsewhere; the
+**Why.** Nothing tells a person how to contribute, how the maintainer
+would have the work done (the operator's word of 2027-01-01: with
+dabbler-ai-orchestration or its equivalent, strongly preferred and not
+required), or that the code may be cloned and taken elsewhere; the
 README says development runs as Dabbler sessions; no test runs on a pull
 request; and a visitor's AI that opens the repository reads `AGENTS.md`
 and takes itself for the orchestrator. No release.
@@ -4399,13 +4401,25 @@ step 2.
    beside the file it tests. That the licence is CC0 1.0, with the
    bundled fonts and glyphs under their own, so a contribution is given
    to the public domain and anyone may clone the code and build
-   something else from it, with no permission asked. That Dabbler,
-   `AGENTS.md`, `dabbler.yaml` and `docs/sessions/` are the maintainer's
-   own way of working with AI and are needed by no contributor.
+   something else from it, with no permission asked.
+   **How the work is done**, a section of its own, in the operator's
+   words of 2027-01-01: the maintainer strongly prefers that a
+   contributor work with dabbler-ai-orchestration, linked, or with
+   something equivalent, which is to say something that ensures three
+   things: all work is cross-verified by another AI agent, one that did
+   not write it; all work is covered by automated tests; and all work is
+   sufficiently documented. It is a strong preference and not a
+   condition: a contribution made another way is still read, and is held
+   to the same three things. That `AGENTS.md`, `dabbler.yaml` and
+   `docs/sessions/` are how this repository does it, and what each is
+   for. That the maintainer is happy to help any developer get set up
+   with dabbler-ai-orchestration, and where to ask (Discussions).
    **Proposed rule for a pull request from outside:** it is opened
-   against `main`, CI runs the unit suite, the maintainer runs the UAT,
-   reviews it and merges it between sessions, and a change too large to
-   review in one reading is asked for in parts. Where to ask a question
+   against `main` and says how its work was cross-verified, which tests
+   cover it and which documents it changed; CI runs the unit suite, the
+   maintainer runs the UAT, reviews it and merges it between sessions,
+   and a change too large to review in one reading is asked for in
+   parts. Where to ask a question
    (Discussions) and report a fault (Issues). A short map of the source
    for a newcomer: `cnb/src`, `cnb/ui`, `cnb/cli`, `cnb/schemas`, the
    fixtures and the tests.
@@ -4415,7 +4429,9 @@ step 2.
    privately.
 4. **`.github/`**: issue forms for a fault (the browser, the config, what
    happened) and for an idea or a notation to support; a pull request
-   template; and a workflow, apart from `pages.yml`, that runs
+   template, which asks the three things of step 2 (how the work was
+   cross-verified and with what, the tests that cover it, the documents
+   changed); and a workflow, apart from `pages.yml`, that runs
    `node cnb/tests/run-tests.js` on every pull request and every push to
    `main`.
 5. **`AGENTS.md`, outside the managed fence**, and `CLAUDE.md`: a
@@ -4426,8 +4442,9 @@ step 2.
    paragraph where it is.
 6. **The README**, which is over 900 lines: it opens with what the tool
    is, the two ways to use it, the three companions and the page that
-   joins the four; the sentence on Dabbler sessions gives way to a link
-   to `CONTRIBUTING.md`; and what is a maintainer's moves to
+   joins the four; the sentence on Dabbler sessions gives way to the
+   preference of step 2 in a sentence and a link to `CONTRIBUTING.md`;
+   and what is a maintainer's moves to
    `docs/maintaining.md`, linked, nothing lost.
 
 **Non-goals.** No change to the page or the command. No UAT in CI: its
