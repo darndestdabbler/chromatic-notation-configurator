@@ -15,6 +15,14 @@
   Configurator does not know, and the nearest one it does. The file opens as
   before.
 
+### One part at a time
+
+- **Import this part…**, beside Next at each step, takes a file holding the
+  noteheads, the staff, the key signature or the clef alone, and in Advanced ›
+  Durations and engine the engine settings. It says what the file would
+  replace before anything changes, and Undo takes it back. A file with
+  something wrong is refused with the reasons, which can be copied.
+
 ### From a terminal
 
 - **One command** checks a config, exports it and draws it, without opening the
@@ -25,6 +33,9 @@
 
 ### Before you upgrade
 
+- **Open no longer takes a file that holds one part of a notation alone**, and
+  says which step does. A short file still opens when its `$schema` is the
+  whole config's, or when it holds sections of more than one part.
 - **A wrong kind of value is now an error everywhere**, such as a word where a
   number belongs, and in a clef, a key signature or a pitch axis that is
   switched off. An error blocks the export until it is fixed. A config the

@@ -75,3 +75,9 @@ Asked for the six files session 107's step 2 waited for, the operator said the s
 ### D8 · 2026-12-24 · Operator · Oval-4-369, Oval-4-48, Kite 4-369 and Heart-4-369 stack their minor thirds: engine.collisionSemis 3
 
 Session 111's plan, step 4, leaves the choice of 4 or 3 for each of the four to the operator, 4 standing until then. Shown both beside the key signature in docs/planning/heads-that-touch/index.html, the operator answered on 2026-12-24: "Let's go with stacked." Minor thirds share a column, overlapping by a semitone, the higher head over the lower. The other five keep their intervals.
+
+## Session 118 — Import this part
+
+### D9 · 2027-01-01 · Operator · Import this part… is built as the mock-up draws it, with the engine part in Advanced, and a shape's name already used for another drawing is refused
+
+Shown docs/planning/import-part-mockups/, the operator approved it as drawn: the button beside Next, a dialog with each section now and from the file, Replace and Cancel, a refusal that lists every problem and changes nothing, and Open naming the step that takes a partial file. Steps 1-8, 10 and 11 have the button; steps 9 and 12 do not. Advanced, Durations and engine, has it for the engine part. A file's shape whose name the notation uses for a different drawing is refused, not offered as a replacement.

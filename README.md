@@ -527,6 +527,17 @@ changes not saved to a file.
 
 - **Save** keeps an editable design as JSON (**Open…** loads it back any
   time).
+- **Import this part…**, beside Next at each step that edits something and in
+  Advanced › Durations and engine, takes a file holding that part of a
+  notation alone: the noteheads, the staff, the key signature, the clef or
+  the engine settings, such as one an AI wrote from
+  [the part's schema](#configuration-model). It says what the file would
+  replace and waits for **Replace**, which is one step of Undo. Each section
+  in the file replaces yours whole; one it leaves out stays. Shapes are
+  added: one you have already is left alone, and a different one under the
+  same name is refused. A file that is refused changes nothing, and the
+  reasons can be copied. Open… is for whole notations, and names the step
+  for a file that holds one part.
 - **Export for LilyPond** produces the LilyPond configuration file,
   validated first; the checks in the top bar list what blocks it.
 - Both open the browser's save dialog where it has one (Chrome and Edge),
@@ -937,8 +948,9 @@ words, with its unit and its default, as
 [configurator.darndestdabbler.org/schemas/](https://configurator.darndestdabbler.org/schemas/),
 with examples from the gallery, and kept in [`cnb/schemas/`](cnb/schemas/):
 the whole config, and its parts (noteheads, staff, clef, key signature and
-engraving settings). A config can be as short as what it changes. To have an
-editor check one as you type it, name the schema at its top; the Configurator
+engraving settings). A config can be as short as what it changes; one that holds a single part's
+sections is imported at that part's step (**Import this part…**), unless it
+names the whole config's schema as below. To have an editor check one as you type it, name the schema at its top; the Configurator
 keeps the line when it saves:
 
 ```json

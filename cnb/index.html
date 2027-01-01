@@ -163,7 +163,11 @@
               </details>
               <details class="disclosure" id="durations-and-engine">
                 <summary>Durations and engine</summary>
-                <div class="disclosure-body"><div id="props-editor-host"></div></div>
+                <div class="disclosure-body">
+                  <div id="props-editor-host"></div>
+                  <div><button type="button" id="import-engine">Import this part…</button>
+                    <span class="muted small">A file of the LilyPond engine settings alone.</span></div>
+                </div>
               </details>
               <details class="disclosure" id="keys-for-rules">
                 <summary>Keys for notehead rules<span class="sub">the keys a notehead rule can be for</span></summary>
@@ -202,6 +206,11 @@
       </div>
     </main>
   </div>
+
+  <!-- Import this part… (session 118): the file picker, then what the file
+       would replace or why it is refused. -->
+  <input type="file" id="import-part-file" accept=".json,application/json" hidden>
+  <dialog class="import-dialog" id="import-dialog" aria-labelledby="import-title"></dialog>
 
   <!-- The save and open panel is retired from view: Open and Save drive it. -->
   <div id="config-io-host" hidden></div>
@@ -303,6 +312,8 @@
     // needs (design §6): step 4, Staff extensions and gap ledgers, marks the ledger spots and
     // the columns that draw them; the key-signature steps hide it.
     let previewApi = null;
+    const importDialog = byId("import-dialog");
+    let importing = null;   // the part Import this part… was asked for (session 118)
     let staffEditorSize = null;   // the canvas Size step 4's strip was drawn at (session 95)
     let currentSection = "notehead-height";
     const stepBar = byId("step-bar");
@@ -310,7 +321,7 @@
       document.querySelector(`.panel[data-panel="${step.id}"] h2`).textContent = step.title;
     }
     function renderSteps() {
-      const opts = { current: currentSection, config: appConfig, onOpen: showSection };
+      const opts = { current: currentSection, config: appConfig, onOpen: showSection, onImport: pickPart };
       CNBStepNav.renderNav(byId("step-nav"), opts);
       CNBStepNav.renderBar(stepBar, opts);
       stepBar.hidden = !CNBStepNav.byId(currentSection);
@@ -429,7 +440,7 @@
     }
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && panelApi) showSection(currentSection);
+      if (e.key === "Escape" && panelApi && !importDialog.open) showSection(currentSection);
     });
 
     // ── Checks (design §8.5): the one place validation shows ─────────────
@@ -767,26 +778,28 @@
         refreshShared({ record: false });
         if (undoHistory) undoHistory.amend(appConfig);
       },
-      // Replace the shared state with the merged config and re-seed every
-      // editor from it (their vocabularies and values come from the config).
-      // Adoption is all-or-nothing: if an editor or the preview cannot take
-      // the loaded config, the previous one is restored and the error is
-      // thrown back to Module 17, which shows it as a failed load.
-      onLoad: (config) => {
-        const previous = appConfig;
-        try {
-          appConfig = config;
-          mountEditors();
-          refreshShared();
-        } catch (err) {
-          appConfig = previous;
-          mountEditors();
-          refreshShared();
-          throw new Error("this config could not be displayed (" + err.message +
-            ") — the previous config is still loaded");
-        }
-      },
+      onLoad: adoptConfig,
     });
+
+    /** Replace the shared state with a config read from a file and re-seed
+     *  every editor from it (their vocabularies and values come from the
+     *  config). Adoption is all-or-nothing: if an editor or the preview
+     *  cannot take it, the previous config is restored and the error is
+     *  thrown back to the caller (Module 17 shows it as a failed load). */
+    function adoptConfig(config) {
+      const previous = appConfig;
+      try {
+        appConfig = config;
+        mountEditors();
+        refreshShared();
+      } catch (err) {
+        appConfig = previous;
+        mountEditors();
+        refreshShared();
+        throw new Error("this config could not be displayed (" + err.message +
+          ") — the previous config is still loaded");
+      }
+    }
 
     /** Module 17's error line, after a failed save or open. */
     const ioError = () => ioApi.root.querySelector(".cnb-cio-error").textContent;
@@ -827,6 +840,101 @@
         (err) => setStatus("Open failed: could not read the file (" + err.message + ")", true)
       ).finally(() => { openFile.value = ""; });
     };
+
+    // ── Import this part… (session 118) ──────────────────────────────────
+    // A file holding one part of a notation, for the step's part: the dialog
+    // says what it would replace and replaces it on Replace, one step of
+    // undo, or says why it is refused (CNBConfigIO.readPart).
+    const partFile = byId("import-part-file");
+    function pickPart(part) {
+      importing = part;
+      partFile.click();
+    }
+    byId("import-engine").onclick = () => pickPart("engine");
+    partFile.onchange = () => {
+      const file = partFile.files && partFile.files[0];
+      if (!file) return;
+      const part = importing;
+      file.text().then(
+        (text) => showImport(part, file.name, CNBConfigIO.readPart(text, part, appConfig)),
+        (err) => showImport(part, file.name, { problems: [{ message: "The file could not be read: " + err.message, fix: null }] })
+      ).finally(() => { partFile.value = ""; });
+    };
+
+    function showImport(part, fileName, read) {
+      const { name } = CNBConfigIO.PARTS[part];
+      const refused = read.problems.length > 0;
+      const add = (parent, tag, className, text) => {
+        const e = document.createElement(tag);
+        if (className) e.className = className;
+        if (text) e.textContent = text;
+        parent.appendChild(e);
+        return e;
+      };
+      importDialog.textContent = "";
+      add(importDialog, "h2", "", refused
+        ? name[0].toUpperCase() + name.slice(1) + (name.endsWith("s") ? " were" : " was") + " not imported"
+        : "Import " + name).id = "import-title";
+      add(importDialog, "div", "import-file", fileName);
+      const body = add(importDialog, "div", "import-body");
+      const buttons = add(importDialog, "div", "import-buttons");
+      const button = (className, text, onclick) => {
+        const b = add(buttons, "button", className, text);
+        b.type = "button";
+        b.onclick = onclick;
+        return b;
+      };
+      const close = () => importDialog.close();
+
+      if (refused) {
+        for (const { message, fix } of read.problems) {
+          const problem = add(body, "div", "import-problem", message);
+          if (fix) add(problem, "small", "", fix);
+        }
+        add(body, "p", "import-kept", "Your notation has not changed.");
+        const copied = add(buttons, "span", "muted small");
+        copied.setAttribute("role", "status");
+        button("import-copy", "Copy the problems", () => {
+          const text = read.problems.map(({ message, fix }) => message + (fix ? " " + fix : "")).join("\n");
+          Promise.resolve().then(() => navigator.clipboard.writeText(text)).then(
+            () => { copied.textContent = "Copied."; },
+            () => { copied.textContent = "Could not copy: select the text instead."; });
+        });
+        button("btn-primary import-close", "Close", close);
+      } else {
+        const { changes, added, present, unchanged } = read;
+        const shapes = (names) => (names.length === 1 ? "the shape " : "the shapes ") + names.join(", ");
+        add(body, "p", "import-adds", changes.length
+          ? (added.length ? "This adds " + shapes(added) + ", and replaces:" : "This replaces:")
+          : added.length ? "This adds " + shapes(added) + "." : "Everything in this file is already in your notation.");
+        if (changes.length) {
+          const table = add(body, "table", "import-changes");
+          const head = add(table, "tr");
+          for (const text of ["Section", "Now", "From the file"]) add(head, "th", "", text);
+          for (const { section, now, next } of changes) {
+            const row = add(table, "tr");
+            for (const text of [section, now, next]) add(row, "td", "", text);
+          }
+        }
+        if (present.length) add(body, "p", "import-kept", "Already in the notation, so left alone: " + shapes(present) + ".");
+        if (unchanged.length) add(body, "p", "import-kept", "Not in the file, so unchanged: " + unchanged.join(", ") + ".");
+        if (changes.length || added.length) {
+          button("import-cancel", "Cancel", close);
+          button("btn-primary import-replace", changes.length ? "Replace" : "Add", () => {
+            close();
+            try {
+              adoptConfig(read.config);
+              setStatus("Imported " + name + " from " + fileName);
+            } catch (err) {
+              setStatus("Import failed: " + err.message, true);
+            }
+          });
+        } else {
+          button("btn-primary import-close", "Close", close);
+        }
+      }
+      importDialog.showModal();
+    }
 
     exportButton.onclick = () => {
       const result = exportApi.exportLy();
@@ -906,7 +1014,7 @@
     undoButton.onclick = undo;
     redoButton.onclick = redo;
     document.addEventListener("keydown", (e) => {
-      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || importDialog.open) return;
       const key = e.key.toLowerCase();
       if (key === "z") {
         e.preventDefault();

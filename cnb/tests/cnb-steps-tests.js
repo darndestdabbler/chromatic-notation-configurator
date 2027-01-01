@@ -93,7 +93,7 @@ export const tests = [
     name: "CNBSteps: components and canvases (design §1.1, §1.2)",
     fn: () => {
       eq(CNBSteps.map(s => s.component), ["noteheads", "staff", "staff", "staff", "noteheads",
-        "keySignature", "keySignature", "keySignature", null, "clef", "clef", "meta"], "components");
+        "key-signature", "key-signature", "key-signature", null, "clef", "clef", "meta"], "components");
       eq(CNBSteps.map(s => s.canvas), ["staff", "staff", "staff", "staff", "staff",
         "spelled", "spelled", "designer", "keys", "clef", "clef", "staff"], "canvases");
     },
@@ -267,6 +267,22 @@ export const tests = [
       eq(buttons("ks-symbol-type"), ["← 5. Noteheads", "7. Custom key signature symbols →"], "step 6 with a signature");
       eq(buttons("export"), ["← 11. Clef semitone/staff assignment"], "step 12");
       eq(buttons("advanced"), [], "Advanced");
+    }),
+  },
+  {
+    name: "CNBStepNav.renderBar: Import this part… beside Next at each step that edits a part with a schema",
+    fn: () => withDomStub(container => {
+      const config = configWith({ signature: true, clef: true, custom: true });
+      const asked = [];
+      for (const step of CNBSteps) {
+        CNBStepNav.renderBar(container, { current: step.id, config, onOpen: () => {}, onImport: (part) => asked.push([step.number, part]) });
+        const root = container.children[container.children.length - 1];
+        const button = root.children.find(c => c.textContent === "Import this part…");
+        if (button) button.onclick();
+      }
+      eq(asked, [[1, "noteheads"], [2, "staff"], [3, "staff"], [4, "staff"], [5, "noteheads"],
+        [6, "key-signature"], [7, "key-signature"], [8, "key-signature"], [10, "clef"], [11, "clef"]], "not steps 9 and 12");
+      eq(asked.every(([, part]) => part in CNBConfigIO.PARTS), true, "each is a part the import takes");
     }),
   },
   {

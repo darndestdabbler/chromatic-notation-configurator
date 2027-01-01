@@ -129,7 +129,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 115 | Release 1.6.0 (release: 1.6.0) | yes | 2026-12-24 |
 | 116 | The schemas, published, and unknown keys said | no | 2027-01-01 |
 | 117 | One command: validate, export, render | no | 2027-01-01 |
-| 118 | Import this part | — | not declared |
+| 118 | Import this part | no | 2027-01-01 |
 | 119 | The guide for an AI, and the examples named | — | not declared |
 | 120 | The contracts, each in one place | — | not declared |
 | 121 | Contributing, CI, and a word for a visiting AI | — | not declared |
@@ -1163,3 +1163,9 @@ Publish JSON Schemas (2020-12) for the config in cnb/schemas/1.0/ - the whole co
 **Releasable: no.**
 
 Add one command, node cnb/cli/cnb.mjs (npm run cnb --), that does from a terminal what the page does: validate a config or a part of one, with the schema and CNBConfig.validate, each finding with its path, exiting 1 on an error or an unknown key; export its LilyPond file byte for byte as the page does; and render the page's preview as one SVG file without a browser when the renderers under Node give the preview's own drawing, as PNG through Chromium, or as the engine's engraved sample sheet where an engine of 1.15.0 or later and LilyPond are found. No change to what the page exports, no npm package, no release.
+
+### Session 118 — Import this part
+
+**Releasable: no.**
+
+Add "Import this part..." to each editing step of the page. A designer opens a JSON file that holds one part of a notation (the noteheads, staff, clef or key-signature part of cnb/schemas/1.0). The page checks it as the part's schema does (through cnb-config-keys.js, which the page already uses in the schema's place, held to the schema by a test) and then checks the whole notation with the part in it. It says section by section what will be replaced, and replaces it on the designer's word as one step of undo. Shapes are added by name and never removed: the same drawing is left alone and a different one under the same name is refused. A shape the part names that the notation lacks is said before anything changes. The top bar's Open refuses a file that holds one part alone, and names the step that takes it. A mock-up comes first, for the operator to approve before anything is built. No merging of two whole configs, and no import from an address.

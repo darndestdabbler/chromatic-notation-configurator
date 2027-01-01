@@ -15,7 +15,7 @@ import { CNBConfigExport } from "../ui/config-export.js";
 import { CNBConfigIO } from "../ui/config-io.js";
 
 /** The parts of a config that have a schema of their own. */
-export const PARTS = ["noteheads", "staff", "clef", "key-signature", "engine"];
+export const PARTS = Object.keys(CNBConfigIO.PARTS);
 
 const SCHEMAS = new URL(`../schemas/${CNBConfig.VERSION}/`, import.meta.url);
 const UNKNOWN = " is not a setting this version knows";

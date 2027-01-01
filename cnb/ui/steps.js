@@ -15,7 +15,9 @@
  *   group      the sidebar's heading
  *   label      the sidebar's short label (the group supplies the rest)
  *   title      the full title: the panel's heading
- *   component  the part of the config it edits (design §1.2); null for a view
+ *   component  the part of the config it edits (design §1.2); null for a view.
+ *              Each but "meta" has a published schema, and is a part that
+ *              Import this part… takes (CNBConfigIO.PARTS, session 118)
  *   canvas     what the canvas area shows: "staff", "spelled", "designer",
  *              "keys" or "clef" (the clef's own preview beside the options,
  *              steps 10 and 11 since session 79; every canvas but "staff" hides
@@ -91,13 +93,13 @@ export const CNBSteps = [
   { id: "noteheads", number: 5, group: "Noteheads", label: "Noteheads",
     title: "Noteheads", component: "noteheads", canvas: "staff" },
   { id: "ks-symbol-type", number: 6, group: "Key signature", label: "Symbol type",
-    title: "Key signature symbol type", component: "keySignature", canvas: "spelled" },
+    title: "Key signature symbol type", component: "key-signature", canvas: "spelled" },
   { id: "ks-custom-symbols", number: 7, group: "Key signature", label: "Custom symbols",
-    title: "Custom key signature symbols", component: "keySignature", canvas: "spelled",
+    title: "Custom key signature symbols", component: "key-signature", canvas: "spelled",
     available: (config) => signatureShown(config) && startingPoint(config) === null,
     unavailable: "Choose Custom marks in step 6 to design your own symbols." },
   { id: "ks-designer", number: 8, group: "Key signature", label: "Designer",
-    title: "Key signature designer", component: "keySignature", canvas: "designer",
+    title: "Key signature designer", component: "key-signature", canvas: "designer",
     available: signatureShown, unavailable: NEEDS_SIGNATURE },
   { id: "ks-preview", number: 9, group: "Key signature", label: "Preview",
     title: "Key signature preview", component: null, canvas: "keys",
@@ -222,12 +224,14 @@ export const CNBStepNav = {
   /**
    * The step bar (design §2.2): Back to the nearest available step before,
    * Next to the nearest after, each by its number and title, each left out
-   * at its end. Advanced has none.
+   * at its end, and beside Next, Import this part… (session 118) at a step
+   * that edits a part with a schema. Advanced has none.
    * @param {HTMLElement} container
-   * @param {{current: string, config: object, onOpen: (id: string) => void}} opts
+   * @param {{current: string, config: object, onOpen: (id: string) => void,
+   *          onImport?: (part: string) => void}} opts
    * @returns {HTMLElement} the bar
    */
-  renderBar(container, { current, config, onOpen }) {
+  renderBar(container, { current, config, onOpen, onImport }) {
     const root = el("div", "step-bar-inner");
     if (CNBStepNav.byId(current)) {
       const back = CNBStepNav.back(current, config);
@@ -240,6 +244,13 @@ export const CNBStepNav = {
         root.appendChild(b);
       }
       root.appendChild(el("span", "step-bar-spacer"));
+      const part = CNBStepNav.byId(current).component;
+      if (onImport && part && part !== "meta") {
+        const b = el("button", "step-import", "Import this part…");
+        b.type = "button";
+        b.onclick = () => onImport(part);
+        root.appendChild(b);
+      }
       if (next) {
         const b = el("button", "step-next", `${next.number}. ${next.title} →`);
         b.type = "button";

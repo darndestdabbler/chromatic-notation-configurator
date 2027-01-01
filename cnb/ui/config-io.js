@@ -62,6 +62,11 @@
  *     not adopt the config and has restored its own state) gets the same
  *     treatment: the error shows in .cnb-cio-error and loadText() returns
  *     null.
+ *   - A file that holds one part alone (session 118) is not opened:
+ *     loadText() refuses it, naming the step that takes it (partAlone,
+ *     openRefusal), and Import this part… at that step reads it (readPart).
+ *     loadFromText() still fills such a file's defaults in, since a short
+ *     whole config is valid.
  *
  * Editor-side contract (same rendering rules as Modules 12–15): render()
  * builds plain DOM via document.createElement, wires events as element
@@ -72,11 +77,14 @@
  * state") — so render() takes a `getConfig` accessor plus onSave/onLoad
  * callbacks instead of a config seed.
  *
- * Dependencies: Module A and its table of keys.
+ * Dependencies: Module A and its table of keys, Module B (note names), the
+ * step registry (which step takes a part).
  */
 
 import { CNBConfig } from "../src/cnb-config.js";
-import { RETIRED_KEYS, wrongKinds } from "../src/cnb-config-keys.js";
+import { CONFIG_KEYS, RETIRED_KEYS, wrongKinds } from "../src/cnb-config-keys.js";
+import { CNBMusic } from "../src/cnb-music.js";
+import { CNBStepNav } from "./steps.js";
 
 /**
  * Open-keyed dictionary sections of the Module A schema. When the loaded
@@ -158,10 +166,112 @@ function checkKinds(def, config, pathKeys = []) {
   }
 }
 
+// ─── The parts (session 118) ─────────────────────────────────────────────────
+
+/**
+ * The parts of a config that have a published schema, each the `component` of
+ * the steps that edit it (steps.js): its name, its sections, and the step a
+ * message sends a file of it to (null: Advanced › Durations and engine).
+ */
+const PARTS = {
+  noteheads: { name: "the noteheads", sections: ["shapes", "noteheadRules", "durations"], step: "noteheads" },
+  staff: { name: "the staff", sections: ["staff", "ledgers", "pitchAxis"], step: "staff" },
+  clef: { name: "the clef", sections: ["clef", "timeSignature"], step: "clef-symbol" },
+  "key-signature": { name: "the key signature", sections: ["keys"], step: "ks-symbol-type" },
+  engine: { name: "the engine settings", sections: ["engine"], step: null },
+};
+
+/** Each section a part can hold, as a message names it. */
+const SECTION_NAMES = {
+  shapes: "shapes", noteheadRules: "notehead rules", durations: "duration settings",
+  staff: "staff lines", ledgers: "ledger lines", pitchAxis: "a pitch axis",
+  clef: "a clef", timeSignature: "a time signature", keys: "a key signature", engine: "engine settings",
+};
+
+const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const inWords = (list) => list.length < 2 ? list.join("") : `${list.slice(0, -1).join(", ")} and ${list.at(-1)}`;
+const isPlural = (name) => name.endsWith("s");
+
+/** Where Import this part… takes a part. */
+function placeOf(part) {
+  const step = CNBStepNav.byId(PARTS[part].step);
+  return step ? `at step ${step.number}, ${step.title}` : "in Advanced, Durations and engine";
+}
+
+function noteNames(semis) {
+  return semis.map(s => {
+    if (!Number.isInteger(s)) return String(s);
+    const { text, sharp } = CNBMusic.pcLabel(CNBMusic.pitchClass(s));
+    return text + (sharp ? "♯" : "");
+  }).join(", ");
+}
+
+/** What a config has in a section, in a designer's words. */
+const DESCRIBE = {
+  noteheadRules: ({ noteheadRules: rules }) => `${rules.length}: ${rules.map(r => r.name || "(unnamed)").join("; ")}`,
+  durations: ({ durations: d }) => d.representationMode === "repeat" ? "The notehead repeated for longer notes"
+    : "One notehead a note" + (d.breveStyle && d.breveStyle !== "single" ? `, a breve ${d.breveStyle}` : ""),
+  staff: ({ staff }) => noteNames(staff.semitonePattern),
+  ledgers: ({ ledgers: { templates, beyondStaff } }) =>
+    (templates.length ? `Gap ledgers on ${noteNames(templates.map(t => t.semiWithinOctave))}` : "No gap ledgers") +
+    (beyondStaff === "octave-pattern" ? "; staff extensions" : "; ordinary ledger lines") + " beyond the staff",
+  pitchAxis: ({ pitchAxis: axis }) => !axis || !axis.enabled ? "Off"
+    : `12 notes on ${new Set(axis.pitchClasses.map(p => p.position)).size} places`,
+  clef: ({ clef }) => !clef.enabled ? "No clef" : clef.glyphs[clef.active]?.displayName || clef.active,
+  timeSignature: ({ timeSignature: t }) =>
+    (t.sizeSemis === null ? "LilyPond's size" : count(t.sizeSemis, "semitone") + " tall") +
+    (t.anchorSemi === null ? ", in LilyPond's place" : `, its ${t.anchor} on semitone ${t.anchorSemi}`),
+  keys: (config) => {
+    const { enabled, keySignature, definitions } = config.keys;
+    const from = { noteheads: "of noteheads", traditional: "of sharps and flats" }[CNBStepNav.startingPoint(config)];
+    return (enabled && keySignature.enabled ? `A key signature ${from || "with symbols of its own"}` : "No key signature") +
+      (definitions.length ? `; ${count(definitions.length, "key")} for notehead rules` : "");
+  },
+  engine: ({ engine }, other) => Object.keys(engine).filter(k => !sameData(engine[k], other.engine[k]))
+    .map(k => `${k} ${engine[k] === null ? "not set" : engine[k]}`).join("; "),
+};
+
+/** Whether two values hold the same data: key order aside, null as left out. */
+function sameData(a, b) {
+  const plain = (v) => Array.isArray(v) ? v.map(plain) : !isPlainObject(v) ? v
+    : Object.keys(v).filter(k => v[k] !== null && v[k] !== undefined).sort().map(k => [k, plain(v[k])]);
+  return JSON.stringify(plain(a) ?? null) === JSON.stringify(plain(b) ?? null);
+}
+
+/** A value with what it leaves out, at any depth, as `defaults` has it. A
+ *  null is kept, unlike CNBConfig.merge, so that validation sees it. */
+function filled(defaults, value) {
+  if (!isPlainObject(defaults) || !isPlainObject(value)) return value;
+  return { ...defaults, ...Object.fromEntries(Object.keys(value).map(k => [k, filled(defaults[k], value[k])])) };
+}
+
+/** Everything wrong with a config: its errors, and the keys no version knew. */
+function problemsOf(config) {
+  const { errors, warnings } = CNBConfig.validate(config);
+  return [...warnings.filter(w => w.includes("is not a setting this version knows")), ...errors];
+}
+
+/** A problem as the dialog shows it: { message, fix } (fix null without one). */
+function explain(message) {
+  const [, who, shape] = message.match(/^(.*) references unknown shape "(.*)"$/) || [];
+  if (!who) return { message, fix: null };
+  return {
+    message: `${who.replace(/^Rule/, "The rule")} uses the shape "${shape}", which is neither in the file nor in your notation.`,
+    fix: who.startsWith("Rule") ? 'Add the shape to the file\'s "shapes", or import its SVG at step 5 first.'
+      : "Add the shape first, at step 5: import its SVG, or a noteheads file that holds it.",
+  };
+}
+
+/** A magnification written as a number, in quotes as the editor keeps it. */
+function quoteMagnify({ engine }) {
+  if (isPlainObject(engine) && typeof engine.defaultMagnify === "number") engine.defaultMagnify = String(engine.defaultMagnify);
+}
+
 export const CNBConfigIO = {
 
   REPLACE_PATHS,
   FILENAME_EXTENSION,
+  PARTS,
 
   /**
    * Derive the download filename from a config name (spec step 1). Rule:
@@ -298,6 +408,7 @@ export const CNBConfigIO = {
       const obj = getPath(config, section.split("."));
       if (isPlainObject(obj)) for (const key of retired) delete obj[key];
     }
+    quoteMagnify(config);
     // A wrong-kinded section (an older or foreign save) is rejected here,
     // naming the field, rather than crashing the editors after adoption.
     checkKinds(CNBConfig.createDefault(), config);
@@ -326,6 +437,122 @@ export const CNBConfigIO = {
    */
   loadFromText(text) {
     return CNBConfigIO.mergeLoaded(CNBConfigIO.parseConfigFile(text));
+  },
+
+  /**
+   * The part a parsed file holds alone, or null for a whole config: every
+   * section it has is of one part. A file whose $schema is the whole
+   * config's is whole, however short (session 118).
+   * @param {object} parsed  root object from parseConfigFile()
+   * @returns {string|null} a key of PARTS
+   */
+  partAlone(parsed) {
+    if (typeof parsed.$schema === "string" && parsed.$schema.endsWith("/config.schema.json")) return null;
+    const sections = Object.keys(parsed).filter(k => k !== "$schema" && k !== "version" && Object.hasOwn(CONFIG_KEYS.keys, k));
+    if (sections.length === 0) return null;
+    return Object.keys(PARTS).find(part => sections.every(s => PARTS[part].sections.includes(s))) || null;
+  },
+
+  /**
+   * What Open says of a file that holds one part alone, or null for a file
+   * it takes.
+   * @param {object} parsed  root object from parseConfigFile()
+   * @param {string} [fileName]
+   * @returns {string|null}
+   */
+  openRefusal(parsed, fileName = "This file") {
+    const part = CNBConfigIO.partAlone(parsed);
+    return part && `${fileName} holds only ${PARTS[part].name}. Use Import this part… ${placeOf(part)}.`;
+  },
+
+  /**
+   * Read a file that holds one part, for Import this part… (session 118).
+   * The file is held to what the part's schema says, by CNBConfig.validate
+   * (the page reads no schema; the tests hold the two to one answer), then
+   * the whole config with the part in it is validated. Each section the file
+   * has replaces the config's whole, its left-out settings at their
+   * defaults, except shapes, which are added by name: one the config has
+   * already is left alone, and one under the name of another drawing is
+   * refused. Changes nothing.
+   * @param {string} text
+   * @param {string} part  a key of PARTS
+   * @param {object} config  the notation being worked on
+   * @returns {{problems: {message: string, fix: string|null}[]} |
+   *   {problems: [], config: object, changes: {section: string, now: string, next: string}[],
+   *    added: string[], present: string[], unchanged: string[]}}
+   *   problems: why it is refused. Otherwise the new config, a line for each
+   *   section replaced, the shapes added and those already there, and the
+   *   part's sections the file leaves out.
+   */
+  readPart(text, part, config) {
+    const { name, sections } = PARTS[part];
+    let file;
+    try {
+      file = CNBConfigIO.parseConfigFile(text);
+    } catch (err) {
+      return { problems: [{ message: err.message.replace(/^Config file/, "The file"), fix: null }] };
+    }
+    const problems = [];
+
+    // Another part's sections, or ones no step takes.
+    const foreign = Object.keys(file).filter(k =>
+      Object.hasOwn(CONFIG_KEYS.keys, k) && !["$schema", "version", ...sections].includes(k));
+    for (const [other, { sections: theirs }] of Object.entries(PARTS)) {
+      const held = theirs.filter(s => foreign.includes(s)).map(s => SECTION_NAMES[s]);
+      if (held.length === 0) continue;
+      const many = held.length > 1 || isPlural(held[0]);
+      problems.push({
+        message: `This file holds ${inWords(held)}, which ${many ? "are" : "is"} not part of ${name}.`,
+        fix: `Import ${many ? "them" : "it"} ${placeOf(other)}.`,
+      });
+    }
+    for (const key of foreign.filter(k => !(k in SECTION_NAMES))) {
+      problems.push({ message: `This file holds "${key}", which is not part of ${name}.`, fix: "Take it out of the file." });
+    }
+    for (const key of foreign) delete file[key];
+    const held = sections.filter(s => s in file);
+    if (held.length === 0 && problems.length === 0) {
+      problems.push({ message: `This file holds nothing of ${name}.`, fix: `It can hold ${inWords(sections.map(s => `"${s}"`))}.` });
+    }
+
+    // The part on its own, in a notation with nothing else wrong: what was
+    // wrong before the file is left out.
+    const given = isPlainObject(file.shapes) ? file.shapes : {};
+    const defaults = CNBConfig.createDefault();
+    const context = { ...defaults, shapes: { ...defaults.shapes, ...config.shapes } };
+    const before = problemsOf(context);
+    const alone = { ...filled(context, file), shapes: "shapes" in file && !isPlainObject(file.shapes) ? file.shapes : { ...context.shapes, ...given } };
+    problems.push(...problemsOf(alone).filter(p => !before.includes(p)).map(explain));
+
+    const present = Object.keys(given).filter(s => Object.hasOwn(config.shapes, s));
+    for (const shape of present.filter(s => !sameData(given[s], config.shapes[s]))) {
+      problems.push({
+        message: `Your notation already has a shape named "${shape}", and the file's is different.`,
+        fix: "Give the file's shape another name, there and in the rules that use it.",
+      });
+    }
+    if (problems.length > 0) return { problems };
+
+    // The notation with the part in it.
+    const added = Object.keys(given).filter(s => !present.includes(s));
+    const next = CNBConfig.clone(config);
+    for (const section of held) {
+      if (section !== "shapes") next[section] = filled(defaults[section], file[section]);
+    }
+    for (const shape of added) next.shapes[shape] = given[shape];
+    quoteMagnify(next);
+    const were = problemsOf(config);
+    problems.push(...problemsOf(next).filter(p => !were.includes(p)).map(explain));
+    if (problems.length > 0) return { problems };
+
+    const changes = held.filter(s => s !== "shapes" && !sameData(config[s], next[s])).map(section => {
+      const now = DESCRIBE[section](config, next), then = DESCRIBE[section](next, config);
+      const label = SECTION_NAMES[section].replace(/^a /, "");
+      return { section: label[0].toUpperCase() + label.slice(1), now, next: now === then ? `${then}, with other settings` : then };
+    });
+    const unchanged = sections.filter(s => s !== "shapes" && !held.includes(s))
+      .map(s => SECTION_NAMES[s].replace(/^a /, "the "));
+    return { problems, config: next, changes, added, present, unchanged };
   },
 
   /**
@@ -430,7 +657,11 @@ export const CNBConfigIO = {
       errorText = "";
       let result;
       try {
-        result = CNBConfigIO.loadFromText(text);
+        const parsed = CNBConfigIO.parseConfigFile(text);
+        // One part alone: the step that takes it is named (session 118).
+        errorText = CNBConfigIO.openRefusal(parsed, sourceName) || "";
+        if (errorText) { redraw(); return null; }
+        result = CNBConfigIO.mergeLoaded(parsed);
       } catch (err) {
         // Malformed file: surface it, keep app state untouched, no onLoad.
         errorText = "Load failed: " + err.message;

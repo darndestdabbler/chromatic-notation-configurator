@@ -354,8 +354,8 @@ for (const [width, height] of [[1440, 900], [1280, 800]]) {
     JSON.stringify(backward) === JSON.stringify([...steps].reverse()), JSON.stringify(backward));
   await openSection(page, "ks-symbol-type");
   const bar = await page.$$eval("#step-bar button", els => els.map(e => e.textContent));
-  check(`${width}: the bar names the steps it opens by number and title: from step 6, Back to 5 and Next to 10`,
-    JSON.stringify(bar) === JSON.stringify(["← 5. Noteheads", "10. Clef symbol import and sizing →"]), JSON.stringify(bar));
+  check(`${width}: the bar names the steps it opens by number and title: from step 6, Back to 5, Import this part… and Next to 10`,
+    JSON.stringify(bar) === JSON.stringify(["← 5. Noteheads", "Import this part…", "10. Clef symbol import and sizing →"]), JSON.stringify(bar));
   await openSection(page, "advanced");
   check(`${width}: Advanced has no step bar`, await page.$eval("#step-bar", e => e.hidden));
 

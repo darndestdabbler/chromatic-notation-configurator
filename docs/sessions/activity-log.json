@@ -1992,6 +1992,24 @@
       "dateTime": "2027-01-01T05:36:03.968000-05:00",
       "task": "Add one command, node cnb/cli/cnb.mjs (npm run cnb --), that does from a terminal what the page does: validate a config or a part of one, with the schema and CNBConfig.validate, each finding with its path, exiting 1 on an error or an unknown key; export its LilyPond file byte for byte as the page does; and render the page's preview as one SVG file without a browser when the renderers under Node give the preview's own drawing, as PNG through Chromium, or as the engine's engraved sample sheet where an engine of 1.15.0 or later and LilyPond are found. No change to what the page exports, no npm package, no release.",
       "releasable": false
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 118,
+      "dateTime": "2027-01-01T06:03:48.087000-05:00",
+      "task": "Add \"Import this part...\" to each editing step of the page. A designer opens a JSON file that holds one part of a notation (the noteheads, staff, clef or key-signature part of cnb/schemas/1.0). The page checks it as the part's schema does (through cnb-config-keys.js, which the page already uses in the schema's place, held to the schema by a test) and then checks the whole notation with the part in it. It says section by section what will be replaced, and replaces it on the designer's word as one step of undo. Shapes are added by name and never removed: the same drawing is left alone and a different one under the same name is refused. A shape the part names that the notation lacks is said before anything changes. The top bar's Open refuses a file that holds one part alone, and names the step that takes it. A mock-up comes first, for the operator to approve before anything is built. No merging of two whole configs, and no import from an address.",
+      "releasable": false
+    },
+    {
+      "kind": "decision",
+      "decisionId": "D9",
+      "ordinal": 9,
+      "sessionNumber": 118,
+      "decidedOn": "2027-01-01",
+      "recordedAt": "2027-01-01T06:13:28.495000-05:00",
+      "decider": "operator",
+      "headline": "Import this part\u2026 is built as the mock-up draws it, with the engine part in Advanced, and a shape's name already used for another drawing is refused",
+      "body": "Shown docs/planning/import-part-mockups/, the operator approved it as drawn: the button beside Next, a dialog with each section now and from the file, Replace and Cancel, a refusal that lists every problem and changes nothing, and Open naming the step that takes a partial file. Steps 1-8, 10 and 11 have the button; steps 9 and 12 do not. Advanced, Durations and engine, has it for the engine part. A file's shape whose name the notation uses for a different drawing is refused, not offered as a replacement."
     }
   ]
 }

@@ -622,6 +622,25 @@ name (§1.2), and records it all as one step of undo. A file holding
 sections of another component is refused, naming them. Open… in the top
 bar stays for whole configs (the consult: one place for parts is enough).
 
+**As built (session 118).** The operator approved the mock-up in
+[`import-part-mockups/`](import-part-mockups/) as drawn. It differs from the
+above in four ways:
+
+- Step 12 has no button either: its component, `meta`, has no schema. The
+  engine settings do, so Advanced › Durations and engine has the button for
+  a file of them alone.
+- The dialog shows each section in a table, now and from the file, in a
+  designer's words ("E, G♯", "D♯, F♯, A") rather than semitone numbers, and
+  says apart which shapes are added or left alone and which sections the file
+  leaves out.
+- A refused file lists everything wrong with it at once, each with what to
+  do, and **Copy the problems** gives them to an AI to mend.
+- Open refuses a file of one part, naming its step, rather than opening it
+  over the defaults. A short file that names the whole config's schema in
+  `$schema` opens.
+
+The component of steps 6–8 is `key-signature`, as its schema is named.
+
 ### 9.3 A prompt per step
 
 The AI-assisted workflow guide (`docs/playbook/ai-assisted-workflow.md`)

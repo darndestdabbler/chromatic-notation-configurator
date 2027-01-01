@@ -199,12 +199,34 @@ summary:focus-visible, [tabindex]:focus-visible {
 .step-bar { position: sticky; bottom: 0; z-index: 5; }
 .step-bar[hidden] { display: none; }
 .step-bar-inner {
-  display: flex; align-items: center; gap: var(--space-3);
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); box-shadow: var(--shadow-1);
 }
 .step-bar-spacer { flex: 1; }
 .step-next { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* Import this part… (session 118): what a file would replace, or why it is refused. */
+.import-dialog {
+  width: 600px; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); padding: 0; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-l); box-shadow: var(--shadow-2);
+}
+.import-dialog::backdrop { background: rgba(0,0,0,.3); }
+.import-dialog h2 { padding: var(--space-4) 20px 2px; }
+.import-file { padding: 0 20px var(--space-3); font-size: 13px; color: var(--ink-2); overflow-wrap: anywhere; }
+.import-body { padding: 0 20px var(--space-4); overflow-wrap: anywhere; }
+.import-body > p { margin: 0 0 var(--space-2); }
+.import-changes { width: 100%; border-collapse: collapse; margin-bottom: var(--space-3); font-size: 13px; }
+.import-changes th { text-align: left; font-size: 12px; font-weight: 600; color: var(--ink-2); padding: 6px 12px 6px 0; border-bottom: 1px solid var(--line); }
+.import-changes td { padding: var(--space-2) 12px var(--space-2) 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.import-changes td:first-child { font-weight: 600; white-space: nowrap; }
+.import-kept { font-size: 13px; color: var(--ink-2); }
+.import-problem { background: var(--error-soft); border-radius: var(--radius-s); padding: 10px 12px; margin-bottom: var(--space-2); }
+.import-problem small { display: block; font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+.import-buttons {
+  display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); padding: var(--space-3) 20px;
+  border-top: 1px solid var(--line); position: sticky; bottom: 0; background: var(--surface);
+}
 
 /* The canvas hidden in the key-signature steps (session 63). */
 .canvas-card[hidden] { display: none; }

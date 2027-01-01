@@ -16,6 +16,11 @@ import { CNBConfigIO } from "../ui/config-io.js";
 import { CNBConfig } from "../src/cnb-config.js";
 import { CNBLilypond } from "../src/cnb-lilypond.js";
 import { readFileSync } from "fs";
+import { BAD_SAMPLES, ONLY_CODE, changed, everyConfig, fullConfig, partSchema } from "./cnb-schema-tests.js";
+
+const SITE = "https://configurator.darndestdabbler.org/schemas/1.0/";
+/** CNBConfigIO.readPart on a file given as its data. */
+const readPart = (file, part, config) => CNBConfigIO.readPart(JSON.stringify(file), part, config);
 
 function assert(condition, message) {
   if (!condition) throw new Error(message || "Assertion failed");
@@ -643,7 +648,7 @@ export const tests = [
         getConfig: () => CNBConfig.createDefault(),
         onLoad: (config, info) => loads.push({ config, info }),
       });
-      api.loadText('{"version":"1.0","staff":{"semitonePattern":[4]}}');
+      api.loadText('{"version":"1.0","staff":{"semitonePattern":[4]},"meta":{}}');
       assertEqual(loads.length, 1, "onLoad still called");
       assert(findAll(api.root, "cnb-cio-verror").length > 0, "errors rendered");
       assert(findAll(api.root, "cnb-cio-valid").length === 0, "no valid badge");
@@ -888,7 +893,7 @@ export const tests = [
     fn: () => withDomStub((container) => {
       let loads = 0;
       const api = IO.render(container, { getConfig: () => CNBConfig.createDefault(), onLoad: () => loads++ });
-      assert(api.loadText(JSON.stringify({ shapes: [] })) === null, "load returns null");
+      assert(api.loadText(JSON.stringify({ shapes: [], meta: {} })) === null, "load returns null");
       assert(loads === 0, "onLoad not called");
       assert(findAll(api.root, "cnb-cio-error")[0].textContent.includes('"shapes" should be an object'),
         "field named in the visible error");
@@ -910,5 +915,210 @@ export const tests = [
       assert(findAll(api.root, "cnb-cio-status")[0].textContent === "", "no Loaded status");
       assert(findAll(api.root, "cnb-cio-valid").length === 0, "no validation badge for the refused config");
     }),
+  },
+
+  {
+    name: "a magnification written as a number, which the schema takes, opens and imports as the editor's text",
+    fn: () => {
+      const engine = { defaultMagnify: 2.5 };
+      assertEqual(IO.loadFromText(JSON.stringify({ engine })).config.engine.defaultMagnify, "2.5", "opened");
+      assertEqual(readPart({ engine }, "engine", CNBConfig.createDefault()).config.engine.defaultMagnify, "2.5", "imported");
+    },
+  },
+
+  // ── One part alone (session 118) ──
+  {
+    name: "partAlone / openRefusal: a file of one part's sections is that part's, and Open names its step",
+    fn: () => {
+      const d = CNBConfig.createDefault();
+      for (const [file, part] of [
+        [{ shapes: d.shapes }, "noteheads"], [{ version: "1.0", staff: d.staff, ledgers: d.ledgers }, "staff"],
+        [{ timeSignature: d.timeSignature }, "clef"], [{ keys: d.keys }, "key-signature"], [{ engine: d.engine }, "engine"],
+        [{ staff: d.staff, stuff: 1 }, "staff"],
+        [{ $schema: SITE + "staff.schema.json", staff: d.staff }, "staff"],
+        [{ $schema: SITE + "config.schema.json", staff: d.staff }, null],
+        [{ staff: d.staff, clef: d.clef }, null], [{ staff: d.staff, meta: d.meta }, null], [{ meta: d.meta }, null],
+        [{ version: "1.0" }, null], [{}, null], [d, null],
+      ]) assertEqual(IO.partAlone(file), part, Object.keys(file).join());
+      assertEqual(IO.openRefusal({ staff: d.staff }, "my-staff.json"),
+        "my-staff.json holds only the staff. Use Import this part… at step 2, Core staff.", "staff");
+      assertEqual(IO.openRefusal({ engine: d.engine }),
+        "This file holds only the engine settings. Use Import this part… in Advanced, Durations and engine.", "engine");
+      assertEqual(IO.openRefusal(d), null, "a whole config");
+    },
+  },
+  {
+    name: "render load: a file of one part alone is refused naming its step, onLoad not called",
+    fn: () => withDomStub((container) => {
+      let loads = 0;
+      const api = IO.render(container, { getConfig: () => CNBConfig.createDefault(), onLoad: () => loads++ });
+      assert(api.loadText('{"clef":{"enabled":false}}', "c.json") === null && loads === 0, "refused");
+      assertEqual(findAll(api.root, "cnb-cio-error")[0].textContent,
+        "c.json holds only the clef. Use Import this part… at step 10, Clef symbol import and sizing.", "error");
+      assert(api.loadText(JSON.stringify(CNBConfig.createDefault())) !== null && loads === 1, "a whole config loads");
+      assertEqual(findAll(api.root, "cnb-cio-error")[0].textContent, "", "error cleared");
+    }),
+  },
+  {
+    name: "readPart: a section is replaced whole with its defaults, the rest of the config and the input unchanged",
+    fn: () => {
+      const config = customConfig();
+      config.ledgers.beyondStaff = "octave-pattern";
+      const was = JSON.stringify(config);
+      const read = readPart({ staff: { semitonePattern: [3, 6, 9], semitonesPerStaffSpace: 3 },
+        ledgers: { templates: [] } }, "staff", config);
+      assertEqual(read.problems, [], "no problems");
+      assertEqual(JSON.stringify(config), was, "the input is unchanged");
+      assertEqual(read.config.staff, { semitonePattern: [3, 6, 9], midpoint: 12, semitonesPerStaffSpace: 3 }, "midpoint at its default");
+      assertEqual(read.config.ledgers, { templates: [], proximityRule: true }, "ledgers whole: beyondStaff is gone");
+      for (const key of Object.keys(config)) {
+        if (key !== "staff" && key !== "ledgers") assertEqual(read.config[key], config[key], key);
+      }
+      assertEqual(read.unchanged, ["the pitch axis"], "what the file leaves out");
+    },
+  },
+  {
+    name: "readPart: the account of what changes, for each part",
+    fn: () => {
+      const d = CNBConfig.createDefault();
+      const changes = (file, part) => {
+        const read = readPart(file, part, d);
+        assertEqual(read.problems, [], part);
+        return read.changes.map(c => [c.section, c.now, c.next]);
+      };
+      assertEqual(changes({ staff: { semitonePattern: [3, 6, 9], semitonesPerStaffSpace: 3 },
+        ledgers: { templates: [], beyondStaff: "octave-pattern" }, pitchAxis: { enabled: false } }, "staff"), [
+        ["Staff lines", "E, G♯", "D♯, F♯, A"],
+        ["Ledger lines", "Gap ledgers on C, D, A♯; ordinary ledger lines beyond the staff", "No gap ledgers; staff extensions beyond the staff"],
+        ["Pitch axis", "Off", "Off, with other settings"],
+      ], "staff");
+      assertEqual(changes({ noteheadRules: [d.noteheadRules[0]], durations: { ...d.durations, representationMode: "repeat" } }, "noteheads"), [
+        ["Notehead rules", "2: Default; Sharps are hollow", "1: Default"],
+        ["Duration settings", "One notehead a note", "The notehead repeated for longer notes"],
+      ], "noteheads");
+      assertEqual(changes({ clef: { enabled: true, active: "fifty", glyphs: { fifty: { displayName: "Dozenal", kind: "dozenal" } } },
+        timeSignature: { sizeSemis: 10, anchorSemi: 4 } }, "clef"), [
+        ["Clef", "No clef", "Dozenal"],
+        ["Time signature", "LilyPond's size, in LilyPond's place", "10 semitones tall, its bottom on semitone 4"],
+      ], "clef");
+      assertEqual(changes({ keys: { enabled: true, keySignature: { enabled: true } } }, "key-signature"),
+        [["Key signature", "No key signature", "A key signature of noteheads"]], "key signature");
+      assertEqual(changes({ engine: { collisionSemis: 3 } }, "engine"),
+        [["Engine settings", "collisionSemis not set", "collisionSemis 3"]], "engine");
+      assertEqual(changes({ staff: d.staff }, "staff"), [], "nothing changes");
+    },
+  },
+  {
+    name: "readPart: shapes are added by name; the same one is left alone, another under its name refused, none removed",
+    fn: () => {
+      const d = CNBConfig.createDefault();
+      const shape = d.shapes["crotchet-minim"];
+      const { displayName, ...rest } = shape;
+      const read = readPart({ shapes: { diamond: shape, "crotchet-minim": { ...rest, displayName } } }, "noteheads", d);
+      assertEqual(read.problems, [], "no problems");
+      assertEqual([read.added, read.present, read.changes], [["diamond"], ["crotchet-minim"], []], "account");
+      assertEqual(read.config.shapes, { "crotchet-minim": shape, diamond: shape }, "shapes");
+      const clash = readPart({ shapes: { "crotchet-minim": { ...shape, naturalWidth: 300 } } }, "noteheads", d);
+      assertEqual(clash.problems.map(p => p.message),
+        ['Your notation already has a shape named "crotchet-minim", and the file\'s is different.'], "clash");
+      assert(!clash.config, "no config when refused");
+    },
+  },
+  {
+    name: "readPart: a shape neither the file nor the notation has is named; one of them having it is enough",
+    fn: () => {
+      const d = CNBConfig.createDefault();
+      const rules = (shape) => [{ name: "Diamonds", priority: 0, match: { pitchClasses: "all" }, apply: { shape } }];
+      assertEqual(readPart({ noteheadRules: rules("diamond") }, "noteheads", d).problems.map(p => p.message),
+        ['The rule "Diamonds" uses the shape "diamond", which is neither in the file nor in your notation.'], "a rule");
+      const diamond = d.shapes["crotchet-minim"];
+      assertEqual(readPart({ shapes: { diamond }, noteheadRules: rules("diamond") }, "noteheads", d).problems, [], "in the file");
+      assertEqual(readPart({ noteheadRules: rules("crotchet-minim") }, "noteheads", d).problems, [], "in the notation");
+      const other = { ...d, shapes: { diamond }, noteheadRules: rules("diamond") };
+      assertEqual(readPart({ noteheadRules: rules("crotchet-minim") }, "noteheads", other).problems.length, 1,
+        "the default notation's shape is not the notation's");
+      const look = { keys: { keySignature: { looks: { all: { shape: "dot" } } } } };
+      const [problem] = readPart(look, "key-signature", d).problems;
+      assertEqual(problem.message, 'keys.keySignature.looks.all uses the shape "dot", which is neither in the file nor in your notation.', "a look");
+      assert(problem.fix.includes("step 5"), "where to add it");
+    },
+  },
+  {
+    name: "readPart: another part's sections, sections of no part, wrong settings and a file that is not JSON are refused, all at once",
+    fn: () => {
+      const d = CNBConfig.createDefault();
+      assertEqual(readPart({ clef: d.clef }, "staff", d).problems,
+        [{ message: "This file holds a clef, which is not part of the staff.", fix: "Import it at step 10, Clef symbol import and sizing." }], "a clef");
+      assertEqual(readPart({ staff: d.staff, ledgers: d.ledgers, meta: d.meta, engine: d.engine }, "noteheads", d).problems.map(p => p.message), [
+        "This file holds staff lines and ledger lines, which are not part of the noteheads.",
+        "This file holds engine settings, which are not part of the noteheads.",
+        'This file holds "meta", which is not part of the noteheads.',
+      ], "three");
+      const wrong = readPart({ staff: { semitonePatern: [3, 6], midpoint: "12" }, clef: d.clef }, "staff", d).problems.map(p => p.message);
+      assertEqual(wrong.length, 3, wrong.join("; "));
+      assert(wrong[1].startsWith("staff.semitonePatern is not a setting this version knows") && wrong[1].includes('"semitonePattern"'), wrong[1]);
+      assert(wrong[2].startsWith("staff.midpoint must be a finite number"), wrong[2]);
+      assertEqual(readPart({}, "staff", d).problems.map(p => p.message), ["This file holds nothing of the staff."], "empty");
+      assert(IO.readPart("{oops", "staff", d).problems[0].message.startsWith("The file is not valid JSON"), "not JSON");
+    },
+  },
+  {
+    name: "readPart: what was wrong with the notation already does not refuse a part, and a part that clashes with the rest of it is",
+    fn: () => {
+      const config = CNBConfig.createDefault();
+      config.meta.fileSuffix = "Mine";
+      assertEqual(readPart({ staff: { semitonePattern: [3, 6, 9] } }, "staff", config).problems, [], "an error elsewhere");
+      config.staff.semitonePattern = [4];
+      assert(readPart({ staff: { semitonePattern: [5] } }, "staff", config).problems.length > 0, "the same error in the file");
+      assertEqual(readPart({ staff: { semitonePattern: [4, 8] } }, "staff", config).problems, [], "the file mends it");
+    },
+  },
+  {
+    name: "readPart: one answer with each part's published schema, on every config here, every bad sample and each kind of value",
+    fn: () => {
+      const d = CNBConfig.createDefault();
+      const full = fullConfig();
+      const target = { ...CNBConfig.clone(full), noteheadRules: full.noteheadRules.slice(0, 1) };
+      const partOf = (section) => Object.keys(IO.PARTS).find(p => IO.PARTS[p].sections.includes(section));
+      const pick = (config, part) => Object.fromEntries(IO.PARTS[part].sections.filter(s => s in config).map(s => [s, config[s]]));
+      let taken = 0, refused = 0;
+      const agree = (file, part, config, what) => {
+        const schema = partSchema(part)(file);
+        const { problems, config: next } = readPart(file, part, config);
+        if (next) IO.loadFromText(JSON.stringify(next));   // what was imported opens again
+        // What only the code can say is listed in the schema's own description.
+        const cross = problems.length > 0 && problems.every(p => ONLY_CODE[part].some(([, , error]) => error.test(p.message)) ||
+          p.message.includes("neither in the file") || p.message.includes("already has a shape"));
+        assert(schema ? problems.length === 0 || cross : problems.length > 0,
+          `${what}: the schema ${schema ? "takes" : "refuses"} it; readPart: ${JSON.stringify(problems)}`);
+        if (problems.length) refused++; else taken++;
+      };
+      for (const [name, saved] of everyConfig()) {
+        for (const part of Object.keys(IO.PARTS)) {
+          const file = pick(saved, part);
+          // A part's shapes come with it, so the notation it goes into holds them for its looks.
+          if (Object.keys(file).length) agree(file, part, { ...d, shapes: saved.shapes || d.shapes }, `${name}, ${part}`);
+        }
+      }
+      assert(taken > 90, `${taken} taken`);
+      for (const [at, value] of BAD_SAMPLES) {
+        const part = partOf(at.split(".")[0]);
+        if (!part) continue;
+        const file = pick(changed(at.split("."), value), part);
+        assert(!partSchema(part)(file), `the schema takes ${at}`);
+        agree(file, part, target, `${at} = ${JSON.stringify(value)}`);
+      }
+      for (const part of Object.keys(IO.PARTS)) {
+        for (const section of IO.PARTS[part].sections) {
+          for (const key of [null, ...Object.keys(full[section])]) {
+            for (const value of [null, true, "word", -1, 2.5, [], {}, { word: 1 }]) {
+              const at = key === null ? [section] : [section, key];
+              agree(pick(changed(at, value), part), part, target, `${at.join(".")} = ${JSON.stringify(value)}`);
+            }
+          }
+        }
+      }
+      assert(refused > 300, `${refused} refused`);
+    },
   },
 ];

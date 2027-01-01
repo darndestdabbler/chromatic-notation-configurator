@@ -81,6 +81,9 @@ function properties() {
 
 const accepts = config => ajv.getSchema(WHOLE)(config);
 
+/** The compiled schema of one part ("noteheads", "staff", …). */
+export const partSchema = part => ajv.getSchema(WHOLE.replace("config.schema", `${part}.schema`));
+
 /** What the code refuses a config for: its errors, and its unknown keys. */
 function refusals(config) {
   const { errors, warnings } = CNBConfig.validate(config);
