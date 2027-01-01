@@ -133,7 +133,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 119 | The guide for an AI, and the examples named | no | 2027-01-01 |
 | 120 | The contracts, each in one place | no | 2027-01-01 |
 | 121 | Contributing, CI, and a word for a visiting AI | no | 2027-01-01 |
-| 122 | The changelog and version 1.7.0 | — | not declared |
+| 122 | The changelog and version 1.7.0 | no | 2027-01-01 |
 | 123 | Release 1.7.0 (release: 1.7.0) | — | not declared |
 | 124 | A rule that leaves out its durations or keys | — | not declared |
 | 125 | Release 1.7.1 (release: 1.7.1) | — | not declared |
@@ -1189,3 +1189,9 @@ State each of the three contracts around the config in one place, changing no ex
 **Releasable: no.**
 
 Tell a visitor how to contribute, and run the unit suite on pull requests. CONTRIBUTING.md is modelled on the Music Glyph Toolkit's, with a short map of the source added; CODE_OF_CONDUCT.md (Contributor Covenant 2.1) and SECURITY.md name darndestdabbler@gmail.com, as the operator decided on 2027-01-01, when the operator also confirmed the rule for outside pull requests as proposed. .github/ gains issue forms, a pull request template and a tests workflow running the cnb-unit suite's own command. AGENTS.md and CLAUDE.md gain a paragraph, outside the managed fence, for an AI that Dabbler did not start. The README opens with what the tool is, the two ways to use it, its three companions and the page that joins the four, and what is a maintainer's moves to docs/maintaining.md with nothing lost. A test holds the workflow to dabbler.yaml and every link in the README and the new files to something that exists. No change to the page or the command, and no release.
+
+### Session 122 — The changelog and version 1.7.0
+
+**Releasable: no.**
+
+Set the trunk to version 1.7.0 for the release session 123 publishes; documentation and the version only. CHANGELOG.md's "1.7.0 (unreleased)", which sessions 116 to 121 wrote, gets an opening paragraph and today's date, says plainly that an export needs engine 1.14.0 or later, as in 1.6.0, and that `render --engrave` needs engine 1.15.0 or later, and gains the two things it lacks, the contracts in one place each (session 120) and the community files (session 121). The product version is version.json, as in sessions 97, 102, 109 and 114: package.json is private dev tooling with no version field and the page shows no version, so version.json is what reads 1.7.0 and neither of those two changes. The README's Current Status and the project plan's releases line follow. Then `dabbler packaging --rehearse` is run and the archive's list read for the schemas, the command, the guide and the community files. No feature, fixture, export, tag or deploy.

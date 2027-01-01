@@ -723,11 +723,13 @@ Configurator checks those, and each schema's description lists its own.
 
 ## Current Status
 
-Version 1.6.0 is the latest release, and the site runs it. It brings a
-setting for the distance at which two heads of a chord share one column, so
-heads that just touch can stand one above the other, and
-[a sheet for each of the nine reference notations](docs/reference-notations/README.md),
-engraved with Joy to the World beside it. Its exports need engine 1.14.0.
+Version 1.7.0 is the latest release, and the site runs it. It brings
+[a schema for every setting](https://configurator.darndestdabbler.org/schemas/),
+[a command](#from-a-terminal) that checks, exports and draws a config,
+*Import this part…* for one part of a notation at a time, and
+[a guide for an AI](docs/playbook/ai-assisted-workflow.md) that writes one.
+Its exports need engine 1.14.0 or later, and `render --engrave` engine 1.15.0
+or later.
 All rendering, export and UI modules are built and covered by the unit suite
 and the browser UAT, and engine round trips hold the engraving of the
 reference notations and the tutorial's notation to the preview. What changed

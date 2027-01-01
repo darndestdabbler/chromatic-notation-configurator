@@ -2053,6 +2053,13 @@
       "decider": "operator",
       "headline": "The rule for a pull request from outside is confirmed as session 121's step 2 proposes it",
       "body": "Asked on 2027-01-01: opened against main, saying how the work was cross-verified, which tests cover it and which documents it changed; CI runs the unit suite; the maintainer runs the browser UAT, reviews it and merges it between sessions; a change too large for one reading is asked for in parts. The alternative, asking the contributor to run the UAT as well, was not chosen."
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 122,
+      "dateTime": "2027-01-01T07:50:34.621000-05:00",
+      "task": "Set the trunk to version 1.7.0 for the release session 123 publishes; documentation and the version only. CHANGELOG.md's \"1.7.0 (unreleased)\", which sessions 116 to 121 wrote, gets an opening paragraph and today's date, says plainly that an export needs engine 1.14.0 or later, as in 1.6.0, and that `render --engrave` needs engine 1.15.0 or later, and gains the two things it lacks, the contracts in one place each (session 120) and the community files (session 121). The product version is version.json, as in sessions 97, 102, 109 and 114: package.json is private dev tooling with no version field and the page shows no version, so version.json is what reads 1.7.0 and neither of those two changes. The README's Current Status and the project plan's releases line follow. Then `dabbler packaging --rehearse` is run and the archive's list read for the schemas, the command, the guide and the community files. No feature, fixture, export, tag or deploy.",
+      "releasable": false
     }
   ]
 }

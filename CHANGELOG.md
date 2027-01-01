@@ -1,6 +1,11 @@
 # Changelog
 
-## 1.7.0 (unreleased)
+## 1.7.0 (2027-01-01)
+
+An AI, an editor or another program can now write a config and know that it
+is right: every setting is described in a published schema, one command
+checks, draws and exports a config, and the page takes one part of a notation
+at a time. A config saved in 1.6.0 opens, draws and exports as before.
 
 ### The config's schemas
 
@@ -17,11 +22,11 @@
 
 ### One part at a time
 
-- **Import this part…**, beside Next at each step, takes a file holding the
-  noteheads, the staff, the key signature or the clef alone, and in Advanced ›
-  Durations and engine the engine settings. It says what the file would
-  replace before anything changes, and Undo takes it back. A file with
-  something wrong is refused with the reasons, which can be copied.
+- **Import this part…**, beside Next at each step that edits one, takes a file
+  holding the noteheads, the staff, the key signature or the clef alone, and
+  in Advanced › Durations and engine the engine settings. It says what the
+  file would replace before anything changes, and Undo takes it back. A file
+  with something wrong is refused with the reasons, which can be copied.
 
 ### From a terminal
 
@@ -46,8 +51,32 @@
   the examples and the command are.
 - The playbook's walkthrough gives way to the tutorial.
 
+### For other programs
+
+- **The LilyPond export is described in one document**,
+  [`docs/CNB-LY-EXPORT-SPEC.md`](docs/CNB-LY-EXPORT-SPEC.md), which replaces
+  two. It lists every setting an export writes and the engine version each
+  came with.
+- **What the Chromatic Notation Trainer reads of a config**, and what it
+  refuses or ignores, is in
+  [`docs/trainer-contract.md`](docs/trainer-contract.md).
+
+### For contributors
+
+- **[How to contribute](CONTRIBUTING.md)**: where to ask, how to set up and run
+  the tests, how the maintainer would have the work done, and what a pull
+  request should say. With it come a [code of conduct](CODE_OF_CONDUCT.md), a
+  [security policy](SECURITY.md), and forms on GitHub for a fault and for an
+  idea.
+- **The unit tests run on every pull request.**
+- The README is shorter. What only a maintainer needs is in
+  [`docs/maintaining.md`](docs/maintaining.md).
+
 ### Before you upgrade
 
+- **An export needs engine 1.14.0 or later**, as in 1.6.0, and is the same
+  file. Only the new `render --engrave` needs more, engine 1.15.0 or later,
+  which has the tool that engraves the sample sheet.
 - **Open no longer takes a file that holds one part of a notation alone**, and
   says which step does. A short file still opens when its `$schema` is the
   whole config's, or when it holds sections of more than one part.
