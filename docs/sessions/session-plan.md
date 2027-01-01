@@ -4140,9 +4140,338 @@ The framework packs and publishes what is on the trunk.
 
 ---
 
+## 1.7.0: used by hand or by an AI, and open to contributors (sessions 116–123)
+
+From the operator's consultation of 2027-01-01, held in the Trainer with a
+survey of the four repositories. The operator wants each of the four tools
+usable in two ways: by a person working in the application, and by an AI
+that works from published schemas, documents and commands, with no browser
+open. And the four are to be a community's: people contribute, or clone
+them and make something better. These sessions number *Published schemas
+and partial configs*, under *Toward 1.7.0* below, and add what the survey
+found missing. What it found here:
+
+- **No JSON Schema.** The config is described in prose
+  (`docs/CNB-ARCHITECTURE-PLAN-v2.md` §4) and in `cnb/src/cnb-config.js`.
+- **A command that works and is hidden.**
+  `node cnb/fixtures/export-config.mjs <config.json> [out.ly]` validates
+  and exports as the page does, but sits among the fixtures, has no
+  validate-only mode, and refuses a config that leaves the defaults out,
+  which the page's Open (`cnb/ui/config-io.js`, `loadFromText`) fills in.
+- **A misspelled key passes.** A config with an unknown key, or a staff
+  key spelled wrong, validates with no warning.
+- **No picture without a browser.**
+- **An AI guide that teaches what is gone.**
+  `docs/playbook/ai-assisted-workflow.md` (2026-07-10) tells the AI to
+  write a `palette`, removed in session 37.
+- **The LilyPond export is specified in two documents**, 1.3 as additions
+  to 1.2, and the engine and the toolkit each keep a copy of 1.2.
+- **Nothing says what the Trainer reads.**
+- **No CONTRIBUTING, no test on a pull request**, and a README that says
+  development runs as Dabbler sessions.
+
+Proposed as **1.7.0**, a minor version: schemas, a command, an import and
+documents are added, and no config breaks. The toolkit's sessions 19–22,
+the engine's 59–62 and the Trainer's 141–146 are the same work in those
+repositories. The engine's session 60 waits for session 120 here, and the
+Trainer's session 143, the page that joins the four, waits for this
+release.
+
+### Session 116: The schemas, published, and unknown keys said
+
+**Why.** A schema at a stable address is what an AI, an editor or another
+program reads to write a config that loads. It is worth nothing if it and
+the validator disagree, or if a misspelled key still passes. No release:
+session 123 publishes.
+
+1. Register.
+2. **The schemas**, JSON Schema 2020-12, in `cnb/schemas/1.0/`: one for
+   the whole config (`config.schema.json`) and one for each part a
+   designer works on alone (`noteheads.schema.json`, with the shapes and
+   their rules; `staff.schema.json`, with the ledgers;
+   `clef.schema.json`; `key-signature.schema.json`; and the engine
+   settings where they are a part of their own), the whole referring to
+   the parts. Each carries its `$id`, its address on the site:
+   `https://configurator.darndestdabbler.org/schemas/1.0/<name>.schema.json`,
+   the `1.0` being the config's own `version`. Every property has a
+   `description` a designer could read, with its unit and its default,
+   and the schemas refuse a property they do not name. A config may carry
+   `$schema` with the whole schema's address; the page and the exporter
+   ignore it and a save keeps it.
+3. **One answer.** A test holds the schemas and `CNBConfig.validate` to
+   the same verdict for every fixture, every gallery config, the
+   tutorial's config, each of them with its defaults left out and then
+   filled in as `loadFromText` fills them, and a set of bad samples, one
+   for each rule. What only the code can say (a rule that spans two
+   parts) is listed in the schema's description of that part and in the
+   test, so the difference is known and small.
+4. **Unknown keys.** `CNBConfig.validate` reports a key it does not
+   know, at any depth, as a warning that names the key's path and the
+   nearest known name. The page shows the warnings on Open and opens the
+   config all the same; a config from an older version, converted on
+   load, draws none.
+5. **On the site.** `.github/workflows/pages.yml` publishes
+   `cnb/schemas/` at `/schemas/`, with an index page that lists each
+   schema, what it describes and an example from the gallery. The check
+   assembles the site as the workflow does and finds each schema at the
+   path its `$id` names.
+
+**Non-goals.** No change to the config's format or its version. No
+schema for the LilyPond export, which is not JSON. No refusal of an
+unknown key in the page.
+
+**Tests.** `cnb-config-tests.js` and a new `cnb-schema-tests.js` (the
+parity of step 3, the unknown keys, each `$id` and its file); a JSON
+Schema validator as a devDependency, used by the tests and by session
+117's command and not by the page. Suites `cnb-unit` and `cnb-uat`,
+whole.
+
+### Session 117: One command: validate, export, render
+
+**Why.** An AI, or a person with a terminal, needs the three things the
+page does, from a command that is meant to be used: is this config
+right, give me its LilyPond file, and show me what it looks like. No
+release.
+
+1. Register.
+2. **`node cnb/cli/cnb.mjs`**, with `npm run cnb --` for it and `--help`
+   for each verb:
+   - `validate <config.json>`: fills the defaults in as the page's Open
+     does, converts an older config as it does, and validates with the
+     schema and with `CNBConfig.validate`. It prints each error and
+     warning with its path, and exits 1 on an error **and on an unknown
+     key**; `--lenient` lets unknown keys pass as warnings. `--part
+     noteheads` (and the other parts) validates a partial config against
+     that part's schema. `--json` prints the findings as JSON.
+   - `export <config.json> [out.ly]`: validates as above and writes the
+     LilyPond file the page's Export writes, byte for byte.
+     `cnb/fixtures/export-config.mjs` stays for the fixtures' scripts
+     and calls the same code.
+   - `render <config.json> [out.svg]`: the page's preview of the config
+     as one SVG file, with the sample the preview shows by default and
+     `--sample` for the others. Proposed without a browser, from the
+     renderers run under Node as the tests run them
+     (`cnb/tests/svg-stub.js`); the step's first task is to find whether
+     that gives the preview's own drawing, and if it does not, `render`
+     goes through the UAT's server and Chromium, as session 61's design
+     §9.4 had it, and says so when Chromium is missing. `--png` through
+     Chromium either way.
+3. **An engraved page, when LilyPond is there.** `render --engrave`
+   exports, then runs the engine's sample sheet (the engine's session
+   59: `tools/sample_sheet.py`) where `CNB_ENGINE` or
+   `../lilypond-chromatic-notation-base` holds an engine of 1.15.0 or
+   later and `lilypond` is on `PATH`; without them it says what is
+   missing and where to get it.
+4. The README's section on the command, short, with one example of each
+   verb on a gallery config.
+
+**Non-goals.** No npm package: the command runs from a clone. No change
+to what the page exports.
+
+**Tests.** `cnb-cli-tests.js`: each verb on every fixture and gallery
+config; `export` equal to the committed baselines; `validate` on the bad
+samples, with the exit code and the path named; a partial config for
+each part; `render`'s SVG well formed, with the noteheads and the staff
+lines the config asks for. Suites `cnb-unit` and `cnb-uat`, whole.
+
+### Session 118: Import this part
+
+**Why.** A designer has an AI write one part of a notation, the
+noteheads and their rules or the staff, and brings it into the config
+they are working on (operator, 2026-11-08; session 61, design §9.2).
+
+1. Register.
+2. **A mock-up first**, for the operator to approve before it is built:
+   *Import this part…* at each editing step, what it says it will
+   change, and what it shows when the part is refused.
+3. **The import.** At each editing step, *Import this part…* opens a
+   JSON file that holds that part alone, validates it against the part's
+   schema and as any config is, says what it will replace, and replaces
+   it on the designer's word. Shapes the part names are added by name; a
+   shape it names that the config lacks is said before anything changes.
+   Open stays for whole configs, and refuses a partial one by naming the
+   step that takes it.
+
+**Non-goals.** No merge of two whole configs. No import from an address.
+
+**Tests.** `cnb-config-io-tests.js` (or the file as it is named) for the
+import's rules; a UAT driver for the button at each step, the refusal
+and the undo. Suites `cnb-unit` and `cnb-uat`, whole.
+
+### Session 119: The guide for an AI, and the examples named
+
+**Why.** The guide an AI is given today teaches a palette that was
+removed, and leaves the checking to a person in the page. With the
+schemas and the command it can say the whole loop. No release.
+
+1. Register.
+2. **`docs/playbook/ai-assisted-workflow.md`, written again**, at the
+   address the README links: what to give the AI (the schemas, the
+   examples' index, this guide, by their addresses); the loop (write the
+   config or one part, with `$schema`; `validate`; read the findings;
+   correct; `render` and look, or have the person look; `export`); one
+   prompt for each part, in the registry's order and words (session 61,
+   design §9.3), and one for a whole notation from a description, each
+   run in the session against the schemas with the result kept as an
+   example; what an AI without a terminal does (writes the part, the
+   person uses *Import this part…*, and the page says what is wrong);
+   and what it should not invent (a palette, a key the schema lacks).
+   Nothing in it names a removed feature: a test searches it for the
+   names session 37 and later sessions removed.
+3. **The examples' index**, `cnb/assets/examples/README.md`, and the same
+   on the site: each gallery config, each reference notation and the
+   tutorial's config, with a line on what it shows (its staff, its
+   heads, what is unusual in it) and its address, so an AI can pick the
+   nearest one to start from.
+4. **`llms.txt`** at the site's root: what the Configurator is, in three
+   lines, and the addresses of the guide, the schemas, the examples'
+   index, the command's section of the README and the page on the
+   Trainer's site that joins the four tools. The workflow publishes it.
+5. **The playbook's walkthrough**
+   (`docs/playbook/notation-builder-playbook.md`), which the README says
+   predates the stepped page: its steps are brought to the page as it
+   is, or it gives way to the tutorial and says so, whichever is less;
+   the report says which.
+
+**Non-goals.** No MCP server and no packaged skill: the guide, the
+schemas and the command are what any AI can use. No change to the page.
+
+**Tests.** A test that every address the guide, the index and
+`llms.txt` name is a file the site's assembly holds or a page of a
+companion's repository named in full; that every command in the guide
+runs. Suites `cnb-unit` and `cnb-uat`, whole.
+
+### Session 120: The contracts, each in one place
+
+**Why.** Three programs read what this one writes or wrote: the
+importer reads the toolkit's SVG, the engine reads the export, and the
+Trainer reads the config. The first is described in a README section and
+a source file's header, the second in two documents and two stale
+copies, the third nowhere. No release.
+
+1. Register.
+2. **The LilyPond export, one document.**
+   `docs/CNB-LY-EXPORT-SPEC.md`, whole, at the version the exporter
+   writes: 1.2 and 1.3's additions joined, with every setting the
+   exporter writes today and the engine reads, found by comparing the
+   exporter's output for every fixture with the document and with the
+   engine's README (*Configuration Model*, *Registration API*, *Engine
+   Settings*). The two older files become one line each that points to
+   it. The engine's session 60 and the toolkit replace their copies of
+   1.2 with the same pointer; this session tells them the address.
+3. **What the Trainer reads**, `docs/trainer-contract.md`: the parts of
+   the config the Trainer's loader
+   (`packages/core/src/pack/notation.ts` there) uses, what it ignores,
+   and the shared fixture (`cnb/fixtures/lines-beyond-the-staff.json`)
+   and what it fixes; written from the Trainer's code at its current
+   release and checked against it by the Trainer's own test where one
+   exists.
+4. **What the importer reads**: the README's *End-to-end* step 1 and the
+   header of `cnb/ui/svg-importer.js` agree with the toolkit's
+   `docs/glyph-svg-format.md` (its session 19) and link to it as the one
+   statement of the format; where the importer reads less or more than
+   that page says, the difference is written in both repositories'
+   reports.
+
+**Non-goals.** No change to the exporter, the importer or the config.
+
+**Tests.** `cnb-lilypond-tests.js`: every setting name the exporter can
+write appears in the one document, and every setting the document names
+is written by some fixture or is marked as read by the engine alone.
+Suites `cnb-unit` and `cnb-uat`, whole.
+
+### Session 121: Contributing, CI, and a word for a visiting AI
+
+**Why.** Nothing tells a person how to contribute, that Dabbler is not
+needed to do so, or that the code may be cloned and taken elsewhere; the
+README says development runs as Dabbler sessions; no test runs on a pull
+request; and a visitor's AI that opens the repository reads `AGENTS.md`
+and takes itself for the orchestrator. No release.
+
+**Before it starts**, the operator: turns GitHub Discussions on for the
+repository; gives the address the Code of Conduct names for reports; and
+confirms or changes the rule for outside pull requests proposed in
+step 2.
+
+1. Register.
+2. **`CONTRIBUTING.md`.** How to set up (Node, no build step), run
+   `npm test` and `npm run uat` with what the UAT needs, and add a test
+   beside the file it tests. That the licence is CC0 1.0, with the
+   bundled fonts and glyphs under their own, so a contribution is given
+   to the public domain and anyone may clone the code and build
+   something else from it, with no permission asked. That Dabbler,
+   `AGENTS.md`, `dabbler.yaml` and `docs/sessions/` are the maintainer's
+   own way of working with AI and are needed by no contributor.
+   **Proposed rule for a pull request from outside:** it is opened
+   against `main`, CI runs the unit suite, the maintainer runs the UAT,
+   reviews it and merges it between sessions, and a change too large to
+   review in one reading is asked for in parts. Where to ask a question
+   (Discussions) and report a fault (Issues). A short map of the source
+   for a newcomer: `cnb/src`, `cnb/ui`, `cnb/cli`, `cnb/schemas`, the
+   fixtures and the tests.
+3. **`CODE_OF_CONDUCT.md`**, the Contributor Covenant 2.1, with the
+   operator's address for reports. **`SECURITY.md`**, short: the page
+   runs in the browser and sends nothing; how to report a fault
+   privately.
+4. **`.github/`**: issue forms for a fault (the browser, the config, what
+   happened) and for an idea or a notation to support; a pull request
+   template; and a workflow, apart from `pages.yml`, that runs
+   `node cnb/tests/run-tests.js` on every pull request and every push to
+   `main`.
+5. **`AGENTS.md`, outside the managed fence**, and `CLAUDE.md`: a
+   paragraph for an AI that was not started by Dabbler. It is not the
+   orchestrator; to make a notation it reads
+   `docs/playbook/ai-assisted-workflow.md`; to contribute it reads
+   `CONTRIBUTING.md`. The check is that `dabbler bootstrap` leaves the
+   paragraph where it is.
+6. **The README**, which is over 900 lines: it opens with what the tool
+   is, the two ways to use it, the three companions and the page that
+   joins the four; the sentence on Dabbler sessions gives way to a link
+   to `CONTRIBUTING.md`; and what is a maintainer's moves to
+   `docs/maintaining.md`, linked, nothing lost.
+
+**Non-goals.** No change to the page or the command. No UAT in CI: its
+browsers are per machine.
+
+**Tests.** The workflow's command is the suite's own, compared by a test
+with `dabbler.yaml`; every link in the README and the new files leads
+somewhere. Suites `cnb-unit` and `cnb-uat`, whole.
+
+### Session 122: The changelog and version 1.7.0
+
+**Why.** 1.7.0 is the schemas, the command, *Import this part…*, the
+guide for an AI, the contracts and the community files. Proposed as
+1.7.0, a minor version: all of it is added and no config breaks. No
+release: the next session publishes.
+
+1. Register.
+2. `CHANGELOG.md`'s "1.7.0 (unreleased)" is written and dated, and says
+   which engine an export needs and which `render --engrave` needs;
+   `version.json` and the page's version say 1.7.0.
+3. `dabbler packaging --rehearse`, and the archive's list read: the
+   schemas, the command, the guide and the community files in.
+
+**Non-goals.** No feature work.
+
+**Tests.** Suites `cnb-unit` and `cnb-uat`, whole, as before a release.
+
+### Session 123: Release 1.7.0 (release: 1.7.0)
+
+The framework packs and publishes what is on the trunk. The site, with
+`/schemas/` and `llms.txt`, is deployed by the `v1.7.0` tag.
+
+**After it:** the operator opens
+`https://configurator.darndestdabbler.org/schemas/1.0/config.schema.json`
+and `https://configurator.darndestdabbler.org/llms.txt`; the Trainer's
+session 143 may then name this release's addresses.
+
+---
+
 ## Toward 1.7.0
 
-The published schemas, below, proposed as 1.7.0, a minor version.
+*(Numbered on 2027-01-01 as sessions 116–123 above: the schemas are
+session 116, the command 117, the partial import 118 and the guide's
+prompts 119. The item below is kept as it was written.)*
 
 ### Published schemas and partial configs
 
