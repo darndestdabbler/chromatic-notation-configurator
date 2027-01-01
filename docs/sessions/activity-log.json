@@ -2017,6 +2017,13 @@
       "dateTime": "2027-01-01T06:40:51.484000-05:00",
       "task": "Write docs/playbook/ai-assisted-workflow.md again as the guide an AI is given: the addresses to hand it, the loop (write, validate, read, correct, render, export), one prompt for each part in the step registry's order and words and one for a whole notation, what an AI without a terminal does, and what not to invent; run each prompt against the schemas with a fresh AI and keep the results as examples. Add the examples' index (cnb/assets/examples/README.md), llms.txt at the site's root, and the site's copies of the guide and the reference notations' configs. Let the playbook's outdated walkthrough give way to the tutorial. Hold all of it with tests: every address is a file the assembled site holds or a companion's page named in full, every command in the guide runs, and no removed feature is named. No change to the page, no MCP server, no skill, no release.",
       "releasable": false
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 120,
+      "dateTime": "2027-01-01T07:07:42.010000-05:00",
+      "task": "State each of the three contracts around the config in one place, changing no exporter, importer or config behaviour. The LilyPond export gets one whole document, docs/CNB-LY-EXPORT-SPEC.md, joining 1.2 and 1.3's additions at 1.3.33 with the section numbers the code cites kept, checked against the exporter's output for every fixture and the engine's README; the 1.2 and 1.3 files become one-line pointers and live links move to the new address. docs/trainer-contract.md says which parts of a config the Trainer 1.0.0's loader reads, requires, refuses and ignores, and what the shared lines-beyond-the-staff fixture fixes. The README's End-to-end step 1 and the importer's header agree with and link to the toolkit's docs/glyph-svg-format.md, and any difference between that page and the importer is recorded for both repositories. A test in cnb-lilypond-tests.js holds the document's setting names to the exporter's.",
+      "releasable": false
     }
   ]
 }

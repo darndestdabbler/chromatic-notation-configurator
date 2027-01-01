@@ -12,7 +12,7 @@ This repo is one of three in the ChromaticNotationBase ecosystem:
 ## Architecture & Key Documents
 
 - Full architecture plan: @docs/CNB-ARCHITECTURE-PLAN-v2.md
-- LilyPond export spec: @docs/CNB-LY-EXPORT-SPEC-v1_3.md
+- LilyPond export spec: @docs/CNB-LY-EXPORT-SPEC.md
 
 ## Language & Environment
 
@@ -53,7 +53,7 @@ Visual test pages: `cnb/test-pages/test-{module}.html`
 - `cnb-clef.js`, `cnb-key-signature.js` — Clef and key-signature gutters, placed on the grid
 
 ### Export
-- `cnb-lilypond.js` — Generates .ly files per CNB-LY-EXPORT-SPEC-v1.3 (`docs/CNB-LY-EXPORT-SPEC-v1_3.md`)
+- `cnb-lilypond.js` — Generates .ly files per the export spec (`docs/CNB-LY-EXPORT-SPEC.md`)
 
 ### Command
 - `cnb/cli/cnb.mjs` — `validate`, `export` and `render` from a terminal; `render` draws the preview without a browser (`cnb/cli/preview-svg.mjs`), which `cnb/uat/uat-cli.mjs` holds to the page's canvas, so a change to the canvas's layout or label style goes in both

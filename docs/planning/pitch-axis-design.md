@@ -444,7 +444,7 @@ mechanism named above survived measurement: writing mapped values into
 discarded for chord members. The engine instead translates the NoteColumn
 by the least-displaced head's offset and each head by its residual, so the
 `<gis' a'>` chord now separates as specified. See
-[export spec §6.3](../CNB-LY-EXPORT-SPEC-v1_3.md).
+[export spec §6.3](../CNB-LY-EXPORT-SPEC.md).
 
 ---
 

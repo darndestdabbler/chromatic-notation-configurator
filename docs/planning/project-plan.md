@@ -47,7 +47,7 @@ That is no longer the case:
 - **One codebase.** `cnb/` is the app. The monolith was removed from the
   tree in 1.0.0 and is preserved at git tag `legacy-monolith-final`.
 - **The exporter exists.** `cnb/src/cnb-lilypond.js` writes the `.ly`
-  config per [`CNB-LY-EXPORT-SPEC-v1_3.md`](../CNB-LY-EXPORT-SPEC-v1_3.md),
+  config per [`CNB-LY-EXPORT-SPEC.md`](../CNB-LY-EXPORT-SPEC.md),
   and engine-backed tests and the Kite 4-369 round-trip check it against
   the engine. This repo's release criterion (§1) was met in 1.0.0.
 - **The UI exists.** The app at `cnb/index.html` is the notehead-first

@@ -1,9 +1,10 @@
 /**
  * cnb-lilypond.js — Module 11: LilyPond Exporter
  *
- * Generates .ly file content from a config JSON per CNB-LY-EXPORT-SPEC-v1.2,
- * plus the v1.3 pitch-axis surface (CNB-LY-EXPORT-SPEC-v1_3.md), emitted only
- * when pitchAxis is enabled — disabled configs run the literal v1.2.1 paths.
+ * Generates .ly file content from a config JSON per docs/CNB-LY-EXPORT-SPEC.md
+ * (the "LY spec" cited below), whose Appendix A lists every setting written:
+ * a new one goes there too. The pitch-axis surface is emitted only when
+ * pitchAxis is enabled.
  * This is a port of the proven export logic in the legacy monolith's
  * configurator-core.js (preserved at git tag legacy-monolith-final)
  * (generateSectionA/B, svgPathToLilypond, toSchemeSymbol, and helpers),

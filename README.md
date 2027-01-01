@@ -62,7 +62,7 @@ learn. None is tied to one notation: each works from a description of it.
 | [Inkscape Music Glyph Toolkit](https://github.com/darndestdabbler/inkscape-music-glyph-toolkit) | An Inkscape extension. You draw a notehead and mark where its stems attach, and it writes the LilyPond path code and the false hollows (cut-outs filled with white, so a small hollow notehead stays visible on a thick staff line). |
 | **Chromatic Notation Configurator** (this repository) | A web page where the notation becomes one configuration: its noteheads, staff, ledger lines, colours, clef and key signature, previewed as LilyPond engraves them and exported for LilyPond. |
 | [LilyPond Chromatic Notation Base](https://github.com/darndestdabbler/lilypond-chromatic-notation-base) | The engine: given an exported configuration, LilyPond renders any score in the notation it describes. |
-| [Chromatic Notation Trainer](https://github.com/darndestdabbler/chromatic-notation-trainer) | A work in progress: an app for the phone and the web that reads the same configuration and drills a student a bar or two at a time, above a piano keyboard or a mandolin fretboard. |
+| [Chromatic Notation Trainer](https://github.com/darndestdabbler/chromatic-notation-trainer) | A work in progress: an app for the phone and the web that reads the same configuration ([which parts of it](docs/trainer-contract.md)) and drills a student a bar or two at a time, above a piano keyboard or a mandolin fretboard. |
 
 ```
 Inkscape + Music Glyph Toolkit      (draw a notehead, mark its stems)
@@ -249,35 +249,25 @@ notation and a picture of each step.
    to paths (`Ctrl+Shift+C`), give the head the ID `notehead` and the cutout
    the ID `hollow`, and apply the Notehead Formatter. It
    normalizes the SVG onto the 100-units-per-semitone grid and bakes in
-   the metadata the Configurator reads: `data-semitone-height`, stem
-   placemarker rects (attachment anchors), and pre-baked
-   `data-lilypond-notehead` / `data-lilypond-hollow` path strings.
-   A stem is drawn where its rect is, centred on it, in the preview and the
-   engraving, and always behind its notehead: only the part outside the
-   head shows, so none crosses a hollow. If minims attach their stems elsewhere on the notehead, draw
-   the optional second pair of rects, `stem-minim-up` / `stem-minim-down`;
-   without it, minims use the crotchet anchors. When the notehead is
-   repeated, a minim's stem attaches to one head as on a single one, so
-   the rects are placed for one head.
-
-   A notehead can carry stems for two places, in the middle of the head
-   and at its side. The toolkit names each rect for its place, as you do when
-   you draw them by hand:
-
-   | Place | Stem up | Stem down |
-   |---|---|---|
-   | In the middle | `stem-up-middle` | `stem-down-middle` |
-   | At the side | `stem-up-side` | `stem-down-side` |
-
-   Its **Stems to place** setting writes both pairs (*Side and middle*, the
-   default) or one of them; *One unnamed pair* writes `stem-up` and
-   `stem-down` instead, which import with no place. The minim rects go with
-   that unnamed pair only.
-
-   A file has one of the named pairs or both, each pair whole, and no `stem-up`,
-   `stem-down` or minim rects beside them: a file that mixes them, or has
-   half of a named pair, is refused. The names say where the stems are; the
-   Configurator does not judge it from their position.
+   the metadata the Configurator reads: the height in semitones, a rect for
+   each stem, and the LilyPond paths. The toolkit's
+   [glyph SVG format](https://github.com/darndestdabbler/inkscape-music-glyph-toolkit/blob/main/docs/glyph-svg-format.md)
+   is the full statement of what such a file holds and of what the
+   Configurator's importer does with each part, and its `--check` command
+   finds what is wrong with a file.
+3. Choose where the stems go. A stem is drawn where its rect is, centred on
+   it, in the preview and the engraving, and always behind its notehead: only
+   the part outside the head shows, so none crosses a hollow. A notehead can
+   carry stems for two places, in the middle of the head
+   (`stem-up-middle`, `stem-down-middle`) and at its side
+   (`stem-up-side`, `stem-down-side`), and **Stems to place** writes both
+   pairs unless you choose one. The names say where the stems are; the
+   Configurator does not judge it from their position. *One unnamed pair*
+   writes `stem-up` and `stem-down` instead, which import with no place.
+   Only beside that pair may you draw `stem-minim-up` and
+   `stem-minim-down`, for minims that attach their stems elsewhere. When the
+   notehead is repeated, a minim's stem attaches to one head as on a single
+   one, so the rects are placed for one head.
 
 ### 2. Import the shape into the Configurator
 
@@ -549,7 +539,7 @@ changes not saved to a file.
   top bar names the file as saved.
 - The
   **Export** step (12) holds the notation's name, label and footnote. The
-  export follows [CNB-LY-EXPORT-SPEC v1.3](docs/CNB-LY-EXPORT-SPEC-v1_3.md).
+  export follows [the export spec](docs/CNB-LY-EXPORT-SPEC.md).
 
 ### 5. Render it with the engine
 
@@ -768,7 +758,7 @@ and the playbook's Part 2 follows it.
 ### Under a pitch axis
 
 Two engine behaviours apply only when `pitchAxis` is enabled
-([export spec §5.4e](docs/CNB-LY-EXPORT-SPEC-v1_3.md)):
+([export spec §5.4e](docs/CNB-LY-EXPORT-SPEC.md)):
 
 - **Collision analysis rounds axis positions to whole numbers**, so on a map
   with fractional positions the collision threshold compares rounded
@@ -900,7 +890,7 @@ example data in, DOM nodes out:
 
 | Module | Purpose |
 |--------|---------|
-| LilyPond Exporter | Generates the `.ly` file from the JSON config ([CNB-LY-EXPORT-SPEC v1.3](docs/CNB-LY-EXPORT-SPEC-v1_3.md)) |
+| LilyPond Exporter | Generates the `.ly` file from the JSON config ([the export spec](docs/CNB-LY-EXPORT-SPEC.md)) |
 | Scheme Emitters | The only way config text reaches the `.ly` file: each value written as inert Scheme or refused |
 
 ### UI Components
@@ -1015,13 +1005,14 @@ Configurator checks those, and each schema's description lists its own.
 ├── version.json                     Product version
 └── docs/
     ├── CNB-ARCHITECTURE-PLAN-v2.md
-    ├── CNB-LY-EXPORT-SPEC-v1_3.md   Current export spec (v1.2 kept for history)
+    ├── CNB-LY-EXPORT-SPEC.md        What the LilyPond export holds, in one place
     ├── images/                      The README's screenshot
     ├── planning/                    Design documents, investigations and mock-ups
     ├── playbook/                    The tutorial, the notation-builder playbook and the guide for an AI
     ├── reference-notations/         The nine reference notations, engraved
     ├── research/                    Gallery survey and feasibility matrix
     ├── sessions/                    Dabbler session plan and records
+    ├── trainer-contract.md          What the Chromatic Notation Trainer reads of a configuration
     └── session-sets/                Earlier session-set records (history)
 ```
 

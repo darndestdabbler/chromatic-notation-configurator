@@ -2573,14 +2573,14 @@
         "contextSizeUsed": "engine default"
       },
       "verificationVerdict": "VERIFIED",
-      "startCommit": "6537ad66f806512d56ebb6095d85d461517ef25b",
-      "frameworkVersion": "4.3.0",
       "verification": {
         "rounds": 2,
         "verifierModel": "mai-code-2",
         "verifierProvider": "microsoft",
         "transport": "copilot-cli"
       },
+      "frameworkVersion": "4.3.0",
+      "startCommit": "6537ad66f806512d56ebb6095d85d461517ef25b",
       "outcome": {
         "finished": true,
         "passed": true,
@@ -2592,11 +2592,26 @@
     {
       "number": 120,
       "title": "The contracts, each in one place",
-      "status": "not-started",
-      "startedAt": null,
+      "status": "in-progress",
+      "startedAt": "2027-01-01T07:06:32.090000-05:00",
       "completedAt": null,
-      "orchestrator": null,
-      "verificationVerdict": null
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-6",
+        "identityProvenance": "direct",
+        "effortUsed": "engine default",
+        "contextSizeUsed": "engine default"
+      },
+      "verificationVerdict": "VERIFIED",
+      "startCommit": "18fe74a8bc521bf3a68b6494c0ce04b1a53aaf16",
+      "frameworkVersion": "4.3.0",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "mai-code-2",
+        "verifierProvider": "microsoft",
+        "transport": "copilot-cli"
+      }
     },
     {
       "number": 121,
@@ -2645,7 +2660,7 @@
     }
   ],
   "outsideCommits": {
-    "lookedAt": "58d8252df77caa3d12b4340fc17e9dc0f01677f2",
+    "lookedAt": "18fe74a8bc521bf3a68b6494c0ce04b1a53aaf16",
     "commits": []
   }
 }

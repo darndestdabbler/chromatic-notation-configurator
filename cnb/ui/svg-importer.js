@@ -5,39 +5,26 @@
  * and builds a `config.shapes[name]` entry per the Module A schema
  * (architecture plan §4.2).
  *
- * Data contract (re-validated 2026-07-05 against the toolkit's
- * `music_glyph_toolkit.py`, the authority per this set's spec):
+ * The format of those files is stated in one place, the toolkit's
+ * docs/glyph-svg-format.md, rule by rule, with what this importer does about
+ * each rule:
+ * https://github.com/darndestdabbler/inkscape-music-glyph-toolkit/blob/main/docs/glyph-svg-format.md
+ * What its stems become in the config: the middle pair, else the side pair,
+ * is anchors and its place anchorsPlace, and with both pairs the side one is
+ * otherAnchors; the unnamed pair is anchors with no place, and the minim
+ * pair beside it its minim anchors, which otherwise copy the crotchet's.
  *
- *   - `#notehead` path carries `data-semitone-height` and (opt-in)
- *     `data-lilypond-notehead`; `#hollow` carries (opt-in)
- *     `data-lilypond-hollow` (LY spec §7.2 — these ARE emitted today).
- *   - The `data-stem-up-x/y` / `data-stem-down-x/y` attributes documented in
- *     LY spec §7.1 are NOT emitted by the current toolkit — it actively
- *     removes them as stale output of prior versions. Stem attachment is
- *     conveyed instead by `<rect id="stem-up">` / `<rect id="stem-down">`
- *     placemarker geometry: the attachment point is the bottom-center of
- *     the stem-up rect and the top-center of the stem-down rect (matches
- *     legacy computeStemAnchorsFromRects()).
- *   - Optional minim pair (toolkit session 4): `<rect id="stem-minim-up">` /
- *     `<rect id="stem-minim-down">`, user-drawn, read with the same rule into
- *     anchors.minimUp/minimDown. Absent (or only half present, with a
- *     warning) → the minim anchors copy the crotchet anchors.
- *   - Named pairs (session 104): `stem-up-side` / `stem-down-side` and
- *     `stem-up-middle` / `stem-down-middle` say where on the notehead the
- *     stems are, and are read with the same rule. Both pairs give the shape
- *     two sets (anchors the middle one, otherAnchors the side one), one pair
- *     its set, with anchorsPlace naming where anchors is. A named pair with
- *     a rect missing, or named and unnamed stems together, is refused; the
- *     minim pair goes with the unnamed pair only.
- *   - A stem rect's own `transform` attribute, composed with its ancestors'
- *     (session 62), is applied before its anchor is read (toolkit audit M8:
- *     Inkscape stores a flipped rect as raw geometry plus scale(-1)); the
- *     anchor comes from the rect's own ends mapped through it, so a rotated
- *     rect anchors at its end (session 11 review). One the importer cannot
- *     read is an import error.
- *   - The toolkit normalizes shapes to 100 SVG units per semitone, centered
- *     on the origin, and sets the root viewBox to the exact notehead bounds.
- *     Pre-baked LilyPond paths are SVG coordinates ÷ 100 with Y negated.
+ * It also reads some files that the toolkit does not write:
+ *
+ *   - a notehead or hollow that is a basic shape with the id, not a path;
+ *   - `id="false-hollow"` as the hollow, with a warning;
+ *   - `data-stem-up-x/y` and `data-stem-down-x/y` on the notehead, as the
+ *     toolkit once wrote them, when there is no stem rect, with a warning;
+ *   - in a clef import, `id="clef"` as the glyph before any other, and its
+ *     `data-lilypond-clef`; and with no marked glyph at all, every drawn
+ *     path and basic shape;
+ *   - a stem rect drawn through a transform, whose anchor comes from the
+ *     rect's own ends, so that a rotated rect anchors at its end.
  *
  * A file drawn by hand imports where it was drawn (session 62, step-by-step
  * design §8). Each imported path (the notehead, its hollow, a clef's glyph

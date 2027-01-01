@@ -4,7 +4,7 @@
 **Created:** February 26, 2026
 **Status:** Draft for review
 **Predecessor:** BATON-SESSION-7-COMPLETE-20260226.md
-**Reconciled with:** CNB-LY-EXPORT-SPEC-v1.2
+**Reconciled with:** [CNB-LY-EXPORT-SPEC](CNB-LY-EXPORT-SPEC.md)
 
 ---
 
@@ -1326,7 +1326,7 @@ pitchAxis: {
   (design §3.2, deviation D2): preview applies it only in axis mode and
   export emits it only when enabled ∧ nonzero.
 - **Export surface:** per the canonical
-  [`CNB-LY-EXPORT-SPEC-v1_3.md`](CNB-LY-EXPORT-SPEC-v1_3.md) (adopted by
+  [`CNB-LY-EXPORT-SPEC.md`](CNB-LY-EXPORT-SPEC.md) (adopted by
   set 014 session 1): compiled `cnb:get-pitch-staff-position` procedure,
   axis-formula staff-line positions with collapse dedup,
   `axisUnitsPerStaffSpace` substitutions (including the emitted
@@ -2034,7 +2034,7 @@ div.preview-container
 
 ### Module 11: LilyPond Exporter
 
-**Purpose:** Generate `.ly` file content from config JSON, following the LY Export Spec v1.2.
+**Purpose:** Generate `.ly` file content from config JSON, following the [LY export spec](CNB-LY-EXPORT-SPEC.md).
 
 **File:** `cnb-lilypond.js`
 
@@ -2624,7 +2624,7 @@ removed from the tree in 1.0.0; it is preserved at git tag
 
 ## 9. LilyPond Export Reconciliation Summary
 
-This table maps every LilyPond export element (from CNB-LY-EXPORT-SPEC-v1.2) to its source in the config schema.
+This table maps every LilyPond export element (from [CNB-LY-EXPORT-SPEC](CNB-LY-EXPORT-SPEC.md)) to its source in the config schema.
 
 ### Section A — Named Definitions
 

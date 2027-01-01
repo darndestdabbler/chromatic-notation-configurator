@@ -3453,6 +3453,42 @@ export const tests = [
       }));
     }})),
 
+  { name: "export spec: its tables hold every setting the exporter writes, and mark the ones only the engine reads (session 120)", fn: () => {
+      const spec = readFileSync(path.join(CNB_DIR, "..", "docs", "CNB-LY-EXPORT-SPEC.md"), "utf8");
+      const namesIn = (text) => text.match(/cnb:[a-z][a-z0-9-]*[a-z0-9]!?/g) || [];
+      /** The rows of the table under a heading: the name in each one's first cell, and the row. */
+      const rows = (heading) => spec.slice(spec.indexOf("\n### " + heading)).split(/\n##+ /)[1].split("\n")
+        .filter(line => line.startsWith("| `cnb:")).map(line => ({ name: namesIn(line)[0], line }));
+      const [settings, engineOnly, functions] = ["A.1 ", "A.2 ", "A.3 "].map(rows);
+      const never = [...engineOnly, ...functions.filter(r => r.line.includes("the engine alone"))].map(r => r.name);
+      const listed = [...settings, ...functions].map(r => r.name).filter(name => !never.includes(name));
+      const missingFrom = (list, names) => [...new Set(names)].filter(name => !list.includes(name)).join(", ");
+
+      // What the exporter's code can write: the names in it, its comments aside.
+      const source = readFileSync(path.join(CNB_DIR, "src", "cnb-lilypond.js"), "utf8")
+        .replace(/\/\*[\s\S]*?\*\//g, "").split("\n").filter(line => !/^\s*\/\//.test(line)).join("\n");
+      eq(missingFrom(listed, namesIn(source)), "", "written by the exporter, not in the spec's tables A.1 and A.3");
+
+      // What it does write, over the fixtures, the gallery and the settings none of them has.
+      const files = [["fixtures", /-config\.json$/], [path.join("assets", "examples", "gallery"), /\.json$/]]
+        .flatMap(([dir, ending]) => readdirSync(path.join(CNB_DIR, dir)).filter(file => ending.test(file))
+          .map(file => CNBConfigIO.loadFromText(readFileSync(path.join(CNB_DIR, dir, file), "utf8")).config));
+      const changed = CNBConfig.createDefault();
+      Object.assign(changed.engine, { falseHollow: true, falseHollowColor: "#f4ecd8", defaultMagnify: "2", indent: 4, collisionThreshold: 3 });
+      changed.durations.breveStyle = "double";
+      Object.assign(changed.ledgers, { beyondStaff: "octave-pattern",
+        lineStyle: { thickness: 0.15, color: "#1a1a1a", length: 2.5, join: false } });
+      const bar = keySignatureConfig();
+      Object.assign(bar.keys.keySignature.separator, { color: "#000000", extentSemis: 10 });
+      const configs = [...files, changed, bar, textClefConfig(), builtinClefConfig(CNBConfig.createDefault(), "treble")];
+      const written = new Set(configs.flatMap(config => CNBLilypond.generate(config).split("\n")
+        .filter(line => !/^\s*(%%|;;)/.test(line)).flatMap(namesIn)));
+      eq(missingFrom([...written], listed), "", "in the spec's tables as written, and written by none of the configs");
+      eq(never.filter(name => written.has(name)).join(", "), "", "marked as the engine's alone, and written");
+
+      // And the document names nothing else.
+      eq(missingFrom([...listed, ...never, ...written], namesIn(spec)), "", "named in the spec, and in none of its tables");
+    }},
 ];
 
 // ── Clipped-stem helpers (session 106) ───────────────────────────────────────

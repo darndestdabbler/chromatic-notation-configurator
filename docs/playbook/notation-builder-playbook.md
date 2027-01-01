@@ -214,8 +214,8 @@ The JSON config is the Configurator's native, round-trippable save format
 (`cnb/ui/config-io.js`, Module 17). The `.ly` file is a **one-way** artifact:
 the Configurator generates it (`cnb/src/cnb-lilypond.js`, Module 11), LilyPond
 consumes it, and you regenerate rather than hand-edit it. The export follows
-[CNB-LY-EXPORT-SPEC-v1_2.md](../CNB-LY-EXPORT-SPEC-v1_2.md): named definitions
-(paths, hollows, stem attachments, the conditional color block), engine
+[the export spec](../CNB-LY-EXPORT-SPEC.md): named definitions
+(paths, hollows, stem attachments, colors), engine
 settings (staff geometry, emit-if-changed display settings, metadata), and the
 `cnb:get-notehead-config` procedure that groups pitch classes with identical
 resolved configs. Two subtleties worth knowing when you read your own exports:
@@ -414,7 +414,7 @@ reproduction sessions.
 ### Validation errors (blocking) — `CNBConfig.validate()`
 
 The exporter refuses to run until these clear (`cnb/src/cnb-config.js`
-`validate`, mirroring [LY spec](../CNB-LY-EXPORT-SPEC-v1_2.md) §8):
+`validate`, mirroring [export spec](../CNB-LY-EXPORT-SPEC.md) §8):
 
 - **"Rule … references unknown shape X"** — a notehead rule's `apply.shape`
   names a shape that is not in `config.shapes`. Import or define the shape, or
