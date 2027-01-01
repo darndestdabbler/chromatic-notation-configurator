@@ -1,0 +1,562 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://configurator.darndestdabbler.org/schemas/1.0/key-signature.schema.json",
+  "title": "Keys and key signature",
+  "description": "The keys a notation knows by name, and how it draws a key signature. Lengths in semitones are in steps of the axis under a pitch axis. Only the Configurator checks, and this schema cannot: every shape a look names is one of the config's shapes; a look that sets both a shape and hollow names a shape that has a hollow path.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The address of the schema this file follows, for an editor or an AI to read. Ignored by the Configurator and kept when it saves. Left out, nothing changes.",
+      "type": "string"
+    },
+    "version": {
+      "description": "The version of the config format. Default: \"1.0\".",
+      "type": "string",
+      "default": "1.0"
+    },
+    "keys": {
+      "description": "Keys and the key signature.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "description": "Whether the notation uses keys at all: the key signature and the rules for particular keys both need it. Default: false.",
+          "type": "boolean",
+          "default": false
+        },
+        "definitions": {
+          "description": "The keys that notehead rules can name. The key signature needs none. Default: [].",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/key"
+          },
+          "default": []
+        },
+        "offKeyMark": {
+          "description": "Kept for a mark on notes outside the key, which is not drawn yet. Default: {}.",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false,
+          "default": {}
+        },
+        "keySignature": {
+          "description": "How a key signature is drawn: the notes of the key's scale as marks in stacks.",
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "description": "Whether a key signature is shown. Default: false.",
+              "type": "boolean",
+              "default": false
+            },
+            "notes": {
+              "description": "Which notes of the key are marked: \"all\"; \"tonic-and-half-steps\", the tonic and both notes of each half step; \"altered\", only the sharps or flats. Default: \"all\".",
+              "enum": [
+                "all",
+                "tonic-and-half-steps",
+                "altered"
+              ],
+              "default": "all"
+            },
+            "upperTonic": {
+              "description": "Whether the tonic an octave up is marked too. Not read with \"fifths\". Default: true.",
+              "type": "boolean",
+              "default": true
+            },
+            "looks": {
+              "description": "How the marks look. Each is laid over the ones before it, in this order, and anything left out of all of them is the notehead's own.",
+              "type": "object",
+              "properties": {
+                "all": {
+                  "description": "Every mark. Default: {}.",
+                  "$ref": "#/$defs/look",
+                  "default": {}
+                },
+                "natural": {
+                  "description": "Notes that are neither sharp nor flat in the key's spelling. Default: {}.",
+                  "$ref": "#/$defs/look",
+                  "default": {}
+                },
+                "flat": {
+                  "description": "Notes that are flat in the key's spelling. Default: {}.",
+                  "$ref": "#/$defs/look",
+                  "default": {}
+                },
+                "sharp": {
+                  "description": "Notes that are sharp in the key's spelling. Default: {}.",
+                  "$ref": "#/$defs/look",
+                  "default": {}
+                },
+                "line": {
+                  "description": "Notes on a staff line or a ledger line. Default: {}.",
+                  "$ref": "#/$defs/look",
+                  "default": {}
+                },
+                "space": {
+                  "description": "Notes in a space. Default: {}.",
+                  "$ref": "#/$defs/look",
+                  "default": {}
+                },
+                "spelled": {
+                  "description": "A look for one spelled note, under its name: a letter A to G, alone or with ♭ or ♯, as \"C♯\". C♯ and D♭ are two notes. Default: {}.",
+                  "type": "object",
+                  "properties": {
+                    "C♭": {
+                      "description": "C♭, wherever a key spells a note so. Left out, as the looks before it say.",
+                      "$ref": "#/$defs/look"
+                    },
+                    "C": {
+                      "description": "C, wherever a key spells a note so. Left out, as the looks before it say.",
+                      "$ref": "#/$defs/look"
+                    },
+                    "C♯": {
+                      "description": "C♯, wherever a key spells a note so. Left out, as the looks before it say.",
+                      "$ref": "#/$defs/look"
+                    },
+                    "D♭": {
+                      "description": "D♭, wherever a key spells a note so. Left out, as the looks before it say.",
+                      "$ref": "#/$defs/look"
+                    },
+                    "D": {
+                      "description": "D, wherever a key spells a note so. Left out, as the looks before it say.",
+                      "$ref": "#/$defs/look"
+                    },
+                    "D♯": {
+                      "description": "D♯, wherever a key spells a note so. Left out, as the looks before it say.",
+                      "$ref": "#/$defs/look"
+                    },
+                    "E♭": {
+                      "description": "E♭, wherever a key spells a note so. Left out, as the looks before it say.",
+                      "$ref": "#/$defs/look"
+                    },
+                    "E": {
+                      "description": "E, wherever a key spells a note so. Left out, as the looks before it say.",
+                      "$ref": "#/$defs/look"
+                    },
+                    "E♯": {
+                      "description": "E♯, wherever a key spells a note so. Left out, as the looks before it say.",
+                      "$ref": "#/$defs/look"
+                    },
+                    "F♭": {
+                      "description": "F♭, wherever a key spells a note so. Left out, as the looks before it say.",
+                      "$ref": "#/$defs/look"
+                    },
+                    "F": {
+                      "description": "F, wherever a key spells a note so. Left out, as the looks before it say.",
+                      "$ref": "#/$defs/look"
+                    },
+                    "F♯": {
+                      "description": "F♯, wherever a key spells a note so. Left out, as the looks before it say.",
+                      "$ref": "#/$defs/look"
+                    },
+                    "G♭": {
+                      "description": "G♭, wherever a key spells a note so. Left out, as the looks before it say.",
+                      "$ref": "#/$defs/look"
+                    },
+                    "G": {
+                      "description": "G, wherever a key spells a note so. Left out, as the looks before it say.",
+                      "$ref": "#/$defs/look"
+                    },
+                    "G♯": {
+                      "description": "G♯, wherever a key spells a note so. Left out, as the looks before it say.",
+                      "$ref": "#/$defs/look"
+                    },
+                    "A♭": {
+                      "description": "A♭, wherever a key spells a note so. Left out, as the looks before it say.",
+                      "$ref": "#/$defs/look"
+                    },
+                    "A": {
+                      "description": "A, wherever a key spells a note so. Left out, as the looks before it say.",
+                      "$ref": "#/$defs/look"
+                    },
+                    "A♯": {
+                      "description": "A♯, wherever a key spells a note so. Left out, as the looks before it say.",
+                      "$ref": "#/$defs/look"
+                    },
+                    "B♭": {
+                      "description": "B♭, wherever a key spells a note so. Left out, as the looks before it say.",
+                      "$ref": "#/$defs/look"
+                    },
+                    "B": {
+                      "description": "B, wherever a key spells a note so. Left out, as the looks before it say.",
+                      "$ref": "#/$defs/look"
+                    },
+                    "B♯": {
+                      "description": "B♯, wherever a key spells a note so. Left out, as the looks before it say.",
+                      "$ref": "#/$defs/look"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "default": {}
+                }
+              },
+              "additionalProperties": false
+            },
+            "columnGap": {
+              "description": "Space added between neighbouring stacks, in semitones; negative brings them closer. Default: 0.",
+              "type": "number",
+              "default": 0
+            },
+            "stacking": {
+              "description": "Which stack a note joins: \"degrees\", the 1st, 3rd, 5th and 7th of the scale and then the others; \"parity\", odd semitones and then even; \"parity-stacks\", a new stack at each change between odd and even; \"parity-zigzag\", back and forth at each change; \"fifths\", one mark to a stack in the order of sharps or flats. Default: \"degrees\".",
+              "enum": [
+                "degrees",
+                "parity",
+                "parity-stacks",
+                "parity-zigzag",
+                "fifths"
+              ],
+              "default": "degrees"
+            },
+            "heights": {
+              "description": "With \"fifths\", where a mark sits: \"window\", in the octave around the middle of the staff; \"scale\", at its note going up from the tonic. Default: \"window\".",
+              "enum": [
+                "window",
+                "scale"
+              ],
+              "default": "window"
+            },
+            "window": {
+              "description": "With \"fifths\" and \"window\", how far that octave is raised.",
+              "type": "object",
+              "properties": {
+                "sharp": {
+                  "description": "In sharp keys, in semitones, negative to lower it. Default: 0.",
+                  "type": "number",
+                  "default": 0
+                },
+                "flat": {
+                  "description": "In flat keys, in semitones, negative to lower it. Default: 0.",
+                  "type": "number",
+                  "default": 0
+                }
+              },
+              "additionalProperties": false
+            },
+            "alternate": {
+              "description": "How every second stack looks, laid over the looks above. It takes no size. Default: {}.",
+              "type": "object",
+              "properties": {
+                "shape": {
+                  "description": "The name of one of the config's shapes, drawn in the notehead's place. Not with sign. Left out, as the looks beneath say, or the notehead's own.",
+                  "type": "string"
+                },
+                "sign": {
+                  "description": "LilyPond's own \"sharp\" or \"flat\", drawn in the notehead's place. Not with shape. Left out, none.",
+                  "enum": [
+                    "sharp",
+                    "flat"
+                  ]
+                },
+                "hollow": {
+                  "description": "true for hollow, false for solid. Left out, as the looks beneath say, or the notehead's own.",
+                  "type": "boolean"
+                },
+                "color": {
+                  "description": "A colour as #RRGGBB, or null for none, which is black. Left out, as the looks beneath say, or the notehead's own.",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/color"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "offset": {
+                  "description": "A step away from the mark's place. Left out, as the looks beneath say, or none.",
+                  "type": "object",
+                  "properties": {
+                    "x": {
+                      "description": "To the right, in semitones, negative to the left. Required.",
+                      "type": "number"
+                    },
+                    "y": {
+                      "description": "Up, in semitones, negative down. Required.",
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "y"
+                  ],
+                  "additionalProperties": false
+                },
+                "added": {
+                  "description": "Up to two more shapes drawn over the mark, as a tail on a dot. Left out, as the looks beneath say, or none.",
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/added"
+                  },
+                  "maxItems": 2
+                }
+              },
+              "additionalProperties": false,
+              "not": {
+                "required": [
+                  "shape",
+                  "sign"
+                ]
+              },
+              "default": {}
+            },
+            "columns": {
+              "description": "Which way the stacks go: \"right\", or \"left-in-sharp-keys\". Not read with \"parity\" or \"fifths\". Default: \"right\".",
+              "enum": [
+                "right",
+                "left-in-sharp-keys"
+              ],
+              "default": "right"
+            },
+            "placement": {
+              "description": "Where the signature sits on the staff.",
+              "type": "object",
+              "properties": {
+                "rule": {
+                  "description": "How the notes are placed; there is one way, up the scale from the tonic. Default: \"scale-from-tonic\".",
+                  "enum": [
+                    "scale-from-tonic"
+                  ],
+                  "default": "scale-from-tonic"
+                },
+                "tonicOctave": {
+                  "description": "The octave of the tonic, a whole number, 1 the one from semitone 12; null for the one nearest the middle of the staff. Default: null.",
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "default": null
+                },
+                "position": {
+                  "description": "Which set of staff lines it sits on: the \"middle\", the \"bottom-set\", the \"top-set\" or \"every-set\". Default: \"middle\".",
+                  "enum": [
+                    "middle",
+                    "bottom-set",
+                    "top-set",
+                    "every-set"
+                  ],
+                  "default": "middle"
+                }
+              },
+              "additionalProperties": false
+            },
+            "separator": {
+              "description": "The upright bar between the stacks. Not drawn with \"fifths\".",
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "description": "Whether it is drawn. Default: true.",
+                  "type": "boolean",
+                  "default": true
+                },
+                "color": {
+                  "description": "As #RRGGBB. Default: \"#ffd42a\".",
+                  "$ref": "#/$defs/color",
+                  "default": "#ffd42a"
+                },
+                "thicknessPct": {
+                  "description": "Its thickness as a percentage of one semitone, 0 or more. Default: 160.",
+                  "type": "number",
+                  "minimum": 0,
+                  "default": 160
+                },
+                "extentSemis": {
+                  "description": "How far it reaches above and below the middle, in semitones, above 0. Default: 12.",
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "default": 12
+                },
+                "shareThickness": {
+                  "description": "Whether several bars share the thickness between them. Default: true.",
+                  "type": "boolean",
+                  "default": true
+                }
+              },
+              "additionalProperties": false
+            },
+            "signs": {
+              "description": "The size of LilyPond's sharps and flats, where a look uses them.",
+              "type": "object",
+              "properties": {
+                "heightSemis": {
+                  "description": "The height between a sharp's two bars, in semitones, above 0, usually 1 to 12; null to follow the noteheads and the staff. Default: null.",
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "exclusiveMinimum": 0,
+                  "default": null
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    },
+    "key": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The key's name, which the rules use, as \"G\" or \"F# minor\". Required.",
+          "type": "string",
+          "minLength": 1
+        },
+        "pitchClasses": {
+          "description": "Its notes, C = 0 to B = 11, one or more. Required.",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 11
+          },
+          "minItems": 1
+        },
+        "tonicPc": {
+          "description": "Its tonic, C = 0 to B = 11. Left out or null, read from the letter the name starts with.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 11
+        }
+      },
+      "required": [
+        "name",
+        "pitchClasses"
+      ],
+      "additionalProperties": false
+    },
+    "look": {
+      "type": "object",
+      "properties": {
+        "shape": {
+          "description": "The name of one of the config's shapes, drawn in the notehead's place. Not with sign. Left out, as the looks beneath say, or the notehead's own.",
+          "type": "string"
+        },
+        "sign": {
+          "description": "LilyPond's own \"sharp\" or \"flat\", drawn in the notehead's place. Not with shape. Left out, none.",
+          "enum": [
+            "sharp",
+            "flat"
+          ]
+        },
+        "hollow": {
+          "description": "true for hollow, false for solid. Left out, as the looks beneath say, or the notehead's own.",
+          "type": "boolean"
+        },
+        "color": {
+          "description": "A colour as #RRGGBB, or null for none, which is black. Left out, as the looks beneath say, or the notehead's own.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "offset": {
+          "description": "A step away from the mark's place. Left out, as the looks beneath say, or none.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "To the right, in semitones, negative to the left. Required.",
+              "type": "number"
+            },
+            "y": {
+              "description": "Up, in semitones, negative down. Required.",
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        "added": {
+          "description": "Up to two more shapes drawn over the mark, as a tail on a dot. Left out, as the looks beneath say, or none.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/added"
+          },
+          "maxItems": 2
+        },
+        "heightSemis": {
+          "description": "The mark's height in semitones, above 0; outside 0.25 to 4 it is unlikely to look right. Left out, as the looks beneath say, or the notehead's own.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "widthSemis": {
+          "description": "The mark's width in semitones, above 0; outside 0.25 to 4 it is unlikely to look right. Left out, as the looks beneath say, or the notehead's own.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "not": {
+        "required": [
+          "shape",
+          "sign"
+        ]
+      }
+    },
+    "added": {
+      "type": "object",
+      "properties": {
+        "shape": {
+          "description": "The name of one of the config's shapes. Required.",
+          "type": "string"
+        },
+        "heightSemis": {
+          "description": "Its height in semitones, above 0. Left out or null, the shape's own.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "widthSemis": {
+          "description": "Its width in semitones, above 0. Left out or null, the shape's own.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "offset": {
+          "description": "A step away from the mark's place. Left out, none.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "To the right, in semitones, negative to the left. Required.",
+              "type": "number"
+            },
+            "y": {
+              "description": "Up, in semitones, negative down. Required.",
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "shape"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

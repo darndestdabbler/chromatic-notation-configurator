@@ -1,0 +1,479 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://configurator.darndestdabbler.org/schemas/1.0/noteheads.schema.json",
+  "title": "Noteheads",
+  "description": "The noteheads of a notation: the shapes it has, the rules that give each note its shape, fill, colour and size, and how the longer notes are told apart. Only the Configurator checks, and this schema cannot: a rule's shape is one of the config's shapes; a rule that sets both a shape and hollow names a shape that has a hollow path; the rules together cover all twelve pitch classes; no two shapes' names become the same LilyPond name.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The address of the schema this file follows, for an editor or an AI to read. Ignored by the Configurator and kept when it saves. Left out, nothing changes.",
+      "type": "string"
+    },
+    "version": {
+      "description": "The version of the config format. Default: \"1.0\".",
+      "type": "string",
+      "default": "1.0"
+    },
+    "shapes": {
+      "description": "The notehead shapes, each under a name of your own, which the rules use. A name needs a Latin letter before any digit, since it becomes a LilyPond name. Default: one slanted oval, \"crotchet-minim\".",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^A-Za-z0-9]*[A-Za-z]"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/shape"
+      }
+    },
+    "noteheadRules": {
+      "description": "Who gets which notehead. The rules are read from the lowest priority to the highest, and each one that matches a note changes only what its \"apply\" sets, so a general rule can come first and its exceptions after. Default: every note the slanted oval, and the five sharps hollow.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rule"
+      }
+    },
+    "durations": {
+      "description": "How a note's length is shown.",
+      "type": "object",
+      "properties": {
+        "definitions": {
+          "description": "The note lengths the notation has. Default: crotchet, minim, semibreve and breve, which is all the Configurator draws.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/duration"
+          }
+        },
+        "representationMode": {
+          "description": "\"shape\": one notehead a note, its shape or fill telling the length. \"repeat\": the notehead repeated, twice for a minim, four times for a semibreve and two tied groups of four for a breve. Default: \"shape\".",
+          "enum": [
+            "shape",
+            "repeat"
+          ],
+          "default": "shape"
+        },
+        "repeatOverlap": {
+          "description": "In \"repeat\", how much of a notehead's own width each copy covers of the one before: 0 or more and below 1, so 0.25 is a quarter of it. Also used by a \"double\" breve. Default: 0.3333333333333333.",
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 1,
+          "default": 0.3333333333333333
+        },
+        "breveStyle": {
+          "description": "In \"shape\", how a breve is drawn: \"single\", one notehead; \"double\", two that overlap; \"tied\", two joined by a tie. Left out, \"single\".",
+          "enum": [
+            "single",
+            "double",
+            "tied"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    },
+    "stemPoint": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "x": {
+          "description": "Across, positive to the right, in the units of the set it belongs to. Required.",
+          "type": "number"
+        },
+        "y": {
+          "description": "Up or down, in the units and direction of the set it belongs to. Required.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    "shape": {
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "description": "The name the Configurator shows. Left out, the shape's own name.",
+          "type": "string"
+        },
+        "svgPath": {
+          "description": "The outline, as an SVG path's \"d\", centered on 0, 0. Commands M, L, H, V, C and Z, absolute. Required.",
+          "type": "string",
+          "minLength": 1
+        },
+        "svgHollowPath": {
+          "description": "The part cut out when the notehead is hollow, as an SVG path's \"d\" in the same units. Left out or null, the shape cannot be hollow.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "naturalHeight": {
+          "description": "The height of the outline in the SVG's own units. Required.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "naturalWidth": {
+          "description": "The width of the outline in the SVG's own units. Required.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "semitoneHeight": {
+          "description": "How tall the notehead is drawn, in semitones; its width follows. Required.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "anchors": {
+          "description": "Where the stems attach, in the SVG's own units, y downward. Left out or null, the notehead has no stem.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "crotchetUp": {
+              "description": "Where the stem's center goes on a crotchet (quarter note) whose stem goes up. Left out, a crotchet's up stem has no place to start.",
+              "$ref": "#/$defs/stemPoint"
+            },
+            "crotchetDown": {
+              "description": "Where the stem's center goes on a crotchet whose stem goes down. Left out, a crotchet's down stem has no place to start.",
+              "$ref": "#/$defs/stemPoint"
+            },
+            "minimUp": {
+              "description": "Where the stem's center goes on a minim (half note) whose stem goes up. Left out, the crotchet's.",
+              "$ref": "#/$defs/stemPoint"
+            },
+            "minimDown": {
+              "description": "Where the stem's center goes on a minim whose stem goes down. Left out, the crotchet's.",
+              "$ref": "#/$defs/stemPoint"
+            }
+          },
+          "additionalProperties": false
+        },
+        "anchorsPlace": {
+          "description": "Where on the notehead \"anchors\" are, its \"middle\" or its \"side\". Left out or null, not said; required with otherAnchors.",
+          "enum": [
+            "middle",
+            "side",
+            null
+          ]
+        },
+        "otherAnchors": {
+          "description": "The stems' points at the other place, in the SVG's own units, y downward, so that one setting can move every stem. Left out or null, there is one place.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "crotchetUp": {
+              "description": "Where the stem's center goes on a crotchet (quarter note) whose stem goes up. Required.",
+              "$ref": "#/$defs/stemPoint",
+              "type": "object"
+            },
+            "crotchetDown": {
+              "description": "Where the stem's center goes on a crotchet whose stem goes down. Required.",
+              "$ref": "#/$defs/stemPoint",
+              "type": "object"
+            },
+            "minimUp": {
+              "description": "Where the stem's center goes on a minim (half note) whose stem goes up. Left out, the crotchet's.",
+              "$ref": "#/$defs/stemPoint"
+            },
+            "minimDown": {
+              "description": "Where the stem's center goes on a minim whose stem goes down. Left out, the crotchet's.",
+              "$ref": "#/$defs/stemPoint"
+            }
+          },
+          "required": [
+            "crotchetUp",
+            "crotchetDown"
+          ],
+          "additionalProperties": false
+        },
+        "lilypondPath": {
+          "description": "The outline as LilyPond path data, in semitones, y upward, as the Music Glyph Toolkit writes it. Left out or null, it is made from svgPath.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(?:\\s*'?\\s*\\(\\s*(?:\\(\\s*(?:(?:moveto|lineto)(?:\\s+[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)){2}|curveto(?:\\s+[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)){6}|closepath)\\s*\\)\\s*)*\\)\\s*)?$"
+        },
+        "lilypondHollowPath": {
+          "description": "The hollow part as LilyPond path data, in semitones, y upward. Left out or null, it is made from svgHollowPath.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(?:\\s*'?\\s*\\(\\s*(?:\\(\\s*(?:(?:moveto|lineto)(?:\\s+[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)){2}|curveto(?:\\s+[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)){6}|closepath)\\s*\\)\\s*)*\\)\\s*)?$"
+        },
+        "lilypondAnchors": {
+          "description": "The stems' points for LilyPond, in semitones, y upward. Left out or null, they are made from anchors.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "crotchetUp": {
+              "description": "Where the stem's center goes on a crotchet (quarter note) whose stem goes up. Left out, a crotchet's up stem has no place to start.",
+              "$ref": "#/$defs/stemPoint"
+            },
+            "crotchetDown": {
+              "description": "Where the stem's center goes on a crotchet whose stem goes down. Left out, a crotchet's down stem has no place to start.",
+              "$ref": "#/$defs/stemPoint"
+            },
+            "minimUp": {
+              "description": "Where the stem's center goes on a minim (half note) whose stem goes up. Left out, the crotchet's.",
+              "$ref": "#/$defs/stemPoint"
+            },
+            "minimDown": {
+              "description": "Where the stem's center goes on a minim whose stem goes down. Left out, the crotchet's.",
+              "$ref": "#/$defs/stemPoint"
+            }
+          },
+          "additionalProperties": false
+        },
+        "lilypondOtherAnchors": {
+          "description": "The stems' points at the other place for LilyPond, in semitones, y upward. Left out or null, they are made from otherAnchors.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "crotchetUp": {
+              "description": "Where the stem's center goes on a crotchet (quarter note) whose stem goes up. Left out, a crotchet's up stem has no place to start.",
+              "$ref": "#/$defs/stemPoint"
+            },
+            "crotchetDown": {
+              "description": "Where the stem's center goes on a crotchet whose stem goes down. Left out, a crotchet's down stem has no place to start.",
+              "$ref": "#/$defs/stemPoint"
+            },
+            "minimUp": {
+              "description": "Where the stem's center goes on a minim (half note) whose stem goes up. Left out, the crotchet's.",
+              "$ref": "#/$defs/stemPoint"
+            },
+            "minimDown": {
+              "description": "Where the stem's center goes on a minim whose stem goes down. Left out, the crotchet's.",
+              "$ref": "#/$defs/stemPoint"
+            }
+          },
+          "additionalProperties": false
+        },
+        "reference": {
+          "description": "The point of the shape that sits on the pitch, in the SVG's own units. A notehead uses its height only. Left out or null, the shape's 0, 0 for a notehead and the middle of its box for a mark in the key signature.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "x": {
+              "description": "Across, in the SVG's own units, positive to the right. Required.",
+              "type": "number"
+            },
+            "y": {
+              "description": "Down, in the SVG's own units, positive downward. Required.",
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        "ledgers": {
+          "description": "Whether the shape takes ledger lines when it is a mark in the key signature. A notehead always does. Left out, true.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "svgPath",
+        "naturalHeight",
+        "naturalWidth",
+        "semitoneHeight"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "otherAnchors": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "otherAnchors"
+        ]
+      },
+      "then": {
+        "properties": {
+          "anchorsPlace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "anchorsPlace"
+        ]
+      }
+    },
+    "rule": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "A name for the rule, for you to read. Left out, the rule is unnamed.",
+          "type": "string"
+        },
+        "priority": {
+          "description": "The rule's place in the order, a number: a higher one is read later and wins. Left out, 0.",
+          "type": "number"
+        },
+        "match": {
+          "description": "Which notes the rule is for. A note must match all three. Required.",
+          "type": "object",
+          "properties": {
+            "pitchClasses": {
+              "description": "\"all\", or a list of pitch classes, C = 0, C♯ = 1 and so on to B = 11. Left out, the rule matches nothing.",
+              "anyOf": [
+                {
+                  "enum": [
+                    "all"
+                  ]
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 11
+                  }
+                }
+              ]
+            },
+            "durations": {
+              "description": "\"all\", or a list of note lengths by their names in durations.definitions, as [\"minim\"]. Left out, the rule matches nothing.",
+              "anyOf": [
+                {
+                  "enum": [
+                    "all"
+                  ]
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            "keys": {
+              "description": "\"all\", or a list of keys by their names in keys.definitions. Left out, the rule matches nothing.",
+              "anyOf": [
+                {
+                  "enum": [
+                    "all"
+                  ]
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "apply": {
+          "description": "What the rule sets. Anything left out stays as the rules before it left it. Left out altogether, the rule sets nothing.",
+          "type": "object",
+          "properties": {
+            "shape": {
+              "description": "The name of one of the config's shapes. Left out, as the earlier rules say, or the first shape.",
+              "type": "string"
+            },
+            "hollow": {
+              "description": "true for hollow, false for solid. Left out, as the earlier rules say, or solid.",
+              "type": "boolean"
+            },
+            "color": {
+              "description": "A colour as #RRGGBB, or null for none, which is black. Left out, as the earlier rules say, or black.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/color"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "offKeyMark": {
+              "description": "Kept for a mark on notes outside the key, which is not drawn yet. Left out, false.",
+              "type": [
+                "boolean",
+                "string"
+              ]
+            },
+            "heightSemis": {
+              "description": "The notehead's height in semitones, above 0; outside 0.25 to 4 it is unlikely to look right. Left out, as the earlier rules say, or the shape's own height.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "widthSemis": {
+              "description": "The notehead's width in semitones, above 0; outside 0.25 to 4 it is unlikely to look right. Left out, as the earlier rules say, or the shape's own width.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "xOffsetStaffSpaces": {
+              "description": "A step to the side in staff spaces, negative to the left, for notes that share a place on the staff. Read only under a pitch axis. Left out, 0.",
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "match"
+      ],
+      "additionalProperties": false
+    },
+    "duration": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The name the rules use: \"crotchet\", \"minim\", \"semibreve\" or \"breve\". Required.",
+          "type": "string",
+          "minLength": 1
+        },
+        "displayName": {
+          "description": "The name the Configurator shows. Left out, none is shown.",
+          "type": "string"
+        },
+        "lilypondDuration": {
+          "description": "The number the LilyPond engine knows the length by: 3 crotchet, 2 minim, 1 semibreve, 0 breve. Required.",
+          "type": "number"
+        },
+        "defaultShape": {
+          "description": "The name of the shape this length was first given. Shown, and not used to draw. Left out, none.",
+          "type": "string"
+        },
+        "defaultHollow": {
+          "description": "Whether this length was first hollow. Shown, and not used to draw. Left out, false.",
+          "type": "boolean"
+        },
+        "hasStem": {
+          "description": "Whether a note of this length has a stem. Left out, true.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "lilypondDuration"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
