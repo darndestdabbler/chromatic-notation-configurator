@@ -2888,18 +2888,18 @@ export const tests = [
       contains(ly, "#(set! cnb:staff-line-positions '(-6 -3 -1 1 4 6))", "axis staff, centred on the midpoint (1.3.5)");
     }},
 
-  { name: "pitch axis: disabled or non-boolean-enabled sections export byte-identically to the default, even with xOffsetStaffSpaces rules", fn: () => {
+  { name: "pitch axis: a disabled section exports byte-identically to the default, even with xOffsetStaffSpaces rules; enabled must be true or false (session 116)", fn: () => {
       const defaultLy = CNBLilypond.generate(CNBConfig.createDefault());
-      for (const enabled of [false, 1, "true"]) {
-        const config = CNBConfig.createDefault();
-        config.pitchAxis = { ...spikeAxisConfig().pitchAxis, enabled };
-        config.noteheadRules.push({
-          name: "offset", priority: 10,
-          match: { pitchClasses: [1], durations: "all", keys: "all" },
-          apply: { xOffsetStaffSpaces: 0.85 },
-        });
-        eq(CNBLilypond.generate(config), defaultLy, `enabled: ${JSON.stringify(enabled)}`);
-      }
+      const config = CNBConfig.createDefault();
+      config.pitchAxis = { ...spikeAxisConfig().pitchAxis, enabled: false };
+      config.noteheadRules.push({
+        name: "offset", priority: 10,
+        match: { pitchClasses: [1], durations: "all", keys: "all" },
+        apply: { xOffsetStaffSpaces: 0.85 },
+      });
+      eq(CNBLilypond.generate(config), defaultLy, "enabled: false");
+      config.pitchAxis.enabled = 1;
+      assert(CNBConfig.validate(config).errors.some(e => e.startsWith("pitchAxis.enabled must be true or false")), "enabled: 1");
     }},
 
   { name: "pitch axis §8 checks 8, 9, 11 and 12 (10 retired with the line overrides, session 34): generate() refuses configs failing the axis validation", fn: () => {

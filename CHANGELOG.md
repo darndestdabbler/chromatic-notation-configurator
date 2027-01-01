@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.7.0 (unreleased)
+
+### The config's schemas
+
+- **Schemas for the config**, at
+  [configurator.darndestdabbler.org/schemas/](https://configurator.darndestdabbler.org/schemas/):
+  every setting in plain words, with its unit and its default, in JSON Schema
+  2020-12. There is one for the whole config and one each for its noteheads,
+  staff, clef, key signature and engraving settings. An editor can check a
+  config as you type it, and an AI can write one from them. A config may name
+  its schema in `$schema`, which a save keeps.
+- **A misspelled setting is named.** The checks say which setting the
+  Configurator does not know, and the nearest one it does. The file opens as
+  before.
+
+### Before you upgrade
+
+- **A wrong kind of value is now an error everywhere**, such as a word where a
+  number belongs, and in a clef, a key signature or a pitch axis that is
+  switched off. An error blocks the export until it is fixed. A config the
+  Configurator saved has none; one written by hand may.
+- **A shape needs its outline and its sizes** (`svgPath`, `naturalHeight`,
+  `naturalWidth`, `semitoneHeight`), whether or not a rule uses it.
+- **Settings retired in earlier versions are dropped** when a config that
+  still carries them is opened, so the next save is without them. None of
+  them was read.
+
 ## 1.6.0 (2026-12-24)
 
 A chord's heads that just touch can stand in one column, and each of the nine

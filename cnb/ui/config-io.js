@@ -45,6 +45,9 @@
  *   - A key signature saved with a style (before session 54) loads as the
  *     one model (CNBConfig.signatureStyleToModel), converted on the parsed
  *     data before the defaults are merged.
+ *   - A setting an older version saved and none reads now (RETIRED_KEYS,
+ *     cnb-config-keys.js) is dropped; a key no version knew is kept, and
+ *     CNBConfig.validate warns of it (session 116). $schema is kept.
  *   - A malformed FILE is user input, not a caller bug: parseConfigFile()
  *     throws descriptive errors (non-string input, invalid JSON, non-object
  *     root) and render()'s load path catches them, shows the message in
@@ -69,10 +72,11 @@
  * state") — so render() takes a `getConfig` accessor plus onSave/onLoad
  * callbacks instead of a config seed.
  *
- * Dependencies: Module A only.
+ * Dependencies: Module A and its table of keys.
  */
 
 import { CNBConfig } from "../src/cnb-config.js";
+import { RETIRED_KEYS, wrongKinds } from "../src/cnb-config-keys.js";
 
 /**
  * Open-keyed dictionary sections of the Module A schema. When the loaded
@@ -288,15 +292,20 @@ export const CNBConfigIO = {
         setPath(config, pathKeys, deepClone(provided));
       }
     }
-    // Every stem is drawn behind its noteheads (session 105): the setting
-    // that once chose it is dropped.
-    if (isPlainObject(config.engine)) delete config.engine.stemsBehindHeads;
+    // The settings an older version saved and none reads now are dropped
+    // (session 116), so only a key no version knew draws a warning.
+    for (const [section, retired] of RETIRED_KEYS) {
+      const obj = getPath(config, section.split("."));
+      if (isPlainObject(obj)) for (const key of retired) delete obj[key];
+    }
     // A wrong-kinded section (an older or foreign save) is rejected here,
     // naming the field, rather than crashing the editors after adoption.
     checkKinds(CNBConfig.createDefault(), config);
     // A config saved with a palette has its colours moved onto the
     // noteheads (session 37), so it previews and exports as before.
     config = CNBConfig.paletteToRules(config);
+    const broken = wrongKinds(config).find(k => k.breaks);
+    if (broken) throw new Error(`Config file does not match the configuration schema: ${broken.message}`);
     let validation;
     try {
       validation = CNBConfig.validate(config);

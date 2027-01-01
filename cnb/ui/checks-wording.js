@@ -100,8 +100,6 @@ const TABLE = [
     link: sectionLink("advanced", "#keys-for-rules") })],
   [/^Rule "(.*)" sets an off-key mark \(.*\), which is not drawn in the preview or exported yet$/, ([, n], c) => ({
     text: `“${n}” sets an off-key mark, which is not drawn here or exported yet.`, link: ruleLink(c, n) })],
-  [/^Rule "(.*)" apply\.xOffsetStaffSpaces must be a finite number \(got .*\)$/, ([, n], c) => ({
-    text: `“${n}” moves noteheads sideways by an amount that is not a number.`, link: ruleLink(c, n) })],
   [/^Rule "(.*)" sets apply\.xOffsetStaffSpaces while pitchAxis is disabled or absent /, ([, n], c) => ({
     text: `“${n}” moves noteheads sideways, but no two notes share a place on this staff, so the move is ignored.`, link: ruleLink(c, n) })],
 

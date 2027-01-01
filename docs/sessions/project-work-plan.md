@@ -127,6 +127,14 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 113 | Oval-3-369 takes the pitch point | no | 2026-12-24 |
 | 114 | The changelog and version 1.6.0 | no | 2026-12-24 |
 | 115 | Release 1.6.0 (release: 1.6.0) | yes | 2026-12-24 |
+| 116 | The schemas, published, and unknown keys said | no | 2027-01-01 |
+| 117 | One command: validate, export, render | — | not declared |
+| 118 | Import this part | — | not declared |
+| 119 | The guide for an AI, and the examples named | — | not declared |
+| 120 | The contracts, each in one place | — | not declared |
+| 121 | Contributing, CI, and a word for a visiting AI | — | not declared |
+| 122 | The changelog and version 1.7.0 | — | not declared |
+| 123 | Release 1.7.0 (release: 1.7.0) | — | not declared |
 
 ### Session 2 — Consumer rethread (P3)
 
@@ -1143,3 +1151,9 @@ Set the trunk to version 1.6.0 for the release the next session publishes; docum
 **Releasable: yes.**
 
 Release 1.6.0: the framework packs and publishes what is on the trunk.
+
+### Session 116 — The schemas, published, and unknown keys said
+
+**Releasable: no.**
+
+Publish JSON Schemas (2020-12) for the config in cnb/schemas/1.0/ - the whole config and one for each part (noteheads, staff with ledgers, clef, key signature, engine) - each with its $id on the site, a description, unit and default for every property, and no property it does not name. CNBConfig.validate warns of a key it does not know, at any depth, naming its path and the nearest known name; settings an older version saved and a later one retired are dropped on load, so a converted config draws no such warning; $schema is known, ignored and kept on save. A new cnb-schema-tests.js, with ajv as a devDependency, holds the schemas and the validator to one verdict over every fixture, gallery config and the tutorial's config (as saved, with defaults left out, and filled in as loadFromText fills them) and over a bad sample for each rule, with what only the code can say listed in the schema's description and in the test. The site's assembly, which pages.yml runs, publishes the schemas at /schemas/ with an index page, and a test finds each at the path its $id names. No change to the config's format or version, no schema for the LilyPond export, no refusal of an unknown key in the page, no release.

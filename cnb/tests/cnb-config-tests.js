@@ -71,6 +71,44 @@ export const tests = [
     assert(CNBConfig.validate(def).valid, "retired stem settings are ignored");
   }},
 
+  { name: "validate: a key it does not know, at any depth, is a warning naming its path and the nearest known name (session 116)", fn: () => {
+    const cfg = keysigConfig();
+    cfg.stafff = {};
+    cfg.staff.semitonePatern = [3, 6];
+    cfg.display.label.sharpStyle.Raised = 1;
+    cfg.shapes["my own name"] = { ...CNBConfig.clone(cfg.shapes["crotchet-minim"]), svgpath: "M 0 0" };
+    cfg.shapes["crotchet-minim"].anchors.crotchetUp.z = 1;
+    cfg.noteheadRules[1].apply.colour = "#ff0000";
+    cfg.ledgers.beyondStaff = "octave-pattern";
+    cfg.ledgers.lineStyle = { thickness: 0.1, color: "#000000", length: 2, join: true, colour: "red" };
+    cfg.clef.glyphs.mine = { kind: "dozenal", anchorSemis: 3 };
+    cfg.keys.keySignature.looks.flats = {};
+    cfg.keys.keySignature.looks.spelled = { "C#": {}, "D♭": { added: [{ shape: "crotchet-minim", ofset: {} }] } };
+    cfg.keys.keySignature.alternate = { heightSemis: 1 };
+    const { valid, errors, warnings } = CNBConfig.validate(cfg);
+    assert(valid, `never an error: ${errors}`);
+    const got = warnings.map(w => /^(\S.*) is not a setting this version knows, and is not read: the nearest known name is "(.*)"$/.exec(w))
+      .filter(Boolean).map(m => `${m[1]} → ${m[2]}`).sort();
+    deepEq(got, [
+      "stafff → staff",
+      "staff.semitonePatern → semitonePattern",
+      "display.label.sharpStyle.Raised → raise",
+      "shapes.my own name.svgpath → svgPath",
+      "shapes.crotchet-minim.anchors.crotchetUp.z → x",
+      "noteheadRules[1].apply.colour → color",
+      "ledgers.lineStyle.colour → color",
+      "clef.glyphs.mine.anchorSemis → anchorSemi",
+      "keys.keySignature.looks.flats → flat",
+      "keys.keySignature.looks.spelled.C# → C♯",
+      "keys.keySignature.looks.spelled.D♭.added[0].ofset → offset",
+      "keys.keySignature.alternate.heightSemis → shape",
+    ].sort(), "each path and its nearest name");
+    const study = CNBConfig.createDefault();
+    Object.assign(study, { $schema: "https://configurator.darndestdabbler.org/schemas/1.0/config.schema.json" });
+    Object.assign(study.meta, { reproductionStudy: true, systemName: "A", systemCreator: "B", systemYear: 1900, sourceUrl: "" });
+    assert(!CNBConfig.validate(study).warnings.some(w => w.includes("not a setting")), "$schema and the gallery's study fields are known");
+  }},
+
   // ── validate — errors ─────────────────────────────────────────────────────
   { name: "validate: missing shape reference → error", fn: () => {
     const cfg = CNBConfig.createDefault();
@@ -139,7 +177,7 @@ export const tests = [
     cfg.palette = { colors: [{ pc: 0, hex: "BADHEX" }], cbSafeColors: [], schemeSymbols: { "#1B9E77": "x) (" } };
     const result = CNBConfig.validate(cfg);
     assert(!result.errors.some(e => /palette|BADHEX/i.test(e)), JSON.stringify(result.errors));
-    assert(!result.warnings.some(w => /palette/i.test(w)), JSON.stringify(result.warnings));
+    deepEq(result.warnings.filter(w => /palette/i.test(w)).length, 1, "only that the key is not known (session 116): a load converts it");
   }},
 
   { name: "createDefault: the default notehead's stems are on its sides — the export attaches up at x 1, down at x −1 (session 40)", fn: async () => {
@@ -644,12 +682,12 @@ export const tests = [
     }
   }},
 
-  { name: "clef: validate — malformed clef section (non-object) is treated as absent, no throw", fn: () => {
+  { name: "clef: validate — a clef section that is not an object is an error, no throw (session 116)", fn: () => {
     for (const badClef of [7, "on", [true], null]) {
       const cfg = CNBConfig.createDefault();
       cfg.clef = badClef;
       const result = CNBConfig.validate(cfg);
-      assert(result.valid, "no clef errors for clef = " + JSON.stringify(badClef));
+      deepEq(result.errors, [`clef must be an object (got ${JSON.stringify(badClef)})`], "the one error");
     }
   }},
 
@@ -734,7 +772,7 @@ export const tests = [
     const off = keysigConfig();
     off.keys.keySignature.enabled = false;
     off.keys.keySignature.stacking = "spiral";
-    assert(CNBConfig.validate(off).valid, "not checked with the signature off, as today");
+    assert(CNBConfig.validate(off).errors.some(e => e.includes("keySignature.stacking")), "checked with the signature off too (session 116)");
   }},
 
   { name: "keysig: validate — a look is checked as a notehead rule's apply block; every second stack's takes no size", fn: () => {
@@ -753,8 +791,8 @@ export const tests = [
     assert(/looks\.flat has invalid color hex/.test(errorFor({ flat: { color: "blue" } })), "bad colour");
     assert(/looks\.sharp\.hollow must be true or false/.test(errorFor({ sharp: { hollow: 1 } })), "bad hollow");
     assert(/looks\.all\.heightSemis must be a finite number/.test(errorFor({ all: { heightSemis: 0 } })), "bad size");
-    assert(/looks\.bold is not a look/.test(errorFor({ bold: {} })), "an unknown look");
-    assert(/alternate\.heightSemis is not a look setting/.test(errorFor(null, { heightSemis: 1 })), "no size on every second stack");
+    eq(errorFor({ bold: {} }), "", "an unknown look is a warning (session 116)");
+    eq(errorFor(null, { heightSemis: 1 }), "", "as is a size on every second stack");
     assert(/looks must be an object/.test(errorFor("small")), "looks not an object");
     const tiny = keysigConfig();
     tiny.keys.keySignature.looks.all = { heightSemis: 0.1 };
@@ -779,12 +817,9 @@ export const tests = [
       change(cfg.keys.keySignature);
       return CNBConfig.validate(cfg).errors.join("\n");
     };
-    assert(/looks\.spelled\.C# is not a spelled note/.test(errorsFor(ks => { ks.looks.spelled = { "C#": {} }; })), "a sharp written #");
-    assert(/looks\.spelled\.C𝄪 is not a spelled note/.test(errorsFor(ks => { ks.looks.spelled = { "C𝄪": {} }; })), "a double sharp");
+    eq(errorsFor(ks => { ks.looks.spelled = { "C#": {}, "C𝄪": {} }; }), "", "a note not among the 21 is a warning (session 116)");
     assert(/looks\.spelled\.D♭ references unknown shape "dot"/.test(errorsFor(ks => { ks.looks.spelled = { "D♭": { shape: "dot" } }; })),
       "each checked as a look");
-    assert(/looks\.spelled\.E\.size is not a look setting/.test(errorsFor(ks => { ks.looks.spelled = { E: { size: 2 } }; })),
-      "an unknown look setting");
     assert(/looks\.spelled must be an object/.test(errorsFor(ks => { ks.looks.spelled = []; })), "not an object");
     for (const bad of ["1", NaN, Infinity, null]) {
       assert(/columnGap must be a finite number/.test(errorsFor(ks => { ks.columnGap = bad; })), `columnGap ${bad}`);
@@ -897,9 +932,9 @@ export const tests = [
     refused({ anchorsPlace: "side", otherAnchors: { crotchetUp: up, minimDown: down } }, 'Shape "crotchet-minim" otherAnchors is missing crotchetDown');
     // Its numbers are held to the first set's rule.
     const other = { crotchetUp: up, crotchetDown: { x: "0", y: 43 } };
-    refused({ anchorsPlace: "side", otherAnchors: other }, 'Shape "crotchet-minim" otherAnchors.crotchetDown.x');
+    refused({ anchorsPlace: "side", otherAnchors: other }, 'shapes.crotchet-minim.otherAnchors.crotchetDown.x');
     refused({ anchorsPlace: "side", otherAnchors: { crotchetUp: up, crotchetDown: down }, lilypondOtherAnchors: other },
-      'Shape "crotchet-minim" lilypondOtherAnchors.crotchetDown.x');
+      'shapes.crotchet-minim.lilypondOtherAnchors.crotchetDown.x');
   }},
   { name: "stemChoice, hasTwoStemPlaces: offered only where every shape a rule names has two sets; the place they share, or null where they differ (session 105)", fn: () => {
     const points = { crotchetUp: { x: 0, y: -43 }, crotchetDown: { x: 0, y: 43 } };
@@ -977,7 +1012,7 @@ export const tests = [
     eq(JSON.stringify(CNBConfig.createDefault().keys.keySignature.signs), '{"heightSemis":null}', "the default: automatic");
     const at = signs => { const cfg = keysigConfig(); cfg.keys.keySignature.signs = signs; return CNBConfig.validate(cfg); };
     const warned = r => r.warnings.some(w => w.includes("signs.heightSemis"));
-    for (const signs of [undefined, null, {}, { heightSemis: null }, { heightSemis: 1 }, { heightSemis: 2.724 }, { heightSemis: 12 }]) {
+    for (const signs of [undefined, {}, { heightSemis: null }, { heightSemis: 1 }, { heightSemis: 2.724 }, { heightSemis: 12 }]) {
       const r = at(signs);
       assert(r.valid && !warned(r), `${JSON.stringify(signs)}: valid, no warning`);
     }
@@ -988,6 +1023,7 @@ export const tests = [
     for (const h of [0, -1, NaN, Infinity, "3", true]) {
       assert(at({ heightSemis: h }).errors.some(e => e.includes("signs.heightSemis")), `${String(h)} rejected`);
     }
+    assert(!at(null).valid, "signs null rejected");
     assert(at("big").errors.some(e => e.includes("signs must be an object")), "signs not an object rejected");
   }},
 
@@ -1071,15 +1107,15 @@ export const tests = [
     assert(!CNBConfig.validate(noteName).warnings.some(w => w.includes("falls back")), "parsable name suppresses it");
   }},
 
-  { name: "keysig: validate — wrong-typed keys/keySignature sections report or ignore, never throw", fn: () => {
+  { name: "keysig: validate — wrong-typed keys/keySignature sections are errors, never thrown (session 116)", fn: () => {
     const keysNotObject = CNBConfig.createDefault();
     keysNotObject.keys = "twelve";
     const r1 = CNBConfig.validate(keysNotObject);
-    assert(!r1.errors.some(e => /keySignature/.test(e)), "non-object keys section treated as absent");
+    deepEq(r1.errors, ['keys must be an object (got "twelve")'], "a keys section that is not an object");
     const ksNotObject = CNBConfig.createDefault();
     ksNotObject.keys.keySignature = "on";
     const r2 = CNBConfig.validate(ksNotObject);
-    assert(!r2.errors.some(e => /keySignature/.test(e)), "non-object keySignature treated as absent");
+    deepEq(r2.errors, ['keys.keySignature must be an object (got "on")'], "a keySignature that is not an object");
   }},
 
   // ── Pitch axis (set 014): schema posture ──────────────────────────────────
@@ -1101,7 +1137,7 @@ export const tests = [
     const notObject = CNBConfig.createDefault();
     notObject.pitchAxis = "compact";
     const r1 = CNBConfig.validate(notObject);
-    assert(!r1.errors.some(e => /pitchAxis/.test(e)), "non-object section treated as absent");
+    deepEq(r1.errors, ['pitchAxis must be an object (got "compact")'], "a section that is not an object");
     const bare = CNBConfig.createDefault();
     bare.pitchAxis = { enabled: true };
     const r2 = CNBConfig.validate(bare);
@@ -1205,7 +1241,7 @@ export const tests = [
     deepEq(errors, [], "the retired settings are not read");
   }},
 
-  { name: "pitchAxis PA-7: apply.xOffsetStaffSpaces must be a finite number when present (enabled configs)", fn: () => {
+  { name: "pitchAxis PA-7: apply.xOffsetStaffSpaces must be a finite number when present", fn: () => {
     for (const bad of ["0.85", NaN, Infinity, null, true]) {
       const cfg = pitchAxisConfig();
       cfg.noteheadRules.push({
@@ -1214,7 +1250,7 @@ export const tests = [
         apply: { xOffsetStaffSpaces: bad },
       });
       const r = CNBConfig.validate(cfg);
-      assert(r.errors.some(e => e.includes('"offset" apply.xOffsetStaffSpaces must be a finite number')),
+      assert(r.errors.some(e => e.includes('apply.xOffsetStaffSpaces must be a finite number')),
         "rejected for " + String(bad));
     }
     const ok = pitchAxisConfig();
@@ -1325,12 +1361,12 @@ export const tests = [
       ["staff.semitonePattern[1]", (c) => { c.staff.semitonePattern = [4, "8"]; }],
       ["staff.midpoint", (c) => { c.staff.midpoint = "12"; }],
       ["staff.semitonesPerStaffSpace", (c) => { c.staff.semitonesPerStaffSpace = "4) (display 1"; }],
-      ['Duration "crotchet" lilypondDuration', (c) => { c.durations.definitions[0].lilypondDuration = "3)"; }],
+      ['durations.definitions[0].lilypondDuration', (c) => { c.durations.definitions[0].lilypondDuration = "3)"; }],
       ['Shape "crotchet-minim" lilypondPath', (c) => { shape(c).lilypondPath = `'()) (system "calc") (define x '()`; }],
       ['Shape "crotchet-minim" lilypondHollowPath', (c) => { shape(c).lilypondHollowPath = "'((moveto 0 0) #(display 1))"; }],
-      ['Shape "crotchet-minim" anchors.crotchetUp.x', (c) => { shape(c).anchors.crotchetUp.x = "1"; }],
-      ['Shape "crotchet-minim" naturalHeight', (c) => { shape(c).naturalHeight = "272"; }],
-      ['Shape "crotchet-minim" lilypondAnchors.minimUp.y', (c) => {
+      ['shapes.crotchet-minim.anchors.crotchetUp.x', (c) => { shape(c).anchors.crotchetUp.x = "1"; }],
+      ['shapes.crotchet-minim.naturalHeight', (c) => { shape(c).naturalHeight = "272"; }],
+      ['shapes.crotchet-minim.lilypondAnchors.minimUp.y', (c) => {
         shape(c).lilypondAnchors = { crotchetUp: { x: 1, y: 0 }, minimUp: { x: 1, y: "(display 1)" } }; }],
     ];
     for (const [field, mutate] of cases) {
@@ -1463,7 +1499,7 @@ export const tests = [
     cfg.engine.lilypondVersion = "2.25.10";
     cfg.engine.defaultMagnify = "8/5";
     cfg.shapes["crotchet-minim"].lilypondPath = "'( (moveto 0 1) (lineto 1 0) (closepath))";
-    cfg.shapes["crotchet-minim"].lilypondAnchors = { crotchetUp: { x: 0.7, y: 0 }, minimUp: { x: 1, y: null } };
+    cfg.shapes["crotchet-minim"].lilypondAnchors = { crotchetUp: { x: 0.7, y: 0 }, minimUp: null };
     cfg.meta.notationLabel = 'Any text\n#(display "fine in a comment")';
     deepEq(CNBConfig.validate(cfg).errors, [], "errors");
   }},

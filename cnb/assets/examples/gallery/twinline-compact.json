@@ -57,13 +57,7 @@
       9
     ],
     "midpoint": 7,
-    "semitonesPerStaffSpace": 4,
-    "lineDefaults": {
-      "thicknessPct": 20,
-      "style": "solid",
-      "color": "#000000"
-    },
-    "lineOverrides": {}
+    "semitonesPerStaffSpace": 4
   },
   "pitchAxis": {
     "enabled": true,
@@ -154,15 +148,7 @@
         "triggerMode": "override"
       }
     ],
-    "proximityRule": true,
-    "lineDefaults": {
-      "thicknessPct": 40,
-      "widthMultiplier": 2,
-      "style": "solid",
-      "color": "#000000",
-      "roundedEnds": true
-    },
-    "lineOverrides": {}
+    "proximityRule": true
   },
   "noteheadRules": [
     {

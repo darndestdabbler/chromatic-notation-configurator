@@ -41,18 +41,7 @@
       10
     ],
     "midpoint": 12,
-    "semitonesPerStaffSpace": 2,
-    "lineOverrides": {
-      "6": {
-        "style": "dashed"
-      },
-      "8": {
-        "style": "dashed"
-      },
-      "10": {
-        "style": "dashed"
-      }
-    }
+    "semitonesPerStaffSpace": 2
   },
   "ledgers": {
     "templates": []

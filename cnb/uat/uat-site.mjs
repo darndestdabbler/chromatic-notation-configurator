@@ -15,6 +15,8 @@
  *    answers, with no error or failed request; opened from the repository
  *    (docs/playbook/tutorial/index.html over file://), every picture loads
  *    and every relative link names a file that exists.
+ * 4. The config's schemas (session 116): /schemas/ lists the six, and every
+ *    link on it answers, each schema as JSON whose $id is its address.
  *
  * Usage: node cnb/uat/uat-site.mjs
  *
@@ -255,6 +257,31 @@ const tutorialParts = (page) => page.evaluate(async () => {
   check("TUTORIAL (repository): every relative link names a file that exists",
     parts.links.length > 0 && missing.length === 0, missing.join(" | "));
   check("TUTORIAL (repository): no page errors or console errors", errors.length === 0, errors.join(" | "));
+  await page.close();
+}
+
+// ── 4. The config's schemas (session 116) ───────────────────────────────────
+{
+  const { page, errors } = await newPage();
+  const origin = `http://localhost:${PORT}/`;
+  await page.goto(`${origin}schemas/`, { waitUntil: "load" });
+  check("SCHEMAS: /schemas/ has a section for each of the six schemas",
+    (await page.title()) === "Config Schemas" && (await page.$$("section h2 a")).length === 6, await page.title());
+  const links = await page.$$eval("a[href]", els => [...new Set(els.map(a => a.href))]);
+  const answers = [];
+  for (const url of links) {
+    answers.push(await page.evaluate(async (url) => {
+      const res = await fetch(url);
+      const id = url.endsWith(".schema.json") && res.ok ? (await res.json()).$id : null;
+      return { url, status: res.status, id };
+    }, url));
+  }
+  const bad = answers.filter(a => a.status !== 200 || !a.url.startsWith(origin));
+  check("SCHEMAS: every link on /schemas/ answers 200, on the site", links.length > 6 && bad.length === 0, JSON.stringify(bad));
+  const found = answers.filter(a => a.id !== null);
+  check("SCHEMAS: each of the six is at the address its $id names",
+    found.length === 6 && found.every(a => a.id === a.url.replace(origin, LIVE_URL)), JSON.stringify(found));
+  check("SCHEMAS: no page errors, console errors or failed requests", errors.length === 0, errors.join(" | "));
   await page.close();
 }
 

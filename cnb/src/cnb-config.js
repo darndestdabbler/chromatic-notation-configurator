@@ -5,12 +5,14 @@
  * clone, notehead rule resolution, and color resolution.
  *
  * Dependencies: cnb-scheme.js (the exporter's emitter predicates, so
- * validation rejects exactly what export would refuse).
+ * validation rejects exactly what export would refuse), cnb-config-keys.js
+ * (the known keys and the kinds of their values).
  *
  * Part of the Chromatic Notation Builder modular architecture.
  */
 
 import { CNBScheme } from "./cnb-scheme.js";
+import { SPELLED_NOTES, unknownKeys, wrongKinds } from "./cnb-config-keys.js";
 
 // ─── Default 4-8 configuration (Architecture Plan Appendix A) ───────────────
 
@@ -419,7 +421,7 @@ export const CNBConfig = {
    * (session 64, step-by-step design §3.5): each letter flat, natural and
    * sharp, C♭ to B♯, written as CNBMusic.spellings writes a tonic.
    */
-  SPELLED_NOTES: [..."CDEFGAB"].flatMap(letter => [`${letter}♭`, letter, `${letter}♯`]),
+  SPELLED_NOTES,
 
   /**
    * Create a complete config with all defaults (the 4-8 system).
@@ -439,6 +441,20 @@ export const CNBConfig = {
   validate(config) {
     const errors   = [];
     const warnings = [];
+
+    // Keys this version does not know, at any depth (session 116): a
+    // misspelled setting is otherwise silently its default.
+    for (const { path, nearest } of unknownKeys(config)) {
+      warnings.push(`${path} is not a setting this version knows, and is not read` +
+        (nearest ? `: the nearest known name is "${nearest}"` : ""));
+    }
+
+    // 0. Every value is of its kind (session 116, cnb-config-keys.js). Where
+    //    an object or an array is wrong the checks below cannot read the
+    //    config, and are not made.
+    const kinds = wrongKinds(config);
+    errors.push(...kinds.map(k => k.message));
+    if (kinds.some(k => k.breaks)) return { valid: false, errors, warnings };
 
     const shapes = config.shapes || {};
     const rules  = config.noteheadRules || [];
@@ -613,376 +629,362 @@ export const CNBConfig = {
       }
     }
 
-    // 8. Clef checks (set 009) — only when the clef is enabled, so configs
-    //    predating the clef section (and default-off configs) validate
-    //    exactly as before. Malformed sections report errors rather than
-    //    throwing: validate() must always return a result object.
+    // 8. Clef checks (set 009). Every clef the config has is checked, shown
+    //    or not (session 116), and a shown clef must name one. Malformed
+    //    sections report errors rather than throwing.
     const isPlainObject = v => v !== null && typeof v === "object" && !Array.isArray(v);
     const clef = isPlainObject(config.clef) ? config.clef : {};
+    const glyphsOk = clef.glyphs === undefined || isPlainObject(clef.glyphs);
+    if (!glyphsOk) {
+      errors.push("clef.glyphs must be an object map of clef definitions");
+    }
+    const glyphs = glyphsOk && clef.glyphs ? clef.glyphs : {};
+    const gutter = clef.gutter;
+    if (gutter !== undefined) {
+      if (!isPlainObject(gutter)) {
+        errors.push("clef.gutter must be an object");
+      } else if (gutter.paddingH !== undefined && !(Number.isFinite(gutter.paddingH) && gutter.paddingH >= 0)) {
+        errors.push(`clef.gutter.paddingH must be a finite non-negative number (got ${JSON.stringify(gutter.paddingH)})`);
+      }
+    }
     if (clef.enabled) {
-      const glyphsOk = clef.glyphs === undefined || isPlainObject(clef.glyphs);
-      if (!glyphsOk) {
-        errors.push("clef.glyphs must be an object map of clef definitions");
-      }
-      const glyphs = glyphsOk && clef.glyphs ? clef.glyphs : {};
-      const gutter = clef.gutter;
-      if (gutter !== undefined && gutter !== null) {
-        if (!isPlainObject(gutter)) {
-          errors.push("clef.gutter must be an object");
-        } else if (gutter.paddingH !== undefined && gutter.paddingH !== null &&
-                   (typeof gutter.paddingH !== "number" || !Number.isFinite(gutter.paddingH) || gutter.paddingH < 0)) {
-          errors.push(`clef.gutter.paddingH must be a finite non-negative number (got ${JSON.stringify(gutter.paddingH)})`);
-        }
-      }
       if (!clef.active || typeof clef.active !== "string") {
         errors.push("clef.enabled is true but clef.active names no glyph");
-      } else if (!(clef.active in glyphs)) {
+      } else if (!Object.hasOwn(glyphs, clef.active)) {
         errors.push(`clef.active references unknown clef glyph "${clef.active}"`);
-      } else if (!isPlainObject(glyphs[clef.active])) {
-        errors.push(`Clef glyph "${clef.active}" is not an object`);
+      }
+    }
+    for (const [name, def] of Object.entries(glyphs)) {
+      if (!isPlainObject(def)) {
+        errors.push(`Clef glyph "${name}" is not an object`);
+        continue;
+      }
+      const kind = def.kind === undefined ? "glyph" : def.kind;
+      if (kind === "glyph") {
+        if (!def.svgPath) {
+          errors.push(`Clef glyph "${name}" has no svgPath`);
+        }
+        // A null semitoneHeight is automatic (session 59), which needs the
+        // glyph's units per LilyPond staff space.
+        const automatic = def.semitoneHeight === null && def.staffSpaceUnits > 0;
+        if (!(def.naturalHeight > 0) || !(def.naturalWidth > 0) || !(automatic || def.semitoneHeight > 0)) {
+          errors.push(`Clef glyph "${name}" is missing positive natural dimensions / semitoneHeight`);
+        }
+      } else if (kind === "dozenal") {
+        // Absent or null is automatic (session 59); a number is the height.
+        if (def.semitoneHeight !== undefined && def.semitoneHeight !== null &&
+            !(Number.isFinite(def.semitoneHeight) && def.semitoneHeight > 0)) {
+          errors.push(`Clef "${name}" needs a positive semitoneHeight, or none for the automatic size`);
+        }
+      } else if (kind === "text") {
+        if (typeof def.text !== "string" || def.text.length === 0) {
+          errors.push(`Clef text entry "${name}" has no text`);
+        }
+        if (!(def.textHeightSemis > 0)) {
+          errors.push(`Clef text entry "${name}" needs a positive textHeightSemis`);
+        }
       } else {
-        const def = glyphs[clef.active];
-        const kind = def.kind || "glyph";
-        if (kind === "glyph") {
-          if (!def.svgPath) {
-            errors.push(`Clef glyph "${clef.active}" has no svgPath`);
-          }
-          // A null semitoneHeight is automatic (session 59), which needs the
-          // glyph's units per LilyPond staff space.
-          const automatic = def.semitoneHeight === null && def.staffSpaceUnits > 0;
-          if (!(def.naturalHeight > 0) || !(def.naturalWidth > 0) || !(automatic || def.semitoneHeight > 0)) {
-            errors.push(`Clef glyph "${clef.active}" is missing positive natural dimensions / semitoneHeight`);
-          }
-          // The anchor point (session 59): native SVG units.
-          if (def.reference !== undefined && (!isPlainObject(def.reference) ||
-              !Number.isFinite(def.reference.x) || !Number.isFinite(def.reference.y))) {
-            errors.push(`Clef glyph "${clef.active}" has a reference that is not a point { x, y } of finite numbers`);
-          }
-        } else if (kind === "dozenal") {
-          // Absent or null is automatic (session 59); a number is the height.
-          if (def.semitoneHeight !== undefined && def.semitoneHeight !== null &&
-              !(typeof def.semitoneHeight === "number" && Number.isFinite(def.semitoneHeight) && def.semitoneHeight > 0)) {
-            errors.push(`Clef "${clef.active}" needs a positive semitoneHeight, or none for the automatic size`);
-          }
-        } else if (kind === "text") {
-          if (typeof def.text !== "string" || def.text.length === 0) {
-            errors.push(`Clef text entry "${clef.active}" has no text`);
-          }
-          if (!(def.textHeightSemis > 0)) {
-            errors.push(`Clef text entry "${clef.active}" needs a positive textHeightSemis`);
-          }
-        } else {
-          errors.push(`Clef glyph "${clef.active}" has unknown kind "${kind}" (expected "glyph", "text" or "dozenal")`);
-        }
-        // anchorSemi is deliberately a float: surveyed clef designs
-        // (Bravura gClef top +1.392 staff-spaces above the top line,
-        // Clairnote glyph tops at fractional extents) do not top-align to
-        // integer grid positions. With a reference (session 59) it is the
-        // semitone the anchor point sits on. The engine's dozenal clef
-        // (session 45) has no anchor: it sits on the middle line.
-        if (kind === "dozenal") {
-          // nothing to check: no path, size or anchor of its own
-        } else if (typeof def.anchorSemi !== "number" || !Number.isFinite(def.anchorSemi)) {
-          errors.push(`Clef glyph "${clef.active}" has no numeric anchorSemi`);
-        } else if (def.anchorSemi < -24 || def.anchorSemi > 72) {
-          warnings.push(`Clef glyph "${clef.active}" anchorSemi ${def.anchorSemi} is far outside the typical range (-24 to 72)`);
-        }
+        errors.push(`Clef glyph "${name}" has unknown kind ${JSON.stringify(kind)} (expected "glyph", "text" or "dozenal")`);
+      }
+      // The anchor point (session 59): native SVG units.
+      if (def.reference !== undefined && (!isPlainObject(def.reference) ||
+          !Number.isFinite(def.reference.x) || !Number.isFinite(def.reference.y))) {
+        errors.push(`Clef glyph "${name}" has a reference that is not a point { x, y } of finite numbers`);
+      }
+      if (def.lilypondPath && !CNBScheme.parsePath(def.lilypondPath)) {
+        errors.push(`Clef glyph "${name}" lilypondPath is not valid LilyPond path data (moveto/lineto/curveto/closepath with numbers only)`);
+      }
+      // anchorSemi is deliberately a float: surveyed clef designs
+      // (Bravura gClef top +1.392 staff-spaces above the top line,
+      // Clairnote glyph tops at fractional extents) do not top-align to
+      // integer grid positions. With a reference (session 59) it is the
+      // semitone the anchor point sits on. The engine's dozenal clef
+      // (session 45) has no anchor: it sits on the middle line.
+      if (kind === "dozenal") continue;
+      if (!Number.isFinite(def.anchorSemi)) {
+        errors.push(`Clef glyph "${name}" has no numeric anchorSemi`);
+      } else if (def.anchorSemi < -24 || def.anchorSemi > 72) {
+        warnings.push(`Clef glyph "${name}" anchorSemi ${def.anchorSemi} is far outside the typical range (-24 to 72)`);
       }
     }
 
-    // 9. Key-signature checks (set 010) — only when the key signature is
-    //    enabled, so configs predating the section (and default-off configs)
-    //    validate exactly as before. Type-safe against malformed sections:
-    //    errors are reported rather than thrown, same posture as the clef
-    //    checks above.
+    // 9. Key-signature checks (set 010), made whether or not the signature is
+    //    shown (session 116). Type-safe against malformed sections: errors
+    //    are reported rather than thrown, same posture as the clef checks
+    //    above.
     const keysSection = isPlainObject(config.keys) ? config.keys : {};
     const keySig = isPlainObject(keysSection.keySignature) ? keysSection.keySignature : {};
-    if (keySig.enabled) {
-      if (!keysSection.enabled) {
-        warnings.push("keys.keySignature.enabled is true but keys.enabled is false — the key signature will not render (rendering is gated on keys.enabled per the E2 requirements entry)");
+    if (keySig.enabled && !keysSection.enabled) {
+      warnings.push("keys.keySignature.enabled is true but keys.enabled is false — the key signature will not render (rendering is gated on keys.enabled per the E2 requirements entry)");
+    }
+    // style is retired (session 54): converted on load, and not read.
+    const placement = keySig.placement;
+    if (placement !== undefined) {
+      if (!isPlainObject(placement)) {
+        errors.push("keys.keySignature.placement must be an object");
+      } else {
+        if (placement.rule !== undefined && placement.rule !== "scale-from-tonic") {
+          errors.push(`keys.keySignature.placement.rule must be "scale-from-tonic" (got ${JSON.stringify(placement.rule)}; the vocabulary extends when new placement rules are implemented)`);
+        }
+        if (placement.tonicOctave !== undefined && placement.tonicOctave !== null && !Number.isInteger(placement.tonicOctave)) {
+          errors.push(`keys.keySignature.placement.tonicOctave must be an integer octave or null for auto (got ${JSON.stringify(placement.tonicOctave)})`);
+        }
       }
-      // style is retired (session 54): converted on load, and not read.
-      const placement = keySig.placement;
-      if (placement !== undefined && placement !== null) {
-        if (!isPlainObject(placement)) {
-          errors.push("keys.keySignature.placement must be an object");
-        } else {
-          const rule = placement.rule === undefined || placement.rule === null ? "scale-from-tonic" : placement.rule;
-          if (rule !== "scale-from-tonic") {
-            errors.push(`keys.keySignature.placement.rule must be "scale-from-tonic" (got ${JSON.stringify(placement.rule)}; the vocabulary extends when new placement rules are implemented)`);
-          }
-          if (placement.tonicOctave !== undefined && placement.tonicOctave !== null && !Number.isInteger(placement.tonicOctave)) {
-            errors.push(`keys.keySignature.placement.tonicOctave must be an integer octave or null for auto (got ${JSON.stringify(placement.tonicOctave)})`);
+    }
+    const sep = keySig.separator;
+    if (sep !== undefined) {
+      if (!isPlainObject(sep)) {
+        errors.push("keys.keySignature.separator must be an object");
+      } else {
+        if (sep.color !== undefined && !isValidHex(sep.color)) {
+          errors.push(`keys.keySignature.separator.color has invalid hex "${sep.color}"`);
+        }
+        if (sep.thicknessPct !== undefined &&
+            (typeof sep.thicknessPct !== "number" || !Number.isFinite(sep.thicknessPct) || sep.thicknessPct < 0)) {
+          errors.push(`keys.keySignature.separator.thicknessPct must be a finite non-negative number (got ${JSON.stringify(sep.thicknessPct)})`);
+        }
+        if (sep.extentSemis !== undefined &&
+            (typeof sep.extentSemis !== "number" || !Number.isFinite(sep.extentSemis) || sep.extentSemis <= 0)) {
+          errors.push(`keys.keySignature.separator.extentSemis must be a finite positive number (got ${JSON.stringify(sep.extentSemis)})`);
+        }
+        if (sep.shareThickness !== undefined && typeof sep.shareThickness !== "boolean") {
+          errors.push(`keys.keySignature.separator.shareThickness must be true or false (got ${JSON.stringify(sep.shareThickness)})`);
+        }
+      }
+    }
+    // The signs' size (session 52): null is automatic.
+    const signs = keySig.signs;
+    if (signs !== undefined) {
+      if (!isPlainObject(signs)) {
+        errors.push("keys.keySignature.signs must be an object");
+      } else if (signs.heightSemis !== undefined && signs.heightSemis !== null) {
+        const h = signs.heightSemis;
+        if (typeof h !== "number" || !Number.isFinite(h) || h <= 0) {
+          errors.push(`keys.keySignature.signs.heightSemis must be a finite number greater than 0, or null for automatic (got ${JSON.stringify(h)})`);
+        } else if (h < 1 || h > 12) {
+          warnings.push(`keys.keySignature.signs.heightSemis is ${h} semitones, outside 1–12: the sharps and flats are unlikely to look right`);
+        }
+      }
+    }
+    // The designer's settings (session 48, key-signature design §6): an
+    // absent setting is its default.
+    const vocabulary = (value, field, values) => {
+      if (value !== undefined && !values.includes(value)) {
+        errors.push(`keys.keySignature.${field} must be one of ${values.map(v => `"${v}"`).join(", ")} (got ${JSON.stringify(value)})`);
+      }
+    };
+    vocabulary(keySig.notes, "notes", ["all", "tonic-and-half-steps", "altered"]);
+    vocabulary(keySig.stacking, "stacking", ["degrees", "parity", "parity-stacks", "parity-zigzag", "fifths"]);
+    vocabulary(keySig.heights, "heights", ["window", "scale"]);
+    const finite = v => typeof v === "number" && Number.isFinite(v);
+    if (keySig.window !== undefined) {
+      if (!isPlainObject(keySig.window)) {
+        errors.push("keys.keySignature.window must be an object { sharp, flat }");
+      } else {
+        for (const side of ["sharp", "flat"]) {
+          if (keySig.window[side] !== undefined && !finite(keySig.window[side])) {
+            errors.push(`keys.keySignature.window.${side} must be a finite number of semitones (got ${JSON.stringify(keySig.window[side])})`);
           }
         }
       }
-      const sep = keySig.separator;
-      if (sep !== undefined && sep !== null) {
-        if (!isPlainObject(sep)) {
-          errors.push("keys.keySignature.separator must be an object");
-        } else {
-          if (sep.color !== undefined && sep.color !== null && !isValidHex(sep.color)) {
-            errors.push(`keys.keySignature.separator.color has invalid hex "${sep.color}"`);
-          }
-          if (sep.thicknessPct !== undefined && sep.thicknessPct !== null &&
-              (typeof sep.thicknessPct !== "number" || !Number.isFinite(sep.thicknessPct) || sep.thicknessPct < 0)) {
-            errors.push(`keys.keySignature.separator.thicknessPct must be a finite non-negative number (got ${JSON.stringify(sep.thicknessPct)})`);
-          }
-          if (sep.extentSemis !== undefined && sep.extentSemis !== null &&
-              (typeof sep.extentSemis !== "number" || !Number.isFinite(sep.extentSemis) || sep.extentSemis <= 0)) {
-            errors.push(`keys.keySignature.separator.extentSemis must be a finite positive number (got ${JSON.stringify(sep.extentSemis)})`);
-          }
-          if (sep.shareThickness !== undefined && typeof sep.shareThickness !== "boolean") {
-            errors.push(`keys.keySignature.separator.shareThickness must be true or false (got ${JSON.stringify(sep.shareThickness)})`);
-          }
-        }
+    }
+    vocabulary(keySig.columns, "columns", ["right", "left-in-sharp-keys"]);
+    if (isPlainObject(placement)) {
+      vocabulary(placement.position, "placement.position", ["middle", "bottom-set", "top-set", "every-set"]);
+    }
+    if (keySig.upperTonic !== undefined && typeof keySig.upperTonic !== "boolean") {
+      errors.push(`keys.keySignature.upperTonic must be true or false (got ${JSON.stringify(keySig.upperTonic)})`);
+    }
+    // A look is checked as a notehead rule's apply block is (checks 1, 2,
+    // 3 and 3a): every second stack's takes no size.
+    const checkLook = (look, field, fields) => {
+      if (look === undefined) return;
+      if (!isPlainObject(look)) {
+        errors.push(`keys.keySignature.${field} must be an object`);
+        return;
       }
-      // The signs' size (session 52): null is automatic.
-      const signs = keySig.signs;
-      if (signs !== undefined && signs !== null) {
-        if (!isPlainObject(signs)) {
-          errors.push("keys.keySignature.signs must be an object");
-        } else if (signs.heightSemis !== undefined && signs.heightSemis !== null) {
-          const h = signs.heightSemis;
-          if (typeof h !== "number" || !Number.isFinite(h) || h <= 0) {
-            errors.push(`keys.keySignature.signs.heightSemis must be a finite number greater than 0, or null for automatic (got ${JSON.stringify(h)})`);
-          } else if (h < 1 || h > 12) {
-            warnings.push(`keys.keySignature.signs.heightSemis is ${h} semitones, outside 1–12: the sharps and flats are unlikely to look right`);
-          }
-        }
+      if (look.shape !== undefined && !(look.shape in shapes)) {
+        errors.push(`keys.keySignature.${field} references unknown shape "${look.shape}"`);
+      } else if (look.hollow === true && look.shape !== undefined && !shapes[look.shape].svgHollowPath) {
+        errors.push(`keys.keySignature.${field} sets hollow on shape "${look.shape}", which has no svgHollowPath`);
       }
-      // The designer's settings (session 48, key-signature design §6): an
-      // absent setting is its default.
-      const vocabulary = (value, field, values) => {
-        if (value !== undefined && !values.includes(value)) {
-          errors.push(`keys.keySignature.${field} must be one of ${values.map(v => `"${v}"`).join(", ")} (got ${JSON.stringify(value)})`);
+      if (look.hollow !== undefined && typeof look.hollow !== "boolean") {
+        errors.push(`keys.keySignature.${field}.hollow must be true or false (got ${JSON.stringify(look.hollow)})`);
+      }
+      if (look.color !== undefined && look.color !== null && !isValidHex(look.color)) {
+        errors.push(`keys.keySignature.${field} has invalid color hex "${look.color}"`);
+      }
+      // An added symbol's size of null is its shape's own (design §13.6).
+      const checkSizes = (owner, label, nullable = false) => {
+        for (const size of ["heightSemis", "widthSemis"]) {
+          const v = owner[size];
+          if (v === undefined || (nullable && v === null)) continue;
+          if (typeof v !== "number" || !Number.isFinite(v) || v <= 0) {
+            errors.push(`keys.keySignature.${label}.${size} must be a finite number greater than 0 (got ${JSON.stringify(v)})`);
+          } else if (v < 0.25 || v > 4) {
+            warnings.push(`keys.keySignature.${label}.${size} is ${v} semitones, outside the usual 0.25–4`);
+          }
         }
       };
-      vocabulary(keySig.notes, "notes", ["all", "tonic-and-half-steps", "altered"]);
-      vocabulary(keySig.stacking, "stacking", ["degrees", "parity", "parity-stacks", "parity-zigzag", "fifths"]);
-      vocabulary(keySig.heights, "heights", ["window", "scale"]);
-      const finite = v => typeof v === "number" && Number.isFinite(v);
-      if (keySig.window !== undefined) {
-        if (!isPlainObject(keySig.window)) {
-          errors.push("keys.keySignature.window must be an object { sharp, flat }");
+      const checkOffset = (offset, label) => {
+        if (offset === undefined) return;
+        if (!isPlainObject(offset) || !finite(offset.x) || !finite(offset.y)) {
+          errors.push(`keys.keySignature.${label}.offset must be { x, y }, two finite numbers of semitones (got ${JSON.stringify(offset)})`);
+        }
+      };
+      if (fields.includes("heightSemis")) checkSizes(look, field);
+      // The model's fields (session 54, design §13.9).
+      if (look.sign !== undefined && look.sign !== "sharp" && look.sign !== "flat") {
+        errors.push(`keys.keySignature.${field}.sign must be "sharp" or "flat" (got ${JSON.stringify(look.sign)})`);
+      }
+      if (look.sign !== undefined && look.shape !== undefined) {
+        errors.push(`keys.keySignature.${field} sets both shape and sign: a mark's base is one or the other`);
+      }
+      checkOffset(look.offset, field);
+      if (look.added !== undefined) {
+        if (!Array.isArray(look.added)) {
+          errors.push(`keys.keySignature.${field}.added must be an array of added symbols`);
         } else {
-          for (const side of ["sharp", "flat"]) {
-            if (keySig.window[side] !== undefined && !finite(keySig.window[side])) {
-              errors.push(`keys.keySignature.window.${side} must be a finite number of semitones (got ${JSON.stringify(keySig.window[side])})`);
-            }
+          if (look.added.length > 2) {
+            errors.push(`keys.keySignature.${field}.added has ${look.added.length} symbols; a mark adds at most 2`);
           }
+          look.added.forEach((sym, i) => {
+            const label = `${field}.added[${i}]`;
+            if (!isPlainObject(sym)) {
+              errors.push(`keys.keySignature.${label} must be an object`);
+              return;
+            }
+            if (typeof sym.shape !== "string" || !(sym.shape in shapes)) {
+              errors.push(`keys.keySignature.${label} references unknown shape ${JSON.stringify(sym.shape)}`);
+            }
+            checkSizes(sym, label, true);
+            checkOffset(sym.offset, label);
+          });
         }
       }
-      vocabulary(keySig.columns, "columns", ["right", "left-in-sharp-keys"]);
-      if (isPlainObject(placement)) {
-        vocabulary(placement.position, "placement.position", ["middle", "bottom-set", "top-set", "every-set"]);
+    };
+    const MODEL = ["sign", "offset", "added"];
+    const LOOK = ["shape", "hollow", "color", "heightSemis", "widthSemis", ...MODEL];
+    const LOOKS = ["all", "natural", "flat", "sharp", "line", "space"];
+    if (keySig.looks !== undefined && !isPlainObject(keySig.looks)) {
+      errors.push("keys.keySignature.looks must be an object");
+    } else if (isPlainObject(keySig.looks)) {
+      for (const key of LOOKS) checkLook(keySig.looks[key], `looks.${key}`, LOOK);
+      // A look for each spelled note (session 64, design §3.5).
+      const spelled = keySig.looks.spelled;
+      if (spelled !== undefined && !isPlainObject(spelled)) {
+        errors.push("keys.keySignature.looks.spelled must be an object of looks by spelled note");
+      } else if (isPlainObject(spelled)) {
+        for (const note of SPELLED_NOTES) checkLook(spelled[note], `looks.spelled.${note}`, LOOK);
       }
-      if (keySig.upperTonic !== undefined && typeof keySig.upperTonic !== "boolean") {
-        errors.push(`keys.keySignature.upperTonic must be true or false (got ${JSON.stringify(keySig.upperTonic)})`);
-      }
-      // A look is checked as a notehead rule's apply block is (checks 1, 2,
-      // 3 and 3a): every second stack's takes no size.
-      const checkLook = (look, field, fields) => {
-        if (look === undefined) return;
-        if (!isPlainObject(look)) {
-          errors.push(`keys.keySignature.${field} must be an object`);
+    }
+    checkLook(keySig.alternate, "alternate", ["shape", "hollow", "color", ...MODEL]);
+    if (keySig.columnGap !== undefined && !finite(keySig.columnGap)) {
+      errors.push(`keys.keySignature.columnGap must be a finite number of semitones (got ${JSON.stringify(keySig.columnGap)})`);
+    }
+    // Key definitions are what the signature renders from.
+    if (keysSection.definitions !== undefined && !Array.isArray(keysSection.definitions)) {
+      errors.push("keys.definitions must be an array of key definitions");
+    } else {
+      // No definitions is fine (session 36): the canvas draws the key
+      // picked there, and the engine the score's \key.
+      const keyDefs = keysSection.definitions || [];
+      keyDefs.forEach((def, i) => {
+        if (!isPlainObject(def)) {
+          errors.push(`keys.definitions[${i}] must be an object`);
           return;
         }
-        for (const key of Object.keys(look)) {
-          if (!fields.includes(key)) errors.push(`keys.keySignature.${field}.${key} is not a look setting (${fields.join(", ")})`);
+        const defLabel = typeof def.name === "string" && def.name.length > 0 ? `"${def.name}"` : `[${i}]`;
+        if (typeof def.name !== "string" || def.name.length === 0) {
+          errors.push(`keys.definitions[${i}] has no name`);
         }
-        if (look.shape !== undefined && !(look.shape in shapes)) {
-          errors.push(`keys.keySignature.${field} references unknown shape "${look.shape}"`);
-        } else if (look.hollow === true && look.shape !== undefined && !shapes[look.shape].svgHollowPath) {
-          errors.push(`keys.keySignature.${field} sets hollow on shape "${look.shape}", which has no svgHollowPath`);
+        const pcs = def.pitchClasses;
+        if (!Array.isArray(pcs) || pcs.length === 0 ||
+            !pcs.every(pc => Number.isInteger(pc) && pc >= 0 && pc <= 11)) {
+          errors.push(`Key definition ${defLabel} needs a non-empty pitchClasses array of integers 0–11`);
         }
-        if (look.hollow !== undefined && typeof look.hollow !== "boolean") {
-          errors.push(`keys.keySignature.${field}.hollow must be true or false (got ${JSON.stringify(look.hollow)})`);
+        if (def.tonicPc !== undefined && def.tonicPc !== null &&
+            !(Number.isInteger(def.tonicPc) && def.tonicPc >= 0 && def.tonicPc <= 11)) {
+          errors.push(`Key definition ${defLabel} tonicPc must be an integer 0–11 (got ${JSON.stringify(def.tonicPc)})`);
         }
-        if (look.color !== undefined && look.color !== null && !isValidHex(look.color)) {
-          errors.push(`keys.keySignature.${field} has invalid color hex "${look.color}"`);
+        // Tonic fallback warning: no explicit tonicPc and the name does not
+        // lead with a note letter — the exact condition under which
+        // CNBMusic.parseTonicPc fails — so the renderer will fall back to
+        // the first listed pitch class (s1 decision D3).
+        if ((def.tonicPc === undefined || def.tonicPc === null) &&
+            typeof def.name === "string" && !/^\s*[A-Ga-g]/.test(def.name)) {
+          warnings.push(`Key definition ${defLabel} has no tonicPc and its name does not begin with a note letter — the tonic falls back to the first listed pitch class`);
         }
-        // An added symbol's size of null is its shape's own (design §13.6).
-        const checkSizes = (owner, label, nullable = false) => {
-          for (const size of ["heightSemis", "widthSemis"]) {
-            const v = owner[size];
-            if (v === undefined || (nullable && v === null)) continue;
-            if (typeof v !== "number" || !Number.isFinite(v) || v <= 0) {
-              errors.push(`keys.keySignature.${label}.${size} must be a finite number greater than 0 (got ${JSON.stringify(v)})`);
-            } else if (v < 0.25 || v > 4) {
-              warnings.push(`keys.keySignature.${label}.${size} is ${v} semitones, outside the usual 0.25–4`);
-            }
-          }
-        };
-        const checkOffset = (offset, label) => {
-          if (offset === undefined) return;
-          if (!isPlainObject(offset) || !finite(offset.x) || !finite(offset.y)) {
-            errors.push(`keys.keySignature.${label}.offset must be { x, y }, two finite numbers of semitones (got ${JSON.stringify(offset)})`);
-          }
-        };
-        if (fields.includes("heightSemis")) checkSizes(look, field);
-        // The model's fields (session 54, design §13.9).
-        if (look.sign !== undefined && look.sign !== "sharp" && look.sign !== "flat") {
-          errors.push(`keys.keySignature.${field}.sign must be "sharp" or "flat" (got ${JSON.stringify(look.sign)})`);
-        }
-        if (look.sign !== undefined && look.shape !== undefined) {
-          errors.push(`keys.keySignature.${field} sets both shape and sign: a mark's base is one or the other`);
-        }
-        checkOffset(look.offset, field);
-        if (look.added !== undefined) {
-          if (!Array.isArray(look.added)) {
-            errors.push(`keys.keySignature.${field}.added must be an array of added symbols`);
-          } else {
-            if (look.added.length > 2) {
-              errors.push(`keys.keySignature.${field}.added has ${look.added.length} symbols; a mark adds at most 2`);
-            }
-            look.added.forEach((sym, i) => {
-              const label = `${field}.added[${i}]`;
-              if (!isPlainObject(sym)) {
-                errors.push(`keys.keySignature.${label} must be an object`);
-                return;
-              }
-              if (typeof sym.shape !== "string" || !(sym.shape in shapes)) {
-                errors.push(`keys.keySignature.${label} references unknown shape ${JSON.stringify(sym.shape)}`);
-              }
-              checkSizes(sym, label, true);
-              checkOffset(sym.offset, label);
-            });
-          }
-        }
-      };
-      const MODEL = ["sign", "offset", "added"];
-      const LOOK = ["shape", "hollow", "color", "heightSemis", "widthSemis", ...MODEL];
-      const LOOKS = ["all", "natural", "flat", "sharp", "line", "space", "spelled"];
-      if (keySig.looks !== undefined && !isPlainObject(keySig.looks)) {
-        errors.push("keys.keySignature.looks must be an object");
-      } else if (isPlainObject(keySig.looks)) {
-        for (const key of Object.keys(keySig.looks)) {
-          if (!LOOKS.includes(key)) errors.push(`keys.keySignature.looks.${key} is not a look (${LOOKS.join(", ")})`);
-          else if (key !== "spelled") checkLook(keySig.looks[key], `looks.${key}`, LOOK);
-        }
-        // A look for each spelled note (session 64, design §3.5).
-        const spelled = keySig.looks.spelled;
-        if (spelled !== undefined && !isPlainObject(spelled)) {
-          errors.push("keys.keySignature.looks.spelled must be an object of looks by spelled note");
-        } else if (isPlainObject(spelled)) {
-          for (const note of Object.keys(spelled)) {
-            if (!CNBConfig.SPELLED_NOTES.includes(note)) {
-              errors.push(`keys.keySignature.looks.spelled.${note} is not a spelled note (C♭ … B♯)`);
-            } else {
-              checkLook(spelled[note], `looks.spelled.${note}`, LOOK);
-            }
-          }
-        }
-      }
-      checkLook(keySig.alternate, "alternate", ["shape", "hollow", "color", ...MODEL]);
-      if (keySig.columnGap !== undefined && !finite(keySig.columnGap)) {
-        errors.push(`keys.keySignature.columnGap must be a finite number of semitones (got ${JSON.stringify(keySig.columnGap)})`);
-      }
-      // Key definitions are what the signature renders from.
-      if (keysSection.definitions !== undefined && keysSection.definitions !== null &&
-          !Array.isArray(keysSection.definitions)) {
-        errors.push("keys.definitions must be an array of key definitions");
-      } else {
-        // No definitions is fine (session 36): the canvas draws the key
-        // picked there, and the engine the score's \key.
-        const keyDefs = keysSection.definitions || [];
-        keyDefs.forEach((def, i) => {
-          if (!isPlainObject(def)) {
-            errors.push(`keys.definitions[${i}] must be an object`);
-            return;
-          }
-          const defLabel = typeof def.name === "string" && def.name.length > 0 ? `"${def.name}"` : `[${i}]`;
-          if (typeof def.name !== "string" || def.name.length === 0) {
-            errors.push(`keys.definitions[${i}] has no name`);
-          }
-          const pcs = def.pitchClasses;
-          if (!Array.isArray(pcs) || pcs.length === 0 ||
-              !pcs.every(pc => Number.isInteger(pc) && pc >= 0 && pc <= 11)) {
-            errors.push(`Key definition ${defLabel} needs a non-empty pitchClasses array of integers 0–11`);
-          }
-          if (def.tonicPc !== undefined && def.tonicPc !== null &&
-              !(Number.isInteger(def.tonicPc) && def.tonicPc >= 0 && def.tonicPc <= 11)) {
-            errors.push(`Key definition ${defLabel} tonicPc must be an integer 0–11 (got ${JSON.stringify(def.tonicPc)})`);
-          }
-          // Tonic fallback warning: no explicit tonicPc and the name does not
-          // lead with a note letter — the exact condition under which
-          // CNBMusic.parseTonicPc fails — so the renderer will fall back to
-          // the first listed pitch class (s1 decision D3).
-          if ((def.tonicPc === undefined || def.tonicPc === null) &&
-              typeof def.name === "string" && !/^\s*[A-Ga-g]/.test(def.name)) {
-            warnings.push(`Key definition ${defLabel} has no tonicPc and its name does not begin with a note letter — the tonic falls back to the first listed pitch class`);
-          }
-        });
-      }
+      });
     }
 
     // 10. Pitch-axis checks (set 014) — design §1.4, rules PA-1…PA-8 (but
     //     PA-5/PA-6, retired with the line overrides in session 34) and
-    //     PA-W1/W3/W4 (docs/planning/pitch-axis-design.md). All checks are
-    //     gated on pitchAxis.enabled being truthy — except PA-W4, which by
-    //     definition fires on a disabled/absent section — so configs
-    //     predating the feature validate exactly as before. Same type-safe
+    //     PA-W1/W3/W4 (docs/planning/pitch-axis-design.md). An axis that is
+    //     off needs nothing, and what it gives is held to its kinds
+    //     (session 116); the map as a whole is checked when it is on.
+    //     PA-W4 fires on a disabled/absent section. Same type-safe
     //     posture as checks 8–9: malformed sections report errors, never
     //     throw.
     const pitchAxis = isPlainObject(config.pitchAxis) ? config.pitchAxis : {};
+    const given = field => pitchAxis.enabled || pitchAxis[field] !== undefined;
+    let positions = null;
+    const strideOk = Number.isFinite(pitchAxis.octaveStride) && pitchAxis.octaveStride > 0;
+    // PA-1: kind vocabulary (single value; extends when new kinds are implemented)
+    if (given("kind") && pitchAxis.kind !== "pitch-class-map-v1") {
+      errors.push(`pitchAxis.kind must be "pitch-class-map-v1" (got ${JSON.stringify(pitchAxis.kind)}; the vocabulary extends when new axis kinds are implemented)`);
+    }
+
+    // PA-3: octaveStride finite > 0
+    if (given("octaveStride") && !strideOk) {
+      errors.push(`pitchAxis.octaveStride must be a finite number > 0 (got ${JSON.stringify(pitchAxis.octaveStride)})`);
+    }
+
+    // PA-4: axisUnitsPerStaffSpace finite > 0
+    if (given("axisUnitsPerStaffSpace") &&
+        !(Number.isFinite(pitchAxis.axisUnitsPerStaffSpace) && pitchAxis.axisUnitsPerStaffSpace > 0)) {
+      errors.push(`pitchAxis.axisUnitsPerStaffSpace must be a finite number > 0 (got ${JSON.stringify(pitchAxis.axisUnitsPerStaffSpace)})`);
+    }
+
+    // PA-2: exactly one entry per pitch class 0–11, finite numeric positions.
+    // `positions` (by pc) is non-null only when the map is structurally
+    // sound — the map-dependent checks below (PA-8, W1/W3) need it. PA-5
+    // and PA-6 guarded the line overrides retired in session 34.
+    const pcEntries = pitchAxis.pitchClasses;
+    if (!given("pitchClasses")) {
+      // off, with no map: nothing to check
+    } else if (!Array.isArray(pcEntries) || pcEntries.length !== 12) {
+      errors.push(`pitchAxis.pitchClasses must be an array of exactly 12 entries, one per pitch class 0–11 (got ${Array.isArray(pcEntries) ? pcEntries.length + " entries" : JSON.stringify(pcEntries)})`);
+    } else {
+      const seen = new Array(12).fill(undefined);
+      let entriesOk = true;
+      pcEntries.forEach((entry, i) => {
+        if (!isPlainObject(entry)) {
+          errors.push(`pitchAxis.pitchClasses[${i}] must be an object with integer pc and finite numeric position`);
+          entriesOk = false;
+          return;
+        }
+        if (!Number.isInteger(entry.pc) || entry.pc < 0 || entry.pc > 11) {
+          errors.push(`pitchAxis.pitchClasses[${i}].pc must be an integer 0–11 (got ${JSON.stringify(entry.pc)})`);
+          entriesOk = false;
+          return;
+        }
+        if (seen[entry.pc] !== undefined) {
+          errors.push(`pitchAxis.pitchClasses has more than one entry for pc ${entry.pc}`);
+          entriesOk = false;
+          return;
+        }
+        if (typeof entry.position !== "number" || !Number.isFinite(entry.position)) {
+          errors.push(`pitchAxis.pitchClasses[${i}] (pc ${entry.pc}) position must be a finite number (got ${JSON.stringify(entry.position)})`);
+          entriesOk = false;
+          return;
+        }
+        seen[entry.pc] = entry.position;
+      });
+      if (entriesOk) positions = seen;
+    }
+
     if (pitchAxis.enabled) {
-      // PA-1: kind vocabulary (single value; extends when new kinds are implemented)
-      if (pitchAxis.kind !== "pitch-class-map-v1") {
-        errors.push(`pitchAxis.kind must be "pitch-class-map-v1" (got ${JSON.stringify(pitchAxis.kind)}; the vocabulary extends when new axis kinds are implemented)`);
-      }
-
-      // PA-3: octaveStride finite > 0
-      const strideOk = typeof pitchAxis.octaveStride === "number" &&
-                       Number.isFinite(pitchAxis.octaveStride) && pitchAxis.octaveStride > 0;
-      if (!strideOk) {
-        errors.push(`pitchAxis.octaveStride must be a finite number > 0 (got ${JSON.stringify(pitchAxis.octaveStride)})`);
-      }
-
-      // PA-4: axisUnitsPerStaffSpace finite > 0
-      const unitsOk = typeof pitchAxis.axisUnitsPerStaffSpace === "number" &&
-                      Number.isFinite(pitchAxis.axisUnitsPerStaffSpace) && pitchAxis.axisUnitsPerStaffSpace > 0;
-      if (!unitsOk) {
-        errors.push(`pitchAxis.axisUnitsPerStaffSpace must be a finite number > 0 (got ${JSON.stringify(pitchAxis.axisUnitsPerStaffSpace)})`);
-      }
-
-      // PA-2: exactly one entry per pitch class 0–11, finite numeric positions.
-      // `positions` (by pc) is non-null only when the map is structurally
-      // sound — the map-dependent checks below (PA-8, W1/W3) need it. PA-5
-      // and PA-6 guarded the line overrides retired in session 34.
-      let positions = null;
-      const pcEntries = pitchAxis.pitchClasses;
-      if (!Array.isArray(pcEntries) || pcEntries.length !== 12) {
-        errors.push(`pitchAxis.pitchClasses must be an array of exactly 12 entries, one per pitch class 0–11 (got ${Array.isArray(pcEntries) ? pcEntries.length + " entries" : JSON.stringify(pcEntries)})`);
-      } else {
-        const seen = new Array(12).fill(undefined);
-        let entriesOk = true;
-        pcEntries.forEach((entry, i) => {
-          if (!isPlainObject(entry)) {
-            errors.push(`pitchAxis.pitchClasses[${i}] must be an object with integer pc and finite numeric position`);
-            entriesOk = false;
-            return;
-          }
-          if (!Number.isInteger(entry.pc) || entry.pc < 0 || entry.pc > 11) {
-            errors.push(`pitchAxis.pitchClasses[${i}].pc must be an integer 0–11 (got ${JSON.stringify(entry.pc)})`);
-            entriesOk = false;
-            return;
-          }
-          if (seen[entry.pc] !== undefined) {
-            errors.push(`pitchAxis.pitchClasses has more than one entry for pc ${entry.pc}`);
-            entriesOk = false;
-            return;
-          }
-          if (typeof entry.position !== "number" || !Number.isFinite(entry.position)) {
-            errors.push(`pitchAxis.pitchClasses[${i}] (pc ${entry.pc}) position must be a finite number (got ${JSON.stringify(entry.position)})`);
-            entriesOk = false;
-            return;
-          }
-          seen[entry.pc] = entry.position;
-        });
-        if (entriesOk) positions = seen;
-      }
-
       // PA-8: the map must be globally non-decreasing — positions
       // non-decreasing in pc order AND positions[11] ≤ positions[0] +
       // octaveStride, so monotonicity holds across octave boundaries too.
@@ -1000,15 +1002,6 @@ export const CNBConfig = {
         }
         if (nonDecreasing && strideOk && positions[11] > positions[0] + pitchAxis.octaveStride) {
           errors.push(`pitchAxis map breaks monotonicity across the octave boundary: position of pc 11 (${positions[11]}) exceeds position of pc 0 (${positions[0]}) + octaveStride (${pitchAxis.octaveStride}) — non-monotonic maps are rejected in "pitch-class-map-v1"`);
-        }
-      }
-
-      // PA-7: apply.xOffsetStaffSpaces must be a finite number when present
-      for (const rule of rules) {
-        if (!rule || !isPlainObject(rule.apply)) continue;
-        const v = rule.apply.xOffsetStaffSpaces;
-        if (v !== undefined && (typeof v !== "number" || !Number.isFinite(v))) {
-          errors.push(`Rule "${rule.name || "(unnamed)"}" apply.xOffsetStaffSpaces must be a finite number (got ${JSON.stringify(v)})`);
         }
       }
 
@@ -1075,7 +1068,7 @@ export const CNBConfig = {
       errors.push(`${field} must be a finite number (got ${JSON.stringify(v)})`);
 
     const engine = isPlainObject(config.engine) ? config.engine : {};
-    if (engine.lilypondVersion && !CNBScheme.isVersion(engine.lilypondVersion)) {
+    if (engine.lilypondVersion !== undefined && engine.lilypondVersion !== "" && !CNBScheme.isVersion(engine.lilypondVersion)) {
       errors.push(`engine.lilypondVersion must be a version like "2.24.2" (got ${JSON.stringify(engine.lilypondVersion)})`);
     }
     if (engine.defaultMagnify !== undefined && !CNBScheme.parseRatio(engine.defaultMagnify)) {
@@ -1113,7 +1106,7 @@ export const CNBConfig = {
     // staff's highest line or below its lowest.
     const timeSig = isPlainObject(config.timeSignature) ? config.timeSignature : {};
     let timeSigOk = true;
-    if (present(timeSig.anchor) && !["bottom", "middle", "top"].includes(timeSig.anchor)) {
+    if (timeSig.anchor !== undefined && !["bottom", "middle", "top"].includes(timeSig.anchor)) {
       errors.push(`timeSignature.anchor must be "bottom", "middle" or "top" (got ${JSON.stringify(timeSig.anchor)})`);
       timeSigOk = false;
     }
@@ -1134,23 +1127,12 @@ export const CNBConfig = {
       }
     }
 
-    const staffSec = isPlainObject(config.staff) ? config.staff : {};
     if (!Array.isArray(staffPattern)) {
       errors.push("staff.semitonePattern must be an array of numbers");
     } else {
       staffPattern.forEach((v, i) => {
         if (!CNBScheme.isNumber(v)) numberError(`staff.semitonePattern[${i}]`, v);
       });
-    }
-    for (const key of ["midpoint", "semitonesPerStaffSpace"]) {
-      if (present(staffSec[key]) && !CNBScheme.isNumber(staffSec[key])) numberError(`staff.${key}`, staffSec[key]);
-    }
-
-    const durationDefs = ((config.durations || {}).definitions) || [];
-    for (const def of Array.isArray(durationDefs) ? durationDefs : []) {
-      if (def && present(def.lilypondDuration) && !CNBScheme.isNumber(def.lilypondDuration)) {
-        numberError(`Duration "${def.name}" lilypondDuration`, def.lilypondDuration);
-      }
     }
 
     const shapeBySymbol = new Map();
@@ -1168,27 +1150,6 @@ export const CNBConfig = {
         if (shape[key] && !CNBScheme.parsePath(shape[key])) {
           errors.push(`Shape "${name}" ${key} is not valid LilyPond path data (moveto/lineto/curveto/closepath with numbers only)`);
         }
-      }
-      // The anchors the exporter converts: lilypondAnchors (missing
-      // coordinates count as 0), else the SVG-unit anchors scaled by the
-      // shape's natural and semitone heights. The other place's set
-      // (session 104) is held to the same.
-      const pointKeys = ["crotchetUp", "crotchetDown", "minimUp", "minimDown"];
-      let scaled = false;
-      for (const [lyField, svgField] of [["lilypondAnchors", "anchors"], ["lilypondOtherAnchors", "otherAnchors"]]) {
-        const fromLy = isPlainObject(shape[lyField]);
-        const field = fromLy ? lyField : svgField;
-        if (!isPlainObject(shape[field])) continue;
-        if (!fromLy) scaled = true;
-        for (const key of pointKeys) {
-          const pt = shape[field][key];
-          for (const c of ["x", "y"]) {
-            if (pt && !(fromLy && !present(pt[c])) && !CNBScheme.isNumber(pt[c])) numberError(`Shape "${name}" ${field}.${key}.${c}`, pt[c]);
-          }
-        }
-      }
-      for (const key of scaled ? ["naturalHeight", "semitoneHeight"] : []) {
-        if (present(shape[key]) && !CNBScheme.isNumber(shape[key])) numberError(`Shape "${name}" ${key}`, shape[key]);
       }
     }
 
@@ -1224,8 +1185,6 @@ export const CNBConfig = {
     //     and, with keys on, each defined key (the export's key branches).
     const used = usedShapeNames(config);
     for (const [name, shape] of Object.entries(shapes)) {
-      // Read first: a shape entry that is not an object still throws here,
-      // which config-io reports as a schema error.
       const missing = shape.lilypondPath === null || shape.lilypondPath === undefined;
       if (missing && used.has(name)) {
         warnings.push(`Shape "${name}" has no lilypondPath (will use fallback SVG conversion at export)`);

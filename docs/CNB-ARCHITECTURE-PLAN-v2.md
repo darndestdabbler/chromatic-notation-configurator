@@ -150,6 +150,38 @@ The config is a single JSON object that defines a notation system. It does NOT c
 }
 ```
 
+**The published schemas (session 116).** `cnb/schemas/1.0/` says all of this
+section in JSON Schema 2020-12, for editors, tools and AIs:
+`config.schema.json`, which refers to its parts, `noteheads` (`shapes`,
+`noteheadRules`, `durations`), `staff` (`staff`, `ledgers`, `pitchAxis`),
+`clef` (`clef`, `timeSignature`), `key-signature` (`keys`) and `engine`. A
+part describes a file holding those sections alone. Each `$id` is its address
+on the site, `https://configurator.darndestdabbler.org/schemas/1.0/…`, where
+`cnb/site/assemble-site.mjs` puts it, beside the page `/schemas/`. Every
+property has a description with its unit and its default, and a property no
+schema names is refused. A config may carry `$schema`, which the page and the
+exporter ignore and a save keeps.
+
+- **One answer.** `cnb/tests/cnb-schema-tests.js` holds the schemas and
+  `CNBConfig.validate` to the same verdict: on every config in the
+  repository, as saved, without its defaults and as loaded; on a config with
+  every setting, each one left out, misspelled and given eleven values, most
+  of the wrong kind; and on a bad sample for each rule. What only the code
+  can say, a rule that spans more than one setting, is listed in the part's
+  description and in the test. The page loads no schema.
+- **`cnb/src/cnb-config-keys.js`** is the page's table of the known settings
+  and the kind of each value, which `validate` reads; the test holds its
+  names to the schemas'. A new setting goes in `createDefault`, the table and
+  the schema.
+- **A value of the wrong kind is an error wherever it is**, in a section that
+  is switched off too, and `null` is taken only where it means something. An
+  object or array that is wrong stops the other checks, and a file with one
+  does not load.
+- **An unknown setting is a warning**, at any depth, with its path and the
+  nearest known name; the file opens. `mergeLoaded` drops the settings
+  earlier versions saved and none reads now (`RETIRED_KEYS`), so an older
+  config draws none.
+
 ### 4.2 Shapes
 
 Shapes are named notehead geometries imported from SVG files. Each shape stores BOTH SVG data (for preview rendering) and LilyPond data (for export).
@@ -1278,9 +1310,9 @@ pitchAxis: {
   `xOffsetStaffSpaces`; globally non-decreasing map — non-monotonic maps
   are REJECTED in `pitch-class-map-v1`) and warnings PA-W1/W3/W4
   (positions outside `[0, octaveStride)`; indistinguishable
-  shared-position pairs; `xOffsetStaffSpaces` on a linear config). All
-  checks except PA-W4 are gated on `pitchAxis.enabled` — configs
-  predating the feature validate exactly as before.
+  shared-position pairs; `xOffsetStaffSpaces` on a linear config). An axis that is
+  off needs none of its fields, and since session 116 those it gives are held
+  to their kinds; the map as a whole is checked when it is on.
 - **Disambiguation field:** notehead rules' `apply` blocks gain optional
   `xOffsetStaffSpaces` (staff-space units; negative = left; missing/0 =
   centered), resolved through the normal cumulative-rule pipeline
@@ -2473,6 +2505,7 @@ Existing 240 unit tests for `configurator-core.js` remain untouched until new mo
 cnb/
 ├── src/
 │   ├── cnb-config.js           Module A
+│   ├── cnb-config-keys.js      the known settings and their kinds (session 116)
 │   ├── cnb-music.js            Module B
 │   ├── cnb-color.js            colour math and names (session 37)
 │   ├── cnb-grid.js             Module 1
@@ -2495,6 +2528,7 @@ cnb/
 ├── tests/
 │   ├── run-tests.js
 │   ├── cnb-config-tests.js
+│   ├── cnb-schema-tests.js     the schemas and the validator, one answer (session 116)
 │   ├── cnb-music-tests.js
 │   ├── cnb-color-tests.js      (session 37)
 │   ├── cnb-grid-tests.js
@@ -2540,6 +2574,9 @@ cnb/
 │   ├── steps.js                 (session 63; the step registry: the twelve steps, their order, availability, Next and Back)
 │   ├── kept-work.js             (session 71; the notation in progress, kept in the browser)
 │   └── app.js
+│
+├── schemas/                     The config's JSON Schemas (session 116): index.html, their page at
+│                                /schemas/, and 1.0/, the whole config's and its five parts'
 │
 ├── assets/
 │   ├── shapes/conventional/     The conventional noteheads' SVGs (session 75)

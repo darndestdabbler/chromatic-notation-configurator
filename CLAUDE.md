@@ -37,6 +37,7 @@ Visual test pages: `cnb/test-pages/test-{module}.html`
 
 ### Foundation
 - `cnb-config.js` — Config schema, validation, defaults, notehead rule resolution
+- `cnb-config-keys.js` — The known settings and the kind of each value; the JSON Schemas in `cnb/schemas/` say the same, and `cnb-schema-tests.js` holds the two together, so a new setting goes in both
 - `cnb-music.js` — Pitch class math, note names, octave arithmetic
 - `cnb-color.js` — Colour math and colour names (nearest name, Scheme symbol from a hex)
 - `cnb-pitch-axis.js` — Module 24: sole owner of the pitch → staff-position map (`pitchAxis`); identity when absent or disabled

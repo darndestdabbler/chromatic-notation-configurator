@@ -39,12 +39,7 @@
       11
     ],
     "midpoint": 12,
-    "semitonesPerStaffSpace": 3,
-    "lineOverrides": {
-      "5": {
-        "thicknessPct": 40
-      }
-    }
+    "semitonesPerStaffSpace": 3
   },
   "ledgers": {
     "templates": []

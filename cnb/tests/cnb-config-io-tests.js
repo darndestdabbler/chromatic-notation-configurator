@@ -14,6 +14,8 @@
 
 import { CNBConfigIO } from "../ui/config-io.js";
 import { CNBConfig } from "../src/cnb-config.js";
+import { CNBLilypond } from "../src/cnb-lilypond.js";
+import { readFileSync } from "fs";
 
 function assert(condition, message) {
   if (!condition) throw new Error(message || "Assertion failed");
@@ -116,7 +118,6 @@ function customConfig() {
     match: { pitchClasses: [0], durations: "all", keys: "all" },
     apply: { color: "#1b9e77" },
   });
-  cfg.durations.repeatCounts = { minim: 2 };
   return cfg;
 }
 
@@ -294,11 +295,10 @@ export const tests = [
       const parsed = {
         version: "1.0",
         shapes: { "kite-up": { displayName: "Kite Up" } },
-        durations: { repeatCounts: { minim: 2 } },
+        durations: { repeatOverlap: 0.25 },
       };
       const { config } = IO.mergeLoaded(parsed);
       assertEqual(Object.keys(config.shapes), ["kite-up"], "default shape not resurrected");
-      assertEqual(config.durations.repeatCounts, { minim: 2 }, "default repeat counts not resurrected");
       // Fixed-schema neighbors still merged from defaults:
       assertEqual(config.durations.representationMode, "shape", "sibling field from defaults");
     },
@@ -435,7 +435,6 @@ export const tests = [
       const loaded = IO.loadFromText(built.json);
       assertEqual(loaded.config, built.config, "deep-equal after round trip");
       assertEqual(Object.keys(loaded.config.shapes), ["kite-up"], "only the saved shape");
-      assertEqual(loaded.config.durations.repeatCounts, { minim: 2 }, "only the saved counts");
     },
   },
   {
@@ -471,7 +470,6 @@ export const tests = [
           looks: { ...cfg.keys.keySignature.looks, all: { heightSemis: 1.2 }, sharp: { color: "#ff0000" } },
           placement: { rule: "scale-from-tonic", tonicOctave: 2, position: "bottom-set" },
           separator: { enabled: false, color: "#123abc", thicknessPct: 40, extentSemis: 6, shareThickness: false },
-          gutter: { paddingH: 20 },
         },
       };
       const built = IO.buildSaveFile(cfg, { now: NOW_1 });
@@ -500,9 +498,9 @@ export const tests = [
       // Partial keySignature: omitted fields gain defaults (fixed-shape merge).
       const partial = IO.mergeLoaded({
         version: "1.0",
-        keys: { keySignature: { enabled: true, style: "notehead-chords", gutter: { paddingH: 8 } } },
+        keys: { keySignature: { enabled: true, style: "notehead-chords", columnGap: 2 } },
       });
-      assertEqual(partial.config.keys.keySignature.gutter.paddingH, 8, "provided field kept");
+      assertEqual(partial.config.keys.keySignature.columnGap, 2, "provided field kept");
       assertEqual(partial.config.keys.keySignature.separator,
         CNBConfig.createDefault().keys.keySignature.separator,
         "omitted separator merged from defaults");
@@ -764,6 +762,43 @@ export const tests = [
     },
   },
   {
+    name: "mergeLoaded: a config from an older version loads without the settings it retired, and none draws a warning (session 116)",
+    fn: () => {
+      const saved = {
+        version: CNBConfig.VERSION,
+        staff: { lineDefaults: { thicknessPct: 20 }, lineOverrides: { 4: { style: "dashed" } } },
+        ledgers: { lineDefaults: { color: "black" }, lineOverrides: {} },
+        display: { stemThicknessPct: 26, stemExtension: 2.5 },
+        durations: { repeatCounts: { minim: 2 } },
+        keys: { keySignature: { style: "accidentals", gutter: { paddingH: 8 }, dot: { radiusPct: 60 }, tonicOctave: null } },
+        engine: { stemThickness: null, useAccessibleColors: false, multinotePadding: -0.5, stemsBehindHeads: true },
+        palette: { colors: [{ pc: 0, hex: "#1b9e77", name: "Shamrock" }], useCBSafe: false },
+      };
+      const { config, validation } = IO.mergeLoaded(JSON.parse(JSON.stringify(saved)));
+      assertEqual(validation.warnings.filter(w => w.includes("not a setting")), [], "no unknown key");
+      assert(validation.valid, validation.errors.join("; "));
+      assertEqual(config.staff, CNBConfig.createDefault().staff, "nothing of the line settings left");
+      const sized = JSON.parse(readFileSync(new URL("../fixtures/sized-config.json", import.meta.url), "utf8"));
+      assertEqual(IO.mergeLoaded(sized).validation.warnings.filter(w => w.includes("not a setting")), [],
+        "the sized fixture, saved before session 34");
+    },
+  },
+  {
+    name: "load, save: an unknown key is a warning that stops nothing, and $schema is kept, unwarned and not exported (session 116)",
+    fn: () => {
+      const $schema = "https://configurator.darndestdabbler.org/schemas/1.0/config.schema.json";
+      const text = JSON.stringify({ $schema, version: "1.0", staff: { semitonePatern: [3, 6, 9] } });
+      const { config, validation } = IO.loadFromText(text);
+      assert(validation.valid, "it loads, valid");
+      assertEqual(validation.warnings.filter(w => w.includes("not a setting")),
+        ['staff.semitonePatern is not a setting this version knows, and is not read: the nearest known name is "semitonePattern"'], "one warning");
+      const saved = JSON.parse(IO.buildSaveFile(config, { now: NOW_1 }).json);
+      assertEqual(saved.$schema, $schema, "a save keeps $schema");
+      const { $schema: _, ...without } = config;
+      assertEqual(CNBLilypond.generate(config), CNBLilypond.generate(without), "the exporter ignores it");
+    },
+  },
+  {
     name: "mergeLoaded: engine.falseHollowColor loads as white when absent, keeps a colour, and refuses a wrong kind (session 105)",
     fn: () => {
       const color = (engine) => IO.mergeLoaded({ engine }).config.engine.falseHollowColor;
@@ -801,12 +836,10 @@ export const tests = [
     fn: () => {
       const cfg = customConfig();
       cfg.keys.keySignature.placement.tonicOctave = 1;   // default null: number allowed
-      cfg.engine.stemThickness = 0.15;      // retired in session 34: kept, never read
       cfg.clef.active = "none-yet";         // default null: string allowed
       cfg.extraNote = ["kept"];             // not in the schema
       const { config } = IO.mergeLoaded(JSON.parse(JSON.stringify(cfg)));
       assert(config.keys.keySignature.placement.tonicOctave === 1 && config.clef.active === "none-yet", "null-default fields");
-      assert(config.engine.stemThickness === 0.15, "a retired field still loads");
       assert("kite-up" in config.shapes, "map keys not checked against defaults");
       assertEqual(config.extraNote, ["kept"], "extra key untouched");
     },

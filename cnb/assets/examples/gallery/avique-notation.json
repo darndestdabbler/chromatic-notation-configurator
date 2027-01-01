@@ -41,8 +41,7 @@
       11
     ],
     "midpoint": 12,
-    "semitonesPerStaffSpace": 1,
-    "lineOverrides": {}
+    "semitonesPerStaffSpace": 1
   },
   "ledgers": {
     "templates": [

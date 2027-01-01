@@ -229,44 +229,13 @@ export const tests = [
     },
   },
   {
-    name: "validateForExport: a shape without path data that no rule uses does NOT block",
+    name: "validateForExport: a shape without path data blocks, whether or not a rule uses it (session 116)",
     fn: () => {
       const cfg = CNBConfig.createDefault();
       cfg.shapes["unused-blob"] = { displayName: "Unused", svgPath: null, lilypondPath: null };
       const v = EX.validateForExport(cfg);
-      assert(v.valid === true, "unused shape ignored (same as generate())");
-    },
-  },
-  {
-    name: "key-scoped rules: validateForExport and generate() agree (both resolve with key=null)",
-    fn: () => {
-      // A key-scoped rule referencing a PATHLESS shape: with key=null the
-      // rule matches in neither Module 18's usedShapeNames() nor Module 11's
-      // usedShapes() (cnb-lilypond.js resolveAll passes key=null), so the
-      // shape is outside both used-shape sets — validateForExport stays
-      // valid AND generate() does not throw. This pins that no config can
-      // pass validateForExport and then hit generate()'s path-data throw.
-      const cfg = CNBConfig.createDefault();
-      cfg.shapes["ghost"] = { displayName: "Ghost", svgPath: null, lilypondPath: null };
-      cfg.noteheadRules.push({
-        name: "G-major only",
-        priority: 2,
-        match: { pitchClasses: "all", durations: "all", keys: ["G"] },
-        apply: { shape: "ghost" },
-      });
-      const v = EX.validateForExport(cfg);
-      assert(v.valid === true, "key-scoped pathless shape does not block (unused at key=null)");
-      let generated = null;
-      try { generated = CNBLilypond.generate(cfg); } catch (err) {
-        throw new Error("generate() threw where validateForExport passed: " + err.message);
-      }
-      assert(typeof generated === "string" && generated.length > 0, "generate() succeeded");
-      // Flip the same rule to all keys: now BOTH sides flag the same defect.
-      cfg.noteheadRules[cfg.noteheadRules.length - 1].match.keys = "all";
-      const v2 = EX.validateForExport(cfg);
-      assert(v2.valid === false && v2.errors.some(e => e.includes('"ghost"') && e.includes("no path data")),
-        "all-keys pathless shape blocks in validateForExport");
-      assertThrows(() => CNBLilypond.generate(cfg), "no path data", "and generate() throws on the same config");
+      assert(v.errors.some(e => e.startsWith("shapes.unused-blob.svgPath must be")), v.errors.join("; "));
+      assertThrows(() => CNBLilypond.generate(cfg), "shapes.unused-blob.svgPath", "as generate() does");
     },
   },
   {

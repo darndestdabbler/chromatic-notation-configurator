@@ -18,8 +18,8 @@ schema_version: 1
 # The browser UAT is the second suite (session 5). `npm run uat` runs every
 # cnb/uat/uat-*.mjs Playwright driver in turn and stops at the first failure;
 # 13 drivers in a minute or two on 2026-11-05. Its prerequisites are per
-# machine and not installed by the suite: `npm install` (playwright-core, the
-# only devDependency), `npx playwright install chromium firefox`, and an
+# machine and not installed by the suite: `npm install` (playwright-core; the
+# unit suite needs its ajv too), `npx playwright install chromium firefox`, and an
 # installed Microsoft Edge (uat-hostile-input.mjs, session 6, runs in all
 # three browsers). Without them a driver exits 2 naming what is missing.
 # Results: docs/uat-status.md.
@@ -33,7 +33,7 @@ testing:
       expensive: true
       whole_at_close: true
       runs_whole: true
-      covers: [cnb/src/, cnb/ui/, cnb/assets/, cnb/fixtures/, cnb/tests/, cnb/index.html]
+      covers: [cnb/src/, cnb/ui/, cnb/assets/, cnb/fixtures/, cnb/schemas/, cnb/site/, cnb/tests/, cnb/index.html]
       test_roots: [cnb/tests]
       test_glob: "*-tests.js"
       test_name: "{name}-tests.js"

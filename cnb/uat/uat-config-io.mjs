@@ -278,6 +278,24 @@ check("MALFORMED LOAD: shared config and editor untouched (still the loaded stat
   (await modeSelected("repeat")) && (await falseHollowChecked()));
 await page.screenshot({ path: path.join(SHOT_DIR, "uat-006-s1-malformed.png"), fullPage: true });
 
+// ── A misspelled setting: a warning, and the file opens (session 116) ───────
+const misspelled = { name: "misspelled.cnb.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({
+  version: "1.0", staff: { semitonePatern: [3, 6, 9] }, meta: { configName: "Misspelled" } })) };
+const WARNING = 'staff.semitonePatern is not a setting this version knows, and is not read: the nearest known name is "semitonePattern"';
+await page.setInputFiles(".cnb-cio-file", misspelled);
+await page.waitForFunction(() => document.querySelector(".cnb-cio-status").textContent.includes("misspelled"));
+check("MISSPELLED LOAD: the config opens, and the warning names the setting and the nearest one",
+  (await statePanel()).meta.configName === "Misspelled" &&
+  await page.evaluate(w => [...document.querySelectorAll(".cnb-cio-vwarning")].some(el => el.textContent === w), WARNING));
+await page.goto(`http://localhost:${PORT}/cnb/index.html`);
+await page.waitForSelector(".cnb-pvd-preview .pc-col");
+await page.setInputFiles("#open-file", misspelled);
+await page.waitForFunction(() => JSON.parse(document.getElementById("state-json").textContent).meta.configName === "Misspelled");
+await page.click("#checks-indicator");
+check("MISSPELLED OPEN: the Configurator opens it, drawn, with the warning in its list of checks",
+  (await page.$$(".cnb-pvd-preview .pc-col")).length > 0 &&
+  (await page.textContent("#checks-list")).includes(WARNING), await page.textContent("#checks-list"));
+
 // ── No errors ────────────────────────────────────────────────────────────────
 check("NO console or page errors across the whole flow", consoleErrors.length === 0, consoleErrors.join(" | "));
 

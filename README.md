@@ -133,8 +133,9 @@ Two suites, the same two that [`dabbler.yaml`](dabbler.yaml) declares as the
 run of record.
 
 **Unit suite (`cnb-unit`)** — every `cnb/tests/*-tests.js` file plus the
-gallery gate (`cnb/tests/check-gallery-examples.js`), about 1,500 tests. It
-needs only Node.js 18+, takes no arguments, and runs whole in seconds. With
+gallery gate (`cnb/tests/check-gallery-examples.js`), about 1,700 tests. It
+needs Node.js 18+ and `npm install` once (the schemas' tests use `ajv`),
+takes no arguments, and runs whole in seconds. With
 `lilypond` on `PATH` and the engine cloned beside this repository (or where
 `CNB_ENGINE_DIR` points), it also runs the engine round trips, which engrave
 the fixtures and hold the engraving to the preview, and takes a few minutes;
@@ -146,12 +147,12 @@ node cnb/tests/run-tests.js     # or: npm test
 
 **Browser UAT (`cnb-uat`)** — the Playwright drivers under `cnb/uat/` drive
 the real app. The root `package.json` declares only dev tooling
-(`playwright-core`); the app itself stays dependency-free. The prerequisites
+(`playwright-core`, and `ajv` for the unit suite); the app itself stays dependency-free. The prerequisites
 are per machine and the suite does not install them. The drivers need Node.js 20+.
 Once per clone:
 
 ```bash
-npm install                                     # installs the locked playwright-core into node_modules/
+npm install                                     # installs the locked playwright-core and ajv into node_modules/
 npx playwright-core install chromium firefox    # its own installer: the Chromium and Firefox builds it was made for
 ```
 
@@ -898,13 +899,37 @@ The Configurator's native format is a JSON configuration that defines a complete
 
 The same JSON config drives both the live preview and the LilyPond export.
 
+**The schemas** say what a config may hold: every setting in a designer's
+words, with its unit and its default, as
+[JSON Schema](https://json-schema.org/) 2020-12. They are published at
+[configurator.darndestdabbler.org/schemas/](https://configurator.darndestdabbler.org/schemas/),
+with examples from the gallery, and kept in [`cnb/schemas/`](cnb/schemas/):
+the whole config, and its parts (noteheads, staff, clef, key signature and
+engraving settings). A config can be as short as what it changes. To have an
+editor check one as you type it, name the schema at its top; the Configurator
+keeps the line when it saves:
+
+```json
+{
+  "$schema": "https://configurator.darndestdabbler.org/schemas/1.0/config.schema.json",
+  "version": "1.0"
+}
+```
+
+A schema refuses a setting it does not know. The Configurator opens the file
+anyway, and its checks name the setting and the nearest one it knows, since
+a misspelled setting is otherwise silently its default. A few rules span more
+than one setting, such as a rule's shape being one the config has; only the
+Configurator checks those, and each schema's description lists its own.
+
 ## Project Structure
 
 ```
 ├── cnb/
 │   ├── index.html                   Application entry point
 │   ├── src/                         Module source files
-│   │   ├── cnb-config.js            Config schema + validation
+│   │   ├── cnb-config.js            Config defaults + validation
+│   │   ├── cnb-config-keys.js       The config's known settings and their kinds
 │   │   ├── cnb-music.js             Music theory utilities
 │   │   ├── cnb-pitch-axis.js        Pitch axis (pitch → staff position)
 │   │   ├── cnb-color.js             Colour math and names
@@ -924,6 +949,7 @@ The same JSON config drives both the live preview and the LilyPond export.
 │   │   ├── cnb-lilypond.js          LilyPond exporter
 │   │   └── cnb-scheme.js            Scheme emitters for the exporter
 │   ├── ui/                          UI components (steps, panels, editors, importer, config IO, preview)
+│   ├── schemas/                     The config's JSON Schemas and their page
 │   ├── assets/
 │   │   ├── examples/gallery/        Gallery example configs (*.json)
 │   │   ├── shapes/                  Built-in noteheads' SVGs (conventional/, ovals/)
@@ -939,7 +965,7 @@ The same JSON config drives both the live preview and the LilyPond export.
 ├── .github/workflows/pages.yml      Deploys the site on each release tag
 ├── CHANGELOG.md                     What changed in each release
 ├── dabbler.yaml                     Test suites of record
-├── package.json                     Dev tooling only (playwright-core for the UAT)
+├── package.json                     Dev tooling only (playwright-core for the UAT, ajv for the unit suite)
 ├── version.json                     Product version
 └── docs/
     ├── CNB-ARCHITECTURE-PLAN-v2.md
