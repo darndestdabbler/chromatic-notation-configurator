@@ -63,8 +63,9 @@ What the schemas say setting by setting is easier to follow with this in mind:
 - **Rules add up.** They are read from the lowest `priority` to the highest,
   and each changes only what its `apply` sets. Write a first rule for every
   note, then the exceptions. Write all three of `match`: `pitchClasses`,
-  `durations` and `keys`, each `"all"` or a list. A rule that leaves one out
-  matches nothing.
+  `durations` and `keys`, each `"all"` or a list. `durations` or `keys` left
+  out means `"all"`, but a rule that leaves out `pitchClasses` matches
+  nothing; `validate` warns of it in a whole config, but not in a part.
 - **Longer notes need telling apart.** Either a rule makes the minims,
   semibreves and breves hollow, or `durations.representationMode` is
   `"repeat"` and the notehead is repeated. Where hollow already tells pitches

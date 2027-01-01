@@ -926,6 +926,32 @@ export const tests = [
     },
   },
 
+  {
+    name: "a rule's left-out durations and keys are written as \"all\", opened and imported (session 124)",
+    fn: () => {
+      const d = CNBConfig.createDefault();
+      const rules = [
+        { name: "Both", priority: 0, match: { pitchClasses: "all" }, apply: { shape: "crotchet-minim" } },
+        { name: "Keys", priority: 1, match: { pitchClasses: "all", durations: ["minim"] }, apply: { hollow: true } },
+        { name: "Durations", priority: 2, match: { pitchClasses: [0], keys: ["G"] }, apply: { color: "#cc0000" } },
+        { name: "None", priority: 3, match: { durations: [], keys: [] }, apply: { color: "#00cc00" } },
+      ];
+      const want = [["all", "all", "all"], ["all", ["minim"], "all"], [[0], "all", ["G"]], [undefined, [], []]];
+      const matches = (config) => config.noteheadRules.map(({ match: m }) => [m.pitchClasses, m.durations, m.keys]);
+      assertEqual(matches(IO.loadFromText(JSON.stringify({ noteheadRules: rules })).config), want, "opened");
+      const read = readPart({ noteheadRules: rules }, "noteheads", d);
+      assertEqual(read.problems, [], "no problems");
+      assertEqual(matches(read.config), want, "imported");
+      const short = d.noteheadRules.map(r => ({ ...r, match: { pitchClasses: r.match.pitchClasses } }));
+      assertEqual(readPart({ noteheadRules: short }, "noteheads", d).changes, [], "the notation's own rules, written short, change nothing");
+      const wrong = [{ name: "Wrong", priority: 0, match: { pitchClasses: "all", durations: null }, apply: {} }];
+      assert(readPart({ noteheadRules: wrong }, "noteheads", d).problems.length > 0, "null is refused, not left out");
+      const opened = IO.loadFromText(JSON.stringify({ noteheadRules: wrong }));
+      assertEqual(opened.config.noteheadRules[0].match.durations, null, "null is kept when opened");
+      assertEqual(opened.validation.valid, false, "and is an error");
+    },
+  },
+
   // ── One part alone (session 118) ──
   {
     name: "partAlone / openRefusal: a file of one part's sections is that part's, and Open names its step",

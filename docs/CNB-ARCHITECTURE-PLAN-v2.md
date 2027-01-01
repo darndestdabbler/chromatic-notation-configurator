@@ -521,6 +521,13 @@ For a given (pitchClass, duration, key), walk rules in priority order. Start wit
 ```
 For each matching rule, merge its `apply` block over the current state (only specified fields overwrite). The final state is the resolved notehead config.
 
+**What a rule leaves out of `match` (session 124).** `durations` or `keys`
+left out is `"all"`. `resolveNotehead` reads it so, and opening a config
+(`CNBConfigIO.mergeLoaded`) or importing a part (`readPart`) writes it into
+the rule, so the look table, the rule editor and a save see the same rule.
+`pitchClasses` left out matches no note, and validation warns, naming the
+rule. An empty list matches nothing.
+
 **Notehead size (added session 22).** `apply.heightSemis` and
 `apply.widthSemis` are optional absolute sizes in semitones. They resolve
 through the same cumulative merge as `hollow`, each on its own. A size that

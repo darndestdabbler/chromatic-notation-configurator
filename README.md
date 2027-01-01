@@ -723,7 +723,8 @@ Configurator checks those, and each schema's description lists its own.
 
 ## Current Status
 
-Version 1.7.0 is the latest release, and the site runs it. It brings
+Version 1.7.1 is the latest release, and the site runs it. It corrects one
+fault in 1.7.0, which brought
 [a schema for every setting](https://configurator.darndestdabbler.org/schemas/),
 [a command](#from-a-terminal) that checks, exports and draws a config,
 *Import this part…* for one part of a notation at a time, and

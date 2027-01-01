@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.7.1 (2027-01-01)
+
+A notehead rule that did not name its durations or its keys did nothing, and
+nothing said so. It now applies to all of them.
+
+- **A rule that leaves out `durations` or `keys`** is for every duration, or
+  every key, as the Advanced rule editor already showed it. Opening or
+  importing such a file writes `"all"` into the rule. An empty list still
+  matches nothing.
+- **A rule that leaves out `pitchClasses`** still matches nothing, and the
+  checks now warn, naming the rule. The warning does not block the export.
+
+### Before you upgrade
+
+- **A config written by hand, or by an AI, may look different**, on the page
+  and in its export, if one of its rules left out `durations` or `keys`: that
+  rule now applies. A config the Configurator saved always has both, and
+  draws and exports as before.
+- **An export needs engine 1.14.0 or later**, as in 1.7.0.
+
 ## 1.7.0 (2027-01-01)
 
 An AI, an editor or another program can now write a config and know that it

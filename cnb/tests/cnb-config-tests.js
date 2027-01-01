@@ -413,6 +413,35 @@ export const tests = [
     eq(crotchet.hollow, true,  "crotchet should be hollow");
     eq(minim.hollow,    false, "minim should not be hollow (rule doesn't match)");
   }},
+  { name: "resolveNotehead: durations and keys left out are all of them; an empty list is none (session 124)", fn: () => {
+    const hollowIn = (match, duration, key) => {
+      const cfg = CNBConfig.createDefault();
+      cfg.noteheadRules.push({ name: "Hollow", priority: 5, match: { pitchClasses: [0], ...match }, apply: { hollow: true } });
+      return CNBConfig.resolveNotehead(cfg, 0, duration, key).hollow;
+    };
+    for (const match of [{ keys: "all" }, { durations: "all" }, {}]) {
+      for (const duration of ["crotchet", "breve"]) {
+        for (const key of [null, "G"]) eq(hollowIn(match, duration, key), true, `${JSON.stringify(match)} ${duration} ${key}`);
+      }
+    }
+    eq(hollowIn({ durations: ["minim"] }, "crotchet", null), false, "the durations written still count");
+    eq(hollowIn({ keys: ["G"] }, "crotchet", null), false, "the keys written still count");
+    eq(hollowIn({ durations: [] }, "crotchet", null), false, "no durations");
+    eq(hollowIn({ keys: [] }, "crotchet", "G"), false, "no keys");
+  }},
+  { name: "validate: a rule that leaves out its pitch classes matches nothing, and is warned of by name (session 124)", fn: () => {
+    const cfg = CNBConfig.createDefault();
+    const before = CNBConfig.validate(cfg).warnings;
+    cfg.noteheadRules.push({ name: "Whose?", priority: 5, match: { durations: "all", keys: "all" }, apply: { color: "#cc0000" } });
+    eq(CNBConfig.resolveNotehead(cfg, 0, "crotchet", null).color, null, "no note takes it");
+    const { valid, warnings } = CNBConfig.validate(cfg);
+    eq(valid, true, "the export is not blocked");
+    const added = warnings.filter(w => !before.includes(w));
+    eq(added.length, 1, "one warning");
+    assert(added[0].includes('Rule "Whose?"') && added[0].includes("match.pitchClasses"), added[0]);
+    cfg.noteheadRules[2].match = { pitchClasses: [] };
+    eq(CNBConfig.validate(cfg).warnings.length, before.length, "an empty list says what it means");
+  }},
   { name: "resolveNotehead: 'all' match.pitchClasses matches every PC", fn: () => {
     const cfg = CNBConfig.createDefault();
     // The default rule has pitchClasses: "all" — verify it hits all 12

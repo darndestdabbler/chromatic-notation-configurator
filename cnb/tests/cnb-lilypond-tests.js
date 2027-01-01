@@ -916,6 +916,16 @@ export const tests = [
       contains(CNBLilypond.sectionB(cfg), "#(set! cnb:default-magnify 8/5)");
     }},
 
+  { name: "rules that leave out durations and keys export as the same rules with \"all\" written (session 124)", fn: () => {
+      const written = CNBConfig.createDefault();
+      written.keys.enabled = true;
+      written.keys.definitions = [{ name: "G", pitchClasses: [0, 2, 4, 6, 7, 9, 11] }];
+      written.noteheadRules.push({ name: "Red in G", priority: 2, match: { pitchClasses: [7], durations: "all", keys: ["G"] }, apply: { color: "#cc0000" } });
+      const short = CNBConfig.clone(written);
+      for (const { match } of short.noteheadRules) for (const k of ["durations", "keys"]) if (match[k] === "all") delete match[k];
+      eq(CNBLilypond.generate(short), CNBLilypond.generate(written), "the same file");
+    }},
+
   { name: "baselines: the default config still exports byte-identically to default-export-baseline.ly", fn: () => {
       const normalize = (text) => text.replace(/\r\n/g, "\n").replace(/^%% Date: .*$/m, "%% Date: <NORMALIZED>");
       const baseline = readFileSync(path.join(CNB_DIR, "fixtures", "default-export-baseline.ly"), "utf8");

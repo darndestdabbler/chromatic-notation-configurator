@@ -170,7 +170,7 @@ const parts = [
     says: ["E, G♯", "D♯, F♯, A", "No gap ledgers; staff extensions beyond the staff", "Not in the file, so unchanged: the pitch axis."],
     editor: () => page.$eval('[data-panel="ledger-lines"] .cnb-sre-extensions', e => e.querySelectorAll(".cnb-sre-picture").length > 0) },
   { step: "noteheads", title: "Import the noteheads", sections: "noteheadRules",
-    file: { noteheadRules: [{ name: "Everyone", priority: 0, match: { pitchClasses: "all", durations: "all", keys: "all" }, apply: { shape: "crotchet-minim", color: "#cc0000" } }] },
+    file: { noteheadRules: [{ name: "Everyone", priority: 0, match: { pitchClasses: "all" }, apply: { shape: "crotchet-minim", color: "#cc0000" } }] },
     says: ["2: Default; Sharps are hollow", "1: Everyone", "unchanged: duration settings."],
     editor: () => page.$eval(".canvas-card .cnb-pvd-preview", e => /#cc0000|rgb\(204, 0, 0\)/i.test(e.innerHTML)) },
   { step: "ks-symbol-type", title: "Import the key signature", sections: "keys", file: signature,

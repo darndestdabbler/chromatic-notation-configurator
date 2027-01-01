@@ -350,11 +350,13 @@ function usedShapeNames(config) {
   return used;
 }
 
+/** Whether a rule is for a note. Durations or keys left out are all of them;
+ *  pitch classes left out are none, which validate warns of (session 124). */
 function ruleMatches(rule, pc, duration, key) {
-  const m = rule.match;
-  const pcMatch  = m.pitchClasses === "all" || (Array.isArray(m.pitchClasses) && m.pitchClasses.includes(pc));
-  const durMatch = m.durations    === "all" || (Array.isArray(m.durations)    && m.durations.includes(duration));
-  const keyMatch = m.keys         === "all" || (Array.isArray(m.keys)         && m.keys.includes(key));
+  const { pitchClasses, durations = "all", keys = "all" } = rule.match;
+  const pcMatch  = pitchClasses === "all" || (Array.isArray(pitchClasses) && pitchClasses.includes(pc));
+  const durMatch = durations    === "all" || (Array.isArray(durations)    && durations.includes(duration));
+  const keyMatch = keys         === "all" || (Array.isArray(keys)         && keys.includes(key));
   return pcMatch && durMatch && keyMatch;
 }
 
@@ -541,6 +543,13 @@ export const CNBConfig = {
         } else if (v < 0.25 || v > 4) {
           warnings.push(`Rule "${rule.name || "(unnamed)"}" apply.${field} is ${v} semitones, outside the usual 0.25–4`);
         }
+      }
+    }
+
+    // 3b. A rule that leaves out its pitch classes is for no note (session 124).
+    for (const rule of rules) {
+      if (rule && rule.match && rule.match.pitchClasses === undefined) {
+        warnings.push(`Rule "${rule.name || "(unnamed)"}" does not say which notes it is for (match.pitchClasses), so it does nothing`);
       }
     }
 

@@ -267,6 +267,17 @@ function quoteMagnify({ engine }) {
   if (isPlainObject(engine) && typeof engine.defaultMagnify === "number") engine.defaultMagnify = String(engine.defaultMagnify);
 }
 
+/** Every rule's left-out durations and keys written as "all", which they
+ *  mean, so that everything that reads the rules sees the same (session 124). */
+function writeLeftOutMatches({ noteheadRules }) {
+  for (const rule of Array.isArray(noteheadRules) ? noteheadRules : []) {
+    if (!rule || !isPlainObject(rule.match)) continue;
+    for (const field of ["durations", "keys"]) {
+      if (rule.match[field] === undefined) rule.match[field] = "all";
+    }
+  }
+}
+
 export const CNBConfigIO = {
 
   REPLACE_PATHS,
@@ -409,6 +420,7 @@ export const CNBConfigIO = {
       if (isPlainObject(obj)) for (const key of retired) delete obj[key];
     }
     quoteMagnify(config);
+    writeLeftOutMatches(config);
     // A wrong-kinded section (an older or foreign save) is rejected here,
     // naming the field, rather than crashing the editors after adoption.
     checkKinds(CNBConfig.createDefault(), config);
@@ -541,6 +553,7 @@ export const CNBConfigIO = {
     }
     for (const shape of added) next.shapes[shape] = given[shape];
     quoteMagnify(next);
+    writeLeftOutMatches(next);
     const were = problemsOf(config);
     problems.push(...problemsOf(next).filter(p => !were.includes(p)).map(explain));
     if (problems.length > 0) return { problems };

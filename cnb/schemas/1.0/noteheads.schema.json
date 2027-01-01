@@ -335,7 +335,7 @@
           "type": "object",
           "properties": {
             "pitchClasses": {
-              "description": "\"all\", or a list of pitch classes, C = 0, C♯ = 1 and so on to B = 11. Left out, the rule matches nothing.",
+              "description": "\"all\", or a list of pitch classes, C = 0, C♯ = 1 and so on to B = 11. Left out, the rule matches nothing, and the Configurator warns.",
               "anyOf": [
                 {
                   "enum": [
@@ -353,7 +353,7 @@
               ]
             },
             "durations": {
-              "description": "\"all\", or a list of note lengths by their names in durations.definitions, as [\"minim\"]. Left out, the rule matches nothing.",
+              "description": "\"all\", or a list of note lengths by their names in durations.definitions, as [\"minim\"]. Left out, \"all\". An empty list matches nothing.",
               "anyOf": [
                 {
                   "enum": [
@@ -369,7 +369,7 @@
               ]
             },
             "keys": {
-              "description": "\"all\", or a list of keys by their names in keys.definitions. Left out, the rule matches nothing.",
+              "description": "\"all\", or a list of keys by their names in keys.definitions. Left out, \"all\". An empty list matches nothing.",
               "anyOf": [
                 {
                   "enum": [
