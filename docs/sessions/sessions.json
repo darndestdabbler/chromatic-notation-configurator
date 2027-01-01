@@ -2468,9 +2468,9 @@
     {
       "number": 116,
       "title": "The schemas, published, and unknown keys said",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2027-01-01T04:54:08.833000-05:00",
-      "completedAt": null,
+      "completedAt": "2027-01-01T05:27:42.951000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
@@ -2487,6 +2487,13 @@
         "verifierModel": "mai-code-2",
         "verifierProvider": "microsoft",
         "transport": "copilot-cli"
+      },
+      "outcome": {
+        "finished": true,
+        "passed": true,
+        "approved": false,
+        "committed": "f4e0c8f9356b1d734e954cb5bd1e16417a097eb9",
+        "pushed": true
       }
     },
     {
@@ -2554,7 +2561,7 @@
     }
   ],
   "outsideCommits": {
-    "lookedAt": "ff73a80b17bfc193ff539add5485569c7800e343",
+    "lookedAt": "f4e0c8f9356b1d734e954cb5bd1e16417a097eb9",
     "commits": []
   }
 }
