@@ -1,0 +1,22 @@
+{
+  "$schema": "https://configurator.darndestdabbler.org/schemas/1.0/key-signature.schema.json",
+  "keys": {
+    "enabled": true,
+    "keySignature": {
+      "enabled": true,
+      "notes": "altered",
+      "stacking": "fifths",
+      "heights": "window",
+      "looks": {
+        "flat": {
+          "sign": "flat",
+          "color": "#1F6FB2"
+        },
+        "sharp": {
+          "sign": "sharp",
+          "color": "#C0392B"
+        }
+      }
+    }
+  }
+}
