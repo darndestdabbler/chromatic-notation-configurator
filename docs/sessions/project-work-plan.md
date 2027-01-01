@@ -138,7 +138,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 124 | A rule that leaves out its durations or keys | no | 2027-01-01 |
 | 125 | Release 1.7.1 (release: 1.7.1) | yes | 2027-01-01 |
 | 126 | Oval-4-48 on the 45° head | no | 2027-01-01 |
-| 127 | Release 1.7.2 (release: 1.7.2) | — | not declared |
+| 127 | Release 1.7.2 (release: 1.7.2) | yes | 2027-01-01 |
 
 ### Session 2 — Consumer rethread (P3)
 
@@ -1221,3 +1221,9 @@ Release 1.7.1: the framework packs and publishes what is on the trunk.
 **Releasable: no.**
 
 Put Oval-4-48 on Oval-4-369's head: its config takes the shapes oval-4-narrow-split and oval-4-narrow-backslash, 4.25 semitones tall and as wide, in place of the 6-semitone-wide ovals, with its staff, ledgers, colours, fills and every other setting unchanged. Make again what is made from it (export baseline, scores, lines-beyond-the-staff.json, the reference-notation pictures and PDFs), correct the documents that describe its head, hold it with tests, and head 1.7.2 in the changelog and version.json with a rehearsed package. No other notation's file, no Configurator code and no schema changes, and nothing is published.
+
+### Session 127 — Release 1.7.2 (release: 1.7.2)
+
+**Releasable: yes.**
+
+Release 1.7.2: the framework packs and publishes what is on the trunk.
