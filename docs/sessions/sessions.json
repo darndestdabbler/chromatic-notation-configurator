@@ -2706,9 +2706,9 @@
     {
       "number": 124,
       "title": "A rule that leaves out its durations or keys",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2027-01-01T08:18:15.869000-05:00",
-      "completedAt": null,
+      "completedAt": "2027-01-01T08:39:26.138000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
@@ -2725,6 +2725,13 @@
         "verifierModel": "mai-code-2",
         "verifierProvider": "microsoft",
         "transport": "copilot-cli"
+      },
+      "outcome": {
+        "finished": true,
+        "passed": true,
+        "approved": false,
+        "committed": "d9a752c8a8528597b04605d57687b69de7f92c13",
+        "pushed": true
       }
     },
     {
@@ -2738,7 +2745,7 @@
     }
   ],
   "outsideCommits": {
-    "lookedAt": "55569e1b38caa4724a54d43299d5f35571d8ff4a",
+    "lookedAt": "d9a752c8a8528597b04605d57687b69de7f92c13",
     "commits": []
   }
 }
