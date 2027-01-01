@@ -4504,6 +4504,62 @@ session 143 may then name this release's addresses.
 
 ---
 
+## 1.7.1: a rule that leaves out its durations or keys (sessions 124–125)
+
+### Session 124: A rule that leaves out its durations or keys
+
+**Why.** A notehead rule whose `match` leaves out `durations` or `keys`
+matches no note: it opens, imports and validates without a word, and does
+nothing. The schema says so, but a person or an AI that writes only
+`"pitchClasses": "all"` means every duration and every key, and the Advanced
+rule editor already reads it that way, so the same file is drawn one way on
+the canvas and shown another in the editor. Found in session 118, whose own
+test file fell into it; the operator asked for the fix on 2027-01-01.
+Proposed as **1.7.1**, a patch: one fault mended and nothing added. No
+release: the next session publishes.
+
+1. Register.
+2. **Left out means all.** `match.durations` and `match.keys`, left out, are
+   `"all"`: in `CNBConfig.resolveNotehead`, and written into the rules when a
+   config is opened (`CNBConfigIO.mergeLoaded`) or a part imported
+   (`readPart`), so that the look table, the notehead designs, the rule
+   editor and a save all read the same rule. An empty list still matches
+   nothing, as it says.
+3. **`match.pitchClasses` left out still matches nothing**, and the checks
+   now warn, naming the rule: which notes a rule is for is not guessed. The
+   warning does not block the export.
+4. **The words.** The descriptions of the three settings in
+   `cnb/schemas/1.0/noteheads.schema.json`; the architecture plan §4.5; the
+   AI guide where it shows a rule. The schema accepts and refuses what it
+   did, so its address and version stay.
+5. **The changelog and the version.** `CHANGELOG.md` gains 1.7.1, dated: a
+   rule that did nothing for this reason now applies, so a config written by
+   hand may look different, and the engine an export needs is 1.7.0's.
+   `version.json`, the one place the product's version is kept, says 1.7.1.
+   `dabbler packaging --rehearse`, and the archive's list read.
+
+**Non-goals.** No change to what a rule saved by the Configurator does: it
+writes all three. No change to the rule editor or to the order rules apply.
+
+**Tests.** `cnb-config-tests.js`: each of the two left out, both, an empty
+list, and the warning for `pitchClasses`. `cnb-config-io-tests.js`: opened
+and imported, the rules carry `"all"`. `cnb-lilypond-tests.js`: a config
+with them left out exports as the same config with them written; every
+export baseline is byte-identical. `uat-import-part.mjs`: the noteheads
+file leaves both out, and the canvas takes its colour. Suites `cnb-unit`
+and `cnb-uat`, whole, as before a release.
+
+### Session 125: Release 1.7.1 (release: 1.7.1)
+
+The framework packs and publishes what is on the trunk. The site, with the
+schema's new words, is deployed by the `v1.7.1` tag.
+
+**After it:** the operator opens
+`https://configurator.darndestdabbler.org/schemas/1.0/noteheads.schema.json`
+and sees that `durations` and `keys`, left out, mean all.
+
+---
+
 ## Toward 1.7.0
 
 *(Numbered on 2027-01-01 as sessions 116–123 above: the schemas are
