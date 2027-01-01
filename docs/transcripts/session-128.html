@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 128 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 128 transcript</h1>
+<p class="stamp">Rendered 2027-01-01T18:59:18.282Z by dabbler-ai-router 4.3.0 at 0298492cc52394d4c6e9e9a30d057e703abfc1be.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2027-01-01T13:57:17.003-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 128: The Trainer as it is, in the README</h3>
+<p><strong>Why.</strong> The README's table of companions calls the Trainer &quot;a work in progress: an app for the phone and the web that reads the same configuration [...] and drills a student a bar or two at a time, above a piano keyboard or a mandolin fretboard&quot;. Session 86 wrote that before the Trainer's 1.0.0. At its 1.1.0 it is released, and teaches four instruments (mandolin, piano, soprano recorder and ukulele) and Touch, an instrument on the screen, through a training program, songs and a teacher's own programs. The sentence under the table calls <code>https://notationtrainer.darndestdabbler.org/guide/</code> the guide to the four tools; the page there that takes a reader through them is <code>https://notationtrainer.darndestdabbler.org/guide/make-your-own.html</code>, *Make your own notation and lessons*. No release: nothing in the Configurator or on its site changes, and the next release's archive carries the words.</p>
+<ol><li>Register.</li><li><strong>The Trainer's row.</strong> Read the Trainer's <code>README.md</code>, in its repository beside this one or on GitHub, for what it does now. The row drops &quot;a work in progress&quot; and says what the Trainer does in one sentence that names no count of instruments or notations, so it does not go out of date at the Trainer's next release. It keeps its link to <code>docs/trainer-contract.md</code>. Proposed: &quot;an app for the phone and the web that reads the same configuration ([which parts of it](docs/trainer-contract.md)) and teaches a student to play from the notation on their own instrument: each bar is heard and then played, with the fingering shown on a picture of the instrument&quot;.</li><li><strong>The guide's link.</strong> The sentence under the table links *Make your own notation and lessons* at its own address, as the page that takes a reader through the four tools.</li><li><strong>The same words elsewhere.</strong> Look through <code>README.md</code> (the diagram under *Four projects* among it), <code>CONTRIBUTING.md</code>, <code>docs/playbook/</code>, <code>docs/maintaining.md</code>, <code>cnb/assets/examples/README.md</code> and the site's <code>llms.txt</code> for another description of the Trainer or another link to the guide as the four tools' page, and bring each into line.</li></ol>
+<p><strong>Non-goals.</strong> No change to the Configurator's code, the schemas, the fixtures or the site's pages. <code>docs/trainer-contract.md</code> says that it describes the Trainer's 1.0.0 and was checked against it: bringing it to 1.1.0 means reading the Trainer's loader again, which is a session of its own if the operator asks for it; this one says in its close-out whether the page still names 1.0.0. No changelog entry and no new version. Nothing is written in the Trainer's repository.</p>
+<p><strong>Tests.</strong> <code>contributing-tests.js</code> already holds the README's links and <code>ai-assisted-workflow-tests.js</code> its anchors; no new test, since one that named the row's words would only repeat the file. Suite <code>cnb-unit</code>, whole.</p>
+<p><strong>After it:</strong> the operator opens the README on GitHub and follows the guide's link to the page with the four tools.</p>
+<p>---</p>
+<h2>Work Plan</h2>
+<p>Bring the Configurator's README up to date with the Chromatic Notation Trainer as released (1.1.0): its row in the table of companions drops 'a work in progress' and says in one sentence what it does, naming no count; the sentence under the table links 'Make your own notation and lessons' at its own address as the page that takes a reader through the four tools; and the README's diagram and the other documents the plan names are looked through for the same description or link and brought into line. Documentation only: no code, schema, fixture, site page, changelog, version or new test.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-configurator/commit/db44e2790d71ace1515ea17aa3a1a4c75158ad5e"><code>db44e2790d71ace1515ea17aa3a1a4c75158ad5e</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Reported</th></tr>
+<tr><td>Trainer row and guide link</td><td><p>In README.md, rewrite the Trainer's row of the companions table from what the Trainer's README says it does now, keeping the link to docs/trainer-contract.md, and make the sentence under the table link https://notationtrainer.darndestdabbler.org/guide/make-your-own.html as Make your own notation and lessons.</p></td><td><span class="mono">README.md</span></td><td>done</td></tr>
+<tr><td>Same words elsewhere</td><td><p>Look through README.md (the Four projects diagram included), CONTRIBUTING.md, docs/playbook/, docs/maintaining.md, cnb/assets/examples/README.md and cnb/site/llms.txt for another description of the Trainer or link to its guide as the four tools' page, and bring each into line. Report in the notes what was found, and whether docs/trainer-contract.md still names the Trainer's 1.0.0.</p></td><td><span class="mono">README.md</span></td><td>done</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[18:57:17]</span> <span class="muted">run-started</span> session=128 mode=pull model=claude-opus-5-6 effort=engine default context_size=engine default</div>
+<div class="line"><span class="at">[18:57:17]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[18:57:31]</span> <span class="muted">run-resumed</span> session=128 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[18:57:31]</span> <span class="muted">answer-taken</span> seq=1 steps=2</div>
+<div class="line"><span class="at">[18:57:31]</span> <span class="muted">plan-accepted</span> steps=[&quot;trainer-row-and-guide-link&quot;,&quot;same-words-elsewhere&quot;]</div>
+<div class="line"><span class="at">[18:57:32]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[18:57:32]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=trainer-row-and-guide-link</div>
+<div class="line"><span class="at">[18:58:08]</span> <span class="muted">run-resumed</span> session=128 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[18:58:08]</span> <span class="muted">answer-taken</span> seq=2 step=trainer-row-and-guide-link status=done notes=README.md: the Trainer's row says what it does now, naming no count and keeping the contract link; the sentence under the table links Make your own notation and lessons at its own address. No tests run at this step.</div>
+<div class="line"><span class="at">[18:58:08]</span> <span class="muted">report-accepted</span> seq=2 step=trainer-row-and-guide-link files=[&quot;README.md&quot;] notes=README.md: the Trainer's row says what it does now, naming no count and keeping the contract link; the sentence under the table links Make your own notation and lessons at its own address. No tests run at this step.</div>
+<div class="line"><span class="at">[18:58:08]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=same-words-elsewhere</div>
+<div class="line"><span class="at">[18:58:34]</span> <span class="muted">run-resumed</span> session=128 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[18:58:34]</span> <span class="muted">answer-taken</span> seq=3 step=same-words-elsewhere status=done notes=Found one other description of the Trainer, the caption in README.md's Four projects diagram, now 'teaches the notation: hear a bar, then play it'. llms.txt already links make-your-own.html; docs/maintaining.md and the examples' README only name the Trainer; CONTRIBUTING.md and docs/playbook/ do not mention it. docs/trainer-contract.md still names the Trainer's 1.0.0 (lines 9, 12 and 128) and is left unchanged: bringing it to 1.1.0 means re-reading the Trainer's loader, a session of its own.</div>
+<div class="line"><span class="at">[18:58:35]</span> <span class="muted">report-accepted</span> seq=3 step=same-words-elsewhere files=[&quot;README.md&quot;] notes=Found one other description of the Trainer, the caption in README.md's Four projects diagram, now 'teaches the notation: hear a bar, then play it'. llms.txt already links make-your-own.html; docs/maintaining.md and the examples' README only name the Trainer; CONTRIBUTING.md and docs/playbook/ do not mention it. docs/trainer-contract.md still names the Trainer's 1.0.0 (lines 9, 12 and 128) and is left unchanged: bringing it to 1.1.0 means re-reading the Trainer's loader, a session of its own.</div>
+<div class="line"><span class="at">[18:58:35]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[18:58:35]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[18:58:35]</span> <span class="muted">job-started</span> name=verification pid=63676 log=.dabbler/runs/s128/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[18:59:09]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s128/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[18:59:09]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[18:59:09]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[18:59:10]</span> <span class="muted">suite-not-run</span> suite=cnb-unit reason=the session changed no file it covers</div>
+<div class="line"><span class="at">[18:59:10]</span> <span class="muted">suite-not-run</span> suite=cnb-uat reason=the session changed no file it covers</div>
+<div class="line"><span class="at">[18:59:10]</span> <span class="muted">run-of-record-none</span> reason=no suite covers what the session changed, so none ran</div>
+<div class="line"><span class="at">[18:59:10]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[18:59:10]</span> <span class="muted">committing</span> subject=Session 128: The Trainer as it is, in the README</div>
+<div class="line"><span class="at">[18:59:11]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[18:59:13]</span> <span class="muted">landed</span> commit=db44e2790d71ace1515ea17aa3a1a4c75158ad5e</div>
+<div class="line"><span class="at">[18:59:13]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[18:59:13]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[18:59:13]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[18:59:13]</span> <span class="muted">job-started</span> name=close pid=18924 log=.dabbler/runs/s128/driver/jobs/close.log</div>
+<div class="line"><span class="at">[18:59:18]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s128/driver/jobs/close.log</div>
+<div class="line"><span class="at">[18:59:18]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[18:59:18]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>mai-code-2</td><td>microsoft</td><td>copilot-cli</td><td>0</td></tr>
+</table>
+<h2>Test runs</h2>
+<p>No test run was recorded.</p>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
