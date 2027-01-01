@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledger models</title>
+<style>
+  :root { --bg: #f4f3ef; --surface: #ffffff; --ink: #1c1c1e; --ink-2: #5b5d63; --line: #e2e0da; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 14px/1.45 system-ui, "Segoe UI", Roboto, sans-serif; }
+  .intro { padding: 24px 32px 8px; max-width: 1200px; }
+  .intro h1 { font-size: 22px; margin: 0 0 6px; }
+  .intro p, .intro li { color: var(--ink-2); }
+  .intro p { margin: 0 0 10px; }
+  .sheet { padding: 12px 32px 24px; }
+  .sheet h2 { font-size: 18px; margin: 4px 0 10px; }
+  .sheet h3 { font-size: 15px; margin: 18px 0 8px; color: var(--ink-2); }
+  .row { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: flex-start; margin-bottom: 10px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px 8px; }
+  .caption { font-size: 13px; color: var(--ink-2); margin-bottom: 4px; }
+  .panel svg { display: block; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Ledger models for staves whose line groups repeat by octave</h1>
+  <p>Session 91, for the operator to choose the model for each staff
+    (<code>docs/planning/ledger-models-consult.md</code>). Each staff is its reference notation's own config,
+    drawn with the Configurator's modules: its two-octave engraved staff, its noteheads as its rules resolve them
+    (crotchets), the engine's stems and its ledgers' and staff lines' thickness. 12 is middle C and the middle of
+    the staff; the numbers under a sweep or strip are each note's semitone. Four models:</p>
+  <ul>
+    <li><b>(a) LilyPond's ledgers</b>: the notation's own ledgers on the cards' pitches (0–24), LilyPond's ledger every
+      staff space beyond them. What 3-48 and 3-3579 engrave today.</li>
+    <li><b>(b) The octave groups, ledger style</b> (session 90's rule): every line of the staff's octave groups the note
+      passes on its way from the staff, the one it is on, the next one beyond it inside a group or, when strictly nearer
+      it, across a gap; ordinary ledgers. What 4-369 engraves today.</li>
+    <li><b>(c) Group lines</b>: the same lines, those where an octave group has a line drawn as a staff line is, 0.1 staff
+      spaces thick (a ledger is 0.2), at two lengths, 2 and 2½ notehead widths (a ledger is 1.5). A gap ledger of the
+      notation's own (3-48's C, 3-3579's B and C♯) stays a ledger.</li>
+    <li><b>(d) The nearest two lines only</b>, for comparison: the one or two group lines nearest the note, both when it
+      lies inside a group, not those it passes on the way.</li>
+  </ul>
+  <p>Chords take every line any of their notes takes, across all their heads; a second's heads are set either side of
+    the stem.</p>
+</div>
+
+<section class="sheet" id="sweep-4-369"></section>
+<section class="sheet" id="edges-4-369"></section>
+<section class="sheet" id="music-4-369"></section>
+<section class="sheet" id="sweep-3-48"></section>
+<section class="sheet" id="edges-3-48"></section>
+<section class="sheet" id="music-3-48"></section>
+<section class="sheet" id="sweep-3-3579"></section>
+<section class="sheet" id="edges-3-3579"></section>
+<section class="sheet" id="music-3-3579"></section>
+
+<script type="module" src="mockup.js"></script>
+</body>
+</html>

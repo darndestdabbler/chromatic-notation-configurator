@@ -1,0 +1,24 @@
+name: An idea, or a notation to support
+description: Something the Configurator could do, or a notation it cannot make yet.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you are trying to do
+      description: The notation or the work it is for, and where the Configurator falls short today. For a published notation, link to its page or a picture of it.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What the Configurator would do. A drawing, or a config that comes near it, helps.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do instead now
+    validations:
+      required: false
