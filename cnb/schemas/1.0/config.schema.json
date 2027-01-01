@@ -1,0 +1,243 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://configurator.darndestdabbler.org/schemas/1.0/config.schema.json",
+  "title": "Chromatic notation config",
+  "description": "A whole notation, as the Chromatic Notation Configurator saves and opens it. Anything left out takes its default, so a config can be as short as what it changes. Pitches are semitones: a pitch class counts from C = 0 to B = 11, and a pitch on the staff from the lowest C drawn, 0. A few rules span more than one setting, and only the Configurator checks them: each part's schema lists its own.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The address of the schema this file follows, for an editor or an AI to read. Ignored by the Configurator and kept when it saves. Left out, nothing changes.",
+      "type": "string"
+    },
+    "version": {
+      "description": "The version of the config format. Default: \"1.0\".",
+      "type": "string",
+      "default": "1.0"
+    },
+    "shapes": {
+      "description": "The notehead shapes, each under a name of your own, which the rules use. A name needs a Latin letter before any digit, since it becomes a LilyPond name. Default: one slanted oval, \"crotchet-minim\".",
+      "$ref": "noteheads.schema.json#/properties/shapes"
+    },
+    "staff": {
+      "description": "The staff's own lines.",
+      "$ref": "staff.schema.json#/properties/staff"
+    },
+    "pitchAxis": {
+      "description": "For a staff where notes share places, or are unevenly spaced: where each pitch class goes. Left out, each semitone is one step up the staff.",
+      "$ref": "staff.schema.json#/properties/pitchAxis"
+    },
+    "ledgers": {
+      "description": "The ledger lines, in the gaps of the staff and beyond it.",
+      "$ref": "staff.schema.json#/properties/ledgers"
+    },
+    "noteheadRules": {
+      "description": "Who gets which notehead. The rules are read from the lowest priority to the highest, and each one that matches a note changes only what its \"apply\" sets, so a general rule can come first and its exceptions after. Default: every note the slanted oval, and the five sharps hollow.",
+      "$ref": "noteheads.schema.json#/properties/noteheadRules"
+    },
+    "display": {
+      "description": "How the preview looks. None of it is engraved.",
+      "type": "object",
+      "properties": {
+        "pxPerSemi": {
+          "description": "The height of a semitone in pixels. Default: 16.",
+          "type": "number",
+          "default": 16
+        },
+        "label": {
+          "description": "The note names above and below the staff.",
+          "type": "object",
+          "properties": {
+            "fontFamily": {
+              "description": "The font. Default: \"Oswald\".",
+              "type": "string",
+              "default": "Oswald"
+            },
+            "fontSize": {
+              "description": "In pixels. Default: 22.",
+              "type": "number",
+              "default": 22
+            },
+            "fontWeight": {
+              "description": "400 is regular and 700 bold. Default: 400.",
+              "type": "number",
+              "default": 400
+            },
+            "color": {
+              "description": "Any colour a web page knows. Default: \"#555555\".",
+              "type": "string",
+              "default": "#555555"
+            },
+            "marginTop": {
+              "description": "Space above the top names, in pixels. Default: 14.",
+              "type": "number",
+              "default": 14
+            },
+            "marginBottom": {
+              "description": "Space below the bottom names, in pixels. Default: 14.",
+              "type": "number",
+              "default": 14
+            },
+            "padding": {
+              "description": "Space between a name and the staff, in pixels. Default: 6.",
+              "type": "number",
+              "default": 6
+            },
+            "sharpStyle": {
+              "description": "The sharp sign beside a name.",
+              "type": "object",
+              "properties": {
+                "fontSize": {
+                  "description": "Its size against the name's, 1 the same. Default: 0.75.",
+                  "type": "number",
+                  "default": 0.75
+                },
+                "raise": {
+                  "description": "How far it is raised, in heights of the sign; negative lowers it. Default: -0.15.",
+                  "type": "number",
+                  "default": -0.15
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "column": {
+          "description": "The column each note stands in.",
+          "type": "object",
+          "properties": {
+            "paddingH": {
+              "description": "Space added to its width, in pixels. Default: 16.",
+              "type": "number",
+              "default": 16
+            }
+          },
+          "additionalProperties": false
+        },
+        "card": {
+          "description": "The card the staff is drawn on.",
+          "type": "object",
+          "properties": {
+            "background": {
+              "description": "Its colour, which also fills a hollow notehead: any colour a web page knows. Default: \"#FFFFFF\".",
+              "type": "string",
+              "default": "#FFFFFF"
+            },
+            "borderRadius": {
+              "description": "How round its corners are, in pixels. Default: 6.",
+              "type": "number",
+              "default": 6
+            },
+            "shadow": {
+              "description": "Its shadow, as a CSS box-shadow. Default: \"0 2px 12px rgba(0,0,0,0.12)\".",
+              "type": "string",
+              "default": "0 2px 12px rgba(0,0,0,0.12)"
+            }
+          },
+          "additionalProperties": false
+        },
+        "debugGrid": {
+          "description": "Whether a line is drawn at every semitone, for checking. Default: false.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "durations": {
+      "description": "How a note's length is shown.",
+      "$ref": "noteheads.schema.json#/properties/durations"
+    },
+    "keys": {
+      "description": "Keys and the key signature.",
+      "$ref": "key-signature.schema.json#/properties/keys"
+    },
+    "clef": {
+      "description": "The clef.",
+      "$ref": "clef.schema.json#/properties/clef"
+    },
+    "timeSignature": {
+      "description": "The time signature's size and place. The figures themselves come from the music.",
+      "$ref": "clef.schema.json#/properties/timeSignature"
+    },
+    "engine": {
+      "description": "The engraving settings.",
+      "$ref": "engine.schema.json#/properties/engine"
+    },
+    "meta": {
+      "description": "What the notation is called, and by whom.",
+      "type": "object",
+      "properties": {
+        "configName": {
+          "description": "The notation's name. The saved file is named after it, so it needs a letter or a digit. Default: \"Default 4-8 System\".",
+          "type": "string",
+          "default": "Default 4-8 System"
+        },
+        "fileSuffix": {
+          "description": "Added to the name of each engraved file; empty, or starting with a hyphen. Default: \"-Default48\".",
+          "type": "string",
+          "pattern": "^(?:-|$)",
+          "default": "-Default48"
+        },
+        "notationLabel": {
+          "description": "The name printed on the engraved page. Default: \"Default 4-8 System\".",
+          "type": "string",
+          "default": "Default 4-8 System"
+        },
+        "notationFootnote": {
+          "description": "A note printed at the foot of the engraved page. Default: \"\".",
+          "type": "string",
+          "default": ""
+        },
+        "author": {
+          "description": "Who made the config. Default: \"\".",
+          "type": "string",
+          "default": ""
+        },
+        "description": {
+          "description": "What the notation is, in a sentence or two. Default: \"Two staff lines per octave at semitones 4 (E) and 8 (G♯)\".",
+          "type": "string",
+          "default": "Two staff lines per octave at semitones 4 (E) and 8 (G♯)"
+        },
+        "created": {
+          "description": "When it was first saved, as an ISO 8601 date; the Configurator writes it. Default: null.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "modified": {
+          "description": "When it was last saved, as an ISO 8601 date; the Configurator writes it. Default: null.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "reproductionStudy": {
+          "description": "In the gallery: whether the config reproduces a notation someone else designed. Left out, false.",
+          "type": "boolean"
+        },
+        "systemName": {
+          "description": "In the gallery: the name of the notation reproduced. Left out, none.",
+          "type": "string"
+        },
+        "systemCreator": {
+          "description": "In the gallery: who designed it. Left out, not said.",
+          "type": "string"
+        },
+        "systemYear": {
+          "description": "In the gallery: the year it was published. Left out, not said.",
+          "type": "number"
+        },
+        "sourceUrl": {
+          "description": "In the gallery: the address of a page that describes it. Left out, none.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

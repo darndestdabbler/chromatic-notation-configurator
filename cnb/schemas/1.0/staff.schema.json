@@ -1,0 +1,245 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://configurator.darndestdabbler.org/schemas/1.0/staff.schema.json",
+  "title": "Staff",
+  "description": "The staff of a notation: its lines, its ledger lines, and, where notes do not go up the staff a semitone at a time, its pitch axis. Only the Configurator checks, and this schema cannot: the pitch axis names each of the twelve pitch classes once; the pitch axis's places never go down as the pitch goes up, from B to the next C included.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The address of the schema this file follows, for an editor or an AI to read. Ignored by the Configurator and kept when it saves. Left out, nothing changes.",
+      "type": "string"
+    },
+    "version": {
+      "description": "The version of the config format. Default: \"1.0\".",
+      "type": "string",
+      "default": "1.0"
+    },
+    "staff": {
+      "description": "The staff's own lines.",
+      "type": "object",
+      "properties": {
+        "semitonePattern": {
+          "description": "The lines in one octave, each a number of semitones above C: [4, 8] is a line on E and one on G♯. Two or more; the pattern repeats in every octave. Default: [4,8].",
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "default": [
+            4,
+            8
+          ]
+        },
+        "midpoint": {
+          "description": "The semitone at the middle of the staff, where stems change direction. 0 is the lowest C drawn and 12 the C above it. Default: 12.",
+          "type": "number",
+          "default": 12
+        },
+        "semitonesPerStaffSpace": {
+          "description": "How many semitones one of LilyPond's staff spaces holds, usually the distance between neighbouring lines. Default: 4.",
+          "type": "number",
+          "default": 4
+        }
+      },
+      "additionalProperties": false
+    },
+    "ledgers": {
+      "description": "The ledger lines, in the gaps of the staff and beyond it.",
+      "type": "object",
+      "properties": {
+        "templates": {
+          "description": "Where a ledger line can be in each octave, and which notes show it. Default: on C for C, C♯ and D, on D for D, and on A♯ for A♯.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ledger"
+          }
+        },
+        "proximityRule": {
+          "description": "Whether the \"proximity\" ledgers are drawn. Default: true.",
+          "type": "boolean",
+          "default": true
+        },
+        "beyondStaff": {
+          "description": "The lines beyond the staff: \"ledgers\", LilyPond's ledger every staff space; \"octave-pattern\", the staff's own lines continued. Not applied under a pitch axis. Left out, \"ledgers\".",
+          "enum": [
+            "ledgers",
+            "octave-pattern"
+          ]
+        },
+        "reveal": {
+          "description": "With \"octave-pattern\", what a note shows of the next lines beyond a gap: the whole \"group\" or only the nearest \"line\". Left out, \"group\".",
+          "enum": [
+            "group",
+            "line"
+          ]
+        },
+        "floating": {
+          "description": "With \"octave-pattern\", what a note that touches no line does: take the \"next-group\", or \"wait\" until it reaches it. Left out, \"next-group\".",
+          "enum": [
+            "next-group",
+            "wait"
+          ]
+        },
+        "gapLedgersHold": {
+          "description": "With \"octave-pattern\", whether a note that touches a ledger line in the gap is held by it, and so not floating. Left out, true.",
+          "type": "boolean"
+        },
+        "lineStyle": {
+          "description": "With \"octave-pattern\", how the continued lines are drawn: as the \"staff\" lines, as \"ledgers\", or in a style of your own. Left out, \"staff\".",
+          "anyOf": [
+            {
+              "enum": [
+                "staff",
+                "ledgers"
+              ]
+            },
+            {
+              "$ref": "#/$defs/lineStyle"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "pitchAxis": {
+      "description": "For a staff where notes share places, or are unevenly spaced: where each pitch class goes. Left out, each semitone is one step up the staff.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "description": "Whether the pitch axis is used. Left out, false.",
+          "type": "boolean"
+        },
+        "kind": {
+          "description": "The kind of axis; there is one. Required when enabled.",
+          "enum": [
+            "pitch-class-map-v1"
+          ]
+        },
+        "octaveStride": {
+          "description": "How many steps of the axis an octave takes, above 0: 7 puts twelve notes on seven places. Required when enabled.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "axisUnitsPerStaffSpace": {
+          "description": "How many steps of the axis one of LilyPond's staff spaces holds, above 0. It takes the place of semitonesPerStaffSpace. Required when enabled.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "pitchClasses": {
+          "description": "The place of each of the twelve pitch classes, twelve entries. Required when enabled.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/axisPlace"
+          },
+          "minItems": 12,
+          "maxItems": 12
+        }
+      },
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "enabled": {
+            "const": true
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      },
+      "then": {
+        "required": [
+          "kind",
+          "octaveStride",
+          "axisUnitsPerStaffSpace",
+          "pitchClasses"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    },
+    "ledger": {
+      "type": "object",
+      "properties": {
+        "semiWithinOctave": {
+          "description": "Where the ledger line is, in semitones above C. Required.",
+          "type": "number"
+        },
+        "triggerPCs": {
+          "description": "With \"override\", the pitch classes that show it, C = 0 to B = 11; not read with \"proximity\", where it is []. Required.",
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "triggerMode": {
+          "description": "\"override\": shown for the notes triggerPCs lists. \"proximity\": shown for any note nearer to it than to a staff line. Required.",
+          "enum": [
+            "override",
+            "proximity"
+          ]
+        }
+      },
+      "required": [
+        "semiWithinOctave",
+        "triggerPCs",
+        "triggerMode"
+      ],
+      "additionalProperties": false
+    },
+    "lineStyle": {
+      "type": "object",
+      "properties": {
+        "thickness": {
+          "description": "In staff spaces, above 0; 0.1 is a staff line's, and outside 0.05 to 0.5 it is unlikely to look right. Required.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "color": {
+          "description": "As #RRGGBB. Required.",
+          "$ref": "#/$defs/color"
+        },
+        "length": {
+          "description": "In notehead widths, above 0; 2 is usual, and outside 1 to 4 it is unlikely to look right. Required.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "join": {
+          "description": "Whether neighbouring notes that take the same line share one unbroken line. Required.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "thickness",
+        "color",
+        "length",
+        "join"
+      ],
+      "additionalProperties": false
+    },
+    "axisPlace": {
+      "type": "object",
+      "properties": {
+        "pc": {
+          "description": "The pitch class, C = 0 to B = 11. Required.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 11
+        },
+        "position": {
+          "description": "Its place in the octave, in steps of the axis from C's octave line; fractions are allowed. Required.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "pc",
+        "position"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
