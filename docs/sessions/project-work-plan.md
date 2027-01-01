@@ -140,6 +140,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 126 | Oval-4-48 on the 45° head | no | 2027-01-01 |
 | 127 | Release 1.7.2 (release: 1.7.2) | yes | 2027-01-01 |
 | 128 | The Trainer as it is, in the README | no | 2027-01-01 |
+| 129 | What the Trainer reads, at its 1.1.0 | no | 2027-01-01 |
 
 ### Session 2 — Consumer rethread (P3)
 
@@ -1234,3 +1235,9 @@ Release 1.7.2: the framework packs and publishes what is on the trunk.
 **Releasable: no.**
 
 Bring the Configurator's README up to date with the Chromatic Notation Trainer as released (1.1.0): its row in the table of companions drops 'a work in progress' and says in one sentence what it does, naming no count; the sentence under the table links 'Make your own notation and lessons' at its own address as the page that takes a reader through the four tools; and the README's diagram and the other documents the plan names are looked through for the same description or link and brought into line. Documentation only: no code, schema, fixture, site page, changelog, version or new test.
+
+### Session 129 — What the Trainer reads, at its 1.1.0
+
+**Releasable: no.**
+
+Check docs/trainer-contract.md against the Chromatic Notation Trainer's 1.1.0, taken at its v1.1.0 tag into .dabbler/scratch, and bring the page up to date: the release it describes, the loader's link, the release its fixture copies came from, and the counts of how it was checked. The tables change only where the Trainer now reads, refuses or ignores a setting differently. The same words elsewhere in the documents are brought into line where any are found. No code, schema, fixture, gallery or site change, no changelog entry and no release.

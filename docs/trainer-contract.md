@@ -6,11 +6,13 @@ does not read the `.ly` export. This page says which parts of the config it
 uses, which it refuses and which it ignores, so that a change to the config
 can be judged for what it does to the Trainer.
 
-- It describes the Trainer's **1.0.0**, and was checked against it on January
-  1, 2027 (session 120).
+- It describes the Trainer's **1.1.0**, and was checked against it on January
+  1, 2027 (session 129).
 - The reader is one function there, `loadNotation` in
-  [`packages/core/src/pack/notation.ts`](https://github.com/darndestdabbler/chromatic-notation-trainer/blob/v1.0.0/packages/core/src/pack/notation.ts),
-  and its test is `packages/core/test/pack/notation.test.ts`.
+  [`packages/core/src/pack/notation.ts`](https://github.com/darndestdabbler/chromatic-notation-trainer/blob/v1.1.0/packages/core/src/pack/notation.ts),
+  and its test is `packages/core/test/pack/notation.test.ts`. A config opened
+  from a file goes through `packFromFiles`, in `pack.ts` beside it, which also
+  reads the notation's name.
 - What each setting means is in the [JSON Schemas](../cnb/schemas/index.html)
   and the [architecture plan](CNB-ARCHITECTURE-PLAN-v2.md) §4.
 
@@ -55,10 +57,15 @@ page says otherwise.
 | `keys.keySignature.placement.rule` | `"scale-from-tonic"` |
 | `keys.keySignature.placement.tonicOctave` | automatic |
 | `keys.keySignature.separator`: `enabled`, `color`, `thicknessPct`, `extentSemis` | `true`, `#ffd42a`, 160, 12 |
+| `meta.notationLabel` | the file's name. It names a config opened from a file; in a pack, the pack's manifest names the notation |
 
 It also reads two settings that the Configurator has retired and no longer
 saves: `keys.keySignature.style`, where it takes only `"notehead-chords"`, and
 `keys.keySignature.gutter.paddingH`, 12 when absent.
+
+Where every shape that a notehead can take has `otherAnchors`, the student
+chooses the stems' place, and until then the stems stand at the side, whatever
+`anchorsPlace` says. Otherwise they stand where `anchors` puts them.
 
 The Trainer draws repeated heads in the engine's counts: 2 for a minim, 4 for
 a semibreve and two tied groups of 4 for a breve.
@@ -98,7 +105,7 @@ Trainer. It neither refuses them nor says that they are there:
 | `engine`, all of it | at its own size; it draws one note at a time, so no heads share a column |
 | `shapes.<name>.lilypondPath` and every other `lilypond…` field | the SVG path |
 | `clef.glyphs.<active>`: everything but `kind` and `semitoneHeight` | the dozenal clef |
-| `display`, `meta`, `$schema`, every `displayName` | |
+| `display`, `$schema`, every `displayName`, and `meta` but for `notationLabel` | nothing: of a config opened from a file it keeps `meta.author` and `meta.description`, and shows neither |
 | `staff.lineDefaults`, `ledgers.lineDefaults` and the other retired settings | lines as the engine draws them |
 
 A setting that the Configurator does not know is ignored too.
@@ -125,8 +132,8 @@ notes' lines, are each project's own.
 The Trainer keeps a copy, `packages/core/fixtures/lines-beyond-the-staff.json`,
 beside copies of the nine configs, and its `test/notation/scene.test.ts` holds
 its own drawing to every pitch. Its `packages/core/fixtures/SOURCES.json`
-names the Configurator release that the copies came from, which for 1.0.0 is
-1.5.0.
+names the Configurator release that the copies came from, which for 1.1.0 is
+1.7.2.
 
 ## When the config changes
 
@@ -144,10 +151,13 @@ names the Configurator release that the copies came from, which for 1.0.0 is
   `sized-config.json` as they are in this repository. Each setting it read of
   them, and of the gallery's and the AI guide's examples, was recorded, and
   the tables above are that record and the code.
-- Its drawing gives the lines of this repository's fixture, which has changed
-  since 1.5.0, for all 6,336 pitches.
+- Its drawing gives the lines of this repository's fixture, which is the one the
+  Trainer holds, for all 6,336 pitches. Its copies of the nine configs are this
+  repository's too.
 - Of the 18 gallery files, saved from the Configurator, 6 load. The others
   are refused for what is listed above: a solid shape's `null` cut-out (4), a
   text clef (5), stemless shapes (2) and a pitch axis (1). A notation begun with
   **New** is refused while its noteheads are conventional, and loads with either
   of the other two designs.
+- Of the AI guide's 6 examples, the whole notation loads once it is saved from
+  the Configurator. The other 5 are one part of a config each, and are refused.
