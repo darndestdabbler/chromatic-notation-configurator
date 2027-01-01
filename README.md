@@ -127,6 +127,38 @@ other drivers run in Chromium). The Chromium is Playwright's own build
 
 Safari and mobile browsers are untested; mobile layouts are not a goal.
 
+## From a terminal
+
+One command checks a config, exports it and draws it, without opening the
+page. It needs Node.js 18+ and `npm install` once:
+
+```bash
+# is this config right? each error and warning, with its path
+node cnb/cli/cnb.mjs validate cnb/assets/examples/gallery/clairnote-dn.json
+
+# its LilyPond file, as the page's Export writes it
+node cnb/cli/cnb.mjs export cnb/assets/examples/gallery/clairnote-dn.json clairnote-dn.ly
+
+# the page's preview of it, as an SVG file
+node cnb/cli/cnb.mjs render cnb/assets/examples/gallery/clairnote-dn.json clairnote-dn.svg
+```
+
+`npm run cnb -- validate …` is the same command, and `--help` after a verb
+lists its options:
+
+- `validate --part staff` checks a file that holds only some sections, and
+  `--json` prints the findings for a program to read.
+- `render --sample all` draws every duration. `--png` writes a PNG, through
+  the Chromium that `npx playwright-core install chromium` installs.
+- `render <config.json> <folder> --engrave` exports the config and engraves a
+  sample sheet of it. It needs the engine, 1.15.0 or later, cloned beside this
+  repository or where `CNB_ENGINE` points, with LilyPond and Python on
+  `PATH`.
+
+An unknown key is an error here, where the page only warns; `--lenient` makes
+it a warning. The command exits 0 when done, 1 when the config is refused and
+2 when it could not be carried out.
+
 ## Running the tests and UAT
 
 Two suites, the same two that [`dabbler.yaml`](dabbler.yaml) declares as the
@@ -949,6 +981,7 @@ Configurator checks those, and each schema's description lists its own.
 │   │   ├── cnb-lilypond.js          LilyPond exporter
 │   │   └── cnb-scheme.js            Scheme emitters for the exporter
 │   ├── ui/                          UI components (steps, panels, editors, importer, config IO, preview)
+│   ├── cli/                         The command: validate, export, render (cnb.mjs)
 │   ├── schemas/                     The config's JSON Schemas and their page
 │   ├── assets/
 │   │   ├── examples/gallery/        Gallery example configs (*.json)
@@ -965,7 +998,7 @@ Configurator checks those, and each schema's description lists its own.
 ├── .github/workflows/pages.yml      Deploys the site on each release tag
 ├── CHANGELOG.md                     What changed in each release
 ├── dabbler.yaml                     Test suites of record
-├── package.json                     Dev tooling only (playwright-core for the UAT, ajv for the unit suite)
+├── package.json                     Dev tooling only (playwright-core for the UAT, ajv for the unit suite, both for the command)
 ├── version.json                     Product version
 └── docs/
     ├── CNB-ARCHITECTURE-PLAN-v2.md

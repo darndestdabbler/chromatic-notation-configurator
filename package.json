@@ -4,6 +4,7 @@
   "description": "Dev tooling only: the app itself has no runtime dependencies and no build step.",
   "license": "CC0-1.0",
   "scripts": {
+    "cnb": "node cnb/cli/cnb.mjs",
     "test": "node cnb/tests/run-tests.js",
     "uat": "node cnb/uat/run-uat.mjs"
   },

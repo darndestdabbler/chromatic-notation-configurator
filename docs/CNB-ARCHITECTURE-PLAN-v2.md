@@ -2529,6 +2529,7 @@ cnb/
 │   ├── run-tests.js
 │   ├── cnb-config-tests.js
 │   ├── cnb-schema-tests.js     the schemas and the validator, one answer (session 116)
+│   ├── cnb-cli-tests.js        the command (session 117)
 │   ├── cnb-music-tests.js
 │   ├── cnb-color-tests.js      (session 37)
 │   ├── cnb-grid-tests.js
@@ -2574,6 +2575,10 @@ cnb/
 │   ├── steps.js                 (session 63; the step registry: the twelve steps, their order, availability, Next and Back)
 │   ├── kept-work.js             (session 71; the notation in progress, kept in the browser)
 │   └── app.js
+│
+├── cli/                         The command (session 117): cnb.mjs and its verbs, config-file.mjs (validate,
+│                                export), preview-svg.mjs (render, the preview laid out without a browser),
+│                                png.mjs (--png, through Chromium), engrave.mjs (--engrave, the engine's sample sheet)
 │
 ├── schemas/                     The config's JSON Schemas (session 116): index.html, their page at
 │                                /schemas/, and 1.0/, the whole config's and its five parts'

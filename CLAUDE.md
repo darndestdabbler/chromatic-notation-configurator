@@ -55,6 +55,9 @@ Visual test pages: `cnb/test-pages/test-{module}.html`
 ### Export
 - `cnb-lilypond.js` — Generates .ly files per CNB-LY-EXPORT-SPEC-v1.3 (`docs/CNB-LY-EXPORT-SPEC-v1_3.md`)
 
+### Command
+- `cnb/cli/cnb.mjs` — `validate`, `export` and `render` from a terminal; `render` draws the preview without a browser (`cnb/cli/preview-svg.mjs`), which `cnb/uat/uat-cli.mjs` holds to the page's canvas, so a change to the canvas's layout or label style goes in both
+
 ## Testing
 
 Run all tests: `node cnb/tests/run-tests.js`

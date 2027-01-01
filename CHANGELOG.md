@@ -15,6 +15,14 @@
   Configurator does not know, and the nearest one it does. The file opens as
   before.
 
+### From a terminal
+
+- **One command** checks a config, exports it and draws it, without opening the
+  page: `node cnb/cli/cnb.mjs validate`, `export` and `render`. `render`
+  writes the page's preview as an SVG, or a PNG with `--png`, and with
+  `--engrave` a sample sheet engraved by the engine, 1.15.0 or later. The
+  README's *From a terminal* has an example of each.
+
 ### Before you upgrade
 
 - **A wrong kind of value is now an error everywhere**, such as a word where a

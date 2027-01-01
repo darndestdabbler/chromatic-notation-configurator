@@ -99,7 +99,7 @@ function withoutDefaults(config, base, where = "") {
 }
 
 /** Every config in the repository: [name, its JSON]. */
-function everyConfig() {
+export function everyConfig() {
   const root = path.resolve(CNB, "..");
   const inDir = (dir, match) => readdirSync(path.join(root, dir)).filter(f => match.test(f)).map(f => `${dir}/${f}`);
   return [
@@ -114,7 +114,7 @@ function everyConfig() {
 const PATH = "M 0 -10 L 10 10 L -10 10 Z", LY = "'((moveto 0 1) (lineto 1 0) (closepath))";
 
 /** A valid config with every property there is. */
-function fullConfig() {
+export function fullConfig() {
   const c = CNBConfig.createDefault();
   const points = () => ({ crotchetUp: { x: 1, y: 2 }, crotchetDown: { x: -1, y: -2 }, minimUp: { x: 1, y: 2 }, minimDown: { x: -1, y: -2 } });
   c.$schema = WHOLE;
@@ -159,7 +159,7 @@ function places(value, at = []) {
 }
 
 /** A copy of the full config with one place set to a value, or removed (undefined). */
-function changed(at, value) {
+export function changed(at, value) {
   const config = fullConfig();
   const parent = at.slice(0, -1).reduce((v, key) => v[key], config);
   if (value !== undefined) parent[at.at(-1)] = value;
@@ -168,11 +168,43 @@ function changed(at, value) {
   return config;
 }
 
+/** For each rule on a value of the right kind, a place in the full config and a value the rule refuses. */
+export const BAD_SAMPLES = [
+  ["shapes.dot.naturalHeight", 0], ["shapes.dot.naturalWidth", 0], ["shapes.dot.semitoneHeight", 0],
+  ["shapes.dot.anchorsPlace", null], ["shapes.dot.anchorsPlace", "top"],
+  ["shapes.dot.otherAnchors", { crotchetUp: { x: 0, y: 0 } }], ["shapes.dot.lilypondPath", "(moveto 0)"],
+  ["shapes.dot.lilypondHollowPath", "'((moveto 0 1) (arc 1 2))"], ["shapes.4-8", fullConfig().shapes.dot],
+  ["noteheadRules.1.match.pitchClasses", [12]], ["noteheadRules.1.apply.color", "#12345"],
+  ["noteheadRules.1.apply.heightSemis", 0], ["noteheadRules.1.apply.widthSemis", 0],
+  ["durations.representationMode", "repeated"], ["durations.repeatOverlap", 1], ["durations.breveStyle", "quad"],
+  ["staff.semitonePattern", [4]], ["ledgers.beyondStaff", "octave-groups"], ["ledgers.reveal", "all"],
+  ["ledgers.floating", "hold"], ["ledgers.lineStyle", "dashed"], ["ledgers.lineStyle.thickness", 0],
+  ["ledgers.lineStyle.length", 0], ["ledgers.lineStyle.color", "black"], ["ledgers.templates.0.triggerMode", "always"],
+  ["pitchAxis.kind", "v2"], ["pitchAxis.octaveStride", 0], ["pitchAxis.axisUnitsPerStaffSpace", 0],
+  ["pitchAxis.pitchClasses", []], ["pitchAxis.pitchClasses.3.pc", 12],
+  ["keys.definitions.0.pitchClasses", []], ["keys.definitions.0.pitchClasses", [12]], ["keys.definitions.0.tonicPc", 12],
+  ["keys.keySignature.notes", "some"], ["keys.keySignature.stacking", "spiral"], ["keys.keySignature.heights", "top"],
+  ["keys.keySignature.columns", "left"], ["keys.keySignature.placement.rule", "other"],
+  ["keys.keySignature.placement.tonicOctave", 0.5], ["keys.keySignature.placement.position", "top"],
+  ["keys.keySignature.separator.color", "gold"], ["keys.keySignature.separator.thicknessPct", -1],
+  ["keys.keySignature.separator.extentSemis", 0], ["keys.keySignature.signs.heightSemis", 0],
+  ["keys.keySignature.looks.all.sign", "sharp"], ["keys.keySignature.looks.spelled.C♯.sign", "natural"],
+  ["keys.keySignature.looks.all.added", [{ shape: "dot" }, { shape: "dot" }, { shape: "dot" }]],
+  ["keys.keySignature.looks.spelled.H", {}], ["keys.keySignature.alternate.heightSemis", 2],
+  ["clef.active", null], ["clef.gutter.paddingH", -1], ["clef.glyphs.drawn.kind", "picture"],
+  ["clef.glyphs.drawn.naturalHeight", 0], ["clef.glyphs.drawn.color", "red"], ["clef.glyphs.drawn.lilypondPath", "nothing"],
+  ["clef.glyphs.automatic.staffSpaceUnits", 0], ["clef.glyphs.letter.text", ""], ["clef.glyphs.letter.textHeightSemis", 0],
+  ["clef.glyphs.fifty.semitoneHeight", 0],
+  ["timeSignature.sizeSemis", 0], ["timeSignature.anchor", "center"],
+  ["engine.lilypondVersion", "2.24"], ["engine.falseHollowColor", "white"], ["engine.defaultMagnify", "7/0"],
+  ["engine.defaultMagnify", 0], ["engine.collisionSemis", 0], ["meta.fileSuffix", "Mine"],
+];
+
 /**
  * What only the code can say, by part, in the words of that part's
  * description: [the words, a sample, the error it draws].
  */
-const ONLY_CODE = {
+export const ONLY_CODE = {
   noteheads: [
     ["a rule's shape is one of the config's shapes",
       c => { c.noteheadRules[1].apply.shape = "blob"; }, /^Rule .* references unknown shape/],
@@ -349,37 +381,7 @@ export const tests = [
   }},
 
   { name: "one answer: a bad sample for each rule on a value of the right kind is refused by both", fn: () => {
-    const bad = [
-      ["shapes.dot.naturalHeight", 0], ["shapes.dot.naturalWidth", 0], ["shapes.dot.semitoneHeight", 0],
-      ["shapes.dot.anchorsPlace", null], ["shapes.dot.anchorsPlace", "top"],
-      ["shapes.dot.otherAnchors", { crotchetUp: { x: 0, y: 0 } }], ["shapes.dot.lilypondPath", "(moveto 0)"],
-      ["shapes.dot.lilypondHollowPath", "'((moveto 0 1) (arc 1 2))"], ["shapes.4-8", fullConfig().shapes.dot],
-      ["noteheadRules.1.match.pitchClasses", [12]], ["noteheadRules.1.apply.color", "#12345"],
-      ["noteheadRules.1.apply.heightSemis", 0], ["noteheadRules.1.apply.widthSemis", 0],
-      ["durations.representationMode", "repeated"], ["durations.repeatOverlap", 1], ["durations.breveStyle", "quad"],
-      ["staff.semitonePattern", [4]], ["ledgers.beyondStaff", "octave-groups"], ["ledgers.reveal", "all"],
-      ["ledgers.floating", "hold"], ["ledgers.lineStyle", "dashed"], ["ledgers.lineStyle.thickness", 0],
-      ["ledgers.lineStyle.length", 0], ["ledgers.lineStyle.color", "black"], ["ledgers.templates.0.triggerMode", "always"],
-      ["pitchAxis.kind", "v2"], ["pitchAxis.octaveStride", 0], ["pitchAxis.axisUnitsPerStaffSpace", 0],
-      ["pitchAxis.pitchClasses", []], ["pitchAxis.pitchClasses.3.pc", 12],
-      ["keys.definitions.0.pitchClasses", []], ["keys.definitions.0.pitchClasses", [12]], ["keys.definitions.0.tonicPc", 12],
-      ["keys.keySignature.notes", "some"], ["keys.keySignature.stacking", "spiral"], ["keys.keySignature.heights", "top"],
-      ["keys.keySignature.columns", "left"], ["keys.keySignature.placement.rule", "other"],
-      ["keys.keySignature.placement.tonicOctave", 0.5], ["keys.keySignature.placement.position", "top"],
-      ["keys.keySignature.separator.color", "gold"], ["keys.keySignature.separator.thicknessPct", -1],
-      ["keys.keySignature.separator.extentSemis", 0], ["keys.keySignature.signs.heightSemis", 0],
-      ["keys.keySignature.looks.all.sign", "sharp"], ["keys.keySignature.looks.spelled.C♯.sign", "natural"],
-      ["keys.keySignature.looks.all.added", [{ shape: "dot" }, { shape: "dot" }, { shape: "dot" }]],
-      ["keys.keySignature.looks.spelled.H", {}], ["keys.keySignature.alternate.heightSemis", 2],
-      ["clef.active", null], ["clef.gutter.paddingH", -1], ["clef.glyphs.drawn.kind", "picture"],
-      ["clef.glyphs.drawn.naturalHeight", 0], ["clef.glyphs.drawn.color", "red"], ["clef.glyphs.drawn.lilypondPath", "nothing"],
-      ["clef.glyphs.automatic.staffSpaceUnits", 0], ["clef.glyphs.letter.text", ""], ["clef.glyphs.letter.textHeightSemis", 0],
-      ["clef.glyphs.fifty.semitoneHeight", 0],
-      ["timeSignature.sizeSemis", 0], ["timeSignature.anchor", "center"],
-      ["engine.lilypondVersion", "2.24"], ["engine.falseHollowColor", "white"], ["engine.defaultMagnify", "7/0"],
-      ["engine.defaultMagnify", 0], ["engine.collisionSemis", 0], ["meta.fileSuffix", "Mine"],
-    ];
-    for (const [at, value] of bad) {
+    for (const [at, value] of BAD_SAMPLES) {
       const config = changed(at.split("."), value);
       assert(refusals(config).length > 0, `the code takes ${at} = ${JSON.stringify(value)}`);
       assert(!accepts(config), `the schema takes ${at} = ${JSON.stringify(value)}`);

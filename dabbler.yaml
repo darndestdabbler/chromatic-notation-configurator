@@ -33,7 +33,7 @@ testing:
       expensive: true
       whole_at_close: true
       runs_whole: true
-      covers: [cnb/src/, cnb/ui/, cnb/assets/, cnb/fixtures/, cnb/schemas/, cnb/site/, cnb/tests/, cnb/index.html]
+      covers: [cnb/src/, cnb/ui/, cnb/cli/, cnb/assets/, cnb/fixtures/, cnb/schemas/, cnb/site/, cnb/tests/, cnb/index.html]
       test_roots: [cnb/tests]
       test_glob: "*-tests.js"
       test_name: "{name}-tests.js"

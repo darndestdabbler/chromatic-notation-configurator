@@ -1985,6 +1985,13 @@
       "dateTime": "2027-01-01T04:55:44.943000-05:00",
       "task": "Publish JSON Schemas (2020-12) for the config in cnb/schemas/1.0/ - the whole config and one for each part (noteheads, staff with ledgers, clef, key signature, engine) - each with its $id on the site, a description, unit and default for every property, and no property it does not name. CNBConfig.validate warns of a key it does not know, at any depth, naming its path and the nearest known name; settings an older version saved and a later one retired are dropped on load, so a converted config draws no such warning; $schema is known, ignored and kept on save. A new cnb-schema-tests.js, with ajv as a devDependency, holds the schemas and the validator to one verdict over every fixture, gallery config and the tutorial's config (as saved, with defaults left out, and filled in as loadFromText fills them) and over a bad sample for each rule, with what only the code can say listed in the schema's description and in the test. The site's assembly, which pages.yml runs, publishes the schemas at /schemas/ with an index page, and a test finds each at the path its $id names. No change to the config's format or version, no schema for the LilyPond export, no refusal of an unknown key in the page, no release.",
       "releasable": false
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 117,
+      "dateTime": "2027-01-01T05:36:03.968000-05:00",
+      "task": "Add one command, node cnb/cli/cnb.mjs (npm run cnb --), that does from a terminal what the page does: validate a config or a part of one, with the schema and CNBConfig.validate, each finding with its path, exiting 1 on an error or an unknown key; export its LilyPond file byte for byte as the page does; and render the page's preview as one SVG file without a browser when the renderers under Node give the preview's own drawing, as PNG through Chromium, or as the engine's engraved sample sheet where an engine of 1.15.0 or later and LilyPond are found. No change to what the page exports, no npm package, no release.",
+      "releasable": false
     }
   ]
 }
