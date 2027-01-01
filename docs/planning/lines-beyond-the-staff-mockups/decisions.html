@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lines beyond the staff: the decisions</title>
+<link rel="stylesheet" href="../../../cnb/assets/fonts/oswald.css">
+<link rel="stylesheet" href="../../../cnb/ui/app.css">
+<style>
+  body { background: var(--bg, #f4f3ef); }
+  .sheet { padding: 16px 24px 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .sheet > h2 { font-size: 18px; margin: 0 0 4px; }
+  .sheet > h3 { font-size: 15px; margin: 10px 0 2px; color: var(--ink-2); }
+  .note { color: var(--ink-2); margin: 0 0 6px; max-width: 1100px; }
+  .row { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  .row.side { flex-direction: row; gap: 12px; }
+  .panel { background: var(--surface, #fff); border: 1px solid var(--line, #ddd); border-radius: 8px; padding: 6px 10px 8px; }
+  .caption { font-size: 13px; color: var(--ink-2); margin-bottom: 4px; max-width: 900px; }
+  .panel svg { display: block; }
+  table.verdicts { border-collapse: collapse; font-size: 13px; background: #fff; }
+  table.verdicts th, table.verdicts td { border: 1px solid var(--line, #ddd); padding: 4px 10px; text-align: center; }
+  table.verdicts td:first-child { text-align: left; }
+  .strip-box { width: 640px; }
+  .strip-box .mock-beyond { border-top: 0; padding-top: 0; }
+  .mock-h { font-size: 16px; margin: 0 0 var(--space-3); }
+  .mock-field .segmented { margin: 4px 0; }
+  .mock-strip-row { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-2); }
+  .mock-strip-row svg { border: 1px solid var(--line); border-radius: var(--radius-s); }
+  #scratch { position: absolute; left: -10000px; top: 0; }
+
+  /* Round 2: the merged step, in the app's own shell (as index.html draws the editor). */
+  #decision-steps { padding: 0; width: 1440px; }
+  .mock-app .shell { min-height: 0; }
+  .mock-app .topbar { position: static; }
+  .mock-app .sidebar-inner { position: static; }
+  .mock-canvas { padding: var(--space-3); overflow: hidden; }
+  .mock-canvas svg { display: block; max-width: 100%; height: auto; }
+  .mock-beyond { border-top: 1px solid var(--line); padding-top: var(--space-4); margin-top: var(--space-4); }
+  .mock-beyond.first { border-top: 0; padding-top: 0; margin-top: 0; }
+  .pic-choice { display: flex; gap: var(--space-3); flex-wrap: wrap; margin: 4px 0; }
+  .pic { border: 1px solid var(--line, #ddd); border-radius: 8px; padding: 6px 8px; background: #fff; }
+  .pic.on { border: 2px solid var(--accent, #2f5bd3); padding: 5px 7px; }
+  .pic-label { font-size: 13px; margin-bottom: 4px; }
+  .pic.on .pic-label { color: var(--accent, #2f5bd3); font-weight: 600; }
+</style>
+</head>
+<body>
+<section class="sheet" id="decision-guides"><h2>1. Gap guides and the reveal</h2></section>
+<section class="sheet" id="decision-head"><h2>2. One notehead extent for the notation, or each note's own</h2></section>
+<section class="sheet" id="decision-float"><h2>3. How far clear of the line a notehead must be to float</h2></section>
+<section class="sheet" id="decision-strip"><h2>5. The Staff step: a strip of a short passage, or words only</h2></section>
+<section class="sheet" id="decision-references"><h2>8. Oval-3-3579 and Oval-3-48 beyond the staff: today, and continuing their line groups</h2></section>
+<section class="sheet" id="decision-keysig"><h2>7. Key-signature marks beyond the staff (Oval-4-369)</h2></section>
+<section class="sheet" id="decision-trigger"><h2>Round 2, 1. When a note in the gap past the staff brings in the next line group</h2></section>
+<section class="sheet" id="decision-steps"></section>
+<div id="scratch"></div>
+<script type="module" src="decisions.js"></script>
+</body>
+</html>

@@ -1,0 +1,313 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://configurator.darndestdabbler.org/schemas/1.0/clef.schema.json",
+  "title": "Clef and time signature",
+  "description": "What stands at the start of the staff beside the key signature: the clef, and the time signature's size and place. Lengths in semitones are in steps of the axis under a pitch axis. Only the Configurator checks, and this schema cannot: a shown clef's \"active\" is one of the clefs in \"glyphs\".",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The address of the schema this file follows, for an editor or an AI to read. Ignored by the Configurator and kept when it saves. Left out, nothing changes.",
+      "type": "string"
+    },
+    "version": {
+      "description": "The version of the config format. Default: \"1.0\".",
+      "type": "string",
+      "default": "1.0"
+    },
+    "clef": {
+      "description": "The clef.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "description": "Whether a clef is shown. Default: false.",
+          "type": "boolean",
+          "default": false
+        },
+        "active": {
+          "description": "The name, in glyphs, of the clef shown; null for none. Required, as a name, when enabled. Default: null.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "glyphs": {
+          "description": "The clefs the notation has, each under a name of your own. Default: {}.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/clef"
+          },
+          "default": {}
+        },
+        "gutter": {
+          "description": "The space the clef is given.",
+          "type": "object",
+          "properties": {
+            "paddingH": {
+              "description": "Space after the clef, in pixels of the preview, 0 or more. Default: 12.",
+              "type": "number",
+              "minimum": 0,
+              "default": 12
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "enabled": {
+            "const": true
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      },
+      "then": {
+        "properties": {
+          "active": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "active"
+        ]
+      }
+    },
+    "timeSignature": {
+      "description": "The time signature's size and place. The figures themselves come from the music.",
+      "type": "object",
+      "properties": {
+        "sizeSemis": {
+          "description": "The height of both figures together, in semitones, above 0; null for LilyPond's own, about 4 staff spaces. Default: null.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "default": null
+        },
+        "anchor": {
+          "description": "Which point of it sits on anchorSemi. Default: \"bottom\".",
+          "enum": [
+            "bottom",
+            "middle",
+            "top"
+          ],
+          "default": "bottom"
+        },
+        "anchorSemi": {
+          "description": "The semitone that point sits on; null for LilyPond's own place, centered on the staff. Default: null.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "clef": {
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "description": "The name the Configurator shows. Left out, the clef's own name.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "\"glyph\", a drawing; \"text\", a letter or number; \"dozenal\", the engine's own numeral. Left out, \"glyph\".",
+          "enum": [
+            "glyph",
+            "text",
+            "dozenal"
+          ]
+        },
+        "svgPath": {
+          "description": "A glyph's outline, as an SVG path's \"d\". Required for a glyph.",
+          "type": "string"
+        },
+        "naturalHeight": {
+          "description": "A glyph's height in the SVG's own units. Required for a glyph.",
+          "type": "number"
+        },
+        "naturalWidth": {
+          "description": "A glyph's width in the SVG's own units. Required for a glyph.",
+          "type": "number"
+        },
+        "semitoneHeight": {
+          "description": "The height a glyph or the dozenal clef is drawn at, in semitones, above 0; null to follow the staff and its noteheads, which a glyph can do when it gives staffSpaceUnits. Required for a glyph; left out of a dozenal clef, as null.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "staffSpaceUnits": {
+          "description": "How many of a glyph's own units are one LilyPond staff space, 250 for LilyPond's clefs. Left out, the glyph needs a semitoneHeight.",
+          "type": "number"
+        },
+        "viewBoxMinX": {
+          "description": "The left edge of a glyph's box, in its own units. Left out, 0.",
+          "type": "number"
+        },
+        "viewBoxMinY": {
+          "description": "The top edge of a glyph's box, in its own units. Left out, 0.",
+          "type": "number"
+        },
+        "reference": {
+          "description": "The point of a glyph that sits on anchorSemi, in its own units, as the curl of a treble clef. Left out, its top edge sits there.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "Across, in the SVG's own units, positive to the right. Required.",
+              "type": "number"
+            },
+            "y": {
+              "description": "Down, in the SVG's own units, positive downward. Required.",
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        "lilypondPath": {
+          "description": "A glyph's outline as LilyPond path data. Left out or null, it is made from svgPath.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(?:\\s*'?\\s*\\(\\s*(?:\\(\\s*(?:(?:moveto|lineto)(?:\\s+[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)){2}|curveto(?:\\s+[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)){6}|closepath)\\s*\\)\\s*)*\\)\\s*)?$"
+        },
+        "anchorSemi": {
+          "description": "The semitone the clef sits on; fractions are allowed, and outside -24 to 72 it is far from the staff. Required for a glyph and a text clef.",
+          "type": "number"
+        },
+        "color": {
+          "description": "As #RRGGBB. Left out, black.",
+          "$ref": "#/$defs/color"
+        },
+        "text": {
+          "description": "What a text clef says. Required for a text clef.",
+          "type": "string"
+        },
+        "textHeightSemis": {
+          "description": "A text clef's height in semitones, above 0. Required for a text clef.",
+          "type": "number"
+        },
+        "fontFamily": {
+          "description": "A text clef's font. Left out, Georgia.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "glyph"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "svgPath": {
+                "minLength": 1
+              },
+              "naturalHeight": {
+                "exclusiveMinimum": 0
+              },
+              "naturalWidth": {
+                "exclusiveMinimum": 0
+              },
+              "semitoneHeight": {
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "svgPath",
+              "naturalHeight",
+              "naturalWidth",
+              "semitoneHeight",
+              "anchorSemi"
+            ],
+            "if": {
+              "properties": {
+                "semitoneHeight": {
+                  "type": "null"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "staffSpaceUnits": {
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": [
+                "staffSpaceUnits"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "text"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "text": {
+                "minLength": 1
+              },
+              "textHeightSemis": {
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "text",
+              "textHeightSemis",
+              "anchorSemi"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "dozenal"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "semitoneHeight": {
+                "exclusiveMinimum": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    }
+  }
+}
