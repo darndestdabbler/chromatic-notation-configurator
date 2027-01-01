@@ -4628,10 +4628,11 @@ packs from `v1.7.2` in a session of its own.
 
 ---
 
-## After 1.7.2: upkeep (session 128)
+## After 1.7.2: upkeep (sessions 128–129)
 
-From the operator's request of 2027-01-01, in a consult on his blog post
-about the four tools, on the day it went live with links that lead here.
+Session 128 is from the operator's request of 2027-01-01, in a consult on
+his blog post about the four tools, on the day it went live with links
+that lead here; session 129 is from what session 128 left open.
 
 ### Session 128: The Trainer as it is, in the README
 
@@ -4684,6 +4685,68 @@ named the row's words would only repeat the file. Suite `cnb-unit`, whole.
 
 **After it:** the operator opens the README on GitHub and follows the
 guide's link to the page with the four tools.
+
+### Session 129: What the Trainer reads, at its 1.1.0
+
+**Why.** `docs/trainer-contract.md` says that it describes the Trainer's
+1.0.0 and was checked against it in session 120, links the loader at the
+`v1.0.0` tag, and says that the Trainer's copies of the fixture and the
+nine configs came, for 1.0.0, from the Configurator's 1.5.0. The Trainer
+released 1.1.0 on 2027-01-01, and session 128's close-out left the page
+as an open item; the operator asked for this session the same day, in a
+consult in the Trainer. Between the Trainer's `v1.0.0` and `v1.1.0`,
+`packages/core/src/pack/notation.ts` and its test did not change by a
+byte, so the three tables are expected to stand; its
+`packages/core/fixtures/SOURCES.json` now names the Configurator's
+`v1.7.2`, and its copy of `lines-beyond-the-staff.json` is the file this
+repository holds today. The gallery's files have changed here since the
+page was checked, so its counts are taken again. No release: nothing in
+the Configurator or on its site changes, and the next release's archive
+carries the page.
+
+1. Register.
+2. **The Trainer at `v1.1.0`.** Take the Trainer at its `v1.1.0` tag, from
+   the repository beside this one or from GitHub, into
+   `.dabbler/scratch/`, and write nothing in the Trainer's own
+   repository. Confirm that `notation.ts` there is the file `v1.0.0` has.
+   Read what else between the two tags reaches a config (`pack.ts` beside
+   the loader gained a notation opened from a file): where the Trainer
+   now reads, refuses or ignores a setting differently, the tables say
+   so, and where nothing does, they stay as they are.
+3. **How the page was checked, done again.** The Trainer's tests of its
+   loader and of the shared fixture, run at the tag. Its loader over the
+   nine reference configs, the default config, `sized-config.json`, the
+   gallery's 18 files and the AI guide's examples, as they are in this
+   repository today: what loads, what is refused and for which reason,
+   counted. Its drawing against this repository's fixture, every pitch.
+   *How this page was checked* carries the new counts, and says that the
+   fixture is the one the Trainer holds, in place of "which has changed
+   since 1.5.0", if that is what is found.
+4. **The page's three places.** It describes the Trainer's **1.1.0**, and
+   was checked against it on the session's date, with the session's
+   number. The loader's link goes to `blob/v1.1.0`. The shared fixture's
+   paragraph says that the copies, for 1.1.0, came from 1.7.2. The
+   Configurator's own 1.1.0, where a palette is named, stays.
+5. **The same words elsewhere.** Look through `README.md`, `CHANGELOG.md`,
+   `CONTRIBUTING.md`, `docs/maintaining.md`, `docs/playbook/` and the
+   site's `llms.txt` for the Trainer's 1.0.0 named as its current
+   release, or a link into the Trainer at `v1.0.0`, and bring each into
+   line. A changelog entry that records what was true at its own release
+   stays as written.
+
+**Non-goals.** No change to the Configurator's code, the schemas, the
+fixtures, the gallery or the site's pages. Nothing is written in the
+Trainer's repository: where the Trainer is found to refuse or misread a
+config it should take, the close-out says so, for a session there. No
+changelog entry and no new version.
+
+**Tests.** `contributing-tests.js` and `ai-assisted-workflow-tests.js`
+hold the links and anchors that lead to the page; no new test, since one
+that named the page's version would only repeat the file. Suite
+`cnb-unit`, whole.
+
+**After it:** the operator opens `docs/trainer-contract.md` on GitHub and
+follows the loader's link to the Trainer's `v1.1.0`.
 
 ---
 
