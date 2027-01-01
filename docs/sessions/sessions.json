@@ -2530,9 +2530,9 @@
     {
       "number": 118,
       "title": "Import this part",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2027-01-01T06:02:51.773000-05:00",
-      "completedAt": null,
+      "completedAt": "2027-01-01T06:36:05.085000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
@@ -2549,6 +2549,13 @@
         "verifierModel": "mai-code-2",
         "verifierProvider": "microsoft",
         "transport": "copilot-cli"
+      },
+      "outcome": {
+        "finished": true,
+        "passed": true,
+        "approved": false,
+        "committed": "e52b4d041223358d609cd23b875e2a6bafe97246",
+        "pushed": true
       }
     },
     {
@@ -2598,7 +2605,7 @@
     }
   ],
   "outsideCommits": {
-    "lookedAt": "ce313b5f6c264a955420e8ef19539a2910e405e7",
+    "lookedAt": "e52b4d041223358d609cd23b875e2a6bafe97246",
     "commits": []
   }
 }
