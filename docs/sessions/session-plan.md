@@ -4560,6 +4560,74 @@ and sees that `durations` and `keys`, left out, mean all.
 
 ---
 
+## 1.7.2: Oval-4-48 on the 45° head (sessions 126–127)
+
+### Session 126: Oval-4-48 on the 45° head
+
+**Why.** The operator, 2027-01-01, in the Trainer: Oval-4-48's heads are
+far too big, and should be at 45°. Session 107 built it on the 30° head at
+4⁄3 of its size, 4.25 semitones tall and 6.00 wide, the widest head of the
+nine, as the mock-ups of 2026-12-21 had it; only Oval-4-369 and Oval-3-3579
+took the head narrowed until it is as wide as it is tall (the `Oval-45`
+files). Oval-4-48 now takes Oval-4-369's head, 4.25 tall and 4.25 wide, on
+its own staff. Proposed as **1.7.2**, a patch: one reference notation's head
+changed, and nothing added to the Configurator. No release: the next
+session publishes.
+
+1. Register.
+2. **The notation.** `cnb/fixtures/oval-4-48-config.json` carries the
+   shapes `oval-4-narrow-split` and `oval-4-narrow-backslash`, each with
+   both sets of anchors, exactly as `oval-4-369-config.json` has them, in
+   place of `oval-4-split` and `oval-4-backslash`, and its notehead rules
+   name them. Its words in `meta` say ovals as wide as they are tall. The
+   staff at ±4 and 8, C's ledger for B, C and C♯, the four colours by
+   three fills, the false hollows, the clef, the key signature, the time
+   signature and everything else in the file stay as they are. Two heads a
+   major third apart still just touch.
+3. **What is made from it**, made again: `oval-4-48-export-baseline.ly`,
+   `joy-to-the-world-oval-4-48.ly` and `sheet-oval-4-48.ly`; the
+   reference-notation pictures and PDFs under
+   `docs/reference-notations/oval-4-48/`, both stem places; the example
+   the site serves as `reference-notations/oval-4-48.json`; and
+   `lines-beyond-the-staff.json` where Oval-4-48's head enters it. Where
+   a sheet's column or overlap is set by the head's width
+   (`engrave-reference-sheets.mjs`), Oval-4-48 takes what Oval-4-369 has.
+   No other notation's file changes by a byte.
+4. **The words.** `README.md`'s table (4.25 tall, 4.25 wide) and its
+   paragraphs on the narrowed head; `cnb/assets/examples/README.md`;
+   `docs/reference-notations/README.md`; `docs/maintaining.md` where it
+   says which notations take which oval.
+5. **The changelog and the version.** `CHANGELOG.md` gains 1.7.2, dated:
+   Oval-4-48's head is narrower, so a score engraved from the new example
+   looks different, and a config someone saved from the old one keeps the
+   wide head it carries. `version.json` says 1.7.2.
+   `dabbler packaging --rehearse`, and the archive's list read.
+
+**Non-goals.** No change to any other reference notation. No change to the
+Configurator's code, the schemas or what an export needs of the engine. The
+wide heads `oval-4-split.svg` and `oval-4-backslash.svg` stay in
+`cnb/fixtures/heads/`, used by no notation. No new name: it is still
+Oval-4-48.
+
+**Tests.** `cnb-config-tests.js`: Oval-4-48's row has the head as wide as
+it is tall, and its shapes equal Oval-4-369's. `cnb-lilypond-tests.js`:
+the new baseline, and every other export baseline byte-identical.
+`cnb-ledger-set-tests.js`, `cnb-card-tests.js`, `cnb-svg-importer-tests.js`
+and `cnb-schema-tests.js` hold with the new file. Suites `cnb-unit` and
+`cnb-uat`, whole, as before a release.
+
+### Session 127: Release 1.7.2 (release: 1.7.2)
+
+The framework packs and publishes what is on the trunk. The site, with the
+new example and pictures, is deployed by the `v1.7.2` tag.
+
+**After it:** the operator opens
+`https://configurator.darndestdabbler.org/assets/examples/reference-notations/oval-4-48.json`
+in the Configurator and sees the narrow head; the Trainer then builds its
+packs from `v1.7.2` in a session of its own.
+
+---
+
 ## Toward 1.7.0
 
 *(Numbered on 2027-01-01 as sessions 116–123 above: the schemas are
