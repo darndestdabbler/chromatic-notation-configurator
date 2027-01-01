@@ -2654,9 +2654,9 @@
     {
       "number": 122,
       "title": "The changelog and version 1.7.0",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2027-01-01T07:49:54.483000-05:00",
-      "completedAt": null,
+      "completedAt": "2027-01-01T07:54:23.107000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
@@ -2673,6 +2673,13 @@
         "verifierModel": "mai-code-2",
         "verifierProvider": "microsoft",
         "transport": "copilot-cli"
+      },
+      "outcome": {
+        "finished": true,
+        "passed": true,
+        "approved": false,
+        "committed": "5e36ddd1d7239be3a3d379cf4ae625502c52b5f2",
+        "pushed": true
       }
     },
     {
@@ -2704,7 +2711,7 @@
     }
   ],
   "outsideCommits": {
-    "lookedAt": "b8c46c487acddea2b719956a3be3fb9ecbe1c206",
+    "lookedAt": "5e36ddd1d7239be3a3d379cf4ae625502c52b5f2",
     "commits": []
   }
 }
