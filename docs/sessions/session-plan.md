@@ -4628,6 +4628,65 @@ packs from `v1.7.2` in a session of its own.
 
 ---
 
+## After 1.7.2: upkeep (session 128)
+
+From the operator's request of 2027-01-01, in a consult on his blog post
+about the four tools, on the day it went live with links that lead here.
+
+### Session 128: The Trainer as it is, in the README
+
+**Why.** The README's table of companions calls the Trainer "a work in
+progress: an app for the phone and the web that reads the same
+configuration [...] and drills a student a bar or two at a time, above a
+piano keyboard or a mandolin fretboard". Session 86 wrote that before the
+Trainer's 1.0.0. At its 1.1.0 it is released, and teaches four instruments
+(mandolin, piano, soprano recorder and ukulele) and Touch, an instrument on
+the screen, through a training program, songs and a teacher's own programs.
+The sentence under the table calls
+`https://notationtrainer.darndestdabbler.org/guide/` the guide to the four
+tools; the page there that takes a reader through them is
+`https://notationtrainer.darndestdabbler.org/guide/make-your-own.html`,
+*Make your own notation and lessons*. No release: nothing in the
+Configurator or on its site changes, and the next release's archive carries
+the words.
+
+1. Register.
+2. **The Trainer's row.** Read the Trainer's `README.md`, in its
+   repository beside this one or on GitHub, for what it does now. The row
+   drops "a work in progress" and says what the Trainer does in one
+   sentence that names no count of instruments or notations, so it does
+   not go out of date at the Trainer's next release. It keeps its link to
+   `docs/trainer-contract.md`. Proposed: "an app for the phone and the web
+   that reads the same configuration ([which parts of it](docs/trainer-contract.md))
+   and teaches a student to play from the notation on their own
+   instrument: each bar is heard and then played, with the fingering shown
+   on a picture of the instrument".
+3. **The guide's link.** The sentence under the table links *Make your own
+   notation and lessons* at its own address, as the page that takes a
+   reader through the four tools.
+4. **The same words elsewhere.** Look through `README.md` (the diagram
+   under *Four projects* among it), `CONTRIBUTING.md`, `docs/playbook/`,
+   `docs/maintaining.md`, `cnb/assets/examples/README.md` and the site's
+   `llms.txt` for another description of the Trainer or another link to
+   the guide as the four tools' page, and bring each into line.
+
+**Non-goals.** No change to the Configurator's code, the schemas, the
+fixtures or the site's pages. `docs/trainer-contract.md` says that it
+describes the Trainer's 1.0.0 and was checked against it: bringing it to
+1.1.0 means reading the Trainer's loader again, which is a session of its
+own if the operator asks for it; this one says in its close-out whether
+the page still names 1.0.0. No changelog entry and no new version. Nothing
+is written in the Trainer's repository.
+
+**Tests.** `contributing-tests.js` already holds the README's links and
+`ai-assisted-workflow-tests.js` its anchors; no new test, since one that
+named the row's words would only repeat the file. Suite `cnb-unit`, whole.
+
+**After it:** the operator opens the README on GitHub and follows the
+guide's link to the page with the four tools.
+
+---
+
 ## Toward 1.7.0
 
 *(Numbered on 2027-01-01 as sessions 116–123 above: the schemas are
