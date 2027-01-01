@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 120 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 120 transcript</h1>
+<p class="stamp">Rendered 2027-01-01T12:27:09.801Z by dabbler-ai-router 4.3.0 at d251cf935d32236c419f09c34ba6fdef472d8907.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2027-01-01T07:06:37.465-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 120: The contracts, each in one place</h3>
+<p><strong>Why.</strong> Three programs read what this one writes or wrote: the importer reads the toolkit's SVG, the engine reads the export, and the Trainer reads the config. The first is described in a README section and a source file's header, the second in two documents and two stale copies, the third nowhere. No release.</p>
+<ol><li>Register.</li><li><strong>The LilyPond export, one document.</strong> <code>docs/CNB-LY-EXPORT-SPEC.md</code>, whole, at the version the exporter writes: 1.2 and 1.3's additions joined, with every setting the exporter writes today and the engine reads, found by comparing the exporter's output for every fixture with the document and with the engine's README (*Configuration Model*, *Registration API*, *Engine Settings*). The two older files become one line each that points to it. The engine's session 60 and the toolkit replace their copies of 1.2 with the same pointer; this session tells them the address.</li><li><strong>What the Trainer reads</strong>, <code>docs/trainer-contract.md</code>: the parts of the config the Trainer's loader (<code>packages/core/src/pack/notation.ts</code> there) uses, what it ignores, and the shared fixture (<code>cnb/fixtures/lines-beyond-the-staff.json</code>) and what it fixes; written from the Trainer's code at its current release and checked against it by the Trainer's own test where one exists.</li><li><strong>What the importer reads</strong>: the README's *End-to-end* step 1 and the header of <code>cnb/ui/svg-importer.js</code> agree with the toolkit's <code>docs/glyph-svg-format.md</code> (its session 19) and link to it as the one statement of the format; where the importer reads less or more than that page says, the difference is written in both repositories' reports.</li></ol>
+<p><strong>Non-goals.</strong> No change to the exporter, the importer or the config.</p>
+<p><strong>Tests.</strong> <code>cnb-lilypond-tests.js</code>: every setting name the exporter can write appears in the one document, and every setting the document names is written by some fixture or is marked as read by the engine alone. Suites <code>cnb-unit</code> and <code>cnb-uat</code>, whole.</p>
+<h2>Work Plan</h2>
+<p>State each of the three contracts around the config in one place, changing no exporter, importer or config behaviour. The LilyPond export gets one whole document, docs/CNB-LY-EXPORT-SPEC.md, joining 1.2 and 1.3's additions at 1.3.33 with the section numbers the code cites kept, checked against the exporter's output for every fixture and the engine's README; the 1.2 and 1.3 files become one-line pointers and live links move to the new address. docs/trainer-contract.md says which parts of a config the Trainer 1.0.0's loader reads, requires, refuses and ignores, and what the shared lines-beyond-the-staff fixture fixes. The README's End-to-end step 1 and the importer's header agree with and link to the toolkit's docs/glyph-svg-format.md, and any difference between that page and the importer is recorded for both repositories. A test in cnb-lilypond-tests.js holds the document's setting names to the exporter's.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-configurator/commit/d4bf2951a7ecb2232ee929a3ae7fbe705728f1b2"><code>d4bf2951a7ecb2232ee929a3ae7fbe705728f1b2</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Reported</th></tr>
+<tr><td>Export spec</td><td><p>Write docs/CNB-LY-EXPORT-SPEC.md, whole, at 1.3.33: 1.2 and 1.3's additions joined as what the exporter writes today, with the existing section numbers kept, and a settings table that marks the settings the engine reads and the exporter never writes. Compare it with the exporter's output for every fixture and the engine README's Configuration Model, Registration API and Engine Settings.</p></td><td><span class="mono">docs/CNB-LY-EXPORT-SPEC.md</span></td><td>done</td></tr>
+<tr><td>Pointers and links</td><td><p>Make the 1.2 and 1.3 files one line each pointing to the one document, and move the live links to it (CLAUDE.md, README, architecture plan, playbook, project plan, the exporter's header comment), leaving historical records alone.</p></td><td><span class="mono">CLAUDE.md</span><br><span class="mono">README.md</span><br><span class="mono">cnb/src/cnb-lilypond.js</span><br><span class="mono">docs/CNB-ARCHITECTURE-PLAN-v2.md</span><br><span class="mono">docs/CNB-LY-EXPORT-SPEC-v1_2.md</span><br><span class="mono">docs/CNB-LY-EXPORT-SPEC-v1_3.md</span><br><span class="mono">docs/planning/pitch-axis-design.md</span><br><span class="mono">docs/planning/project-plan.md</span><br><span class="mono">docs/playbook/notation-builder-playbook.md</span></td><td>done</td></tr>
+<tr><td>Spec test</td><td><p>In cnb-lilypond-tests.js: every setting name the exporter can write appears in the one document, and every setting the document names is written by some fixture or test config, or is marked as read by the engine alone.</p></td><td><span class="mono">cnb/tests/cnb-lilypond-tests.js</span></td><td>done</td></tr>
+<tr><td>Trainer contract</td><td><p>Write docs/trainer-contract.md from the Trainer's loader at its current release: what it reads, requires, refuses and ignores, and the shared fixture and what it fixes. Check it with the Trainer's own tests, and by loading this repository's reference configs through its loader. Link it from the README.</p></td><td><span class="mono">README.md</span><br><span class="mono">docs/trainer-contract.md</span></td><td>done</td></tr>
+<tr><td>Importer format</td><td><p>Make the README's End-to-end step 1 and the header of cnb/ui/svg-importer.js agree with the toolkit's docs/glyph-svg-format.md and link to it as the one statement of the format. Check each rule's importer behaviour against the importer's code, and record any difference for both repositories' reports.</p></td><td><span class="mono">README.md</span><br><span class="mono">cnb/ui/svg-importer.js</span></td><td>done</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[12:06:37]</span> <span class="muted">run-started</span> session=120 mode=pull model=claude-opus-5-6 effort=engine default context_size=engine default</div>
+<div class="line"><span class="at">[12:06:37]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[12:07:41]</span> <span class="muted">run-resumed</span> session=120 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[12:07:41]</span> <span class="muted">answer-taken</span> seq=1 steps=5</div>
+<div class="line"><span class="at">[12:07:41]</span> <span class="muted">plan-accepted</span> steps=[&quot;export-spec&quot;,&quot;pointers-and-links&quot;,&quot;spec-test&quot;,&quot;trainer-contract&quot;,&quot;importer-format&quot;]</div>
+<div class="line"><span class="at">[12:07:42]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[12:07:42]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=export-spec</div>
+<div class="line"><span class="at">[12:10:50]</span> <span class="muted">run-resumed</span> session=120 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[12:10:50]</span> <span class="muted">answer-taken</span> seq=2 step=export-spec status=done notes=docs/CNB-LY-EXPORT-SPEC.md joins 1.2 and 1.3 at 1.3.33; every setting in the export baselines and the engine README's table is named. Found: the exporter does not write the engine's cnb:clef-anchor-semitones, recorded in 5.5 and A.2</div>
+<div class="line"><span class="at">[12:10:50]</span> <span class="muted">report-accepted</span> seq=2 step=export-spec files=[&quot;docs/CNB-LY-EXPORT-SPEC.md&quot;] notes=docs/CNB-LY-EXPORT-SPEC.md joins 1.2 and 1.3 at 1.3.33; every setting in the export baselines and the engine README's table is named. Found: the exporter does not write the engine's cnb:clef-anchor-semitones, recorded in 5.5 and A.2</div>
+<div class="line"><span class="at">[12:10:50]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=pointers-and-links</div>
+<div class="line"><span class="at">[12:11:25]</span> <span class="muted">run-resumed</span> session=120 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[12:11:25]</span> <span class="muted">answer-taken</span> seq=3 step=pointers-and-links status=done notes=1.2 and 1.3 are one-line pointers; CLAUDE.md, README, architecture plan, playbook, project plan, pitch-axis design and the exporter's header link the one document. Session records and the 1.3 draft keep their links, which land on the pointers</div>
+<div class="line"><span class="at">[12:11:25]</span> <span class="muted">report-accepted</span> seq=3 step=pointers-and-links files=[&quot;CLAUDE.md&quot;,&quot;README.md&quot;,&quot;cnb/src/cnb-lilypond.js&quot;,&quot;docs/CNB-ARCHITECTURE-PLAN-v2.md&quot;,&quot;docs/CNB-LY-EXPORT-SPEC-v1_2.md&quot;,&quot;docs/CNB-LY-EXPORT-SPEC-v1_3.md&quot;,&quot;docs/planning/pitch-axis-design.md&quot;,&quot;docs/planning/project-plan.md&quot;,&quot;docs/playbook/notation-builder-playbook.md&quot;] notes=1.2 and 1.3 are one-line pointers; CLAUDE.md, README, architecture plan, playbook, project plan, pitch-axis design and the exporter's header link the one document. Session records and the 1.3 draft keep their links, which land on the pointers</div>
+<div class="line"><span class="at">[12:11:25]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=spec-test</div>
+<div class="line"><span class="at">[12:12:16]</span> <span class="muted">run-resumed</span> session=120 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[12:12:16]</span> <span class="muted">answer-taken</span> seq=4 step=spec-test status=done notes=One test reads the spec's tables A.1-A.3 and holds them to the exporter's source and to its output for every fixture, gallery file and four test configs; removing or misnaming a row fails it</div>
+<div class="line"><span class="at">[12:12:16]</span> <span class="muted">report-accepted</span> seq=4 step=spec-test files=[&quot;cnb/tests/cnb-lilypond-tests.js&quot;] notes=One test reads the spec's tables A.1-A.3 and holds them to the exporter's source and to its output for every fixture, gallery file and four test configs; removing or misnaming a row fails it</div>
+<div class="line"><span class="at">[12:12:16]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=trainer-contract</div>
+<div class="line"><span class="at">[12:14:04]</span> <span class="muted">run-resumed</span> session=120 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[12:14:05]</span> <span class="muted">answer-taken</span> seq=5 step=trainer-contract status=done notes=docs/trainer-contract.md written from the Trainer's loader (unchanged since its 1.0.0). Its 128 loader and scene tests pass; the nine reference configs load; its lines match this repo's newer fixture for 6336 pitches. Found for the Trainer's repository: it refuses anchors null and svgHollowPath null, both of which the Configurator saves, so every notation with conventional noteheads (what New starts from) is refused; notehead sizes and key-scoped rules are ignored without a word</div>
+<div class="line"><span class="at">[12:14:05]</span> <span class="muted">report-accepted</span> seq=5 step=trainer-contract files=[&quot;README.md&quot;,&quot;docs/trainer-contract.md&quot;] notes=docs/trainer-contract.md written from the Trainer's loader (unchanged since its 1.0.0). Its 128 loader and scene tests pass; the nine reference configs load; its lines match this repo's newer fixture for 6336 pitches. Found for the Trainer's repository: it refuses anchors null and svgHollowPath null, both of which the Configurator saves, so every notation with conventional noteheads (what New starts from) is refused; notehead sizes and key-scoped rules are ignored without a word</div>
+<div class="line"><span class="at">[12:14:05]</span> <span class="muted">instruction-issued</span> seq=6 kind=step step=importer-format</div>
+<div class="line"><span class="at">[12:14:38]</span> <span class="muted">run-resumed</span> session=120 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[12:14:38]</span> <span class="muted">answer-taken</span> seq=6 step=importer-format status=done notes=README step 1 and the importer's header link the toolkit's docs/glyph-svg-format.md as the one statement; its 15 rules agree with the importer's code. The importer reads more than that page says, for the toolkit's report: a notehead or hollow that is a basic shape; id false-hollow; data-stem-up/down-x/y when no stem rect; in a clef import id clef, data-lilypond-clef, and every drawn path and shape when none is marked; a rotated stem rect by its own ends; absolute H and V kept as they are. It also refuses what the page does not name: a path with no fill, and clip-path, mask or filter. It reads nothing less, and checks neither the height's range nor a second element with one id. For the engine (its session 60) and the toolkit: the export document's address is https://github.com/darndestdabbler/chromatic-notation-configurator/blob/main/docs/CNB-LY-EXPORT-SPEC.md, to replace their copies of 1.2; the engine README's walkthrough step 4 and Accessible Colors still say exports carry a colour-blind palette</div>
+<div class="line"><span class="at">[12:14:38]</span> <span class="muted">report-accepted</span> seq=6 step=importer-format files=[&quot;README.md&quot;,&quot;cnb/ui/svg-importer.js&quot;] notes=README step 1 and the importer's header link the toolkit's docs/glyph-svg-format.md as the one statement; its 15 rules agree with the importer's code. The importer reads more than that page says, for the toolkit's report: a notehead or hollow that is a basic shape; id false-hollow; data-stem-up/down-x/y when no stem rect; in a clef import id clef, data-lilypond-clef, and every drawn path and shape when none is marked; a rotated stem rect by its own ends; absolute H and V kept as they are. It also refuses what the page does not name: a path with no fill, and clip-path, mask or filter. It reads nothing less, and checks neither the height's range nor a second element with one id. For the engine (its session 60) and the toolkit: the export document's address is https://github.com/darndestdabbler/chromatic-notation-configurator/blob/main/docs/CNB-LY-EXPORT-SPEC.md, to replace their copies of 1.2; the engine README's walkthrough step 4 and Accessible Colors still say exports carry a colour-blind palette</div>
+<div class="line"><span class="at">[12:14:38]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[12:14:38]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[12:14:39]</span> <span class="muted">job-started</span> name=verification pid=75028 log=.dabbler/runs/s120/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[12:16:14]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s120/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[12:16:14]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[12:16:14]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[12:16:15]</span> <span class="muted">run-of-record</span> suite=cnb-unit stage=final-full why=cnb-unit declares whole_at_close command=node cnb/tests/run-tests.js</div>
+<div class="line"><span class="at">[12:16:15]</span> <span class="muted">job-started</span> name=run of record: cnb-unit pid=42240 log=.dabbler/runs/s120/driver/jobs/run-of-record-cnb-unit.log usual=8:27</div>
+<div class="line"><span class="at">[12:24:17]</span> <span class="muted">job-finished</span> name=run of record: cnb-unit exit=<span class="good">0</span> log=.dabbler/runs/s120/driver/jobs/run-of-record-cnb-unit.log</div>
+<div class="line"><span class="at">[12:24:17]</span> <span class="muted">run-of-record</span> suite=cnb-uat stage=final-full why=cnb-uat declares whole_at_close command=npm run uat</div>
+<div class="line"><span class="at">[12:24:17]</span> <span class="muted">job-started</span> name=run of record: cnb-uat pid=51864 log=.dabbler/runs/s120/driver/jobs/run-of-record-cnb-uat.log usual=2:01</div>
+<div class="line"><span class="at">[12:26:28]</span> <span class="muted">job-finished</span> name=run of record: cnb-uat exit=<span class="good">0</span> log=.dabbler/runs/s120/driver/jobs/run-of-record-cnb-uat.log</div>
+<div class="line"><span class="at">[12:26:28]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[12:26:29]</span> <span class="muted">committing</span> subject=Session 120: The contracts, each in one place</div>
+<div class="line"><span class="at">[12:26:29]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[12:26:32]</span> <span class="muted">landed</span> commit=d4bf2951a7ecb2232ee929a3ae7fbe705728f1b2</div>
+<div class="line"><span class="at">[12:26:32]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[12:26:33]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[12:26:33]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[12:26:33]</span> <span class="muted">job-started</span> name=close pid=69080 log=.dabbler/runs/s120/driver/jobs/close.log</div>
+<div class="line"><span class="at">[12:27:09]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s120/driver/jobs/close.log</div>
+<div class="line"><span class="at">[12:27:09]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[12:27:09]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>mai-code-2</td><td>microsoft</td><td>copilot-cli</td><td><details><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>`docs/CNB-LY-EXPORT-SPEC.md` calls `cnb:use-procedure-model` a no-op, contradicting `cnb/src/cnb-lilypond.js`, which says the engine otherwise ignores Sections A/C.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>`docs/planning/pitch-axis-design.md` still links its companion and §4 export-format reference to the old v1.3 draft rather than the new canonical spec, leaving a stale “live” pointer.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>cnb-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>481s</td><td></td><td></td><td></td><td><span class="mono">node cnb/tests/run-tests.js</span></td></tr>
+<tr><td>cnb-uat</td><td>final-full</td><td><span class="good">passed</span></td><td>130s</td><td></td><td></td><td></td><td><span class="mono">npm run uat</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-cnb-uat</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-cnb-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

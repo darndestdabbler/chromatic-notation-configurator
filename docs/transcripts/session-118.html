@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 118 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 118 transcript</h1>
+<p class="stamp">Rendered 2027-01-01T11:36:08.289Z by dabbler-ai-router 4.3.0 at 8fd636780bcd0d29b2a9fcee628514cc1c6bad13.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2027-01-01T06:02:58.332-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 118: Import this part</h3>
+<p><strong>Why.</strong> A designer has an AI write one part of a notation, the noteheads and their rules or the staff, and brings it into the config they are working on (operator, 2026-11-08; session 61, design §9.2).</p>
+<ol><li>Register.</li><li><strong>A mock-up first</strong>, for the operator to approve before it is built: *Import this part…* at each editing step, what it says it will change, and what it shows when the part is refused.</li><li><strong>The import.</strong> At each editing step, *Import this part…* opens a JSON file that holds that part alone, validates it against the part's schema and as any config is, says what it will replace, and replaces it on the designer's word. Shapes the part names are added by name; a shape it names that the config lacks is said before anything changes. Open stays for whole configs, and refuses a partial one by naming the step that takes it.</li></ol>
+<p><strong>Non-goals.</strong> No merge of two whole configs. No import from an address.</p>
+<p><strong>Tests.</strong> <code>cnb-config-io-tests.js</code> (or the file as it is named) for the import's rules; a UAT driver for the button at each step, the refusal and the undo. Suites <code>cnb-unit</code> and <code>cnb-uat</code>, whole.</p>
+<h2>Work Plan</h2>
+<p>Add &quot;Import this part...&quot; to each editing step of the page. A designer opens a JSON file that holds one part of a notation (the noteheads, staff, clef or key-signature part of cnb/schemas/1.0). The page checks it as the part's schema does (through cnb-config-keys.js, which the page already uses in the schema's place, held to the schema by a test) and then checks the whole notation with the part in it. It says section by section what will be replaced, and replaces it on the designer's word as one step of undo. Shapes are added by name and never removed: the same drawing is left alone and a different one under the same name is refused. A shape the part names that the notation lacks is said before anything changes. The top bar's Open refuses a file that holds one part alone, and names the step that takes it. A mock-up comes first, for the operator to approve before anything is built. No merging of two whole configs, and no import from an address.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-configurator/commit/e52b4d041223358d609cd23b875e2a6bafe97246"><code>e52b4d041223358d609cd23b875e2a6bafe97246</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Reported</th></tr>
+<tr><td>Mockup</td><td><p>Make the mock-up in docs/planning/import-part-mockups/ (index.html and a screenshot, in the page's own stylesheet): where &quot;Import this part...&quot; sits at an editing step, what the dialog says before it replaces a part (a staff part and a noteheads part), what it shows when a part is refused (another part's sections, an unknown or wrong setting, a shape the notation lacks, a shape name already used for another drawing), and what Open says of a partial file. It also shows the open questions: which steps have the button, since step 9 is a view and step 12's meta has no schema, and whether the engine part is taken in Advanced. Show it to the operator, get their approval or changes, and record the decision with <code>dabbler session decision</code>. Nothing in cnb/ changes in this step.</p></td><td><span class="mono">docs/planning/import-part-mockups/index.html</span><br><span class="mono">docs/planning/import-part-mockups/shots/import-part-1280.png</span></td><td>done</td></tr>
+<tr><td>Import rules</td><td><p>Write the import's rules as pure functions in cnb/ui/config-io.js, as the approved mock-up has them: which part a file holds; reading a part's file against a config, giving either the reasons it is refused or the new config with a section-by-section account of what changes; and Open's refusal of a file that holds one part alone, naming the step that takes it. A file whose $schema names the whole config's schema still opens, however short it is. Tests in cnb/tests/cnb-config-io-tests.js for each rule, and one that holds the part check to each part's published schema, accepting and refusing the same samples.</p></td><td><span class="mono">cnb/cli/config-file.mjs</span><br><span class="mono">cnb/tests/cnb-config-io-tests.js</span><br><span class="mono">cnb/tests/cnb-schema-tests.js</span><br><span class="mono">cnb/tests/cnb-steps-tests.js</span><br><span class="mono">cnb/ui/config-io.js</span><br><span class="mono">cnb/ui/steps.js</span></td><td>done</td></tr>
+<tr><td>Import ui</td><td><p>Put the button and its dialog on the page (cnb/index.html, cnb/ui/steps.js for the part each step takes, cnb/ui/app.css), as approved: the dialog names the part, lists what changes, and has Replace and Cancel, or shows why the file is refused. Replace adopts the config as Open does, all or nothing, re-seeds the editors, is one step of undo, and leaves the notation unsaved and the step open. Update cnb-steps-tests.js for what the registry gains.</p></td><td><span class="mono">cnb/index.html</span><br><span class="mono">cnb/tests/cnb-config-io-tests.js</span><br><span class="mono">cnb/tests/cnb-steps-tests.js</span><br><span class="mono">cnb/uat/uat-app-layout.mjs</span><br><span class="mono">cnb/uat/uat-import-part.mjs</span><br><span class="mono">cnb/ui/app.css</span><br><span class="mono">cnb/ui/config-io.js</span><br><span class="mono">cnb/ui/steps.js</span></td><td>done</td></tr>
+<tr><td>Uat</td><td><p>Write cnb/uat/uat-import-part.mjs: the button at each step that has it and its absence where it has none; a part imported, with what the dialog says, the config after it and one undo back; Cancel changing nothing; each refusal leaving the config as it was; and Open refusing a partial file by naming its step. Correct any existing driver that opens a partial file. Run the new driver and the ones the change touches.</p></td><td></td><td>done</td></tr>
+<tr><td>Docs</td><td><p>Say it in the documents: the architecture plan (section 4.1's schemas, Module 17 and Module 19), the README where it describes Open and the steps, and the step-by-step design's section 9.2 where what was built differs from it.</p></td><td><span class="mono">CHANGELOG.md</span><br><span class="mono">README.md</span><br><span class="mono">docs/CNB-ARCHITECTURE-PLAN-v2.md</span><br><span class="mono">docs/planning/step-by-step-configurator-design.md</span></td><td>done</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[11:02:58]</span> <span class="muted">run-started</span> session=118 mode=pull model=claude-opus-5-6 effort=engine default context_size=engine default</div>
+<div class="line"><span class="at">[11:02:58]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[11:03:47]</span> <span class="muted">run-resumed</span> session=118 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[11:03:47]</span> <span class="muted">answer-taken</span> seq=1 steps=5</div>
+<div class="line"><span class="at">[11:03:47]</span> <span class="muted">plan-accepted</span> steps=[&quot;mockup&quot;,&quot;import-rules&quot;,&quot;import-ui&quot;,&quot;uat&quot;,&quot;docs&quot;]</div>
+<div class="line"><span class="at">[11:03:48]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[11:03:48]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=mockup</div>
+<div class="line"><span class="at">[11:13:29]</span> <span class="muted">run-resumed</span> session=118 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[11:13:29]</span> <span class="muted">answer-taken</span> seq=2 step=mockup status=done notes=Mock-up approved by the operator as drawn; engine part goes in Advanced; a shape name clash is refused. Decision logged.</div>
+<div class="line"><span class="at">[11:13:29]</span> <span class="muted">report-accepted</span> seq=2 step=mockup files=[&quot;docs/planning/import-part-mockups/index.html&quot;,&quot;docs/planning/import-part-mockups/shots/import-part-1280.png&quot;] notes=Mock-up approved by the operator as drawn; engine part goes in Advanced; a shape name clash is refused. Decision logged.</div>
+<div class="line"><span class="at">[11:13:29]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=import-rules</div>
+<div class="line"><span class="at">[11:18:29]</span> <span class="muted">run-resumed</span> session=118 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[11:18:29]</span> <span class="muted">answer-taken</span> seq=3 step=import-rules status=done notes=CNBConfigIO.PARTS, partAlone, openRefusal and readPart, one answer with the part schemas; a numeric magnification, which the schema takes, now also opens; the step registry's component is key-signature, the part's name.</div>
+<div class="line"><span class="at">[11:18:29]</span> <span class="muted">report-accepted</span> seq=3 step=import-rules files=[&quot;cnb/cli/config-file.mjs&quot;,&quot;cnb/tests/cnb-config-io-tests.js&quot;,&quot;cnb/tests/cnb-schema-tests.js&quot;,&quot;cnb/tests/cnb-steps-tests.js&quot;,&quot;cnb/ui/config-io.js&quot;,&quot;cnb/ui/steps.js&quot;] notes=CNBConfigIO.PARTS, partAlone, openRefusal and readPart, one answer with the part schemas; a numeric magnification, which the schema takes, now also opens; the step registry's component is key-signature, the part's name.</div>
+<div class="line"><span class="at">[11:18:29]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=import-ui</div>
+<div class="line"><span class="at">[11:22:58]</span> <span class="muted">run-resumed</span> session=118 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[11:22:58]</span> <span class="muted">answer-taken</span> seq=4 step=import-ui status=done notes=Import this part... beside Next and in Advanced, its dialog, adopted as Open adopts a file; driven in the browser by the new driver, and every other UAT driver run.</div>
+<div class="line"><span class="at">[11:22:58]</span> <span class="muted">report-accepted</span> seq=4 step=import-ui files=[&quot;cnb/index.html&quot;,&quot;cnb/tests/cnb-config-io-tests.js&quot;,&quot;cnb/tests/cnb-steps-tests.js&quot;,&quot;cnb/uat/uat-app-layout.mjs&quot;,&quot;cnb/uat/uat-import-part.mjs&quot;,&quot;cnb/ui/app.css&quot;,&quot;cnb/ui/config-io.js&quot;,&quot;cnb/ui/steps.js&quot;] notes=Import this part... beside Next and in Advanced, its dialog, adopted as Open adopts a file; driven in the browser by the new driver, and every other UAT driver run.</div>
+<div class="line"><span class="at">[11:22:58]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=uat</div>
+<div class="line"><span class="at">[11:23:11]</span> <span class="muted">run-resumed</span> session=118 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[11:23:11]</span> <span class="muted">answer-taken</span> seq=5 step=uat status=done notes=uat-import-part.mjs, 61 checks: the button's steps, all five parts with Cancel, Replace and undo, shapes, five refusals, Open's refusal and a phone's width; uat-app-layout expects the new button.</div>
+<div class="line"><span class="at">[11:23:12]</span> <span class="muted">report-accepted</span> seq=5 step=uat files=[] notes=uat-import-part.mjs, 61 checks: the button's steps, all five parts with Cancel, Replace and undo, shapes, five refusals, Open's refusal and a phone's width; uat-app-layout expects the new button.</div>
+<div class="line"><span class="at">[11:23:12]</span> <span class="muted">instruction-issued</span> seq=6 kind=step step=docs</div>
+<div class="line"><span class="at">[11:23:40]</span> <span class="muted">run-resumed</span> session=118 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[11:23:40]</span> <span class="muted">answer-taken</span> seq=6 step=docs status=done notes=Architecture plan (section 4.1, Modules 17 and 19), README, the step-by-step design's 9.2 as built, and the 1.7.0 changelog, which says Open no longer takes a file of one part.</div>
+<div class="line"><span class="at">[11:23:40]</span> <span class="muted">report-accepted</span> seq=6 step=docs files=[&quot;CHANGELOG.md&quot;,&quot;README.md&quot;,&quot;docs/CNB-ARCHITECTURE-PLAN-v2.md&quot;,&quot;docs/planning/step-by-step-configurator-design.md&quot;] notes=Architecture plan (section 4.1, Modules 17 and 19), README, the step-by-step design's 9.2 as built, and the 1.7.0 changelog, which says Open no longer takes a file of one part.</div>
+<div class="line"><span class="at">[11:23:40]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[11:23:40]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[11:23:40]</span> <span class="muted">job-started</span> name=verification pid=70164 log=.dabbler/runs/s118/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[11:25:31]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s118/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[11:25:31]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[11:25:31]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[11:25:32]</span> <span class="muted">run-of-record</span> suite=cnb-unit stage=final-full why=cnb-unit declares whole_at_close command=node cnb/tests/run-tests.js</div>
+<div class="line"><span class="at">[11:25:32]</span> <span class="muted">job-started</span> name=run of record: cnb-unit pid=73356 log=.dabbler/runs/s118/driver/jobs/run-of-record-cnb-unit.log usual=8:33</div>
+<div class="line"><span class="at">[11:33:56]</span> <span class="muted">job-finished</span> name=run of record: cnb-unit exit=<span class="good">0</span> log=.dabbler/runs/s118/driver/jobs/run-of-record-cnb-unit.log</div>
+<div class="line"><span class="at">[11:33:56]</span> <span class="muted">run-of-record</span> suite=cnb-uat stage=final-full why=cnb-uat declares whole_at_close command=npm run uat</div>
+<div class="line"><span class="at">[11:33:56]</span> <span class="muted">job-started</span> name=run of record: cnb-uat pid=72952 log=.dabbler/runs/s118/driver/jobs/run-of-record-cnb-uat.log usual=2:33</div>
+<div class="line"><span class="at">[11:35:47]</span> <span class="muted">job-finished</span> name=run of record: cnb-uat exit=<span class="good">0</span> log=.dabbler/runs/s118/driver/jobs/run-of-record-cnb-uat.log</div>
+<div class="line"><span class="at">[11:35:48]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[11:35:49]</span> <span class="muted">committing</span> subject=Session 118: Import this part</div>
+<div class="line"><span class="at">[11:35:49]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[11:36:02]</span> <span class="muted">landed</span> commit=e52b4d041223358d609cd23b875e2a6bafe97246</div>
+<div class="line"><span class="at">[11:36:02]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[11:36:02]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[11:36:02]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[11:36:03]</span> <span class="muted">job-started</span> name=close pid=75848 log=.dabbler/runs/s118/driver/jobs/close.log</div>
+<div class="line"><span class="at">[11:36:08]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s118/driver/jobs/close.log</div>
+<div class="line"><span class="at">[11:36:08]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[11:36:08]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>mai-code-2</td><td>microsoft</td><td>copilot-cli</td><td><details><summary>1 finding</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** `partAlone()` uses `endsWith(&quot;/config.schema.json&quot;)`, so an unrelated `$schema` URL with that suffix bypasses partial-file refusal. The contract requires the whole Configurator schema specifically; exact canonical-URL matching in `cnb/ui/config-io.js:449` would avoid misclassifying such files.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>cnb-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>503s</td><td></td><td></td><td></td><td><span class="mono">node cnb/tests/run-tests.js</span></td></tr>
+<tr><td>cnb-uat</td><td>final-full</td><td><span class="good">passed</span></td><td>111s</td><td></td><td></td><td></td><td><span class="mono">npm run uat</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-cnb-uat</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-cnb-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

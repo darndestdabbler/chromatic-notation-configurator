@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 114 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 114 transcript</h1>
+<p class="stamp">Rendered 2026-12-24T20:39:11.286Z by dabbler-ai-router 3.47.0 at 31187bab515213575fbffe5b3569a2796fca8c7b.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-24T15:22:38.641-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 114: The changelog and version 1.6.0</h3>
+<p><strong>Why.</strong> 1.6.0 is session 111's setting and the nine notations' chords, with session 112's sheets beside them; the Trainer builds its packs from the nine. Proposed as 1.6.0, a minor version: one setting is new and no config breaks. The published schemas, proposed for 1.6.0 until 2026-12-24, follow in 1.7.0. No release: the next session publishes.</p>
+<ol><li>Register.</li><li><code>CHANGELOG.md</code>'s &quot;1.6.0 (unreleased)&quot; is dated and says that an export now needs engine 1.14.0; <code>version.json</code> and the page's version say 1.6.0; the README names the sheets.</li></ol>
+<p><strong>Non-goals.</strong> No feature work.</p>
+<p><strong>Tests.</strong> Suites <code>cnb-unit</code> and <code>cnb-uat</code>, whole, as before a release.</p>
+<h2>Work Plan</h2>
+<p>Set the trunk to version 1.6.0 for the release the next session publishes; documentation and the version only. CHANGELOG.md's &quot;1.6.0 (unreleased)&quot;, which sessions 111 to 113 wrote, is dated 2026-12-24 and says plainly that every export now needs engine 1.14.0, names the engraved sheets in its opening, and keeps its entries. The product version is version.json, as in sessions 97, 102 and 109: package.json is private dev tooling with no version field and the page shows no version, so version.json is what reads 1.6.0 and neither of those two changes. The project plan's releases line follows. The README already links the nine engraved sheets beside the reference notations; its Current Status says 1.6.0, names the sheets and the engine 1.14.0 its exports need. No code, fixture, picture, download or export changes; no tag or deploy.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-configurator/commit/6f8f8bab866e29f44c4f5dd942e66050596f5d33"><code>6f8f8bab866e29f44c4f5dd942e66050596f5d33</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Changelog and version</td><td><p>Date CHANGELOG.md's 1.6.0 section 2026-12-24, have it say that every export now needs engine 1.14.0, and name the sheets in its opening; set version.json to 1.6.0; bring the project plan's releases line up to date.</p></td><td></td><td><code>node -e const [f,w,g]=JSON.parse(process.argv[1]);const t=require('fs').readFileSync(f,'utf8').replace(/\s+/g,' ');const bad=[...w.filter(x=&gt;!t.includes(x)).map(x=&gt;'missing: '+x),...g.filter(x=&gt;t.includes(x)).map(x=&gt;'still there: '+x)];if(bad.length){console.error(bad.join('; '));process.exit(1)} [&quot;CHANGELOG.md&quot;,[&quot;## 1.6.0 (2026-12-24)&quot;,&quot;Every export now needs engine 1.14.0 or later&quot;,&quot;cnb:collision-semitones&quot;,&quot;engine.collisionSemis&quot;,&quot;docs/reference-notations/README.md&quot;],[&quot;(unreleased)&quot;]]</code><br><code>node -e if(JSON.parse(require('fs').readFileSync('version.json','utf8')).version!=='1.6.0')process.exit(1)</code><br><code>node -e const [f,w,g]=JSON.parse(process.argv[1]);const t=require('fs').readFileSync(f,'utf8').replace(/\s+/g,' ');const bad=[...w.filter(x=&gt;!t.includes(x)).map(x=&gt;'missing: '+x),...g.filter(x=&gt;t.includes(x)).map(x=&gt;'still there: '+x)];if(bad.length){console.error(bad.join('; '));process.exit(1)} [&quot;docs/planning/project-plan.md&quot;,[&quot;1.4.0 and 1.5.0 are released&quot;,&quot;next release, 1.6.0&quot;],[]]</code></td><td>yes</td></tr>
+<tr><td>Readme</td><td><p>README: Current Status says 1.6.0, what it brings (heads that touch in one column, the nine reference notations engraved, linked) and that its exports need engine 1.14.0.</p></td><td></td><td><code>node -e const [f,w,g]=JSON.parse(process.argv[1]);const t=require('fs').readFileSync(f,'utf8').replace(/\s+/g,' ');const s=t.slice(t.indexOf('## Current Status'));const bad=[...w.filter(x=&gt;!s.includes(x)).map(x=&gt;'missing: '+x),...g.filter(x=&gt;t.includes(x)).map(x=&gt;'still there: '+x)];if(bad.length){console.error(bad.join('; '));process.exit(1)} [&quot;README.md&quot;,[&quot;Version 1.6.0 is the latest release&quot;,&quot;docs/reference-notations/README.md&quot;,&quot;need engine 1.14.0&quot;],[&quot;Version 1.5.0 is the latest&quot;,&quot;need engine 1.13.0&quot;]]</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[20:22:38]</span> <span class="muted">run-started</span> session=114 mode=pull model=claude-opus-5-6 effort=engine default context_size=engine default</div>
+<div class="line"><span class="at">[20:22:38]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[20:23:32]</span> <span class="muted">run-resumed</span> session=114 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[20:23:32]</span> <span class="muted">answer-taken</span> seq=1 steps=2</div>
+<div class="line"><span class="at">[20:23:32]</span> <span class="muted">plan-accepted</span> steps=[&quot;changelog-and-version&quot;,&quot;readme&quot;]</div>
+<div class="line"><span class="at">[20:23:33]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[20:23:33]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=changelog-and-version</div>
+<div class="line"><span class="at">[20:23:49]</span> <span class="muted">run-resumed</span> session=114 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[20:23:49]</span> <span class="muted">answer-taken</span> seq=2 step=changelog-and-version status=done notes=CHANGELOG 1.6.0 dated 2026-12-24, says every export needs engine 1.14.0, opening names the sheets; version.json 1.6.0; project plan's releases line updated. The page shows no version and package.json has none, so neither changes.</div>
+<div class="line"><span class="at">[20:23:51]</span> <span class="muted">check-started</span> step=changelog-and-version argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const [f,w,g]=JSON.parse(process.argv[1]);const t=require('fs').readFileSync(f,'utf8').replace(/\\s+/g,' ');const bad=[...w.filter(x=&gt;!t.includes(x)).map(x=&gt;'missing: '+x),...g.filter(x=&gt;t.includes(x)).map(x=&gt;'still there: '+x)];if(bad.length){console.error(bad.join('; '));process.exit(1)}&quot;,&quot;[\&quot;CHANGELOG.md\&quot;,[\&quot;## 1.6.0 (2026-12-24)\&quot;,\&quot;Every export now needs engine 1.14.0 or later\&quot;,\&quot;cnb:collision-semitones\&quot;,\&quot;engine.collisionSemis\&quot;,\&quot;docs/reference-notations/README.md\&quot;],[\&quot;(unreleased)\&quot;]]&quot;]</div>
+<div class="line"><span class="at">[20:23:52]</span> <span class="muted">check-ended</span> step=changelog-and-version argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const [f,w,g]=JSON.parse(process.argv[1]);const t=require('fs').readFileSync(f,'utf8').replace(/\\s+/g,' ');const bad=[...w.filter(x=&gt;!t.includes(x)).map(x=&gt;'missing: '+x),...g.filter(x=&gt;t.includes(x)).map(x=&gt;'still there: '+x)];if(bad.length){console.error(bad.join('; '));process.exit(1)}&quot;,&quot;[\&quot;CHANGELOG.md\&quot;,[\&quot;## 1.6.0 (2026-12-24)\&quot;,\&quot;Every export now needs engine 1.14.0 or later\&quot;,\&quot;cnb:collision-semitones\&quot;,\&quot;engine.collisionSemis\&quot;,\&quot;docs/reference-notations/README.md\&quot;],[\&quot;(unreleased)\&quot;]]&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[20:23:52]</span> <span class="muted">check-started</span> step=changelog-and-version argv=[&quot;node&quot;,&quot;-e&quot;,&quot;if(JSON.parse(require('fs').readFileSync('version.json','utf8')).version!=='1.6.0')process.exit(1)&quot;]</div>
+<div class="line"><span class="at">[20:23:53]</span> <span class="muted">check-ended</span> step=changelog-and-version argv=[&quot;node&quot;,&quot;-e&quot;,&quot;if(JSON.parse(require('fs').readFileSync('version.json','utf8')).version!=='1.6.0')process.exit(1)&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[20:23:53]</span> <span class="muted">check-started</span> step=changelog-and-version argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const [f,w,g]=JSON.parse(process.argv[1]);const t=require('fs').readFileSync(f,'utf8').replace(/\\s+/g,' ');const bad=[...w.filter(x=&gt;!t.includes(x)).map(x=&gt;'missing: '+x),...g.filter(x=&gt;t.includes(x)).map(x=&gt;'still there: '+x)];if(bad.length){console.error(bad.join('; '));process.exit(1)}&quot;,&quot;[\&quot;docs/planning/project-plan.md\&quot;,[\&quot;1.4.0 and 1.5.0 are released\&quot;,\&quot;next release, 1.6.0\&quot;],[]]&quot;]</div>
+<div class="line"><span class="at">[20:23:54]</span> <span class="muted">check-ended</span> step=changelog-and-version argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const [f,w,g]=JSON.parse(process.argv[1]);const t=require('fs').readFileSync(f,'utf8').replace(/\\s+/g,' ');const bad=[...w.filter(x=&gt;!t.includes(x)).map(x=&gt;'missing: '+x),...g.filter(x=&gt;t.includes(x)).map(x=&gt;'still there: '+x)];if(bad.length){console.error(bad.join('; '));process.exit(1)}&quot;,&quot;[\&quot;docs/planning/project-plan.md\&quot;,[\&quot;1.4.0 and 1.5.0 are released\&quot;,\&quot;next release, 1.6.0\&quot;],[]]&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[20:23:55]</span> <span class="muted">report-accepted</span> seq=2 step=changelog-and-version files=[] notes=CHANGELOG 1.6.0 dated 2026-12-24, says every export needs engine 1.14.0, opening names the sheets; version.json 1.6.0; project plan's releases line updated. The page shows no version and package.json has none, so neither changes.</div>
+<div class="line"><span class="at">[20:23:55]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=readme</div>
+<div class="line"><span class="at">[20:24:05]</span> <span class="muted">run-resumed</span> session=114 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[20:24:05]</span> <span class="muted">answer-taken</span> seq=3 step=readme status=done notes=Current Status says 1.6.0, the one-column setting, the nine engraved sheets (linked) and engine 1.14.0; the sheets were already named beside the reference notations.</div>
+<div class="line"><span class="at">[20:24:06]</span> <span class="muted">check-started</span> step=readme argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const [f,w,g]=JSON.parse(process.argv[1]);const t=require('fs').readFileSync(f,'utf8').replace(/\\s+/g,' ');const s=t.slice(t.indexOf('## Current Status'));const bad=[...w.filter(x=&gt;!s.includes(x)).map(x=&gt;'missing: '+x),...g.filter(x=&gt;t.includes(x)).map(x=&gt;'still there: '+x)];if(bad.length){console.error(bad.join('; '));process.exit(1)}&quot;,&quot;[\&quot;README.md\&quot;,[\&quot;Version 1.6.0 is the latest release\&quot;,\&quot;docs/reference-notations/README.md\&quot;,\&quot;need engine 1.14.0\&quot;],[\&quot;Version 1.5.0 is the latest\&quot;,\&quot;need engine 1.13.0\&quot;]]&quot;]</div>
+<div class="line"><span class="at">[20:24:07]</span> <span class="muted">check-ended</span> step=readme argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const [f,w,g]=JSON.parse(process.argv[1]);const t=require('fs').readFileSync(f,'utf8').replace(/\\s+/g,' ');const s=t.slice(t.indexOf('## Current Status'));const bad=[...w.filter(x=&gt;!s.includes(x)).map(x=&gt;'missing: '+x),...g.filter(x=&gt;t.includes(x)).map(x=&gt;'still there: '+x)];if(bad.length){console.error(bad.join('; '));process.exit(1)}&quot;,&quot;[\&quot;README.md\&quot;,[\&quot;Version 1.6.0 is the latest release\&quot;,\&quot;docs/reference-notations/README.md\&quot;,\&quot;need engine 1.14.0\&quot;],[\&quot;Version 1.5.0 is the latest\&quot;,\&quot;need engine 1.13.0\&quot;]]&quot;] outcome=<span class="good">passed</span> seconds=2</div>
+<div class="line"><span class="at">[20:24:08]</span> <span class="muted">report-accepted</span> seq=3 step=readme files=[] notes=Current Status says 1.6.0, the one-column setting, the nine engraved sheets (linked) and engine 1.14.0; the sheets were already named beside the reference notations.</div>
+<div class="line"><span class="at">[20:24:08]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[20:24:08]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[20:24:09]</span> <span class="muted">job-started</span> name=verification pid=52008 log=.dabbler/runs/s114/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[20:25:10]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s114/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[20:25:10]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[20:25:10]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[20:25:10]</span> <span class="muted">run-of-record</span> suite=cnb-unit stage=final-full why=cnb-unit declares whole_at_close command=node cnb/tests/run-tests.js</div>
+<div class="line"><span class="at">[20:25:10]</span> <span class="muted">job-started</span> name=run of record: cnb-unit pid=16064 log=.dabbler/runs/s114/driver/jobs/run-of-record-cnb-unit.log usual=7:44</div>
+<div class="line"><span class="at">[20:36:07]</span> <span class="muted">job-finished</span> name=run of record: cnb-unit exit=<span class="good">0</span> log=.dabbler/runs/s114/driver/jobs/run-of-record-cnb-unit.log</div>
+<div class="line"><span class="at">[20:36:08]</span> <span class="muted">run-of-record</span> suite=cnb-uat stage=final-full why=cnb-uat declares whole_at_close command=npm run uat</div>
+<div class="line"><span class="at">[20:36:08]</span> <span class="muted">job-started</span> name=run of record: cnb-uat pid=32672 log=.dabbler/runs/s114/driver/jobs/run-of-record-cnb-uat.log usual=1:59</div>
+<div class="line"><span class="at">[20:38:43]</span> <span class="muted">job-finished</span> name=run of record: cnb-uat exit=<span class="good">0</span> log=.dabbler/runs/s114/driver/jobs/run-of-record-cnb-uat.log</div>
+<div class="line"><span class="at">[20:38:43]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[20:38:47]</span> <span class="muted">committing</span> subject=Session 114: The changelog and version 1.6.0</div>
+<div class="line"><span class="at">[20:38:49]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[20:38:54]</span> <span class="muted">landed</span> commit=6f8f8bab866e29f44c4f5dd942e66050596f5d33</div>
+<div class="line"><span class="at">[20:38:54]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[20:38:54]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[20:38:54]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[20:38:55]</span> <span class="muted">job-started</span> name=close pid=62984 log=.dabbler/runs/s114/driver/jobs/close.log</div>
+<div class="line"><span class="at">[20:39:11]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s114/driver/jobs/close.log</div>
+<div class="line"><span class="at">[20:39:11]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[20:39:11]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>mai-code-2</td><td>microsoft</td><td>copilot-cli</td><td>0</td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>cnb-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>654s</td><td></td><td></td><td></td><td><span class="mono">node cnb/tests/run-tests.js</span></td></tr>
+<tr><td>cnb-uat</td><td>final-full</td><td><span class="good">passed</span></td><td>153s</td><td></td><td></td><td></td><td><span class="mono">npm run uat</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-cnb-uat</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-cnb-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

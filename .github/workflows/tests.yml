@@ -1,0 +1,26 @@
+# Runs the unit suite, cnb-unit in dabbler.yaml, with the same command, on
+# every pull request and every push to main. cnb/tests/contributing-tests.js
+# holds the command to dabbler.yaml. The browser suite, cnb-uat, is not run
+# here: its browsers are installed per machine, and the maintainer runs it.
+# There is no LilyPond here either, so the tests that engrave are skipped.
+name: tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  cnb-unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: node cnb/tests/run-tests.js
