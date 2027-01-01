@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 117 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 117 transcript</h1>
+<p class="stamp">Rendered 2027-01-01T11:01:56.794Z by dabbler-ai-router 4.3.0 at ef0fb34777eb447748c88134ab7dba5de9d15778.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2027-01-01T05:34:40.549-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 117: One command: validate, export, render</h3>
+<p><strong>Why.</strong> An AI, or a person with a terminal, needs the three things the page does, from a command that is meant to be used: is this config right, give me its LilyPond file, and show me what it looks like. No release.</p>
+<ol><li>Register.</li><li>**<code>node cnb/cli/cnb.mjs</code>**, with <code>npm run cnb --</code> for it and <code>--help</code> for each verb:</li></ol>
+<ul><li><code>validate &lt;config.json&gt;</code>: fills the defaults in as the page's Open does, converts an older config as it does, and validates with the schema and with <code>CNBConfig.validate</code>. It prints each error and warning with its path, and exits 1 on an error <strong>and on an unknown key</strong>; <code>--lenient</code> lets unknown keys pass as warnings. <code>--part noteheads</code> (and the other parts) validates a partial config against that part's schema. <code>--json</code> prints the findings as JSON.</li><li><code>export &lt;config.json&gt; [out.ly]</code>: validates as above and writes the LilyPond file the page's Export writes, byte for byte. <code>cnb/fixtures/export-config.mjs</code> stays for the fixtures' scripts and calls the same code.</li><li><code>render &lt;config.json&gt; [out.svg]</code>: the page's preview of the config as one SVG file, with the sample the preview shows by default and <code>--sample</code> for the others. Proposed without a browser, from the renderers run under Node as the tests run them (<code>cnb/tests/svg-stub.js</code>); the step's first task is to find whether that gives the preview's own drawing, and if it does not, <code>render</code> goes through the UAT's server and Chromium, as session 61's design §9.4 had it, and says so when Chromium is missing. <code>--png</code> through Chromium either way.</li></ul>
+<ol><li><strong>An engraved page, when LilyPond is there.</strong> <code>render --engrave</code> exports, then runs the engine's sample sheet (the engine's session 59: <code>tools/sample_sheet.py</code>) where <code>CNB_ENGINE</code> or <code>../lilypond-chromatic-notation-base</code> holds an engine of 1.15.0 or later and <code>lilypond</code> is on <code>PATH</code>; without them it says what is missing and where to get it.</li><li>The README's section on the command, short, with one example of each verb on a gallery config.</li></ol>
+<p><strong>Non-goals.</strong> No npm package: the command runs from a clone. No change to what the page exports.</p>
+<p><strong>Tests.</strong> <code>cnb-cli-tests.js</code>: each verb on every fixture and gallery config; <code>export</code> equal to the committed baselines; <code>validate</code> on the bad samples, with the exit code and the path named; a partial config for each part; <code>render</code>'s SVG well formed, with the noteheads and the staff lines the config asks for. Suites <code>cnb-unit</code> and <code>cnb-uat</code>, whole.</p>
+<h2>Work Plan</h2>
+<p>Add one command, node cnb/cli/cnb.mjs (npm run cnb --), that does from a terminal what the page does: validate a config or a part of one, with the schema and CNBConfig.validate, each finding with its path, exiting 1 on an error or an unknown key; export its LilyPond file byte for byte as the page does; and render the page's preview as one SVG file without a browser when the renderers under Node give the preview's own drawing, as PNG through Chromium, or as the engine's engraved sample sheet where an engine of 1.15.0 or later and LilyPond are found. No change to what the page exports, no npm package, no release.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-configurator/commit/88be67ed00817d83e1a45a0104e4ac42e9be7435"><code>88be67ed00817d83e1a45a0104e4ac42e9be7435</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Reported</th></tr>
+<tr><td>Validate</td><td><p>Write cnb/cli/cnb.mjs with --help for the command and each verb, and its validate verb: load as the page's Open does (CNBConfigIO.loadFromText), check with the schema (ajv) and CNBConfig.validate, print each finding with its path, exit 1 on an error or an unknown key, with --lenient, --part and --json. Add npm run cnb, and cnb/tests/cnb-cli-tests.js in run-tests.js: every fixture and gallery config, the bad samples with the exit code and path, a partial config for each part.</p></td><td><span class="mono">cnb/cli/cnb.mjs</span><br><span class="mono">cnb/cli/config-file.mjs</span><br><span class="mono">cnb/tests/cnb-cli-tests.js</span><br><span class="mono">cnb/tests/cnb-schema-tests.js</span><br><span class="mono">cnb/tests/run-tests.js</span><br><span class="mono">package.json</span></td><td>done</td></tr>
+<tr><td>Export</td><td><p>Add the export verb, which validates as validate does and writes the file the page's Export writes, to the named file or standard output. Make cnb/fixtures/export-config.mjs call the same code, its use unchanged. Tests: every committed baseline, and every gallery config against the page's own export call.</p></td><td><span class="mono">cnb/cli/cnb.mjs</span><br><span class="mono">cnb/cli/config-file.mjs</span><br><span class="mono">cnb/fixtures/export-config.mjs</span><br><span class="mono">cnb/tests/cnb-cli-tests.js</span></td><td>done</td></tr>
+<tr><td>Render</td><td><p>First find whether the renderers run under Node give the preview's own drawing, by comparing it with the page's canvas in Chromium. If so, add render: the preview at its default size, one row, as one SVG file, --sample choosing the other durations or all; if not, go through Chromium and say so when it is missing. Tests: every fixture and gallery config's SVG well formed, with the noteheads and staff lines its config asks for.</p></td><td><span class="mono">cnb/cli/cnb.mjs</span><br><span class="mono">cnb/cli/preview-svg.mjs</span><br><span class="mono">cnb/tests/cnb-cli-tests.js</span></td><td>done</td></tr>
+<tr><td>Render png</td><td><p>Add --png through Chromium, saying what to install when it is missing, and a browser driver, cnb/uat/uat-cli.mjs, that holds the rendered drawing to the page's canvas and checks the PNG.</p></td><td><span class="mono">cnb/cli/cnb.mjs</span><br><span class="mono">cnb/cli/png.mjs</span><br><span class="mono">cnb/tests/cnb-cli-tests.js</span><br><span class="mono">cnb/uat/uat-cli.mjs</span></td><td>done</td></tr>
+<tr><td>Render engrave</td><td><p>Add --engrave: export, then run the engine's tools/sample_sheet.py where CNB_ENGINE or ../lilypond-chromatic-notation-base holds an engine of 1.15.0 or later and lilypond is on PATH; otherwise say what is missing and where to get it. Tests: each missing thing's message, and the call made, against a stand-in engine folder; try it by hand on a copy of the real engine.</p></td><td><span class="mono">cnb/cli/cnb.mjs</span><br><span class="mono">cnb/cli/engrave.mjs</span><br><span class="mono">cnb/tests/cnb-cli-tests.js</span></td><td>done</td></tr>
+<tr><td>Docs</td><td><p>Add the README's short section on the command with one example of each verb on a gallery config, and name cnb/cli where CLAUDE.md, the architecture plan's file structure and dabbler.yaml's covers list the source folders. Run each README example as written.</p></td><td><span class="mono">CHANGELOG.md</span><br><span class="mono">CLAUDE.md</span><br><span class="mono">README.md</span><br><span class="mono">dabbler.yaml</span><br><span class="mono">docs/CNB-ARCHITECTURE-PLAN-v2.md</span></td><td>done</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[10:34:40]</span> <span class="muted">run-started</span> session=117 mode=pull model=claude-opus-5-6 effort=engine default context_size=engine default</div>
+<div class="line"><span class="at">[10:34:40]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[10:36:03]</span> <span class="muted">run-resumed</span> session=117 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[10:36:03]</span> <span class="muted">answer-taken</span> seq=1 steps=6</div>
+<div class="line"><span class="at">[10:36:03]</span> <span class="muted">plan-accepted</span> steps=[&quot;validate&quot;,&quot;export&quot;,&quot;render&quot;,&quot;render-png&quot;,&quot;render-engrave&quot;,&quot;docs&quot;]</div>
+<div class="line"><span class="at">[10:36:04]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[10:36:04]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=validate</div>
+<div class="line"><span class="at">[10:38:01]</span> <span class="muted">run-resumed</span> session=117 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[10:38:01]</span> <span class="muted">answer-taken</span> seq=2 step=validate status=done notes=validate, its --part, --lenient and --json; the bad samples moved to an export of cnb-schema-tests.js so both files use one list</div>
+<div class="line"><span class="at">[10:38:01]</span> <span class="muted">report-accepted</span> seq=2 step=validate files=[&quot;cnb/cli/cnb.mjs&quot;,&quot;cnb/cli/config-file.mjs&quot;,&quot;cnb/tests/cnb-cli-tests.js&quot;,&quot;cnb/tests/cnb-schema-tests.js&quot;,&quot;cnb/tests/run-tests.js&quot;,&quot;package.json&quot;] notes=validate, its --part, --lenient and --json; the bad samples moved to an export of cnb-schema-tests.js so both files use one list</div>
+<div class="line"><span class="at">[10:38:01]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=export</div>
+<div class="line"><span class="at">[10:39:00]</span> <span class="muted">run-resumed</span> session=117 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[10:39:01]</span> <span class="muted">answer-taken</span> seq=3 step=export status=done notes=export writes the page's file; all twelve baselines match but for the date line; export-config.mjs runs the same code with unknown keys as warnings, as before</div>
+<div class="line"><span class="at">[10:39:01]</span> <span class="muted">report-accepted</span> seq=3 step=export files=[&quot;cnb/cli/cnb.mjs&quot;,&quot;cnb/cli/config-file.mjs&quot;,&quot;cnb/fixtures/export-config.mjs&quot;,&quot;cnb/tests/cnb-cli-tests.js&quot;] notes=export writes the page's file; all twelve baselines match but for the date line; export-config.mjs runs the same code with unknown keys as warnings, as before</div>
+<div class="line"><span class="at">[10:39:01]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=render</div>
+<div class="line"><span class="at">[10:42:33]</span> <span class="muted">run-resumed</span> session=117 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[10:42:33]</span> <span class="muted">answer-taken</span> seq=4 step=render status=done notes=The renderers under Node give the preview's own drawing: compared with the page's canvas in Chromium on eight configs, text snapped to pixels apart, so no browser is needed. One row or two as the page chooses in a wide window, not always one as the step said: a one-row breve drawing is 6000 px wide and the page never shows it</div>
+<div class="line"><span class="at">[10:42:33]</span> <span class="muted">report-accepted</span> seq=4 step=render files=[&quot;cnb/cli/cnb.mjs&quot;,&quot;cnb/cli/preview-svg.mjs&quot;,&quot;cnb/tests/cnb-cli-tests.js&quot;] notes=The renderers under Node give the preview's own drawing: compared with the page's canvas in Chromium on eight configs, text snapped to pixels apart, so no browser is needed. One row or two as the page chooses in a wide window, not always one as the step said: a one-row breve drawing is 6000 px wide and the page never shows it</div>
+<div class="line"><span class="at">[10:42:33]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=render-png</div>
+<div class="line"><span class="at">[10:44:07]</span> <span class="muted">run-resumed</span> session=117 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[10:44:07]</span> <span class="muted">answer-taken</span> seq=5 step=render-png status=done notes=The PNG option draws the SVG at twice its size through playwright-core's Chromium and says what to install when either is missing; uat-cli.mjs holds every drawn piece within a pixel of the page's canvas on four configs. Its first files were written while the render step's report was still running</div>
+<div class="line"><span class="at">[10:44:07]</span> <span class="muted">report-accepted</span> seq=5 step=render-png files=[&quot;cnb/cli/cnb.mjs&quot;,&quot;cnb/cli/png.mjs&quot;,&quot;cnb/tests/cnb-cli-tests.js&quot;,&quot;cnb/uat/uat-cli.mjs&quot;] notes=The PNG option draws the SVG at twice its size through playwright-core's Chromium and says what to install when either is missing; uat-cli.mjs holds every drawn piece within a pixel of the page's canvas on four configs. Its first files were written while the render step's report was still running</div>
+<div class="line"><span class="at">[10:44:07]</span> <span class="muted">instruction-issued</span> seq=6 kind=step step=render-engrave</div>
+<div class="line"><span class="at">[10:45:47]</span> <span class="muted">run-resumed</span> session=117 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[10:45:47]</span> <span class="muted">answer-taken</span> seq=6 step=render-engrave status=done notes=render with the engrave option exports into the named folder and runs the engine's sample_sheet.py there; it says which of the engine, its version, LilyPond and Python is missing and where to get it. Tried by hand on a copy of the engine with its version file set to 1.15.0, which is not released yet: the local engine is 1.14.0, so the command refuses it for now</div>
+<div class="line"><span class="at">[10:45:47]</span> <span class="muted">report-accepted</span> seq=6 step=render-engrave files=[&quot;cnb/cli/cnb.mjs&quot;,&quot;cnb/cli/engrave.mjs&quot;,&quot;cnb/tests/cnb-cli-tests.js&quot;] notes=render with the engrave option exports into the named folder and runs the engine's sample_sheet.py there; it says which of the engine, its version, LilyPond and Python is missing and where to get it. Tried by hand on a copy of the engine with its version file set to 1.15.0, which is not released yet: the local engine is 1.14.0, so the command refuses it for now</div>
+<div class="line"><span class="at">[10:45:47]</span> <span class="muted">instruction-issued</span> seq=7 kind=step step=docs</div>
+<div class="line"><span class="at">[10:46:55]</span> <span class="muted">run-resumed</span> session=117 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[10:46:55]</span> <span class="muted">answer-taken</span> seq=7 step=docs status=done notes=README section From a terminal with an example of each verb on the Clairnote DN gallery config, each run as written; cnb/cli named in CLAUDE.md, the README's and the architecture plan's file structure and dabbler.yaml's cnb-unit covers; the changelog's unreleased 1.7.0 gains the command</div>
+<div class="line"><span class="at">[10:46:55]</span> <span class="muted">report-accepted</span> seq=7 step=docs files=[&quot;CHANGELOG.md&quot;,&quot;CLAUDE.md&quot;,&quot;README.md&quot;,&quot;dabbler.yaml&quot;,&quot;docs/CNB-ARCHITECTURE-PLAN-v2.md&quot;] notes=README section From a terminal with an example of each verb on the Clairnote DN gallery config, each run as written; cnb/cli named in CLAUDE.md, the README's and the architecture plan's file structure and dabbler.yaml's cnb-unit covers; the changelog's unreleased 1.7.0 gains the command</div>
+<div class="line"><span class="at">[10:46:55]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[10:46:55]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[10:46:55]</span> <span class="muted">job-started</span> name=verification pid=73084 log=.dabbler/runs/s117/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[10:49:10]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s117/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[10:49:10]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[10:49:10]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[10:49:12]</span> <span class="muted">run-of-record</span> suite=cnb-unit stage=final-full why=cnb-unit declares whole_at_close command=node cnb/tests/run-tests.js</div>
+<div class="line"><span class="at">[10:49:12]</span> <span class="muted">job-started</span> name=run of record: cnb-unit pid=29592 log=.dabbler/runs/s117/driver/jobs/run-of-record-cnb-unit.log usual=8:27</div>
+<div class="line"><span class="at">[10:57:49]</span> <span class="muted">job-finished</span> name=run of record: cnb-unit exit=<span class="good">0</span> log=.dabbler/runs/s117/driver/jobs/run-of-record-cnb-unit.log</div>
+<div class="line"><span class="at">[10:57:50]</span> <span class="muted">run-of-record</span> suite=cnb-uat stage=final-full why=cnb-uat declares whole_at_close command=npm run uat</div>
+<div class="line"><span class="at">[10:57:50]</span> <span class="muted">job-started</span> name=run of record: cnb-uat pid=71964 log=.dabbler/runs/s117/driver/jobs/run-of-record-cnb-uat.log usual=2:17</div>
+<div class="line"><span class="at">[11:01:47]</span> <span class="muted">job-finished</span> name=run of record: cnb-uat exit=<span class="good">0</span> log=.dabbler/runs/s117/driver/jobs/run-of-record-cnb-uat.log</div>
+<div class="line"><span class="at">[11:01:47]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[11:01:48]</span> <span class="muted">committing</span> subject=Session 117: One command: validate, export, render</div>
+<div class="line"><span class="at">[11:01:48]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[11:01:51]</span> <span class="muted">landed</span> commit=88be67ed00817d83e1a45a0104e4ac42e9be7435</div>
+<div class="line"><span class="at">[11:01:51]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[11:01:51]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[11:01:51]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[11:01:51]</span> <span class="muted">job-started</span> name=close pid=65744 log=.dabbler/runs/s117/driver/jobs/close.log</div>
+<div class="line"><span class="at">[11:01:56]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s117/driver/jobs/close.log</div>
+<div class="line"><span class="at">[11:01:56]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[11:01:56]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>mai-code-2</td><td>microsoft</td><td>copilot-cli</td><td><details><summary>1 finding</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** The engraving test uses a stand-in `sample_sheet.py`; with a real engine 1.15+, invoking `render &lt;gallery-config&gt; &lt;folder&gt; --engrave` should assert the engine actually emits its sample-sheet artifacts, not merely that the expected arguments were passed.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>cnb-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>513s</td><td></td><td></td><td></td><td><span class="mono">node cnb/tests/run-tests.js</span></td></tr>
+<tr><td>cnb-uat</td><td>final-full</td><td><span class="good">passed</span></td><td>236s</td><td></td><td></td><td></td><td><span class="mono">npm run uat</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-cnb-uat</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-cnb-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

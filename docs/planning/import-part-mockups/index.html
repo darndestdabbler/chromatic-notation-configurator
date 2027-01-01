@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Import this part mock-ups</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../../cnb/assets/fonts/oswald.css">
+<link rel="stylesheet" href="../../../cnb/ui/app.css">
+<style>
+  .page { max-width: 1240px; margin: 0 auto; padding: 24px 32px 48px; }
+  .page > h1 { font-size: 22px; margin: 0 0 6px; }
+  .page > h2 { margin: 32px 0 4px; }
+  .page > p { max-width: 900px; color: var(--ink-2); margin: 0 0 12px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  .state > p { font-size: 13px; color: var(--ink-2); margin: 0 0 8px; }
+  .state > p b { color: var(--ink); }
+  .step-bar { position: static; margin-bottom: 12px; }
+  .steps { border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); }
+  .steps th, .steps td { text-align: left; padding: 8px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .steps th { font-size: 12px; color: var(--ink-2); }
+  .topbar.mock { position: static; border: 1px solid var(--line); border-radius: var(--radius-m); }
+  .topbar.mock .topbar-status { max-width: none; white-space: normal; overflow: visible; }
+
+  /* What the page would gain. */
+  .import-dialog { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-l); box-shadow: var(--shadow-2); }
+  .import-dialog h2 { padding: 16px 20px 2px; }
+  .import-file { padding: 0 20px 12px; font-size: 13px; color: var(--ink-2); }
+  .import-body { padding: 0 20px 16px; }
+  .import-body > p { margin: 0 0 8px; }
+  .import-changes { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 13px; }
+  .import-changes th { text-align: left; font-size: 12px; font-weight: 600; color: var(--ink-2); padding: 6px 12px 6px 0; border-bottom: 1px solid var(--line); }
+  .import-changes td { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .import-changes td:first-child { font-weight: 600; white-space: nowrap; }
+  .import-kept { font-size: 13px; color: var(--ink-2); }
+  .import-problem { background: var(--error-soft); border-radius: var(--radius-s); padding: 10px 12px; margin-bottom: 8px; }
+  .import-problem small { display: block; font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+  .import-buttons { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Import this part…</h1>
+  <p>Session 118, approved by the operator on 2027-01-01 before it was built. A designer has an AI write one part of a
+    notation and brings it into the one they are working on. Nothing here works: it is a drawing.</p>
+
+  <h2>1. The button</h2>
+  <p>At the bottom of each editing step, beside Next. It opens the file picker, then the dialog below.</p>
+  <div class="step-bar"><div class="step-bar-inner">
+    <button>← 1. Notehead height</button><span class="step-bar-spacer"></span>
+    <button>Import this part…</button><button class="step-next">3. Pitch →</button>
+  </div></div>
+
+  <h2>2. Before anything changes</h2>
+  <p>The dialog names the part and gives one line to each section in the file: what the notation has now, and what
+    the file would put there. Sections the file leaves out stay as they are. Replace is one step of Undo.</p>
+  <div class="pair">
+    <div class="state">
+      <p><b>A staff part</b>, at step 2, 3 or 4</p>
+      <div class="import-dialog">
+        <h2>Import the staff</h2><div class="import-file">my-staff.json</div>
+        <div class="import-body">
+          <p>This replaces:</p>
+          <table class="import-changes">
+            <tr><th>Section</th><th>Now</th><th>From the file</th></tr>
+            <tr><td>Staff lines</td><td>E, G♯</td><td>D♯, F♯, A</td></tr>
+            <tr><td>Ledger lines</td><td>3 rules of your own; ordinary ledger lines beyond the staff</td><td>No gap ledgers; staff extensions beyond the staff</td></tr>
+          </table>
+          <p class="import-kept">Not in the file, so unchanged: the pitch axis.</p>
+        </div>
+        <div class="import-buttons"><button>Cancel</button><button class="btn-primary">Replace</button></div>
+      </div>
+    </div>
+    <div class="state">
+      <p><b>A noteheads part</b>, at step 1 or 5. Shapes are added and never removed.</p>
+      <div class="import-dialog">
+        <h2>Import the noteheads</h2><div class="import-file">diamonds.json</div>
+        <div class="import-body">
+          <p>This adds the shape <b>diamond</b>, and replaces:</p>
+          <table class="import-changes">
+            <tr><th>Section</th><th>Now</th><th>From the file</th></tr>
+            <tr><td>Notehead rules</td><td>2: Default; Sharps are hollow</td><td>3: Diamonds; Blue, C to F; Hollow minims</td></tr>
+          </table>
+          <p class="import-kept">Already in the notation, so left alone: the shape kite-up.<br>
+            Not in the file, so unchanged: how durations are shown.</p>
+        </div>
+        <div class="import-buttons"><button>Cancel</button><button class="btn-primary">Replace</button></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>3. When the part is refused</h2>
+  <p>Nothing changes, and there is no Replace. Every problem is listed at once, so the whole list can go back to the AI;
+    Copy puts it on the clipboard.</p>
+  <div class="pair">
+    <div class="state">
+      <p><b>Settings that are wrong or unknown</b></p>
+      <div class="import-dialog">
+        <h2>The staff was not imported</h2><div class="import-file">my-staff.json</div>
+        <div class="import-body">
+          <div class="import-problem">staff.semitonePatern is not a setting this version knows: the nearest known name is "semitonePattern"</div>
+          <div class="import-problem">staff.midpoint must be a finite number (got "12")</div>
+          <p class="import-kept">Your notation has not changed.</p>
+        </div>
+        <div class="import-buttons"><button>Copy the problems</button><button class="btn-primary">Close</button></div>
+      </div>
+    </div>
+    <div class="state">
+      <p><b>Another part's sections</b>, here a clef at a staff step</p>
+      <div class="import-dialog">
+        <h2>The staff was not imported</h2><div class="import-file">treble.json</div>
+        <div class="import-body">
+          <div class="import-problem">This file holds a clef, which is not part of the staff.<small>Import it at step 10, Clef symbol import and sizing.</small></div>
+          <p class="import-kept">Your notation has not changed.</p>
+        </div>
+        <div class="import-buttons"><button>Copy the problems</button><button class="btn-primary">Close</button></div>
+      </div>
+    </div>
+    <div class="state">
+      <p><b>A shape the notation lacks</b></p>
+      <div class="import-dialog">
+        <h2>The noteheads were not imported</h2><div class="import-file">diamonds.json</div>
+        <div class="import-body">
+          <div class="import-problem">The rule "Diamonds" uses the shape "diamond", which is neither in the file nor in your notation.<small>Add the shape to the file's "shapes", or import its SVG at step 5 first.</small></div>
+          <p class="import-kept">Your notation has not changed.</p>
+        </div>
+        <div class="import-buttons"><button>Copy the problems</button><button class="btn-primary">Close</button></div>
+      </div>
+    </div>
+    <div class="state">
+      <p><b>A shape's name already used for another drawing</b></p>
+      <div class="import-dialog">
+        <h2>The noteheads were not imported</h2><div class="import-file">diamonds.json</div>
+        <div class="import-body">
+          <div class="import-problem">Your notation already has a shape named "diamond", and the file's is different.<small>Give the file's shape another name, there and in the rules that use it.</small></div>
+          <p class="import-kept">Your notation has not changed.</p>
+        </div>
+        <div class="import-buttons"><button>Copy the problems</button><button class="btn-primary">Close</button></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>4. Open, given a part</h2>
+  <p>Open stays for whole notations. Given a file that holds one part alone, it changes nothing and says where the part goes,
+    in the top bar where Open's other messages are. A short file whose <code>$schema</code> is the whole notation's still opens.</p>
+  <header class="topbar mock"><h1 class="topbar-app">Chromatic Notation Configurator</h1><span class="topbar-spacer"></span>
+    <span class="topbar-status error">my-staff.json holds only the staff. Use Import this part… at step 2, Core staff.</span>
+    <button class="btn-ghost">New</button><button class="btn-ghost">Open…</button><button>Save</button></header>
+
+  <h2>5. Which steps have it</h2>
+  <table class="steps">
+    <tr><th>Steps</th><th>Part</th><th>Sections</th></tr>
+    <tr><td>1 and 5</td><td>Noteheads</td><td>shapes, notehead rules, durations</td></tr>
+    <tr><td>2, 3 and 4</td><td>Staff</td><td>staff lines, ledger lines, pitch axis</td></tr>
+    <tr><td>6, 7 and 8</td><td>Key signature</td><td>keys and the key signature</td></tr>
+    <tr><td>10 and 11</td><td>Clef</td><td>clef, time signature</td></tr>
+    <tr><td>9 and 12</td><td>No button</td><td>Step 9 is a view. Step 12 is the notation's name and labels, which have no schema and are quicker to type.</td></tr>
+    <tr><td>Advanced › Durations and engine</td><td>Engine</td><td>The engine settings have a schema too. The same button there takes them.</td></tr>
+  </table>
+</div>
+</body>
+</html>

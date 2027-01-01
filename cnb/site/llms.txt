@@ -1,0 +1,18 @@
+# Chromatic Notation Configurator
+
+> A web page for designing a chromatic music notation: its staff, noteheads, colours, key signature and clef.
+> A notation is one JSON file, its config, which the page previews and exports for LilyPond to engrave.
+> An AI can write a config, or one part of one, from the schemas below, and a command checks, draws and exports it.
+
+The page itself is https://configurator.darndestdabbler.org/
+
+## For an AI
+
+- [The guide for an AI](https://configurator.darndestdabbler.org/guide/ai-assisted-workflow.md): how to write a config and check it, a prompt for each part, and what not to invent. Start here.
+- [The schemas](https://configurator.darndestdabbler.org/schemas/): every setting, its unit and its default. The whole config's is https://configurator.darndestdabbler.org/schemas/1.0/config.schema.json
+- [The examples' index](https://configurator.darndestdabbler.org/assets/examples/README.md): every example config, what it shows and its address.
+- [The command](https://github.com/darndestdabbler/chromatic-notation-configurator#from-a-terminal): validate, export and render, from a clone of the repository.
+
+## The four tools together
+
+- [Make your own notation and lessons](https://notationtrainer.darndestdabbler.org/guide/make-your-own.html): from a drawn notehead to a notation, an engraved score and a lesson.
