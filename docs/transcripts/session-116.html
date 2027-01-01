@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 116 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 116 transcript</h1>
+<p class="stamp">Rendered 2027-01-01T10:27:46.278Z by dabbler-ai-router 4.3.0 at 0fb102215495a3972f45f1b7b37efbbec56e6417.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2027-01-01T04:54:16.551-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 116: The schemas, published, and unknown keys said</h3>
+<p><strong>Why.</strong> A schema at a stable address is what an AI, an editor or another program reads to write a config that loads. It is worth nothing if it and the validator disagree, or if a misspelled key still passes. No release: session 123 publishes.</p>
+<ol><li>Register.</li><li><strong>The schemas</strong>, JSON Schema 2020-12, in <code>cnb/schemas/1.0/</code>: one for the whole config (<code>config.schema.json</code>) and one for each part a designer works on alone (<code>noteheads.schema.json</code>, with the shapes and their rules; <code>staff.schema.json</code>, with the ledgers; <code>clef.schema.json</code>; <code>key-signature.schema.json</code>; and the engine settings where they are a part of their own), the whole referring to the parts. Each carries its <code>$id</code>, its address on the site: <code>https://configurator.darndestdabbler.org/schemas/1.0/&lt;name&gt;.schema.json</code>, the <code>1.0</code> being the config's own <code>version</code>. Every property has a <code>description</code> a designer could read, with its unit and its default, and the schemas refuse a property they do not name. A config may carry <code>$schema</code> with the whole schema's address; the page and the exporter ignore it and a save keeps it.</li><li><strong>One answer.</strong> A test holds the schemas and <code>CNBConfig.validate</code> to the same verdict for every fixture, every gallery config, the tutorial's config, each of them with its defaults left out and then filled in as <code>loadFromText</code> fills them, and a set of bad samples, one for each rule. What only the code can say (a rule that spans two parts) is listed in the schema's description of that part and in the test, so the difference is known and small.</li><li><strong>Unknown keys.</strong> <code>CNBConfig.validate</code> reports a key it does not know, at any depth, as a warning that names the key's path and the nearest known name. The page shows the warnings on Open and opens the config all the same; a config from an older version, converted on load, draws none.</li><li><strong>On the site.</strong> <code>.github/workflows/pages.yml</code> publishes <code>cnb/schemas/</code> at <code>/schemas/</code>, with an index page that lists each schema, what it describes and an example from the gallery. The check assembles the site as the workflow does and finds each schema at the path its <code>$id</code> names.</li></ol>
+<p><strong>Non-goals.</strong> No change to the config's format or its version. No schema for the LilyPond export, which is not JSON. No refusal of an unknown key in the page.</p>
+<p><strong>Tests.</strong> <code>cnb-config-tests.js</code> and a new <code>cnb-schema-tests.js</code> (the parity of step 3, the unknown keys, each <code>$id</code> and its file); a JSON Schema validator as a devDependency, used by the tests and by session 117's command and not by the page. Suites <code>cnb-unit</code> and <code>cnb-uat</code>, whole.</p>
+<h2>Work Plan</h2>
+<p>Publish JSON Schemas (2020-12) for the config in cnb/schemas/1.0/ - the whole config and one for each part (noteheads, staff with ledgers, clef, key signature, engine) - each with its $id on the site, a description, unit and default for every property, and no property it does not name. CNBConfig.validate warns of a key it does not know, at any depth, naming its path and the nearest known name; settings an older version saved and a later one retired are dropped on load, so a converted config draws no such warning; $schema is known, ignored and kept on save. A new cnb-schema-tests.js, with ajv as a devDependency, holds the schemas and the validator to one verdict over every fixture, gallery config and the tutorial's config (as saved, with defaults left out, and filled in as loadFromText fills them) and over a bad sample for each rule, with what only the code can say listed in the schema's description and in the test. The site's assembly, which pages.yml runs, publishes the schemas at /schemas/ with an index page, and a test finds each at the path its $id names. No change to the config's format or version, no schema for the LilyPond export, no refusal of an unknown key in the page, no release.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-configurator/commit/f4e0c8f9356b1d734e954cb5bd1e16417a097eb9"><code>f4e0c8f9356b1d734e954cb5bd1e16417a097eb9</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Reported</th></tr>
+<tr><td>Unknown keys</td><td><p>Add the table of the config's known keys (plain JS, no import of JSON in the page) and have CNBConfig.validate warn of each key outside it, at any depth, with the key's path and the nearest known name; $schema and the gallery's study fields in meta are known. mergeLoaded drops the settings retired by earlier sessions (line defaults and overrides, stem settings, repeat counts, multinote padding, the signature's gutter and the rest), so a config from an older version draws no warning, and the gallery configs that still carry them are cleaned. Tests in cnb-config-tests.js and cnb-config-io-tests.js, $schema kept by a save among them.</p></td><td><span class="mono">cnb/assets/examples/gallery/0-5-7-notation.json</span><br><span class="mono">cnb/assets/examples/gallery/6-6-trigram-notation.json</span><br><span class="mono">cnb/assets/examples/gallery/ambros-system.json</span><br><span class="mono">cnb/assets/examples/gallery/avique-notation.json</span><br><span class="mono">cnb/assets/examples/gallery/axlomafi.json</span><br><span class="mono">cnb/assets/examples/gallery/chromatic-lyre-notation.json</span><br><span class="mono">cnb/assets/examples/gallery/clairnote-dn.json</span><br><span class="mono">cnb/assets/examples/gallery/clairnote-sn.json</span><br><span class="mono">cnb/assets/examples/gallery/express-stave-jazz-6-6.json</span><br><span class="mono">cnb/assets/examples/gallery/express-stave-original.json</span><br><span class="mono">cnb/assets/examples/gallery/express-stave-pianoforte.json</span><br><span class="mono">cnb/assets/examples/gallery/hass-notation-3-line.json</span><br><span class="mono">cnb/assets/examples/gallery/lautus-notation.json</span><br><span class="mono">cnb/assets/examples/gallery/notagraph.json</span><br><span class="mono">cnb/assets/examples/gallery/numbered-notes-notes-only.json</span><br><span class="mono">cnb/assets/examples/gallery/schoenberg-untitled.json</span><br><span class="mono">cnb/assets/examples/gallery/trilinear-notation.json</span><br><span class="mono">cnb/assets/examples/gallery/twinline-compact.json</span><br><span class="mono">cnb/src/cnb-config-keys.js</span><br><span class="mono">cnb/src/cnb-config.js</span><br><span class="mono">cnb/tests/cnb-config-io-tests.js</span><br><span class="mono">cnb/tests/cnb-config-tests.js</span><br><span class="mono">cnb/ui/config-io.js</span></td><td>done</td></tr>
+<tr><td>Schemas</td><td><p>Write cnb/schemas/1.0/: config.schema.json referring to noteheads, staff, clef, key-signature and engine .schema.json, each with its $id at https://configurator.darndestdabbler.org/schemas/1.0/, every property described in a designer's words with its unit and default, unknown properties refused, and the rules only the code can check listed in the part's description. Add ajv as a devDependency. Start cnb/tests/cnb-schema-tests.js (registered in run-tests.js): each file's $id matches its name and the config's version, every property has a description, each stated default is createDefault's, and the schemas' property names equal the validator's known keys.</p></td><td><span class="mono">cnb/schemas/1.0/clef.schema.json</span><br><span class="mono">cnb/schemas/1.0/config.schema.json</span><br><span class="mono">cnb/schemas/1.0/engine.schema.json</span><br><span class="mono">cnb/schemas/1.0/key-signature.schema.json</span><br><span class="mono">cnb/schemas/1.0/noteheads.schema.json</span><br><span class="mono">cnb/schemas/1.0/staff.schema.json</span><br><span class="mono">cnb/tests/cnb-schema-tests.js</span><br><span class="mono">cnb/tests/run-tests.js</span><br><span class="mono">package-lock.json</span><br><span class="mono">package.json</span></td><td>done</td></tr>
+<tr><td>One answer</td><td><p>Hold the schemas and CNBConfig.validate to the same verdict in cnb-schema-tests.js: every fixture, gallery config and the tutorial's config, as saved, with its defaults left out, and filled in by loadFromText; and a set of bad samples, one for each rule, including a value of the wrong kind for each property. Where the two differ, correct the schema, or give validate the check it lacks; what only the code can say is a short list in the test that matches the schemas' descriptions.</p></td><td><span class="mono">cnb/schemas/1.0/noteheads.schema.json</span><br><span class="mono">cnb/src/cnb-config-keys.js</span><br><span class="mono">cnb/src/cnb-config.js</span><br><span class="mono">cnb/tests/cnb-config-export-tests.js</span><br><span class="mono">cnb/tests/cnb-config-tests.js</span><br><span class="mono">cnb/tests/cnb-lilypond-tests.js</span><br><span class="mono">cnb/tests/cnb-schema-tests.js</span><br><span class="mono">cnb/ui/config-io.js</span></td><td>done</td></tr>
+<tr><td>Site</td><td><p>Have cnb/site/assemble-site.mjs, which pages.yml runs, copy cnb/schemas/ to /schemas/, with an index page listing each schema, what it describes and an example from the gallery. A unit test assembles the site as the workflow does and finds each schema at the path its $id names; uat-site.mjs opens /schemas/ and follows its links; the config-io UAT opens a config with a misspelled key and finds the warning shown and the config open.</p></td><td><span class="mono">cnb/schemas/index.html</span><br><span class="mono">cnb/site/assemble-site.mjs</span><br><span class="mono">cnb/tests/cnb-schema-tests.js</span><br><span class="mono">cnb/uat/uat-config-io.mjs</span><br><span class="mono">cnb/uat/uat-site.mjs</span><br><span class="mono">cnb/ui/checks-wording.js</span></td><td>done</td></tr>
+<tr><td>Documents</td><td><p>Say it where it is looked for: the README (the schemas' address, $schema, unknown keys), the architecture plan (section 4 and the file structure), the changelog's 1.7.0 (unreleased) entry, and dabbler.yaml's covers for cnb/schemas and cnb/site. Run both suites once and read the index page rendered.</p></td><td><span class="mono">CHANGELOG.md</span><br><span class="mono">CLAUDE.md</span><br><span class="mono">README.md</span><br><span class="mono">cnb/tests/cnb-schema-tests.js</span><br><span class="mono">dabbler.yaml</span><br><span class="mono">docs/CNB-ARCHITECTURE-PLAN-v2.md</span></td><td>done</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[09:54:16]</span> <span class="muted">run-started</span> session=116 mode=pull model=claude-opus-5-6 effort=engine default context_size=engine default</div>
+<div class="line"><span class="at">[09:54:16]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[09:55:44]</span> <span class="muted">run-resumed</span> session=116 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[09:55:44]</span> <span class="muted">answer-taken</span> seq=1 steps=5</div>
+<div class="line"><span class="at">[09:55:44]</span> <span class="muted">plan-accepted</span> steps=[&quot;unknown-keys&quot;,&quot;schemas&quot;,&quot;one-answer&quot;,&quot;site&quot;,&quot;documents&quot;]</div>
+<div class="line"><span class="at">[09:55:45]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[09:55:45]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=unknown-keys</div>
+<div class="line"><span class="at">[09:59:43]</span> <span class="muted">run-resumed</span> session=116 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[09:59:43]</span> <span class="muted">answer-taken</span> seq=2 step=unknown-keys status=done notes=Known-keys table (cnb-config-keys.js); validate warns of unknown keys; retired settings dropped on load; gallery cleaned. Unknown look keys, errors before, are now warnings like every other.</div>
+<div class="line"><span class="at">[09:59:43]</span> <span class="muted">report-accepted</span> seq=2 step=unknown-keys files=[&quot;cnb/assets/examples/gallery/0-5-7-notation.json&quot;,&quot;cnb/assets/examples/gallery/6-6-trigram-notation.json&quot;,&quot;cnb/assets/examples/gallery/ambros-system.json&quot;,&quot;cnb/assets/examples/gallery/avique-notation.json&quot;,&quot;cnb/assets/examples/gallery/axlomafi.json&quot;,&quot;cnb/assets/examples/gallery/chromatic-lyre-notation.json&quot;,&quot;cnb/assets/examples/gallery/clairnote-dn.json&quot;,&quot;cnb/assets/examples/gallery/clairnote-sn.json&quot;,&quot;cnb/assets/examples/gallery/express-stave-jazz-6-6.json&quot;,&quot;cnb/assets/examples/gallery/express-stave-original.json&quot;,&quot;cnb/assets/examples/gallery/express-stave-pianoforte.json&quot;,&quot;cnb/assets/examples/gallery/hass-notation-3-line.json&quot;,&quot;cnb/assets/examples/gallery/lautus-notation.json&quot;,&quot;cnb/assets/examples/gallery/notagraph.json&quot;,&quot;cnb/assets/examples/gallery/numbered-notes-notes-only.json&quot;,&quot;cnb/assets/examples/gallery/schoenberg-untitled.json&quot;,&quot;cnb/assets/examples/gallery/trilinear-notation.json&quot;,&quot;cnb/assets/examples/gallery/twinline-compact.json&quot;,&quot;cnb/src/cnb-config-keys.js&quot;,&quot;cnb/src/cnb-config.js&quot;,&quot;cnb/tests/cnb-config-io-tests.js&quot;,&quot;cnb/tests/cnb-config-tests.js&quot;,&quot;cnb/ui/config-io.js&quot;] notes=Known-keys table (cnb-config-keys.js); validate warns of unknown keys; retired settings dropped on load; gallery cleaned. Unknown look keys, errors before, are now warnings like every other.</div>
+<div class="line"><span class="at">[09:59:43]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=schemas</div>
+<div class="line"><span class="at">[10:02:52]</span> <span class="muted">run-resumed</span> session=116 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[10:02:52]</span> <span class="muted">answer-taken</span> seq=3 step=schemas status=done notes=Six schemas in cnb/schemas/1.0/, ajv a devDependency, cnb-schema-tests.js on ids, descriptions, defaults and names</div>
+<div class="line"><span class="at">[10:02:53]</span> <span class="muted">report-accepted</span> seq=3 step=schemas files=[&quot;cnb/schemas/1.0/clef.schema.json&quot;,&quot;cnb/schemas/1.0/config.schema.json&quot;,&quot;cnb/schemas/1.0/engine.schema.json&quot;,&quot;cnb/schemas/1.0/key-signature.schema.json&quot;,&quot;cnb/schemas/1.0/noteheads.schema.json&quot;,&quot;cnb/schemas/1.0/staff.schema.json&quot;,&quot;cnb/tests/cnb-schema-tests.js&quot;,&quot;cnb/tests/run-tests.js&quot;,&quot;package-lock.json&quot;,&quot;package.json&quot;] notes=Six schemas in cnb/schemas/1.0/, ajv a devDependency, cnb-schema-tests.js on ids, descriptions, defaults and names</div>
+<div class="line"><span class="at">[10:02:53]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=one-answer</div>
+<div class="line"><span class="at">[10:07:00]</span> <span class="muted">run-resumed</span> session=116 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[10:07:00]</span> <span class="muted">answer-taken</span> seq=4 step=one-answer status=done notes=Schemas and validate give one answer on every config, on a full config with each value spoiled 12 ways, and on a bad sample per rule. validate now checks kinds everywhere and sections that are off; 12 tests that pinned the old leniency changed.</div>
+<div class="line"><span class="at">[10:07:00]</span> <span class="muted">report-accepted</span> seq=4 step=one-answer files=[&quot;cnb/schemas/1.0/noteheads.schema.json&quot;,&quot;cnb/src/cnb-config-keys.js&quot;,&quot;cnb/src/cnb-config.js&quot;,&quot;cnb/tests/cnb-config-export-tests.js&quot;,&quot;cnb/tests/cnb-config-tests.js&quot;,&quot;cnb/tests/cnb-lilypond-tests.js&quot;,&quot;cnb/tests/cnb-schema-tests.js&quot;,&quot;cnb/ui/config-io.js&quot;] notes=Schemas and validate give one answer on every config, on a full config with each value spoiled 12 ways, and on a bad sample per rule. validate now checks kinds everywhere and sections that are off; 12 tests that pinned the old leniency changed.</div>
+<div class="line"><span class="at">[10:07:00]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=site</div>
+<div class="line"><span class="at">[10:08:43]</span> <span class="muted">run-resumed</span> session=116 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[10:08:43]</span> <span class="muted">answer-taken</span> seq=5 step=site status=done notes=assemble-site copies cnb/schemas; /schemas/ page lists the six with gallery examples (the gallery has no engine section, and the page says so); unit test and both UATs cover it</div>
+<div class="line"><span class="at">[10:08:44]</span> <span class="muted">report-accepted</span> seq=5 step=site files=[&quot;cnb/schemas/index.html&quot;,&quot;cnb/site/assemble-site.mjs&quot;,&quot;cnb/tests/cnb-schema-tests.js&quot;,&quot;cnb/uat/uat-config-io.mjs&quot;,&quot;cnb/uat/uat-site.mjs&quot;,&quot;cnb/ui/checks-wording.js&quot;] notes=assemble-site copies cnb/schemas; /schemas/ page lists the six with gallery examples (the gallery has no engine section, and the page says so); unit test and both UATs cover it</div>
+<div class="line"><span class="at">[10:08:44]</span> <span class="muted">instruction-issued</span> seq=6 kind=step step=documents</div>
+<div class="line"><span class="at">[10:15:08]</span> <span class="muted">run-resumed</span> session=116 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[10:15:08]</span> <span class="muted">answer-taken</span> seq=6 step=documents status=done notes=README, architecture plan, changelog 1.7.0, dabbler.yaml covers and CLAUDE.md say it; both suites pass with the engine on; the schemas page was read rendered. The unit suite now needs npm install (ajv), and the README says so.</div>
+<div class="line"><span class="at">[10:15:08]</span> <span class="muted">report-accepted</span> seq=6 step=documents files=[&quot;CHANGELOG.md&quot;,&quot;CLAUDE.md&quot;,&quot;README.md&quot;,&quot;cnb/tests/cnb-schema-tests.js&quot;,&quot;dabbler.yaml&quot;,&quot;docs/CNB-ARCHITECTURE-PLAN-v2.md&quot;] notes=README, architecture plan, changelog 1.7.0, dabbler.yaml covers and CLAUDE.md say it; both suites pass with the engine on; the schemas page was read rendered. The unit suite now needs npm install (ajv), and the README says so.</div>
+<div class="line"><span class="at">[10:15:08]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[10:15:08]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[10:15:08]</span> <span class="muted">job-started</span> name=verification pid=34512 log=.dabbler/runs/s116/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[10:17:15]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s116/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[10:17:16]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[10:17:16]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[10:17:16]</span> <span class="muted">run-of-record</span> suite=cnb-unit stage=final-full why=cnb-unit declares whole_at_close command=node cnb/tests/run-tests.js</div>
+<div class="line"><span class="at">[10:17:16]</span> <span class="muted">job-started</span> name=run of record: cnb-unit pid=34812 log=.dabbler/runs/s116/driver/jobs/run-of-record-cnb-unit.log usual=7:55</div>
+<div class="line"><span class="at">[10:25:48]</span> <span class="muted">job-finished</span> name=run of record: cnb-unit exit=<span class="good">0</span> log=.dabbler/runs/s116/driver/jobs/run-of-record-cnb-unit.log</div>
+<div class="line"><span class="at">[10:25:48]</span> <span class="muted">run-of-record</span> suite=cnb-uat stage=final-full why=cnb-uat declares whole_at_close command=npm run uat</div>
+<div class="line"><span class="at">[10:25:48]</span> <span class="muted">job-started</span> name=run of record: cnb-uat pid=51224 log=.dabbler/runs/s116/driver/jobs/run-of-record-cnb-uat.log usual=2:17</div>
+<div class="line"><span class="at">[10:27:36]</span> <span class="muted">job-finished</span> name=run of record: cnb-uat exit=<span class="good">0</span> log=.dabbler/runs/s116/driver/jobs/run-of-record-cnb-uat.log</div>
+<div class="line"><span class="at">[10:27:36]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[10:27:37]</span> <span class="muted">committing</span> subject=Session 116: The schemas, published, and unknown keys said</div>
+<div class="line"><span class="at">[10:27:38]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[10:27:40]</span> <span class="muted">landed</span> commit=f4e0c8f9356b1d734e954cb5bd1e16417a097eb9</div>
+<div class="line"><span class="at">[10:27:40]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[10:27:40]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[10:27:40]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[10:27:40]</span> <span class="muted">job-started</span> name=close pid=20824 log=.dabbler/runs/s116/driver/jobs/close.log</div>
+<div class="line"><span class="at">[10:27:46]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s116/driver/jobs/close.log</div>
+<div class="line"><span class="at">[10:27:46]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[10:27:46]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>mai-code-2</td><td>microsoft</td><td>copilot-cli</td><td><details><summary>1 finding</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** `cnb/schemas/index.html` has no gallery example for the engine schema. The stated index requirement is “an example from the gallery”; the test explicitly permits the engine exception. The impact is limited to missing documentation.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>cnb-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>507s</td><td></td><td></td><td></td><td><span class="mono">node cnb/tests/run-tests.js</span></td></tr>
+<tr><td>cnb-uat</td><td>final-full</td><td><span class="good">passed</span></td><td>107s</td><td></td><td></td><td></td><td><span class="mono">npm run uat</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-cnb-uat</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-cnb-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

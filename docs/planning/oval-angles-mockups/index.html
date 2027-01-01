@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ovals at five angles</title>
+<link rel="stylesheet" href="../../../cnb/assets/fonts/oswald.css">
+<style>
+  :root { --bg: #f4f3ef; --surface: #ffffff; --ink: #1c1c1e; --ink-2: #5b5d63; --line: #e2e0da; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 14px/1.45 system-ui, "Segoe UI", Roboto, sans-serif; }
+  .intro { padding: 24px 32px 8px; max-width: 1100px; }
+  .intro h1 { font-size: 22px; margin: 0 0 6px; }
+  .intro p { margin: 0 0 10px; color: var(--ink-2); }
+  .mock { padding: 8px 32px 24px; }
+  .notation { background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px 16px 16px; margin-bottom: 14px; }
+  .notation h3 { font-size: 16px; margin: 0 0 4px; }
+  .notation .note { margin: 0 0 8px; color: var(--ink-2); }
+  .variants { display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: flex-start; }
+  .variant { margin-bottom: 6px; }
+  .caption { font-size: 12.5px; color: var(--ink-2); margin-bottom: 4px; }
+  h2 { font-size: 18px; margin: 4px 0 10px; }
+  .svgs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+  .drawing { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+  .drawing svg { display: block; margin: 0 auto 6px; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Ovals at five angles</h1>
+  <p>Session 84, for the operator to confirm before they are built in. One oval, axes 1.42 : 1, its hole
+    in <code>ellipse-45deg</code>'s proportions, turned 20, 25, 30, 45 and 60 degrees and drawn 4 semitones
+    tall (<code>cnb/assets/shapes/ovals/</code>), with its stems through the middle or on its sides, and
+    the built-in <code>ellipse-45deg</code> (axes 5 : 3), kept beside them. Held to its height, a steeper oval is narrower
+    (<code>docs/planning/oval-4-3579-investigation.md</code> §2.2).</p>
+</div>
+
+<div id="ovals">
+  <section class="mock" id="svgs">
+    <h2>The SVGs</h2>
+    <p class="caption">Each drawn 4 semitones tall on a grid a line each semitone (the gold line its middle,
+      where its pitch sits), with its stem rects: up in magenta, down in teal.</p>
+    <div class="svgs" id="svgs-grid"></div>
+  </section>
+  <section class="mock" id="staff-cases">
+    <h2>On the staff</h2>
+    <p class="caption">The Configurator's own cards, crotchets, solid and hollow by turns, each staff's Automatic
+      ledgers; the chords below the staff's middle take their stems up, the rest down. On 3-6-9 at 4 semitones
+      tall, the pitch in the middle; on 4-8 and 3-5-7-9 at 3 tall, the pitch 2/3 of the way up (the shape's
+      reference point, set as a designer sets it in the notehead panel).</p>
+  </section>
+</div>
+
+<script type="module" src="mockup.js"></script>
+</body>
+</html>
