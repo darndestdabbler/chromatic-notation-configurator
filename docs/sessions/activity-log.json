@@ -2024,6 +2024,35 @@
       "dateTime": "2027-01-01T07:07:42.010000-05:00",
       "task": "State each of the three contracts around the config in one place, changing no exporter, importer or config behaviour. The LilyPond export gets one whole document, docs/CNB-LY-EXPORT-SPEC.md, joining 1.2 and 1.3's additions at 1.3.33 with the section numbers the code cites kept, checked against the exporter's output for every fixture and the engine's README; the 1.2 and 1.3 files become one-line pointers and live links move to the new address. docs/trainer-contract.md says which parts of a config the Trainer 1.0.0's loader reads, requires, refuses and ignores, and what the shared lines-beyond-the-staff fixture fixes. The README's End-to-end step 1 and the importer's header agree with and link to the toolkit's docs/glyph-svg-format.md, and any difference between that page and the importer is recorded for both repositories. A test in cnb-lilypond-tests.js holds the document's setting names to the exporter's.",
       "releasable": false
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 121,
+      "dateTime": "2027-01-01T07:30:32.645000-05:00",
+      "task": "Tell a visitor how to contribute, and run the unit suite on pull requests. CONTRIBUTING.md is modelled on the Music Glyph Toolkit's, with a short map of the source added; CODE_OF_CONDUCT.md (Contributor Covenant 2.1) and SECURITY.md name darndestdabbler@gmail.com, as the operator decided on 2027-01-01, when the operator also confirmed the rule for outside pull requests as proposed. .github/ gains issue forms, a pull request template and a tests workflow running the cnb-unit suite's own command. AGENTS.md and CLAUDE.md gain a paragraph, outside the managed fence, for an AI that Dabbler did not start. The README opens with what the tool is, the two ways to use it, its three companions and the page that joins the four, and what is a maintainer's moves to docs/maintaining.md with nothing lost. A test holds the workflow to dabbler.yaml and every link in the README and the new files to something that exists. No change to the page or the command, and no release.",
+      "releasable": false
+    },
+    {
+      "kind": "decision",
+      "decisionId": "D10",
+      "ordinal": 10,
+      "sessionNumber": 121,
+      "decidedOn": "2027-01-01",
+      "recordedAt": "2027-01-01T07:30:48.383000-05:00",
+      "decider": "operator",
+      "headline": "The Code of Conduct and SECURITY.md name darndestdabbler@gmail.com for reports",
+      "body": "Asked at session 121's planning on 2027-01-01, the operator chose the address the Music Glyph Toolkit's files publish, for both files."
+    },
+    {
+      "kind": "decision",
+      "decisionId": "D11",
+      "ordinal": 11,
+      "sessionNumber": 121,
+      "decidedOn": "2027-01-01",
+      "recordedAt": "2027-01-01T07:30:48.568000-05:00",
+      "decider": "operator",
+      "headline": "The rule for a pull request from outside is confirmed as session 121's step 2 proposes it",
+      "body": "Asked on 2027-01-01: opened against main, saying how the work was cross-verified, which tests cover it and which documents it changed; CI runs the unit suite; the maintainer runs the browser UAT, reviews it and merges it between sessions; a change too large for one reading is asked for in parts. The alternative, asking the contributor to run the UAT as well, was not chosen."
     }
   ]
 }

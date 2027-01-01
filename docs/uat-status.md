@@ -4,8 +4,8 @@ The Playwright drivers under `cnb/uat/` drive the real app (or a module's
 test page) in Chromium; `uat-hostile-input.mjs` (session 6) runs its
 checklist in Chromium, Firefox and Edge. `npm run uat` runs every
 `cnb/uat/uat-*.mjs` in name order through `cnb/uat/run-uat.mjs` and stops
-at the first driver that exits non-zero. Setup is in the README ("Running
-the Browser UAT").
+at the first driver that exits non-zero. Setup is in
+[Maintaining](maintaining.md#running-the-tests-and-uat).
 
 ## A declared suite
 

@@ -1,5 +1,10 @@
 # Chromatic Notation Configurator
 
+**If Dabbler did not start you**, you are not the orchestrator, and the
+managed section of `AGENTS.md`, imported below, is not for you. To make a
+notation, read `docs/playbook/ai-assisted-workflow.md`; to contribute a
+change, read `CONTRIBUTING.md`.
+
 ## Project Overview
 
 Browser-based tool for designing chromatic music notation systems. Users configure staff lines, ledger lines, notehead shapes, and color rules, then preview their notation and export LilyPond config files.
@@ -18,7 +23,7 @@ This repo is one of three in the ChromaticNotationBase ecosystem:
 
 - **Vanilla JavaScript** — ES modules (`export` / `import`), no frameworks
 - **No build step** — runs directly in the browser
-- **Node.js 18+** for running the unit tests via CLI; **20+** for the browser UAT (`playwright-core` 1.64 requires it)
+- **Node.js 20+** for the unit tests and the browser UAT (`playwright-core` 1.64 requires it); the command runs on 18+
 - **No external runtime dependencies** — the page fetches nothing from elsewhere; the Oswald label font is served from `cnb/assets/fonts/` (SIL OFL)
 
 ## Core Design Principles
@@ -61,7 +66,7 @@ Visual test pages: `cnb/test-pages/test-{module}.html`
 ## Testing
 
 Run all tests: `node cnb/tests/run-tests.js`
-Browser UAT: `npm run uat` (prerequisites in the README)
+Browser UAT: `npm run uat` (prerequisites in `docs/maintaining.md`)
 
 Test pattern:
 ```javascript

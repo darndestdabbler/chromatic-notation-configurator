@@ -81,3 +81,13 @@ Session 111's plan, step 4, leaves the choice of 4 or 3 for each of the four to 
 ### D9 · 2027-01-01 · Operator · Import this part… is built as the mock-up draws it, with the engine part in Advanced, and a shape's name already used for another drawing is refused
 
 Shown docs/planning/import-part-mockups/, the operator approved it as drawn: the button beside Next, a dialog with each section now and from the file, Replace and Cancel, a refusal that lists every problem and changes nothing, and Open naming the step that takes a partial file. Steps 1-8, 10 and 11 have the button; steps 9 and 12 do not. Advanced, Durations and engine, has it for the engine part. A file's shape whose name the notation uses for a different drawing is refused, not offered as a replacement.
+
+## Session 121 — Contributing, CI, and a word for a visiting AI
+
+### D10 · 2027-01-01 · Operator · The Code of Conduct and SECURITY.md name darndestdabbler@gmail.com for reports
+
+Asked at session 121's planning on 2027-01-01, the operator chose the address the Music Glyph Toolkit's files publish, for both files.
+
+### D11 · 2027-01-01 · Operator · The rule for a pull request from outside is confirmed as session 121's step 2 proposes it
+
+Asked on 2027-01-01: opened against main, saying how the work was cross-verified, which tests cover it and which documents it changed; CI runs the unit suite; the maintainer runs the browser UAT, reviews it and merges it between sessions; a change too large for one reading is asked for in parts. The alternative, asking the contributor to run the UAT as well, was not chosen.

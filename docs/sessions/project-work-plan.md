@@ -132,7 +132,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 118 | Import this part | no | 2027-01-01 |
 | 119 | The guide for an AI, and the examples named | no | 2027-01-01 |
 | 120 | The contracts, each in one place | no | 2027-01-01 |
-| 121 | Contributing, CI, and a word for a visiting AI | — | not declared |
+| 121 | Contributing, CI, and a word for a visiting AI | no | 2027-01-01 |
 | 122 | The changelog and version 1.7.0 | — | not declared |
 | 123 | Release 1.7.0 (release: 1.7.0) | — | not declared |
 | 124 | A rule that leaves out its durations or keys | — | not declared |
@@ -1183,3 +1183,9 @@ Write docs/playbook/ai-assisted-workflow.md again as the guide an AI is given: t
 **Releasable: no.**
 
 State each of the three contracts around the config in one place, changing no exporter, importer or config behaviour. The LilyPond export gets one whole document, docs/CNB-LY-EXPORT-SPEC.md, joining 1.2 and 1.3's additions at 1.3.33 with the section numbers the code cites kept, checked against the exporter's output for every fixture and the engine's README; the 1.2 and 1.3 files become one-line pointers and live links move to the new address. docs/trainer-contract.md says which parts of a config the Trainer 1.0.0's loader reads, requires, refuses and ignores, and what the shared lines-beyond-the-staff fixture fixes. The README's End-to-end step 1 and the importer's header agree with and link to the toolkit's docs/glyph-svg-format.md, and any difference between that page and the importer is recorded for both repositories. A test in cnb-lilypond-tests.js holds the document's setting names to the exporter's.
+
+### Session 121 — Contributing, CI, and a word for a visiting AI
+
+**Releasable: no.**
+
+Tell a visitor how to contribute, and run the unit suite on pull requests. CONTRIBUTING.md is modelled on the Music Glyph Toolkit's, with a short map of the source added; CODE_OF_CONDUCT.md (Contributor Covenant 2.1) and SECURITY.md name darndestdabbler@gmail.com, as the operator decided on 2027-01-01, when the operator also confirmed the rule for outside pull requests as proposed. .github/ gains issue forms, a pull request template and a tests workflow running the cnb-unit suite's own command. AGENTS.md and CLAUDE.md gain a paragraph, outside the managed fence, for an AI that Dabbler did not start. The README opens with what the tool is, the two ways to use it, its three companions and the page that joins the four, and what is a maintainer's moves to docs/maintaining.md with nothing lost. A test holds the workflow to dabbler.yaml and every link in the README and the new files to something that exists. No change to the page or the command, and no release.

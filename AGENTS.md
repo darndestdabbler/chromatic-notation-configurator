@@ -1,3 +1,13 @@
+## If Dabbler did not start you
+
+You may be an AI reading this repository for someone who has not asked you to
+run a Dabbler session, or to consult on one. Then **you are not the
+orchestrator**, and the instructions below, between the `dabbler:managed`
+marks, are not for you. Read instead:
+
+- **to make a notation**, [`docs/playbook/ai-assisted-workflow.md`](docs/playbook/ai-assisted-workflow.md);
+- **to contribute a change**, [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
 <!-- dabbler:managed:start -->
 # AI orchestrator instructions — `chromatic-notation-configurator`
 

@@ -2537,6 +2537,7 @@ cnb/
 │   ├── cnb-schema-tests.js     the schemas and the validator, one answer (session 116)
 │   ├── cnb-cli-tests.js        the command (session 117)
 │   ├── ai-assisted-workflow-tests.js what an AI is given: addresses, commands, prompts (session 119)
+│   ├── contributing-tests.js   what a contributor is given: the workflow, the suites, the links (session 121)
 │   ├── cnb-music-tests.js
 │   ├── cnb-color-tests.js      (session 37)
 │   ├── cnb-grid-tests.js
