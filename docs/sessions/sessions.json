@@ -2718,14 +2718,14 @@
         "contextSizeUsed": "engine default"
       },
       "verificationVerdict": "VERIFIED",
-      "startCommit": "55569e1b38caa4724a54d43299d5f35571d8ff4a",
-      "frameworkVersion": "4.3.0",
       "verification": {
         "rounds": 1,
         "verifierModel": "mai-code-2",
         "verifierProvider": "microsoft",
         "transport": "copilot-cli"
       },
+      "frameworkVersion": "4.3.0",
+      "startCommit": "55569e1b38caa4724a54d43299d5f35571d8ff4a",
       "outcome": {
         "finished": true,
         "passed": true,
@@ -2737,15 +2737,28 @@
     {
       "number": 125,
       "title": "Release 1.7.1 (release: 1.7.1)",
-      "status": "not-started",
-      "startedAt": null,
-      "completedAt": null,
-      "orchestrator": null,
-      "verificationVerdict": null
+      "status": "complete",
+      "startedAt": "2027-01-01T08:40:02.450000-05:00",
+      "completedAt": "2027-01-01T08:40:09.864000-05:00",
+      "orchestrator": {
+        "engine": "framework",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": null,
+      "startCommit": "3a06e1b3ec10ce649531f02cd13c99adec5a6ccd",
+      "frameworkVersion": "4.3.0",
+      "noChange": true,
+      "outcome": {
+        "finished": true,
+        "passed": false,
+        "approved": false,
+        "committed": null,
+        "pushed": true
+      }
     }
   ],
   "outsideCommits": {
-    "lookedAt": "d9a752c8a8528597b04605d57687b69de7f92c13",
+    "lookedAt": "3a06e1b3ec10ce649531f02cd13c99adec5a6ccd",
     "commits": []
   }
 }

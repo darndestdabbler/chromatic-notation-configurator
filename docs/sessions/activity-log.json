@@ -2074,6 +2074,13 @@
       "dateTime": "2027-01-01T08:25:54.584000-05:00",
       "task": "A notehead rule whose match leaves out durations or keys means every duration and every key. CNBConfig.resolveNotehead reads it so, and opening a config (CNBConfigIO.mergeLoaded) or importing a part (readPart) writes \"all\" into the rule, so the look table, the designs, the rule editor and a save read the same rule. An empty list still matches nothing. A rule that leaves out match.pitchClasses still matches nothing, and the checks now warn, naming it, without blocking the export. The schema's three descriptions, the architecture plan and the AI guide say so; the changelog and version.json say 1.7.1, and the package is rehearsed. What a config saved by the Configurator does, the rule editor, and every export baseline are unchanged. No release.",
       "releasable": false
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 125,
+      "dateTime": "2027-01-01T08:40:02.883000-05:00",
+      "task": "Release 1.7.1: the framework packs and publishes what is on the trunk.",
+      "releasable": true
     }
   ]
 }

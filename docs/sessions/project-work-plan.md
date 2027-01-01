@@ -136,7 +136,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 122 | The changelog and version 1.7.0 | no | 2027-01-01 |
 | 123 | Release 1.7.0 (release: 1.7.0) | yes | 2027-01-01 |
 | 124 | A rule that leaves out its durations or keys | no | 2027-01-01 |
-| 125 | Release 1.7.1 (release: 1.7.1) | — | not declared |
+| 125 | Release 1.7.1 (release: 1.7.1) | yes | 2027-01-01 |
 
 ### Session 2 — Consumer rethread (P3)
 
@@ -1207,3 +1207,9 @@ Release 1.7.0: the framework packs and publishes what is on the trunk.
 **Releasable: no.**
 
 A notehead rule whose match leaves out durations or keys means every duration and every key. CNBConfig.resolveNotehead reads it so, and opening a config (CNBConfigIO.mergeLoaded) or importing a part (readPart) writes "all" into the rule, so the look table, the designs, the rule editor and a save read the same rule. An empty list still matches nothing. A rule that leaves out match.pitchClasses still matches nothing, and the checks now warn, naming it, without blocking the export. The schema's three descriptions, the architecture plan and the AI guide say so; the changelog and version.json say 1.7.1, and the package is rehearsed. What a config saved by the Configurator does, the rule editor, and every export baseline are unchanged. No release.
+
+### Session 125 — Release 1.7.1 (release: 1.7.1)
+
+**Releasable: yes.**
+
+Release 1.7.1: the framework packs and publishes what is on the trunk.
