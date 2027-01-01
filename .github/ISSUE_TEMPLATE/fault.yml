@@ -1,0 +1,54 @@
+name: A fault
+description: The Configurator did something wrong, or stopped when it should not have.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting it. A security fault is reported privately, as SECURITY.md says, not here.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where it happened
+      options:
+        - The page, at configurator.darndestdabbler.org
+        - The page, from a clone
+        - The command (node cnb/cli/cnb.mjs)
+        - The engraving of an exported file, in LilyPond
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      description: For the command, the Node.js version (node --version). For an engraving, the versions of LilyPond and of the engine.
+      placeholder: "Firefox 157, Windows 11"
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: The config
+      description: Press Save in the page, and drag the JSON file into this box (zipped if GitHub refuses it), or paste its text. If it happened on importing an SVG, attach that too. Write "none" if it happens with a new notation.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What you did
+      description: The step you were on and what you clicked, or the command you ran.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: The message you saw, or what the notation looked like. A screenshot helps.
+    validations:
+      required: true

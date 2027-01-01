@@ -1,0 +1,21 @@
+{
+  "$schema": "https://configurator.darndestdabbler.org/schemas/1.0/clef.schema.json",
+  "clef": {
+    "enabled": true,
+    "active": "letter-c",
+    "glyphs": {
+      "letter-c": {
+        "displayName": "Letter C",
+        "kind": "text",
+        "text": "C",
+        "textHeightSemis": 7,
+        "anchorSemi": 16.55
+      }
+    }
+  },
+  "timeSignature": {
+    "sizeSemis": 10,
+    "anchor": "bottom",
+    "anchorSemi": 4
+  }
+}

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 121 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 121 transcript</h1>
+<p class="stamp">Rendered 2027-01-01T12:49:24.818Z by dabbler-ai-router 4.3.0 at cecf4daff786daca5224342af8cfb1d9213fa00c.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2027-01-01T07:29:01.549-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 121: Contributing, CI, and a word for a visiting AI</h3>
+<p><strong>Why.</strong> Nothing tells a person how to contribute, how the maintainer would have the work done (the operator's word of 2027-01-01: with dabbler-ai-orchestration or its equivalent, strongly preferred and not required), or that the code may be cloned and taken elsewhere; the README says development runs as Dabbler sessions; no test runs on a pull request; and a visitor's AI that opens the repository reads <code>AGENTS.md</code> and takes itself for the orchestrator. The Music Glyph Toolkit has its guidelines already (<code>../inkscape-music-glyph-toolkit/CONTRIBUTING.md</code>), and the operator's word of 2027-01-01 is that this repository's are modelled on them. No release.</p>
+<p><strong>Before it starts</strong>, the operator: turns GitHub Discussions on for the repository; gives the address the Code of Conduct names for reports; and confirms or changes the rule for outside pull requests proposed in step 2.</p>
+<ol><li>Register.</li><li>**<code>CONTRIBUTING.md</code>**, modelled on the Music Glyph Toolkit's (<code>../inkscape-music-glyph-toolkit/CONTRIBUTING.md</code>): read it first, and keep its sections, their order, their headings and its manner, with a list of them at the top. *Where to ask, and where to report* (Discussions, Issues, <code>SECURITY.md</code>, the Code of Conduct); *The licence: CC0 1.0*; *Setting up*; *Running the tests*, a table of the suites in <code>dabbler.yaml</code>, each with what it covers and its command; *Adding a test*; *How the maintainer would have the work done*; *A pull request from outside*. What differs is what this repository is: how to set up (Node, no build step), run <code>npm test</code> and <code>npm run uat</code> with what the UAT needs, and add a test beside the file it tests. That the licence is CC0 1.0, with the bundled fonts and glyphs under their own, so a contribution is given to the public domain and anyone may clone the code and build something else from it, with no permission asked. <strong>How the maintainer would have the work done</strong>, a section of its own, worded as the toolkit's is, in the operator's words of 2027-01-01: the maintainer strongly prefers that a contributor work with dabbler-ai-orchestration, linked, or with something equivalent, which is to say something that ensures three things: all work is cross-verified by another AI agent, one that did not write it; all work is covered by automated tests; and all work is sufficiently documented. It is a strong preference and not a condition: a contribution made another way is still read, and is held to the same three things. That <code>AGENTS.md</code>, <code>dabbler.yaml</code> and <code>docs/sessions/</code> are how this repository does it, and what each is for. That the maintainer is happy to help any developer get set up with dabbler-ai-orchestration, and where to ask (Discussions). <strong>Proposed rule for a pull request from outside:</strong> it is opened against <code>main</code> and says how its work was cross-verified, which tests cover it and which documents it changed; CI runs the unit suite, the maintainer runs the UAT, reviews it and merges it between sessions, and a change too large to review in one reading is asked for in parts. A change that alters what the tool does also says so in the changelog and in the document that describes it. This repository's one section more than the toolkit's: a short map of the source for a newcomer: <code>cnb/src</code>, <code>cnb/ui</code>, <code>cnb/cli</code>, <code>cnb/schemas</code>, the fixtures and the tests.</li><li>**<code>CODE_OF_CONDUCT.md</code><strong>, the Contributor Covenant 2.1, with the operator's address for reports. </strong><code>SECURITY.md</code>**, short: the page runs in the browser and sends nothing; how to report a fault privately. Each follows the toolkit's file of the same name where it fits.</li><li>**<code>.github/</code>**, after the toolkit's (<code>ISSUE_TEMPLATE/fault.yml</code>, <code>idea.yml</code> and <code>config.yml</code>, <code>pull_request_template.md</code>, <code>workflows/tests.yml</code>): issue forms for a fault (the browser, the config, what happened) and for an idea or a notation to support, with blank issues off and links to Discussions and the security policy; a pull request template, which asks the three things of step 2 (how the work was cross-verified and with what, the tests that cover it, the documents changed) and has the contributor dedicate the change under CC0 1.0; and a workflow, apart from <code>pages.yml</code>, that runs <code>node cnb/tests/run-tests.js</code> on every pull request and every push to <code>main</code>.</li><li>**<code>AGENTS.md</code>, outside the managed fence**, and <code>CLAUDE.md</code>: a paragraph for an AI that was not started by Dabbler. It is not the orchestrator; to make a notation it reads <code>docs/playbook/ai-assisted-workflow.md</code>; to contribute it reads <code>CONTRIBUTING.md</code>. The check is that <code>dabbler bootstrap</code> leaves the paragraph where it is.</li><li><strong>The README</strong>, which is over 900 lines: it opens with what the tool is, the two ways to use it, the three companions and the page that joins the four; the sentence on Dabbler sessions gives way to the preference of step 2 in a sentence and a link to <code>CONTRIBUTING.md</code>; and what is a maintainer's moves to <code>docs/maintaining.md</code>, linked, nothing lost.</li></ol>
+<p><strong>Non-goals.</strong> No change to the page or the command. No UAT in CI: its browsers are per machine.</p>
+<p><strong>Tests.</strong> The workflow's command is the suite's own, compared by a test with <code>dabbler.yaml</code>; every link in the README and the new files leads somewhere. Suites <code>cnb-unit</code> and <code>cnb-uat</code>, whole.</p>
+<h2>Work Plan</h2>
+<p>Tell a visitor how to contribute, and run the unit suite on pull requests. CONTRIBUTING.md is modelled on the Music Glyph Toolkit's, with a short map of the source added; CODE_OF_CONDUCT.md (Contributor Covenant 2.1) and SECURITY.md name darndestdabbler@gmail.com, as the operator decided on 2027-01-01, when the operator also confirmed the rule for outside pull requests as proposed. .github/ gains issue forms, a pull request template and a tests workflow running the cnb-unit suite's own command. AGENTS.md and CLAUDE.md gain a paragraph, outside the managed fence, for an AI that Dabbler did not start. The README opens with what the tool is, the two ways to use it, its three companions and the page that joins the four, and what is a maintainer's moves to docs/maintaining.md with nothing lost. A test holds the workflow to dabbler.yaml and every link in the README and the new files to something that exists. No change to the page or the command, and no release.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-configurator/commit/5f21d30d0527da29f766434b4689f644e603d080"><code>5f21d30d0527da29f766434b4689f644e603d080</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Reported</th></tr>
+<tr><td>Conduct security</td><td><p>Write CODE_OF_CONDUCT.md (the Contributor Covenant 2.1 with darndestdabbler@gmail.com for reports) and a short SECURITY.md (the page runs in the browser and sends nothing; the command; how to report a fault privately), after the toolkit's files of the same names. Log the operator's two decisions of 2027-01-01 with dabbler session decision.</p></td><td><span class="mono">CODE_OF_CONDUCT.md</span><br><span class="mono">SECURITY.md</span></td><td>done</td></tr>
+<tr><td>Contributing</td><td><p>Write CONTRIBUTING.md on the toolkit's model: its sections, order, headings and manner, with this repository's setup, suites table, adding a test, the maintainer's strong preference, the rule for a pull request from outside, and one section more, a short map of the source.</p></td><td><span class="mono">CONTRIBUTING.md</span></td><td>done</td></tr>
+<tr><td>Github files</td><td><p>Add .github/ISSUE_TEMPLATE/fault.yml, idea.yml and config.yml, .github/pull_request_template.md and .github/workflows/tests.yml, which runs the cnb-unit suite's command on every pull request and every push to main. Check that the suite passes in a clean clone with no engine beside it.</p></td><td><span class="mono">.github/ISSUE_TEMPLATE/config.yml</span><br><span class="mono">.github/ISSUE_TEMPLATE/fault.yml</span><br><span class="mono">.github/ISSUE_TEMPLATE/idea.yml</span><br><span class="mono">.github/pull_request_template.md</span><br><span class="mono">.github/workflows/tests.yml</span></td><td>done</td></tr>
+<tr><td>Visiting ai</td><td><p>Add to AGENTS.md and CLAUDE.md, outside the managed fence, a paragraph for an AI not started by Dabbler: it is not the orchestrator; to make a notation it reads docs/playbook/ai-assisted-workflow.md, to contribute CONTRIBUTING.md. Run dabbler bootstrap on a scratch copy and check that the paragraphs stay where they are.</p></td><td><span class="mono">AGENTS.md</span><br><span class="mono">CLAUDE.md</span></td><td>done</td></tr>
+<tr><td>Readme</td><td><p>Rework the README: open with what the tool is, the two ways to use it, the three companions and the page that joins the four; replace the sentence on Dabbler sessions with the maintainer's preference and a link to CONTRIBUTING.md; move what is a maintainer's to docs/maintaining.md, linked, with nothing lost; and repair what pointed at the moved sections.</p></td><td><span class="mono">CLAUDE.md</span><br><span class="mono">README.md</span><br><span class="mono">docs/maintaining.md</span><br><span class="mono">docs/uat-status.md</span></td><td>done</td></tr>
+<tr><td>Contributing tests</td><td><p>Add cnb/tests/contributing-tests.js to the unit suite: the tests workflow's command is the cnb-unit suite's in dabbler.yaml and it runs on pull requests and pushes to main; CONTRIBUTING's suites table matches dabbler.yaml; every link in the README, docs/maintaining.md and the new files leads to a file and heading that exist. Run the unit suite.</p></td><td><span class="mono">cnb/tests/contributing-tests.js</span><br><span class="mono">cnb/tests/run-tests.js</span><br><span class="mono">docs/CNB-ARCHITECTURE-PLAN-v2.md</span></td><td>done</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[12:29:01]</span> <span class="muted">run-started</span> session=121 mode=pull model=claude-opus-5-6 effort=engine default context_size=engine default</div>
+<div class="line"><span class="at">[12:29:01]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[12:30:32]</span> <span class="muted">run-resumed</span> session=121 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[12:30:32]</span> <span class="muted">answer-taken</span> seq=1 steps=6</div>
+<div class="line"><span class="at">[12:30:32]</span> <span class="muted">plan-accepted</span> steps=[&quot;conduct-security&quot;,&quot;contributing&quot;,&quot;github-files&quot;,&quot;visiting-ai&quot;,&quot;readme&quot;,&quot;contributing-tests&quot;]</div>
+<div class="line"><span class="at">[12:30:32]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[12:30:32]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=conduct-security</div>
+<div class="line"><span class="at">[12:30:54]</span> <span class="muted">run-resumed</span> session=121 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[12:30:54]</span> <span class="muted">answer-taken</span> seq=2 step=conduct-security status=done notes=Contributor Covenant 2.1 and a short SECURITY.md, both with the operator's address; two operator decisions logged</div>
+<div class="line"><span class="at">[12:30:54]</span> <span class="muted">report-accepted</span> seq=2 step=conduct-security files=[&quot;CODE_OF_CONDUCT.md&quot;,&quot;SECURITY.md&quot;] notes=Contributor Covenant 2.1 and a short SECURITY.md, both with the operator's address; two operator decisions logged</div>
+<div class="line"><span class="at">[12:30:54]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=contributing</div>
+<div class="line"><span class="at">[12:31:33]</span> <span class="muted">run-resumed</span> session=121 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[12:31:33]</span> <span class="muted">answer-taken</span> seq=3 step=contributing status=done notes=CONTRIBUTING.md on the toolkit's model, with A map of the source added; its link to docs/maintaining.md is made in the readme step</div>
+<div class="line"><span class="at">[12:31:33]</span> <span class="muted">report-accepted</span> seq=3 step=contributing files=[&quot;CONTRIBUTING.md&quot;] notes=CONTRIBUTING.md on the toolkit's model, with A map of the source added; its link to docs/maintaining.md is made in the readme step</div>
+<div class="line"><span class="at">[12:31:33]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=github-files</div>
+<div class="line"><span class="at">[12:33:38]</span> <span class="muted">run-resumed</span> session=121 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[12:33:38]</span> <span class="muted">answer-taken</span> seq=4 step=github-files status=done notes=Issue forms, pull request template and tests.yml; HEAD's suite passes in a clean Linux clone on Node 20 with npm ci and no engine, 1717 passed</div>
+<div class="line"><span class="at">[12:33:38]</span> <span class="muted">report-accepted</span> seq=4 step=github-files files=[&quot;.github/ISSUE_TEMPLATE/config.yml&quot;,&quot;.github/ISSUE_TEMPLATE/fault.yml&quot;,&quot;.github/ISSUE_TEMPLATE/idea.yml&quot;,&quot;.github/pull_request_template.md&quot;,&quot;.github/workflows/tests.yml&quot;] notes=Issue forms, pull request template and tests.yml; HEAD's suite passes in a clean Linux clone on Node 20 with npm ci and no engine, 1717 passed</div>
+<div class="line"><span class="at">[12:33:38]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=visiting-ai</div>
+<div class="line"><span class="at">[12:34:10]</span> <span class="muted">run-resumed</span> session=121 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[12:34:10]</span> <span class="muted">answer-taken</span> seq=5 step=visiting-ai status=done notes=Paragraphs above the fence in AGENTS.md and at the top of CLAUDE.md; dabbler bootstrap on a scratch clone rewrote the fence and left both in place. CLAUDE.md's Node version for the unit tests corrected to 20, which a test file needs</div>
+<div class="line"><span class="at">[12:34:10]</span> <span class="muted">report-accepted</span> seq=5 step=visiting-ai files=[&quot;AGENTS.md&quot;,&quot;CLAUDE.md&quot;] notes=Paragraphs above the fence in AGENTS.md and at the top of CLAUDE.md; dabbler bootstrap on a scratch clone rewrote the fence and left both in place. CLAUDE.md's Node version for the unit tests corrected to 20, which a test file needs</div>
+<div class="line"><span class="at">[12:34:10]</span> <span class="muted">instruction-issued</span> seq=6 kind=step step=readme</div>
+<div class="line"><span class="at">[12:35:08]</span> <span class="muted">run-resumed</span> session=121 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[12:35:08]</span> <span class="muted">answer-taken</span> seq=6 step=readme status=done notes=README from 1051 to about 760 lines, opening as asked; tests, publishing, fixture files, export notes, architecture and structure moved to docs/maintaining.md; every old line checked to be in one of the two or replaced; pointers in CLAUDE.md and docs/uat-status.md repaired</div>
+<div class="line"><span class="at">[12:35:08]</span> <span class="muted">report-accepted</span> seq=6 step=readme files=[&quot;CLAUDE.md&quot;,&quot;README.md&quot;,&quot;docs/maintaining.md&quot;,&quot;docs/uat-status.md&quot;] notes=README from 1051 to about 760 lines, opening as asked; tests, publishing, fixture files, export notes, architecture and structure moved to docs/maintaining.md; every old line checked to be in one of the two or replaced; pointers in CLAUDE.md and docs/uat-status.md repaired</div>
+<div class="line"><span class="at">[12:35:08]</span> <span class="muted">instruction-issued</span> seq=7 kind=step step=contributing-tests</div>
+<div class="line"><span class="at">[12:36:51]</span> <span class="muted">run-resumed</span> session=121 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[12:36:51]</span> <span class="muted">answer-taken</span> seq=7 step=contributing-tests status=done notes=contributing-tests.js added; the two time-signature test files of session 100 were never in run-tests.js's list, so the suite never ran them: now listed, passing, and a test holds the list to the folder. 1735 passed, engine tests skipped here and run at the close</div>
+<div class="line"><span class="at">[12:36:51]</span> <span class="muted">report-accepted</span> seq=7 step=contributing-tests files=[&quot;cnb/tests/contributing-tests.js&quot;,&quot;cnb/tests/run-tests.js&quot;,&quot;docs/CNB-ARCHITECTURE-PLAN-v2.md&quot;] notes=contributing-tests.js added; the two time-signature test files of session 100 were never in run-tests.js's list, so the suite never ran them: now listed, passing, and a test holds the list to the folder. 1735 passed, engine tests skipped here and run at the close</div>
+<div class="line"><span class="at">[12:36:51]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[12:36:51]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[12:36:51]</span> <span class="muted">job-started</span> name=verification pid=66228 log=.dabbler/runs/s121/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[12:38:04]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s121/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[12:38:04]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[12:38:04]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[12:38:04]</span> <span class="muted">run-of-record</span> suite=cnb-unit stage=final-full why=cnb-unit declares whole_at_close command=node cnb/tests/run-tests.js</div>
+<div class="line"><span class="at">[12:38:04]</span> <span class="muted">job-started</span> name=run of record: cnb-unit pid=72568 log=.dabbler/runs/s121/driver/jobs/run-of-record-cnb-unit.log usual=8:23</div>
+<div class="line"><span class="at">[12:46:55]</span> <span class="muted">job-finished</span> name=run of record: cnb-unit exit=<span class="good">0</span> log=.dabbler/runs/s121/driver/jobs/run-of-record-cnb-unit.log</div>
+<div class="line"><span class="at">[12:46:55]</span> <span class="muted">run-of-record</span> suite=cnb-uat stage=final-full why=cnb-uat declares whole_at_close command=npm run uat</div>
+<div class="line"><span class="at">[12:46:55]</span> <span class="muted">job-started</span> name=run of record: cnb-uat pid=54884 log=.dabbler/runs/s121/driver/jobs/run-of-record-cnb-uat.log usual=2:01</div>
+<div class="line"><span class="at">[12:49:11]</span> <span class="muted">job-finished</span> name=run of record: cnb-uat exit=<span class="good">0</span> log=.dabbler/runs/s121/driver/jobs/run-of-record-cnb-uat.log</div>
+<div class="line"><span class="at">[12:49:12]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[12:49:13]</span> <span class="muted">committing</span> subject=Session 121: Contributing, CI, and a word for a visiting AI</div>
+<div class="line"><span class="at">[12:49:14]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[12:49:16]</span> <span class="muted">landed</span> commit=5f21d30d0527da29f766434b4689f644e603d080</div>
+<div class="line"><span class="at">[12:49:16]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[12:49:17]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[12:49:17]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[12:49:17]</span> <span class="muted">job-started</span> name=close pid=65192 log=.dabbler/runs/s121/driver/jobs/close.log</div>
+<div class="line"><span class="at">[12:49:24]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s121/driver/jobs/close.log</div>
+<div class="line"><span class="at">[12:49:24]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[12:49:24]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>mai-code-2</td><td>microsoft</td><td>copilot-cli</td><td>0</td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>cnb-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>530s</td><td></td><td></td><td></td><td><span class="mono">node cnb/tests/run-tests.js</span></td></tr>
+<tr><td>cnb-uat</td><td>final-full</td><td><span class="good">passed</span></td><td>135s</td><td></td><td></td><td></td><td><span class="mono">npm run uat</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-cnb-uat</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-cnb-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

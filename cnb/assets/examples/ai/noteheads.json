@@ -1,0 +1,27 @@
+{
+  "$schema": "https://configurator.darndestdabbler.org/schemas/1.0/noteheads.schema.json",
+  "noteheadRules": [
+    {
+      "name": "Every note: the slanted oval, solid and black",
+      "priority": 0,
+      "match": { "pitchClasses": "all", "durations": "all", "keys": "all" },
+      "apply": { "shape": "crotchet-minim", "hollow": false, "color": null, "heightSemis": 3, "widthSemis": 3.8 }
+    },
+    {
+      "name": "Sharps are blue",
+      "priority": 1,
+      "match": { "pitchClasses": [1, 3, 6, 8, 10], "durations": "all", "keys": "all" },
+      "apply": { "color": "#1F6FB2" }
+    },
+    {
+      "name": "Minims and longer are hollow",
+      "priority": 2,
+      "match": { "pitchClasses": "all", "durations": ["minim", "semibreve", "breve"], "keys": "all" },
+      "apply": { "hollow": true }
+    }
+  ],
+  "durations": {
+    "representationMode": "shape",
+    "breveStyle": "tied"
+  }
+}

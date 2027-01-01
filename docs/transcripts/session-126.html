@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 126 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 126 transcript</h1>
+<p class="stamp">Rendered 2027-01-01T15:11:08.923Z by dabbler-ai-router 4.3.0 at adc0a7dcff6080231abbab68f782e8c45f0b90b7.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2027-01-01T09:51:07.266-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 126: Oval-4-48 on the 45° head</h3>
+<p><strong>Why.</strong> The operator, 2027-01-01, in the Trainer: Oval-4-48's heads are far too big, and should be at 45°. Session 107 built it on the 30° head at 4⁄3 of its size, 4.25 semitones tall and 6.00 wide, the widest head of the nine, as the mock-ups of 2026-12-21 had it; only Oval-4-369 and Oval-3-3579 took the head narrowed until it is as wide as it is tall (the <code>Oval-45</code> files). Oval-4-48 now takes Oval-4-369's head, 4.25 tall and 4.25 wide, on its own staff. Proposed as <strong>1.7.2</strong>, a patch: one reference notation's head changed, and nothing added to the Configurator. No release: the next session publishes.</p>
+<ol><li>Register.</li><li><strong>The notation.</strong> <code>cnb/fixtures/oval-4-48-config.json</code> carries the shapes <code>oval-4-narrow-split</code> and <code>oval-4-narrow-backslash</code>, each with both sets of anchors, exactly as <code>oval-4-369-config.json</code> has them, in place of <code>oval-4-split</code> and <code>oval-4-backslash</code>, and its notehead rules name them. Its words in <code>meta</code> say ovals as wide as they are tall. The staff at ±4 and 8, C's ledger for B, C and C♯, the four colours by three fills, the false hollows, the clef, the key signature, the time signature and everything else in the file stay as they are. Two heads a major third apart still just touch.</li><li><strong>What is made from it</strong>, made again: <code>oval-4-48-export-baseline.ly</code>, <code>joy-to-the-world-oval-4-48.ly</code> and <code>sheet-oval-4-48.ly</code>; the reference-notation pictures and PDFs under <code>docs/reference-notations/oval-4-48/</code>, both stem places; the example the site serves as <code>reference-notations/oval-4-48.json</code>; and <code>lines-beyond-the-staff.json</code> where Oval-4-48's head enters it. Where a sheet's column or overlap is set by the head's width (<code>engrave-reference-sheets.mjs</code>), Oval-4-48 takes what Oval-4-369 has. No other notation's file changes by a byte.</li><li><strong>The words.</strong> <code>README.md</code>'s table (4.25 tall, 4.25 wide) and its paragraphs on the narrowed head; <code>cnb/assets/examples/README.md</code>; <code>docs/reference-notations/README.md</code>; <code>docs/maintaining.md</code> where it says which notations take which oval.</li><li><strong>The changelog and the version.</strong> <code>CHANGELOG.md</code> gains 1.7.2, dated: Oval-4-48's head is narrower, so a score engraved from the new example looks different, and a config someone saved from the old one keeps the wide head it carries. <code>version.json</code> says 1.7.2. <code>dabbler packaging --rehearse</code>, and the archive's list read.</li></ol>
+<p><strong>Non-goals.</strong> No change to any other reference notation. No change to the Configurator's code, the schemas or what an export needs of the engine. The wide heads <code>oval-4-split.svg</code> and <code>oval-4-backslash.svg</code> stay in <code>cnb/fixtures/heads/</code>, used by no notation. No new name: it is still Oval-4-48.</p>
+<p><strong>Tests.</strong> <code>cnb-config-tests.js</code>: Oval-4-48's row has the head as wide as it is tall, and its shapes equal Oval-4-369's. <code>cnb-lilypond-tests.js</code>: the new baseline, and every other export baseline byte-identical. <code>cnb-ledger-set-tests.js</code>, <code>cnb-card-tests.js</code>, <code>cnb-svg-importer-tests.js</code> and <code>cnb-schema-tests.js</code> hold with the new file. Suites <code>cnb-unit</code> and <code>cnb-uat</code>, whole, as before a release.</p>
+<h2>Work Plan</h2>
+<p>Put Oval-4-48 on Oval-4-369's head: its config takes the shapes oval-4-narrow-split and oval-4-narrow-backslash, 4.25 semitones tall and as wide, in place of the 6-semitone-wide ovals, with its staff, ledgers, colours, fills and every other setting unchanged. Make again what is made from it (export baseline, scores, lines-beyond-the-staff.json, the reference-notation pictures and PDFs), correct the documents that describe its head, hold it with tests, and head 1.7.2 in the changelog and version.json with a rehearsed package. No other notation's file, no Configurator code and no schema changes, and nothing is published.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/chromatic-notation-configurator/commit/72bacf097e26376d6a4f4832b19d624d86475cb0"><code>72bacf097e26376d6a4f4832b19d624d86475cb0</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Reported</th></tr>
+<tr><td>Notation</td><td><p>In cnb/fixtures/oval-4-48-config.json replace the shapes oval-4-split and oval-4-backslash with oval-4-narrow-split and oval-4-narrow-backslash exactly as oval-4-369-config.json has them, name them in the notehead rules, and say in meta's footnote and description that the ovals are as wide as they are tall. Nothing else in the file changes. In cnb-config-tests.js, Oval-4-48's row has the head as wide as it is tall, and a test holds its shapes equal to Oval-4-369's.</p></td><td><span class="mono">cnb/fixtures/oval-4-48-config.json</span><br><span class="mono">cnb/tests/cnb-config-tests.js</span></td><td>done</td></tr>
+<tr><td>Made from it</td><td><p>Make again oval-4-48-export-baseline.ly, sheet-oval-4-48.ly, joy-to-the-world-oval-4-48.ly and lines-beyond-the-staff.json with their own drivers, and the four PDFs and four PNGs in docs/reference-notations/oval-4-48/ with engrave-reference-sheets.mjs oval-4-48; look at the pictures. Files whose content does not depend on the head's width come out unchanged. Confirm that no other notation's file changed, that the site's assembled example is the new config, and that cnb-lilypond, cnb-ledger-set, cnb-card, cnb-svg-importer and cnb-schema tests hold.</p></td><td><span class="mono">cnb/fixtures/oval-4-48-export-baseline.ly</span><br><span class="mono">cnb/tests/cnb-svg-importer-tests.js</span><br><span class="mono">docs/reference-notations/oval-4-48/joy-to-the-world-middle.pdf</span><br><span class="mono">docs/reference-notations/oval-4-48/joy-to-the-world-middle.png</span><br><span class="mono">docs/reference-notations/oval-4-48/joy-to-the-world-side.pdf</span><br><span class="mono">docs/reference-notations/oval-4-48/joy-to-the-world-side.png</span><br><span class="mono">docs/reference-notations/oval-4-48/sheet-middle.pdf</span><br><span class="mono">docs/reference-notations/oval-4-48/sheet-middle.png</span><br><span class="mono">docs/reference-notations/oval-4-48/sheet-side.pdf</span><br><span class="mono">docs/reference-notations/oval-4-48/sheet-side.png</span></td><td>done</td></tr>
+<tr><td>Words</td><td><p>Correct the words: README.md's table and its paragraphs on the narrowed head, cnb/assets/examples/README.md, docs/reference-notations/README.md, and docs/maintaining.md where it says which notations take which oval and which head files no notation uses.</p></td><td><span class="mono">README.md</span><br><span class="mono">cnb/assets/examples/README.md</span><br><span class="mono">docs/maintaining.md</span><br><span class="mono">docs/reference-notations/README.md</span></td><td>done</td></tr>
+<tr><td>Version</td><td><p>Add 1.7.2, dated 2027-01-01, to CHANGELOG.md: Oval-4-48's head is narrower, a score engraved from the new example looks different, and a config saved from the old one keeps its wide head. Set version.json to 1.7.2. Run dabbler packaging --rehearse and read the archive's list.</p></td><td><span class="mono">CHANGELOG.md</span><br><span class="mono">README.md</span><br><span class="mono">version.json</span></td><td>done</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[14:51:07]</span> <span class="muted">run-started</span> session=126 mode=pull model=claude-opus-5-6 effort=engine default context_size=engine default</div>
+<div class="line"><span class="at">[14:51:07]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[14:51:40]</span> <span class="muted">run-resumed</span> session=126 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[14:51:40]</span> <span class="muted">answer-taken</span> seq=1 steps=4</div>
+<div class="line"><span class="at">[14:51:40]</span> <span class="muted">plan-accepted</span> steps=[&quot;notation&quot;,&quot;made-from-it&quot;,&quot;words&quot;,&quot;version&quot;]</div>
+<div class="line"><span class="at">[14:51:40]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[14:51:40]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=notation</div>
+<div class="line"><span class="at">[14:51:57]</span> <span class="muted">run-resumed</span> session=126 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[14:51:57]</span> <span class="muted">answer-taken</span> seq=2 step=notation status=done notes=Oval-4-48 carries Oval-4-369's two shapes; its rules and meta name them; a test holds the shapes equal</div>
+<div class="line"><span class="at">[14:51:57]</span> <span class="muted">report-accepted</span> seq=2 step=notation files=[&quot;cnb/fixtures/oval-4-48-config.json&quot;,&quot;cnb/tests/cnb-config-tests.js&quot;] notes=Oval-4-48 carries Oval-4-369's two shapes; its rules and meta name them; a test holds the shapes equal</div>
+<div class="line"><span class="at">[14:51:57]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=made-from-it</div>
+<div class="line"><span class="at">[14:57:48]</span> <span class="muted">run-resumed</span> session=126 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[14:57:48]</span> <span class="muted">answer-taken</span> seq=3 step=made-from-it status=done notes=Baseline and the eight pictures made again and looked at; the sheet, the score and lines-beyond-the-staff.json come out unchanged, since the head's height is; the importer test now counts 14 of the 16 heads in use</div>
+<div class="line"><span class="at">[14:57:48]</span> <span class="muted">report-accepted</span> seq=3 step=made-from-it files=[&quot;cnb/fixtures/oval-4-48-export-baseline.ly&quot;,&quot;cnb/tests/cnb-svg-importer-tests.js&quot;,&quot;docs/reference-notations/oval-4-48/joy-to-the-world-middle.pdf&quot;,&quot;docs/reference-notations/oval-4-48/joy-to-the-world-middle.png&quot;,&quot;docs/reference-notations/oval-4-48/joy-to-the-world-side.pdf&quot;,&quot;docs/reference-notations/oval-4-48/joy-to-the-world-side.png&quot;,&quot;docs/reference-notations/oval-4-48/sheet-middle.pdf&quot;,&quot;docs/reference-notations/oval-4-48/sheet-middle.png&quot;,&quot;docs/reference-notations/oval-4-48/sheet-side.pdf&quot;,&quot;docs/reference-notations/oval-4-48/sheet-side.png&quot;] notes=Baseline and the eight pictures made again and looked at; the sheet, the score and lines-beyond-the-staff.json come out unchanged, since the head's height is; the importer test now counts 14 of the 16 heads in use</div>
+<div class="line"><span class="at">[14:57:48]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=words</div>
+<div class="line"><span class="at">[14:58:07]</span> <span class="muted">run-resumed</span> session=126 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[14:58:07]</span> <span class="muted">answer-taken</span> seq=4 step=words status=done notes=The four documents say Oval-4-48's head is as wide as it is tall, shared with Oval-4-369, and the wide files are in no notation</div>
+<div class="line"><span class="at">[14:58:07]</span> <span class="muted">report-accepted</span> seq=4 step=words files=[&quot;README.md&quot;,&quot;cnb/assets/examples/README.md&quot;,&quot;docs/maintaining.md&quot;,&quot;docs/reference-notations/README.md&quot;] notes=The four documents say Oval-4-48's head is as wide as it is tall, shared with Oval-4-369, and the wide files are in no notation</div>
+<div class="line"><span class="at">[14:58:07]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=version</div>
+<div class="line"><span class="at">[14:58:29]</span> <span class="muted">run-resumed</span> session=126 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[14:58:29]</span> <span class="muted">answer-taken</span> seq=5 step=version status=done notes=CHANGELOG 1.7.2 and version.json; README's Current Status names 1.7.2, as each session before a release has done, since the release session only packs; packaging rehearsed and the archive's list read</div>
+<div class="line"><span class="at">[14:58:30]</span> <span class="muted">report-accepted</span> seq=5 step=version files=[&quot;CHANGELOG.md&quot;,&quot;README.md&quot;,&quot;version.json&quot;] notes=CHANGELOG 1.7.2 and version.json; README's Current Status names 1.7.2, as each session before a release has done, since the release session only packs; packaging rehearsed and the archive's list read</div>
+<div class="line"><span class="at">[14:58:30]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[14:58:30]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[14:58:30]</span> <span class="muted">job-started</span> name=verification pid=50432 log=.dabbler/runs/s126/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[15:00:26]</span> <span class="muted">job-finished</span> name=verification exit=<span class="bad">4</span> log=.dabbler/runs/s126/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[15:00:26]</span> <span class="muted">verification-blocking</span></div>
+<div class="line"><span class="at">[15:00:26]</span> <span class="milestone">phase</span> phase=<span class="milestone">dispositions</span></div>
+<div class="line"><span class="at">[15:00:27]</span> <span class="muted">instruction-issued</span> seq=6 kind=rejection reasons=2</div>
+<div class="line"><span class="at">[15:00:45]</span> <span class="muted">run-resumed</span> session=126 phase=<span class="milestone">dispositions</span> mode=pull</div>
+<div class="line"><span class="at">[15:00:45]</span> <span class="muted">answer-taken</span> seq=6 round=1 dispositions=1</div>
+<div class="line"><span class="at">[15:00:46]</span> <span class="muted">dispute-recorded</span> round=1 finding=0</div>
+<div class="line"><span class="at">[15:00:46]</span> <span class="muted">dispositions-accepted</span> round=1 fix=[] reject=[0] answers=[{&quot;finding&quot;:0,&quot;action&quot;:&quot;reject&quot;,&quot;reason&quot;:&quot;Neither deliverable is stale or missing from the change. (1) The served example is not a checked-in file: assemble-site.mjs copies cnb/fixtures/oval-4-48-config.json to assets/examples/reference-notations/oval-4-48.json when the site is assembled (lines 41-43), so the changed fixture is the download. The site was assembled in this session and the served file compared byte for byte with the fixture: identical. (2) lines-beyond-the-staff.json was regenerated with its driver from the new config and came out byte-identical, so git shows no diff. What it takes from a head is CNBLedgerSet.nominalHead, which reads the head's height and its reference point and never its width (lines 290-303); the head is 4.2533 semitones tall with no reference point before and after. cnb-ledger-set-tests.js line 663 recomputes the fixture's whole content from the configs and passes with the narrowed head.&quot;}]</div>
+<div class="line"><span class="at">[15:00:46]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[15:00:46]</span> <span class="muted">job-started</span> name=verification pid=76284 log=.dabbler/runs/s126/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[15:01:40]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s126/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[15:01:40]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[15:01:40]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[15:01:42]</span> <span class="muted">run-of-record</span> suite=cnb-unit stage=final-full why=cnb-unit declares whole_at_close command=node cnb/tests/run-tests.js</div>
+<div class="line"><span class="at">[15:01:42]</span> <span class="muted">job-started</span> name=run of record: cnb-unit pid=43580 log=.dabbler/runs/s126/driver/jobs/run-of-record-cnb-unit.log usual=8:01</div>
+<div class="line"><span class="at">[15:09:01]</span> <span class="muted">job-finished</span> name=run of record: cnb-unit exit=<span class="good">0</span> log=.dabbler/runs/s126/driver/jobs/run-of-record-cnb-unit.log</div>
+<div class="line"><span class="at">[15:09:01]</span> <span class="muted">run-of-record</span> suite=cnb-uat stage=final-full why=cnb-uat declares whole_at_close command=npm run uat</div>
+<div class="line"><span class="at">[15:09:01]</span> <span class="muted">job-started</span> name=run of record: cnb-uat pid=11412 log=.dabbler/runs/s126/driver/jobs/run-of-record-cnb-uat.log usual=2:01</div>
+<div class="line"><span class="at">[15:10:58]</span> <span class="muted">job-finished</span> name=run of record: cnb-uat exit=<span class="good">0</span> log=.dabbler/runs/s126/driver/jobs/run-of-record-cnb-uat.log</div>
+<div class="line"><span class="at">[15:10:58]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[15:10:59]</span> <span class="muted">committing</span> subject=Session 126: Oval-4-48 on the 45° head</div>
+<div class="line"><span class="at">[15:11:00]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[15:11:02]</span> <span class="muted">landed</span> commit=72bacf097e26376d6a4f4832b19d624d86475cb0</div>
+<div class="line"><span class="at">[15:11:02]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[15:11:02]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[15:11:02]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[15:11:02]</span> <span class="muted">job-started</span> name=close pid=68472 log=.dabbler/runs/s126/driver/jobs/close.log</div>
+<div class="line"><span class="at">[15:11:08]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s126/driver/jobs/close.log</div>
+<div class="line"><span class="at">[15:11:08]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[15:11:08]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="bad">ISSUES_FOUND</span></td><td>mai-code-2</td><td>microsoft</td><td>copilot-cli</td><td><details open><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>major</strong> <span class="bad">blocking</span></td><td>Required downstream generated copies were not updated**</td><td>disputed — Neither deliverable is stale or missing from the change. (1) The served example is not a checked-in file: assemble-site.mjs copies cnb/fixtures/oval-4-48-config.json to assets/examples/reference-notations/oval-4-48.json when the site is assembled (lines 41-43), so the changed fixture is the download. The site was assembled in this session and the served file compared byte for byte with the fixture: identical. (2) lines-beyond-the-staff.json was regenerated with its driver from the new config and came out byte-identical, so git shows no diff. What it takes from a head is CNBLedgerSet.nominalHead, which reads the head's height and its reference point and never its width (lines 290-303); the head is 4.2533 semitones tall with no reference point before and after. cnb-ledger-set-tests.js line 663 recomputes the fixture's whole content from the configs and passes with the narrowed head.</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Nit:** `README.md:727` says 1.7.2 “is the latest release, and the site runs it,” but `docs/sessions/sessions.json` shows session 126 is not released and session 127 owns publication. That wording should remain prospective until the release session publishes it.</td><td>not answered</td></tr>
+</table></td></tr>
+<tr><td>2</td><td>full</td><td><span class="good">VERIFIED</span></td><td>mai-code-2</td><td>microsoft</td><td>copilot-cli</td><td><details><summary>1 finding</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** `README.md:727` still says 1.7.2 “is the latest release, and the site runs it,” while `docs/sessions/sessions.json` shows session 126 in progress and session 127 owns publication. This wording should remain prospective.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>cnb-unit</td><td>final-full</td><td><span class="good">passed</span></td><td>435s</td><td></td><td></td><td></td><td><span class="mono">node cnb/tests/run-tests.js</span></td></tr>
+<tr><td>cnb-uat</td><td>final-full</td><td><span class="good">passed</span></td><td>116s</td><td></td><td></td><td></td><td><span class="mono">npm run uat</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-cnb-uat</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-cnb-unit</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

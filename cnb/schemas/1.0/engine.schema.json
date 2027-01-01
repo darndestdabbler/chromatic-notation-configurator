@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://configurator.darndestdabbler.org/schemas/1.0/engine.schema.json",
+  "title": "Engraving settings",
+  "description": "Settings for the page LilyPond engraves, most of which the preview does not show. Everything the Configurator refuses here, this schema refuses.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The address of the schema this file follows, for an editor or an AI to read. Ignored by the Configurator and kept when it saves. Left out, nothing changes.",
+      "type": "string"
+    },
+    "version": {
+      "description": "The version of the config format. Default: \"1.0\".",
+      "type": "string",
+      "default": "1.0"
+    },
+    "engine": {
+      "description": "The engraving settings.",
+      "type": "object",
+      "properties": {
+        "lilypondVersion": {
+          "description": "The LilyPond version written into the file, as three numbers. Default: \"2.24.2\".",
+          "type": "string",
+          "pattern": "^(?:\\d+\\.\\d+\\.\\d+)?$",
+          "default": "2.24.2"
+        },
+        "falseHollow": {
+          "description": "Whether a hollow notehead is filled with falseHollowColor, hiding the lines behind it, and not cut through. Default: false.",
+          "type": "boolean",
+          "default": false
+        },
+        "falseHollowColor": {
+          "description": "The colour that fills it, the colour of the page, as #RRGGBB. Default: \"#ffffff\".",
+          "$ref": "#/$defs/color",
+          "default": "#ffffff"
+        },
+        "defaultMagnify": {
+          "description": "The size of the engraved staff against LilyPond's own, above 0: a number, or a fraction in quotes. Default: \"7/4\".",
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "string",
+              "pattern": "^(?=[\\d.]*[1-9])\\d+(?:\\.\\d+)?(?:/(?=[\\d.]*[1-9])\\d+(?:\\.\\d+)?)?$"
+            }
+          ],
+          "default": "7/4"
+        },
+        "indent": {
+          "description": "How far the first line of music is indented, in staff spaces. Default: 0.",
+          "type": "number",
+          "default": 0
+        },
+        "collisionThreshold": {
+          "description": "How close the notes of a chord may be, in half staff spaces, before they part to both sides of the stem. Not read when collisionSemis is a number. Default: 2.",
+          "type": "number",
+          "default": 2
+        },
+        "collisionSemis": {
+          "description": "Notes of a chord this many semitones apart or more stand in one column, and closer ones part; above 0, usually 1 to 6; null to go by collisionThreshold. Default: null.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "default": null
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    }
+  }
+}
